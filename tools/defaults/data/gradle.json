@@ -1,0 +1,269 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 64.12,
+   "signal": "clear",
+   "spread": 64.12,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 2.98,
+   "signal": "weak",
+   "spread": 2.98,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 15.41,
+   "signal": "clear",
+   "spread": 37.52,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 15.99,
+   "signal": "clear",
+   "spread": 15.99,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.6,
+   "margin": 0.6,
+   "signal": "clear",
+   "spread": 23.92,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 7
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 13,
+     "tools": {
+      "editorconfig[*]": 13
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 2
+     }
+    },
+    "4": {
+     "projects": 4,
+     "tools": {
+      "editorconfig[*]": 4
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 5
+     }
+    },
+    "tab": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   }
+  },
+  "projects": 25,
+  "projects_with_config": 13,
+  "tool_projects": {
+   "editorconfig": 13
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "android": "Android Gradle style",
+   "gradle": "Gradle docs examples"
+  },
+  "options": {
+   "indent_size": {
+    "android": 4,
+    "gradle": 4
+   },
+   "indent_style": {
+    "android": "space",
+    "gradle": "space"
+   }
+  },
+  "tool": "CodeNarc (no formatter)"
+ },
+ "section": "gradle",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 51,
+    "failed": 0,
+    "lines": 1577
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 54,
+    "failed": 0,
+    "lines": 1334
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 59,
+    "failed": 0,
+    "lines": 2135
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 48,
+    "failed": 0,
+    "lines": 1588
+   }
+  },
+  "meta": {
+   "baseline_changed": 54,
+   "baseline_lines": 1334,
+   "files_per_project": {
+    "JetBrains__kotlin": 5,
+    "ReactiveX__RxJava": 3,
+    "android__compose-samples": 6,
+    "android__sunflower": 1,
+    "apache__kafka": 6,
+    "detekt__detekt": 1,
+    "elastic__elasticsearch": 6,
+    "gradle__gradle": 3,
+    "gradle__gradle-build-action": 6,
+    "libgdx__libgdx": 6,
+    "spring-projects__spring-boot": 6,
+    "spring-projects__spring-framework": 6,
+    "square__retrofit": 6
+   },
+   "files_rejected": 1,
+   "files_swept": 61,
+   "files_total": 62,
+   "projects": 13,
+   "projects_listed": 25,
+   "rejected_sample": [
+    "./JetBrains__kotlin/kotlin-native/build.gradle"
+   ],
+   "runs": 14,
+   "runtime_s": 1.9,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 54,
+      "lines": 1334
+     },
+     "crlf": {
+      "changed": 61,
+      "lines": 3718
+     },
+     "lf": {
+      "changed": 54,
+      "lines": 1334
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 52,
+      "lines": 1375
+     },
+     "true": {
+      "changed": 54,
+      "lines": 1334
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 51,
+      "lines": 1577
+     },
+     "4": {
+      "changed": 54,
+      "lines": 1334
+     },
+     "8": {
+      "changed": 59,
+      "lines": 2135
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 54,
+      "lines": 1334
+     },
+     "tab": {
+      "changed": 48,
+      "lines": 1588
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 61,
+      "lines": 1743
+     },
+     "1": {
+      "changed": 54,
+      "lines": 1334
+     },
+     "2": {
+      "changed": 54,
+      "lines": 1326
+     }
+    }
+   }
+  }
+ }
+}

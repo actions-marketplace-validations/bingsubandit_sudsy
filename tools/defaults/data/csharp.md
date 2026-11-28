@@ -1,0 +1,105 @@
+# csharp: evidence for the format defaults
+
+Sweep not run: error: App-vNext__Polly/src/Polly/Caching/ContextualTtl.cs: Sudsy needs the .NET 10 runtime to format and lint C#. JSON and YAML keep working. Download it from 
+
+
+Configs: 37 of 40 projects have a config file of a tool that maps to an option (editorconfig 37).
+Reference tool: CSharpier 1.x; guides: Microsoft C# coding conventions / .NET runtime coding style, StyleCop.Analyzers default.
+
+Sweep: lines changed per value (lower is closer to the code as written); the margin is the winner against the runner-up, the spread the best against the worst value; `keep`-like values (preserve, auto, keep) are left out of the winner. Signal: none (spread under 0.3%), weak (under 3%), clear. `loss` is how many more lines the current default changes than the winner.
+
+| option | default | winner (margin) | loss | signal | configs (value:projects) | reference | note |
+|---|---|---|---|---|---|---|---|
+| accessor_blank_lines | preserve | no run | | |  | preset:csharp/csharpier-compat=remove | |
+| assignment_conditional | always | no run | | |  | preset:csharp/csharpier-compat=binary_test | |
+| assignment_conditional_test_kinds | [] | not swept (list) | | | | | |
+| assignment_indent | 1 | no run | | |  |  | |
+| assignment_inline_test_kinds | [] | not swept (list) | | | | | |
+| assignment_layout | compact | no run | | |  | preset:csharp/csharpier-compat=fluid | |
+| attached_except_kinds | ['PropertyDeclaration'] | not swept (list) | | | | | |
+| attached_parent_kinds | ['SimpleAssignmentExpression', 'EqualsValueClause'] | not swept (list) | | | | | |
+| attached_value_kinds | ['ObjectInitializerExpression', 'CollectionInitializerExpression', 'ArrayInitializerExpression', 'ComplexElementInitializerExpression', 'WithInitializerExpression', 'CollectionExpression'] | not swept (list) | | | | | |
+| base_list_layout | inline | no run | | |  | preset:csharp/csharpier-compat=hanging | |
+| binary_group_mixed_chains | True | no run | | |  | preset:csharp/csharpier-compat=false | |
+| binary_group_single | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| binary_hug | assignment | no run | | |  |  | |
+| binary_indent | 1 | no run | | |  |  | |
+| binary_inline_right_kinds | ['RecursivePattern'] | not swept (list) | | | | | |
+| binary_open_kinds | [] | not swept (list) | | | | | |
+| binary_operator_line | start | no run | | |  |  | |
+| blank_after_block_kinds | ['GetAccessorDeclaration', 'SetAccessorDeclaration', 'InitAccessorDeclaration', 'AddAccessorDeclaration', 'RemoveAccessorDeclaration', 'UnknownAccessorDeclaration'] | not swept (list) | | | | | |
+| blank_compact_kinds | ['FieldDeclaration', 'UsingDirective', 'ExternAliasDirective'] | not swept (list) | | | | | |
+| blank_directives_attach | ['#pragma'] | not swept (list) | | | | | |
+| blank_directives_skip | ['#if', '#el', '#endif', '#endregion'] | not swept (list) | | | | | |
+| blank_line_after_comment | preserve | no run | | |  | preset:csharp/stylecop=remove | |
+| blank_line_before_comment | preserve | no run | | |  | preset:csharp/stylecop=require | |
+| blank_lines_after_block | preserve | no run | | |  | preset:csharp/stylecop=require | |
+| blank_lines_between_members | preserve | no run | | |  | preset:csharp/csharpier-compat=separate; preset:csharp/stylecop=always | |
+| brace_newline | all | no run | | | all:24, none:2 | tool=all; microsoft=all; stylecop=all; preset:csharp/google=none | |
+| brace_same_line | [] | not swept (list) | | | | | |
+| catch_line | inherit | no run | | | new_line:27 |  | |
+| clause_keyword_line | new_line | no run | | |  | preset:csharp/google=same_line | |
+| closing_paren_line | own_line | no run | | |  | preset:csharp/stylecop=same_line | |
+| collection_blank_lines | preserve | no run | | |  | preset:csharp/csharpier-compat=remove | |
+| conditional_indent | 1 | no run | | |  |  | |
+| conditional_ladder_item_kinds | ['Argument'] | not swept (list) | | | | | |
+| conditional_ladder_parent_kinds | ['ReturnStatement'] | not swept (list) | | | | | |
+| conditional_layout | indented | no run | | |  | preset:csharp/csharpier-compat=ladder | |
+| constructor_initializer_line | same_line | no run | | |  | preset:csharp/csharpier-compat=new_line | |
+| declarator_own_line_except_kinds | ['ForStatement'] | not swept (list) | | | | | |
+| declarator_own_line_kinds | [] | not swept (list) | | | | | |
+| derive_symbol_sets | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| do_while_line | new_line | no run | | |  | preset:csharp/csharpier-compat=same_line | |
+| else_line | inherit | no run | | | new_line:27 |  | |
+| empty_braces | space | no run | | |  | preset:csharp/google=tight; preset:csharp/stylecop=expanded | |
+| end_of_line | auto | no run | | | lf:11, crlf:9 | tool=keep | |
+| final_newline | True | no run | | | true:27, false:4 | tool=true; microsoft=true | |
+| finally_line | inherit | no run | | | new_line:26 |  | |
+| generated_header_markers | ['<autogenerated', '<auto-generated'] | not swept (list) | | | | | |
+| generated_header_skip | ['#'] | not swept (list) | | | | | |
+| generated_names | ['TemporaryGeneratedFile_*', '*.designer', '*.generated', '*.g', '*.g.i'] | not swept (list) | | | | | |
+| hang_operand_kinds | [] | not swept (list) | | | | | |
+| hanging_clause_inline_after | ['SwitchExpressionArm', 'DiscardPattern'] | not swept (list) | | | | | |
+| hanging_clause_kinds | [] | not swept (list) | | | | | |
+| hug_last_argument | last | no run | | |  | preset:csharp/csharpier-compat=sole_bare | |
+| indent_nested_binary | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| indent_size | 4 | no run | | | 4:33, 2:4 | tool=4; microsoft=4; stylecop=4; preset:csharp/google=2 | |
+| indent_style | space | no run | | | space:35, tab:4 | tool=space; microsoft=space; stylecop=space | |
+| indent_switch_section_block | True | no run | | | true:20 | preset:csharp/csharpier-compat=false | |
+| initializer_collapse | preserve | no run | | |  | preset:csharp/csharpier-compat=always | |
+| initializer_expand | fit | no run | | |  | preset:csharp/csharpier-compat=crowded | |
+| initializer_group | own | no run | | |  | preset:csharp/csharpier-compat=creation | |
+| inline_accessor_bodies | False | no run | | |  | preset:csharp/csharpier-compat=true; preset:csharp/dotnet-runtime=true | |
+| label_blank_line | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| label_indent | no_change | no run | | |  |  | |
+| line_width | 120 | no run | | | 140:1, 300:1 | tool=100; microsoft=120; preset:csharp/csharpier-compat=100; preset:csharp/google=100 | |
+| member_attribute_line | own_line | no run | | |  | preset:csharp/unity=keep | |
+| member_chain_break_on_block | never | no run | | |  | preset:csharp/csharpier-compat=inner | |
+| member_chain_factory_heads | True | no run | | |  | preset:csharp/csharpier-compat=false | |
+| member_chain_hold_comments | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| member_chain_hug_calls | 0 | no run | | |  | preset:csharp/csharpier-compat=1 | |
+| member_chain_indent | 1 | no run | | |  |  | |
+| member_chain_indent_head | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| member_chain_keep_accesses | never | no run | | |  | preset:csharp/csharpier-compat=always | |
+| member_chain_min_calls | 3 | no run | | |  |  | |
+| member_chain_short_head | 4 | no run | | |  |  | |
+| member_chain_style | fluent | no run | | |  | preset:csharp/csharpier-compat=grouped | |
+| parameter_attribute_layout | inline | no run | | |  | preset:csharp/csharpier-compat=hanging | |
+| paren_condition_kinds | ['IfStatement', 'WhileStatement', 'DoStatement', 'LockStatement', 'SwitchStatement'] | not swept (list) | | | | | |
+| preprocessor_symbol_sets | [] | not swept (list) | | | | | |
+| preprocessor_symbols | [] | not swept (list) | | | | | |
+| preserve_query_breaks | False | no run | | |  |  | |
+| preserve_single_line_blocks | False | no run | | | true:17 |  | |
+| preserve_single_line_statements | False | no run | | | true:9, false:6 |  | |
+| separate_using_groups | False | no run | | | false:6 | microsoft=false | |
+| skip_generated | True | no run | | |  |  | |
+| sort_usings | False | no run | | |  | tool=true; microsoft=false; preset:csharp/csharpier-compat=true | |
+| sort_usings_system_first | True | no run | | | true:25 | tool=true; microsoft=true; stylecop=true | |
+| space_after_delegate | True | no run | | |  | preset:csharp/stylecop=false | |
+| space_after_empty_last_for_clause | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| space_between_empty_for_clauses | False | no run | | |  | preset:csharp/csharpier-compat=true; preset:csharp/stylecop=true | |
+| stacked_flush_kinds | [] | not swept (list) | | | | | |
+| switch_arm_layout | inline | no run | | |  | preset:csharp/csharpier-compat=assignment | |
+| trailing_commas | preserve | no run | | |  | tool=multiline; preset:csharp/csharpier-compat=multiline; preset:csharp/google=multiline; preset:csharp/stylecop=multiline | |
+| unbreakable_single_item_lists | False | no run | | |  | preset:csharp/csharpier-compat=true | |
+| wrapped_brace_line | creation | no run | | |  | preset:csharp/csharpier-compat=all; preset:csharp/google=none | |

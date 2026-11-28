@@ -1,0 +1,387 @@
+{
+ "analysis": {
+  "declaration_brace": {
+   "default_loss": 0.0,
+   "margin": 38.61,
+   "signal": "clear",
+   "spread": 38.61,
+   "tie": [
+    "next_line"
+   ],
+   "winner": "next_line"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 89.35,
+   "signal": "clear",
+   "spread": 89.35,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 6.12,
+   "signal": "clear",
+   "spread": 6.12,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 84.75,
+   "signal": "clear",
+   "spread": 85.14,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 85.3,
+   "signal": "clear",
+   "spread": 85.3,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "100",
+    "120",
+    "80"
+   ],
+   "winner": "100"
+  },
+  "trailing_commas": {
+   "default_loss": 1.69,
+   "margin": 1.69,
+   "signal": "weak",
+   "spread": 1.69,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  }
+ },
+ "configs": {
+  "options": {
+   "declaration_brace": {
+    "same_line": {
+     "projects": 1,
+     "tools": {
+      "php-cs-fixer": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 29,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 28
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 31,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 30
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 4,
+     "tools": {
+      "editorconfig[*]": 4
+     }
+    },
+    "4": {
+     "projects": 28,
+     "tools": {
+      "editorconfig": 6,
+      "editorconfig[*]": 25
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 29,
+     "tools": {
+      "editorconfig": 4,
+      "editorconfig[*]": 27
+     }
+    },
+    "tab": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "trailing_commas": {
+    "multiline": {
+     "projects": 5,
+     "tools": {
+      "php-cs-fixer": 5
+     }
+    }
+   }
+  },
+  "projects": 35,
+  "projects_with_config": 31,
+  "tool_projects": {
+   "editorconfig": 31,
+   "php-cs-fixer": 5
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "percs": "PER Coding Style 2.0",
+   "psr12": "PSR-12",
+   "symfony": "Symfony coding standards"
+  },
+  "options": {
+   "declaration_brace": {
+    "percs": "next_line",
+    "psr12": "next_line",
+    "symfony": "next_line",
+    "tool": "next_line"
+   },
+   "end_of_line": {
+    "psr12": "lf"
+   },
+   "final_newline": {
+    "percs": true,
+    "psr12": true
+   },
+   "indent_size": {
+    "percs": 4,
+    "psr12": 4,
+    "symfony": 4,
+    "tool": 4
+   },
+   "indent_style": {
+    "percs": "space",
+    "psr12": "space",
+    "symfony": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "percs": "120 (soft)",
+    "psr12": "120 (soft)",
+    "symfony": "no rule"
+   },
+   "trailing_commas": {
+    "percs": "multiline",
+    "symfony": "multiline",
+    "tool": "multiline (Pint)"
+   }
+  },
+  "tool": "PHP-CS-Fixer @PSR12 / Laravel Pint"
+ },
+ "section": "php",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 325,
+    "failed": 0,
+    "lines": 31782
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 213,
+    "failed": 0,
+    "lines": 4847
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 325,
+    "failed": 0,
+    "lines": 32625
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 325,
+    "failed": 0,
+    "lines": 32983
+   }
+  },
+  "meta": {
+   "baseline_changed": 213,
+   "baseline_lines": 4847,
+   "files_per_project": {
+    "PHPMailer__PHPMailer": 10,
+    "PrestaShop__PrestaShop": 10,
+    "Seldaek__monolog": 10,
+    "Sylius__Sylius": 10,
+    "WordPress__WordPress": 10,
+    "api-platform__core": 10,
+    "bagisto__bagisto": 10,
+    "barryvdh__laravel-debugbar": 10,
+    "briannesbitt__Carbon": 10,
+    "cakephp__cakephp": 10,
+    "composer__composer": 10,
+    "doctrine__orm": 10,
+    "drupal__drupal": 10,
+    "filamentphp__filament": 10,
+    "flarum__framework": 10,
+    "guzzle__guzzle": 10,
+    "joomla__joomla-cms": 10,
+    "koel__koel": 10,
+    "laravel__framework": 10,
+    "laravel__laravel": 10,
+    "laravel__telescope": 10,
+    "livewire__livewire": 10,
+    "magento__magento2": 10,
+    "matomo-org__matomo": 10,
+    "nextcloud__server": 10,
+    "nikic__PHP-Parser": 10,
+    "pestphp__pest": 10,
+    "phpmyadmin__phpmyadmin": 10,
+    "sebastianbergmann__phpunit": 10,
+    "slimphp__Slim": 10,
+    "spatie__laravel-permission": 10,
+    "symfony__symfony": 10,
+    "thephpleague__flysystem": 10,
+    "woocommerce__woocommerce": 10,
+    "yiisoft__yii2": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 350,
+   "files_total": 350,
+   "projects": 35,
+   "projects_listed": 35,
+   "rejected_sample": [],
+   "runs": 16,
+   "runtime_s": 11.3,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "declaration_brace": {
+    "default": "next_line",
+    "type": "enum",
+    "values": {
+     "next_line": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "same_line": {
+      "changed": 306,
+      "lines": 7895
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "crlf": {
+      "changed": 350,
+      "lines": 45518
+     },
+     "lf": {
+      "changed": 213,
+      "lines": 4847
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 335,
+      "lines": 5163
+     },
+     "true": {
+      "changed": 213,
+      "lines": 4847
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 325,
+      "lines": 31782
+     },
+     "4": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "8": {
+      "changed": 325,
+      "lines": 32625
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "tab": {
+      "changed": 325,
+      "lines": 32983
+     }
+    }
+   },
+   "line_width": {
+    "default": 120,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "120": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "80": {
+      "changed": 213,
+      "lines": 4847
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "multiline",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 213,
+      "lines": 4847
+     },
+     "never": {
+      "changed": 208,
+      "lines": 4765
+     }
+    }
+   }
+  }
+ }
+}

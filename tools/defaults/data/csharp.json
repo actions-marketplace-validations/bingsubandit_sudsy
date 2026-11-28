@@ -1,0 +1,450 @@
+{
+ "analysis": {},
+ "configs": {
+  "options": {
+   "brace_newline": {
+    "all": {
+     "projects": 24,
+     "tools": {
+      "editorconfig": 22,
+      "editorconfig[*]": 2
+     }
+    },
+    "none": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "catch_line": {
+    "new_line": {
+     "projects": 27,
+     "tools": {
+      "editorconfig": 24,
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "else_line": {
+    "new_line": {
+     "projects": 27,
+     "tools": {
+      "editorconfig": 24,
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "end_of_line": {
+    "crlf": {
+     "projects": 9,
+     "tools": {
+      "editorconfig": 6,
+      "editorconfig[*]": 3
+     }
+    },
+    "lf": {
+     "projects": 11,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 10
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 2
+     }
+    },
+    "true": {
+     "projects": 27,
+     "tools": {
+      "editorconfig": 10,
+      "editorconfig[*]": 17
+     }
+    }
+   },
+   "finally_line": {
+    "new_line": {
+     "projects": 26,
+     "tools": {
+      "editorconfig": 23,
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 3
+     }
+    },
+    "4": {
+     "projects": 33,
+     "tools": {
+      "editorconfig": 21,
+      "editorconfig[*]": 14
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 35,
+     "tools": {
+      "editorconfig": 8,
+      "editorconfig[*]": 30
+     }
+    },
+    "tab": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "indent_switch_section_block": {
+    "true": {
+     "projects": 20,
+     "tools": {
+      "editorconfig": 18,
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "line_width": {
+    "140": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "300": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   },
+   "preserve_single_line_blocks": {
+    "true": {
+     "projects": 17,
+     "tools": {
+      "editorconfig": 16,
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "preserve_single_line_statements": {
+    "false": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 6
+     }
+    },
+    "true": {
+     "projects": 9,
+     "tools": {
+      "editorconfig": 9
+     }
+    }
+   },
+   "separate_using_groups": {
+    "false": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 6
+     }
+    }
+   },
+   "sort_usings_system_first": {
+    "true": {
+     "projects": 25,
+     "tools": {
+      "editorconfig": 23,
+      "editorconfig[*]": 2
+     }
+    }
+   }
+  },
+  "projects": 40,
+  "projects_with_config": 37,
+  "tool_projects": {
+   "editorconfig": 37
+  },
+  "unmapped": {
+   "brace_newline": {
+    "object_collection_array_initializers, methods, control_blocks, types, lambdas": 1
+   },
+   "end_of_line": {
+    "native": 1
+   },
+   "indent_size": {
+    "tab": 1
+   },
+   "indent_style": {
+    "tabs": 1
+   },
+   "line_width": {
+    "off": 1
+   },
+   "preserve_single_line_blocks": {
+    "true:none": 2
+   },
+   "preserve_single_line_statements": {
+    "false:none": 2
+   },
+   "sort_usings_system_first": {
+    "true:warning": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "microsoft": "Microsoft C# coding conventions / .NET runtime coding style",
+   "stylecop": "StyleCop.Analyzers default"
+  },
+  "options": {
+   "accessor_blank_lines": {
+    "preset:csharp/csharpier-compat": "remove"
+   },
+   "assignment_conditional": {
+    "preset:csharp/csharpier-compat": "binary_test"
+   },
+   "assignment_conditional_test_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "ParenthesizedExpression"
+    ]
+   },
+   "assignment_inline_test_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "IsPatternExpression"
+    ]
+   },
+   "assignment_layout": {
+    "preset:csharp/csharpier-compat": "fluid"
+   },
+   "base_list_layout": {
+    "preset:csharp/csharpier-compat": "hanging"
+   },
+   "binary_group_mixed_chains": {
+    "preset:csharp/csharpier-compat": false
+   },
+   "binary_group_single": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "binary_open_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "OrPattern",
+     "AndPattern"
+    ]
+   },
+   "blank_line_after_comment": {
+    "preset:csharp/stylecop": "remove"
+   },
+   "blank_line_before_comment": {
+    "preset:csharp/stylecop": "require"
+   },
+   "blank_lines_after_block": {
+    "preset:csharp/stylecop": "require"
+   },
+   "blank_lines_between_members": {
+    "preset:csharp/csharpier-compat": "separate",
+    "preset:csharp/stylecop": "always"
+   },
+   "brace_newline": {
+    "microsoft": "all",
+    "preset:csharp/google": "none",
+    "stylecop": "all",
+    "tool": "all"
+   },
+   "clause_keyword_line": {
+    "preset:csharp/google": "same_line"
+   },
+   "closing_paren_line": {
+    "preset:csharp/stylecop": "same_line"
+   },
+   "collection_blank_lines": {
+    "preset:csharp/csharpier-compat": "remove"
+   },
+   "conditional_layout": {
+    "preset:csharp/csharpier-compat": "ladder"
+   },
+   "constructor_initializer_line": {
+    "preset:csharp/csharpier-compat": "new_line"
+   },
+   "declarator_own_line_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "VariableDeclaration"
+    ]
+   },
+   "derive_symbol_sets": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "do_while_line": {
+    "preset:csharp/csharpier-compat": "same_line"
+   },
+   "empty_braces": {
+    "preset:csharp/google": "tight",
+    "preset:csharp/stylecop": "expanded"
+   },
+   "end_of_line": {
+    "tool": "keep"
+   },
+   "final_newline": {
+    "microsoft": true,
+    "tool": true
+   },
+   "hang_operand_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "CastExpression"
+    ]
+   },
+   "hanging_clause_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "WhenClause",
+     "CatchFilterClause"
+    ]
+   },
+   "hug_last_argument": {
+    "preset:csharp/csharpier-compat": "sole_bare"
+   },
+   "indent_nested_binary": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "indent_size": {
+    "microsoft": 4,
+    "preset:csharp/google": 2,
+    "stylecop": 4,
+    "tool": 4
+   },
+   "indent_style": {
+    "microsoft": "space",
+    "stylecop": "space",
+    "tool": "space"
+   },
+   "indent_switch_section_block": {
+    "preset:csharp/csharpier-compat": false
+   },
+   "initializer_collapse": {
+    "preset:csharp/csharpier-compat": "always"
+   },
+   "initializer_expand": {
+    "preset:csharp/csharpier-compat": "crowded"
+   },
+   "initializer_group": {
+    "preset:csharp/csharpier-compat": "creation"
+   },
+   "inline_accessor_bodies": {
+    "preset:csharp/csharpier-compat": true,
+    "preset:csharp/dotnet-runtime": true
+   },
+   "label_blank_line": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "line_width": {
+    "microsoft": 120,
+    "preset:csharp/csharpier-compat": 100,
+    "preset:csharp/google": 100,
+    "tool": 100
+   },
+   "member_attribute_line": {
+    "preset:csharp/unity": "keep"
+   },
+   "member_chain_break_on_block": {
+    "preset:csharp/csharpier-compat": "inner"
+   },
+   "member_chain_factory_heads": {
+    "preset:csharp/csharpier-compat": false
+   },
+   "member_chain_hold_comments": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "member_chain_hug_calls": {
+    "preset:csharp/csharpier-compat": 1
+   },
+   "member_chain_indent_head": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "member_chain_keep_accesses": {
+    "preset:csharp/csharpier-compat": "always"
+   },
+   "member_chain_style": {
+    "preset:csharp/csharpier-compat": "grouped"
+   },
+   "parameter_attribute_layout": {
+    "preset:csharp/csharpier-compat": "hanging"
+   },
+   "paren_condition_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "IfStatement",
+     "WhileStatement",
+     "DoStatement",
+     "LockStatement",
+     "SwitchStatement",
+     "UsingStatement",
+     "FixedStatement"
+    ]
+   },
+   "separate_using_groups": {
+    "microsoft": false
+   },
+   "sort_usings": {
+    "microsoft": false,
+    "preset:csharp/csharpier-compat": true,
+    "tool": true
+   },
+   "sort_usings_system_first": {
+    "microsoft": true,
+    "stylecop": true,
+    "tool": true
+   },
+   "space_after_delegate": {
+    "preset:csharp/stylecop": false
+   },
+   "space_after_empty_last_for_clause": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "space_between_empty_for_clauses": {
+    "preset:csharp/csharpier-compat": true,
+    "preset:csharp/stylecop": true
+   },
+   "stacked_flush_kinds": {
+    "preset:csharp/csharpier-compat": [
+     "UsingStatement",
+     "FixedStatement"
+    ]
+   },
+   "switch_arm_layout": {
+    "preset:csharp/csharpier-compat": "assignment"
+   },
+   "trailing_commas": {
+    "preset:csharp/csharpier-compat": "multiline",
+    "preset:csharp/google": "multiline",
+    "preset:csharp/stylecop": "multiline",
+    "tool": "multiline"
+   },
+   "unbreakable_single_item_lists": {
+    "preset:csharp/csharpier-compat": true
+   },
+   "wrapped_brace_line": {
+    "preset:csharp/csharpier-compat": "all",
+    "preset:csharp/google": "none"
+   }
+  },
+  "tool": "CSharpier 1.x"
+ },
+ "section": "csharp",
+ "sweep": {
+  "meta": {
+   "files_total": 400,
+   "unavailable": "error: App-vNext__Polly/src/Polly/Caching/ContextualTtl.cs: Sudsy needs the .NET 10 runtime to format and lint C#. JSON and YAML keep working. Download it from https://dotnet.microsoft.com/download/dotnet/10.0 (cannot start `dotnet`: No such file or directory (os error 2))\nerror: App-vNext__Polly/sr"
+  },
+  "options": {}
+ }
+}

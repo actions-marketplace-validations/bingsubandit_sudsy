@@ -1,0 +1,326 @@
+{
+ "analysis": {
+  "bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 2.57,
+   "signal": "weak",
+   "spread": 2.57,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 73.12,
+   "signal": "clear",
+   "spread": 73.12,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.69,
+   "signal": "weak",
+   "spread": 1.69,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 64.91,
+   "signal": "clear",
+   "spread": 66.72,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 66.8,
+   "signal": "clear",
+   "spread": 66.8,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 17.43,
+   "margin": 4.68,
+   "signal": "clear",
+   "spread": 17.43,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  }
+ },
+ "configs": {
+  "options": {
+   "bracket_spacing": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "true": {
+     "projects": 2,
+     "tools": {
+      "prettier": 2
+     }
+    }
+   },
+   "end_of_line": {
+    "auto": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "lf": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9,
+      "prettier": 2
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 11,
+     "tools": {
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 6,
+     "tools": {
+      "editorconfig[*]": 5,
+      "prettier": 4
+     }
+    },
+    "4": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 1
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 7,
+      "prettier": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "120": {
+     "projects": 3,
+     "tools": {
+      "prettier": 3
+     }
+    },
+    "80": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 2
+     }
+    }
+   }
+  },
+  "projects": 20,
+  "projects_with_config": 13,
+  "tool_projects": {
+   "editorconfig": 11,
+   "prettier": 7
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "spec": "GraphQL spec examples"
+  },
+  "options": {
+   "bracket_spacing": {
+    "tool": true
+   },
+   "indent_size": {
+    "spec": 2,
+    "tool": 2
+   },
+   "line_width": {
+    "tool": 80
+   }
+  },
+  "tool": "Prettier 3"
+ },
+ "section": "graphql",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 14,
+    "failed": 0,
+    "lines": 987
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 28,
+    "failed": 0,
+    "lines": 2813
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 30,
+    "failed": 0,
+    "lines": 2966
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 30,
+    "failed": 0,
+    "lines": 2973
+   }
+  },
+  "meta": {
+   "baseline_changed": 14,
+   "baseline_lines": 987,
+   "files_per_project": {
+    "99designs__gqlgen": 6,
+    "apollographql__apollo-client": 1,
+    "dotansimha__graphql-code-generator": 6,
+    "gatsbyjs__gatsby": 2,
+    "graphql-hive__graphql-eslint": 2,
+    "graphql__graphql-js": 1,
+    "graphql__swapi-graphql": 6,
+    "hasura__graphql-engine": 6
+   },
+   "files_rejected": 0,
+   "files_swept": 30,
+   "files_total": 30,
+   "projects": 8,
+   "projects_listed": 20,
+   "rejected_sample": [],
+   "runs": 15,
+   "runtime_s": 1.0,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "bracket_spacing": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 15,
+      "lines": 1013
+     },
+     "true": {
+      "changed": 14,
+      "lines": 987
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 14,
+      "lines": 987
+     },
+     "crlf": {
+      "changed": 30,
+      "lines": 3672
+     },
+     "lf": {
+      "changed": 14,
+      "lines": 987
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 28,
+      "lines": 1004
+     },
+     "true": {
+      "changed": 14,
+      "lines": 987
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 14,
+      "lines": 987
+     },
+     "4": {
+      "changed": 28,
+      "lines": 2813
+     },
+     "8": {
+      "changed": 30,
+      "lines": 2966
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 14,
+      "lines": 987
+     },
+     "tab": {
+      "changed": 30,
+      "lines": 2973
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 15,
+      "lines": 855
+     },
+     "120": {
+      "changed": 15,
+      "lines": 815
+     },
+     "80": {
+      "changed": 14,
+      "lines": 987
+     }
+    }
+   }
+  }
+ }
+}

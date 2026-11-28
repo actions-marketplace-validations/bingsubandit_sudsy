@@ -1,0 +1,666 @@
+{
+ "analysis": {
+  "array_bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 4.83,
+   "signal": "clear",
+   "spread": 4.83,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "blank_lines_after_key": null,
+  "bracket_spacing": {
+   "default_loss": 1.22,
+   "margin": 1.22,
+   "signal": "weak",
+   "spread": 1.22,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "comment_indent": null,
+  "comment_spacing": {
+   "default_loss": 0.0,
+   "margin": 5.67,
+   "signal": "clear",
+   "spread": 5.67,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "document_end": {
+   "default_loss": null,
+   "margin": 19.13,
+   "signal": "clear",
+   "spread": 19.13,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "document_start": {
+   "default_loss": null,
+   "margin": 8.27,
+   "signal": "clear",
+   "spread": 8.27,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 92.99,
+   "signal": "clear",
+   "spread": 92.99,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 16.67,
+   "signal": "clear",
+   "spread": 16.67,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 90.42,
+   "signal": "clear",
+   "spread": 90.78,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "line_width": {
+   "default_loss": 23.1,
+   "margin": 9.6,
+   "signal": "clear",
+   "spread": 23.1,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_blank_lines": {
+   "default_loss": 1.03,
+   "margin": 1.03,
+   "signal": "clear",
+   "spread": 42.56,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "quote_style": {
+   "default_loss": null,
+   "margin": 0.0,
+   "signal": "clear",
+   "spread": 32.58,
+   "tie": [
+    "double",
+    "prefer_double"
+   ],
+   "winner": "double"
+  },
+  "sequence_indent": {
+   "default_loss": null,
+   "margin": 27.82,
+   "signal": "clear",
+   "spread": 27.82,
+   "tie": [
+    "indented"
+   ],
+   "winner": "indented"
+  }
+ },
+ "configs": {
+  "options": {
+   "array_bracket_spacing": {
+    "false": {
+     "projects": 2,
+     "tools": {
+      "yamllint": 2
+     }
+    }
+   },
+   "bracket_spacing": {
+    "false": {
+     "projects": 3,
+     "tools": {
+      "prettier": 1,
+      "yamllint": 2
+     }
+    },
+    "true": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "comment_spacing": {
+    "1": {
+     "projects": 2,
+     "tools": {
+      "yamllint": 2
+     }
+    }
+   },
+   "document_start": {
+    "never": {
+     "projects": 1,
+     "tools": {
+      "yamllint": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 8
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 12,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 10
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 13,
+     "tools": {
+      "editorconfig": 5,
+      "editorconfig[*]": 6,
+      "prettier": 2,
+      "yamllint": 2
+     }
+    },
+    "4": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 2,
+     "tools": {
+      "prettier": 2
+     }
+    },
+    "110": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 1,
+      "prettier": 1
+     }
+    },
+    "120": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 3
+     }
+    },
+    "180": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "200": {
+     "projects": 1,
+     "tools": {
+      "yamllint": 1
+     }
+    },
+    "80": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "max_blank_lines": {
+    "1": {
+     "projects": 1,
+     "tools": {
+      "yamllint": 1
+     }
+    }
+   },
+   "quote_style": {
+    "single": {
+     "projects": 6,
+     "tools": {
+      "prettier": 6
+     }
+    }
+   },
+   "sequence_indent": {
+    "indented": {
+     "projects": 1,
+     "tools": {
+      "yamllint": 1
+     }
+    }
+   }
+  },
+  "projects": 35,
+  "projects_with_config": 18,
+  "tool_projects": {
+   "editorconfig": 12,
+   "prettier": 7,
+   "yamllint": 4
+  },
+  "unmapped": {
+   "indent_size": {
+    "consistent": 1
+   },
+   "sequence_indent": {
+    "consistent": 3
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "k8s": "Kubernetes docs examples",
+   "yamllint": "yamllint default config"
+  },
+  "options": {
+   "array_bracket_spacing": {
+    "tool": false,
+    "yamllint": false
+   },
+   "blank_lines_after_key": {
+    "preset:yaml/kubernetes": "remove",
+    "preset:yaml/prettier-compat": "remove"
+   },
+   "bracket_spacing": {
+    "preset:yaml/kubernetes": true,
+    "preset:yaml/prettier-compat": true,
+    "preset:yaml/yamllint": false,
+    "tool": true,
+    "yamllint": false
+   },
+   "comment_indent": {
+    "preset:yaml/yamllint": "content"
+   },
+   "comment_spacing": {
+    "preset:yaml/yamllint": 2,
+    "tool": 1,
+    "yamllint": 2
+   },
+   "document_start": {
+    "preset:yaml/kubernetes": "preserve",
+    "preset:yaml/prettier-compat": "preserve",
+    "tool": "preserve",
+    "yamllint": "always (warning)"
+   },
+   "end_of_line": {
+    "preset:yaml/kubernetes": "lf",
+    "preset:yaml/prettier-compat": "lf",
+    "preset:yaml/yamllint": "lf"
+   },
+   "final_newline": {
+    "tool": true,
+    "yamllint": true
+   },
+   "indent_size": {
+    "k8s": 2,
+    "preset:yaml/kubernetes": 2,
+    "preset:yaml/prettier-compat": 2,
+    "preset:yaml/yamllint": 2,
+    "tool": 2,
+    "yamllint": "consistent"
+   },
+   "line_width": {
+    "preset:yaml/kubernetes": 80,
+    "preset:yaml/prettier-compat": 80,
+    "preset:yaml/yamllint": 80,
+    "tool": 80,
+    "yamllint": 80
+   },
+   "max_blank_lines": {
+    "preset:yaml/kubernetes": 1,
+    "preset:yaml/prettier-compat": 1,
+    "preset:yaml/yamllint": 2,
+    "tool": 1,
+    "yamllint": 2
+   },
+   "quote_style": {
+    "preset:yaml/kubernetes": "prefer_double",
+    "preset:yaml/prettier-compat": "prefer_double",
+    "tool": "double (singleQuote false)",
+    "yamllint": "any"
+   },
+   "sequence_indent": {
+    "k8s": "indented",
+    "preset:yaml/kubernetes": "indented",
+    "preset:yaml/prettier-compat": "indented",
+    "preset:yaml/yamllint": "indented",
+    "tool": "indented",
+    "yamllint": "indented (indent-sequences true)"
+   }
+  },
+  "tool": "Prettier 3 / yamllint 1.x"
+ },
+ "section": "yaml",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 74,
+   "baseline_lines": 1065,
+   "files_per_project": {
+    "GoogleCloudPlatform__microservices-demo": 6,
+    "OAI__OpenAPI-Specification": 8,
+    "actions__starter-workflows": 8,
+    "ansible__ansible-examples": 8,
+    "ansible__awx": 7,
+    "apache__airflow": 6,
+    "argoproj__argo-cd": 8,
+    "cert-manager__cert-manager": 2,
+    "cilium__cilium": 5,
+    "docker__awesome-compose": 8,
+    "elastic__beats": 8,
+    "fluent__fluent-bit": 8,
+    "geerlingguy__ansible-for-devops": 8,
+    "gitlabhq__gitlabhq": 8,
+    "grafana__grafana": 8,
+    "grafana__helm-charts": 1,
+    "hashicorp__vault": 8,
+    "home-assistant__core": 8,
+    "istio__istio": 8,
+    "jekyll__jekyll": 8,
+    "kubernetes-sigs__kubespray": 8,
+    "kubernetes__examples": 8,
+    "kubernetes__website": 8,
+    "mastodon__mastodon": 8,
+    "nextcloud__docker": 8,
+    "open-telemetry__opentelemetry-demo": 8,
+    "operator-framework__operator-sdk": 8,
+    "prometheus-community__helm-charts": 4,
+    "prometheus__prometheus": 8,
+    "pytorch__pytorch": 8,
+    "rook__rook": 8,
+    "swagger-api__swagger-petstore": 8,
+    "tensorflow__tensorflow": 8,
+    "traefik__traefik": 8
+   },
+   "files_rejected": 33,
+   "files_swept": 247,
+   "files_total": 280,
+   "projects": 34,
+   "projects_listed": 35,
+   "rejected_sample": [
+    "./GoogleCloudPlatform__microservices-demo/helm-chart/templates/opentelemetry-collector.yaml",
+    "./GoogleCloudPlatform__microservices-demo/helm-chart/templates/recommendationservice.yaml",
+    "./ansible__awx/awx/api/templates/instance_install_bundle/install_receptor.yml",
+    "./apache__airflow/chart/templates/secrets/pgbouncer-config-secret.yaml",
+    "./apache__airflow/chart/templates/triggerer/triggerer-service.yaml"
+   ],
+   "runs": 25,
+   "runtime_s": 7.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "array_bracket_spacing": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "true": {
+      "changed": 89,
+      "lines": 1119
+     }
+    }
+   },
+   "blank_lines_after_key": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "preserve": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "remove": {
+      "changed": 82,
+      "lines": 1082
+     }
+    }
+   },
+   "bracket_spacing": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 1052
+     },
+     "true": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "comment_indent": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "content": {
+      "changed": 75,
+      "lines": 1080
+     },
+     "preserve": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "comment_spacing": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "2": {
+      "changed": 94,
+      "lines": 1129
+     }
+    }
+   },
+   "document_end": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 246,
+      "lines": 1317
+     },
+     "never": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "preserve": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "document_start": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 197,
+      "lines": 1233
+     },
+     "never": {
+      "changed": 123,
+      "lines": 1131
+     },
+     "preserve": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "crlf": {
+      "changed": 247,
+      "lines": 15195
+     },
+     "lf": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 240,
+      "lines": 1278
+     },
+     "true": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "4": {
+      "changed": 231,
+      "lines": 11112
+     },
+     "8": {
+      "changed": 232,
+      "lines": 11546
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 73,
+      "lines": 906
+     },
+     "120": {
+      "changed": 71,
+      "lines": 819
+     },
+     "80": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 167,
+      "lines": 1835
+     },
+     "1": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "2": {
+      "changed": 70,
+      "lines": 1054
+     }
+    }
+   },
+   "quote_style": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "double": {
+      "changed": 114,
+      "lines": 1219
+     },
+     "prefer_double": {
+      "changed": 114,
+      "lines": 1219
+     },
+     "preserve": {
+      "changed": 74,
+      "lines": 1065
+     },
+     "single": {
+      "changed": 145,
+      "lines": 1808
+     }
+    }
+   },
+   "sequence_indent": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "flush": {
+      "changed": 182,
+      "lines": 4986
+     },
+     "indented": {
+      "changed": 120,
+      "lines": 3599
+     },
+     "preserve": {
+      "changed": 74,
+      "lines": 1065
+     }
+    }
+   }
+  }
+ }
+}

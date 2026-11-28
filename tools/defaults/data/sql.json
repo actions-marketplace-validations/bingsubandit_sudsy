@@ -1,0 +1,627 @@
+{
+ "analysis": {
+  "alter_table_indent": {
+   "default_loss": 0.53,
+   "margin": 0.53,
+   "signal": "weak",
+   "spread": 0.53,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "block_indent": {
+   "default_loss": 0.0,
+   "margin": 5.48,
+   "signal": "clear",
+   "spread": 5.48,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "comma_position": {
+   "default_loss": 0.0,
+   "margin": 14.27,
+   "signal": "clear",
+   "spread": 14.27,
+   "tie": [
+    "trailing"
+   ],
+   "winner": "trailing"
+  },
+  "dialect": {
+   "default_loss": 11.43,
+   "margin": 8.3,
+   "signal": "clear",
+   "spread": 11.43,
+   "tie": [
+    "mysql"
+   ],
+   "winner": "mysql"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 44.36,
+   "signal": "clear",
+   "spread": 44.36,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 0.54,
+   "signal": "weak",
+   "spread": 0.54,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "function_case": {
+   "default_loss": null,
+   "margin": 0.34,
+   "signal": "weak",
+   "spread": 0.57,
+   "tie": [
+    "lower"
+   ],
+   "winner": "lower"
+  },
+  "identifier_case": {
+   "default_loss": null,
+   "margin": 12.26,
+   "signal": "clear",
+   "spread": 17.36,
+   "tie": [
+    "lower"
+   ],
+   "winner": "lower"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 10.02,
+   "signal": "clear",
+   "spread": 16.93,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 12.01,
+   "signal": "clear",
+   "spread": 12.01,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "keyword_case": {
+   "default_loss": null,
+   "margin": 16.26,
+   "signal": "clear",
+   "spread": 17.29,
+   "tie": [
+    "upper"
+   ],
+   "winner": "upper"
+  },
+  "line_width": {
+   "default_loss": 16.5,
+   "margin": 8.44,
+   "signal": "clear",
+   "spread": 16.5,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "literal_case": {
+   "default_loss": null,
+   "margin": 0.32,
+   "signal": "weak",
+   "spread": 0.41,
+   "tie": [
+    "lower"
+   ],
+   "winner": "lower"
+  },
+  "type_case": {
+   "default_loss": null,
+   "margin": 6.07,
+   "signal": "clear",
+   "spread": 8.84,
+   "tie": [
+    "lower"
+   ],
+   "winner": "lower"
+  }
+ },
+ "configs": {
+  "options": {
+   "dialect": {
+    "ansi": {
+     "projects": 1,
+     "tools": {
+      "sqlfluff": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "crlf": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "lf": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 12,
+     "tools": {
+      "editorconfig[*]": 12
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 2
+     }
+    },
+    "4": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 5
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 8
+     }
+    },
+    "tab": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "line_width": {
+    "120": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   }
+  },
+  "projects": 30,
+  "projects_with_config": 16,
+  "tool_projects": {
+   "editorconfig": 15,
+   "sqlfluff": 1
+  },
+  "unmapped": {
+   "indent_size": {
+    "tab": 2
+   },
+   "indent_style": {
+    "unset": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "dbt": "dbt Labs style guide",
+   "holywell": "Simon Holywell's SQL Style Guide"
+  },
+  "options": {
+   "comma_position": {
+    "dbt": "trailing",
+    "holywell": "trailing",
+    "tool": "trailing"
+   },
+   "dialect": {
+    "tool": "ansi"
+   },
+   "function_case": {
+    "dbt": "lower",
+    "holywell": "upper",
+    "tool": "consistent"
+   },
+   "identifier_case": {
+    "dbt": "lower",
+    "holywell": "lower",
+    "tool": "consistent"
+   },
+   "indent_size": {
+    "dbt": 4,
+    "holywell": 4,
+    "tool": 4
+   },
+   "indent_style": {
+    "dbt": "space",
+    "holywell": "space",
+    "tool": "space"
+   },
+   "keyword_case": {
+    "dbt": "lower",
+    "holywell": "upper",
+    "tool": "consistent"
+   },
+   "line_width": {
+    "dbt": 80,
+    "tool": 80
+   },
+   "literal_case": {
+    "dbt": "lower",
+    "holywell": "upper",
+    "tool": "consistent"
+   },
+   "type_case": {
+    "dbt": "lower",
+    "holywell": "upper",
+    "tool": "consistent"
+   }
+  },
+  "tool": "sqlfluff"
+ },
+ "section": "sql",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 105,
+    "failed": 0,
+    "lines": 8666
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 105,
+    "failed": 0,
+    "lines": 7798
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 105,
+    "failed": 0,
+    "lines": 9387
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 105,
+    "failed": 0,
+    "lines": 8862
+   }
+  },
+  "meta": {
+   "baseline_changed": 105,
+   "baseline_lines": 7798,
+   "files_per_project": {
+    "BrentOzarULTD__SQL-Server-First-Responder-Kit": 1,
+    "apache__datafusion": 7,
+    "apache__dolphinscheduler": 8,
+    "apache__hive": 8,
+    "cmu-db__benchbase": 8,
+    "dbt-labs__dbt-core": 3,
+    "devrimgunduz__pagila": 3,
+    "hasura__graphql-engine": 5,
+    "ktaranov__sqlserver-kit": 7,
+    "liquibase__liquibase": 7,
+    "mattermost__mattermost": 1,
+    "metabase__metabase": 2,
+    "microsoft__tigertoolbox": 3,
+    "olahallengren__sql-server-maintenance-solution": 3,
+    "pgvector__pgvector": 8,
+    "postgres__postgres": 6,
+    "spring-projects__spring-batch": 3,
+    "spring-projects__spring-petclinic": 5,
+    "spring-projects__spring-session": 8,
+    "supabase__supabase": 8,
+    "temporalio__temporal": 8
+   },
+   "files_rejected": 28,
+   "files_swept": 112,
+   "files_total": 140,
+   "projects": 21,
+   "projects_listed": 30,
+   "rejected_sample": [
+    "./BrentOzarULTD__SQL-Server-First-Responder-Kit/.github/scripts/analysis-schema-regression.sql",
+    "./BrentOzarULTD__SQL-Server-First-Responder-Kit/.github/scripts/azure-ineachdb-regression.sql",
+    "./BrentOzarULTD__SQL-Server-First-Responder-Kit/.github/scripts/azure-kill-scope-regression.sql",
+    "./BrentOzarULTD__SQL-Server-First-Responder-Kit/Deprecated/sp_AllNightLog.sql",
+    "./BrentOzarULTD__SQL-Server-First-Responder-Kit/Deprecated/sp_AllNightLog_Setup.sql"
+   ],
+   "runs": 35,
+   "runtime_s": 9.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "alter_table_indent": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "true": {
+      "changed": 105,
+      "lines": 7757
+     }
+    }
+   },
+   "block_indent": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "true": {
+      "changed": 105,
+      "lines": 8250
+     }
+    }
+   },
+   "comma_position": {
+    "default": "trailing",
+    "type": "enum",
+    "values": {
+     "leading": {
+      "changed": 105,
+      "lines": 9096
+     },
+     "trailing": {
+      "changed": 105,
+      "lines": 7798
+     }
+    }
+   },
+   "dialect": {
+    "default": "ansi",
+    "type": "enum",
+    "values": {
+     "ansi": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "mysql": {
+      "changed": 92,
+      "err": "error: apache__hive/standalone-metastore/metastore-server/src/main/sql/derby/upgrade-4.0.0-alpha-2-to-4.0.0-beta-1.derby.sql: 36:22: syntax error (and 1 more)\nerror: apache__hive/standalone-metastore/metastore-server/src/main/sql/postgres/upgrade-4.0.0-alpha-2-to-4.0.0-beta-1.postgres.sql: 36:22: sy",
+      "failed": 12,
+      "lines": 6907
+     },
+     "postgres": {
+      "changed": 96,
+      "err": "error: dbt-labs__dbt-core/crates/dbt-loader/src/dbt_macro_assets/dbt-snowflake/macros/relations/dynamic_table/alter.sql: 45:72: unterminated string or name\n112 file(s) checked, 96 reformatted, 15 unchanged, 1 failed\n",
+      "failed": 1,
+      "lines": 7709
+     },
+     "tsql": {
+      "changed": 91,
+      "err": "error: cmu-db__benchbase/src/main/resources/benchmarks/gather_schema_stats_oracle.sql: 3:7: syntax error\nerror: cmu-db__benchbase/src/main/resources/benchmarks/tatp/ddl-oracle.sql: 1:121: syntax error (and 3 more)\nerror: dbt-labs__dbt-core/crates/dbt-loader/src/dbt_macro_assets/dbt-databricks/macros",
+      "failed": 14,
+      "lines": 7532
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "crlf": {
+      "changed": 112,
+      "lines": 14061
+     },
+     "lf": {
+      "changed": 105,
+      "lines": 7824
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 111,
+      "lines": 7840
+     },
+     "true": {
+      "changed": 105,
+      "lines": 7798
+     }
+    }
+   },
+   "function_case": {
+    "default": "consistent",
+    "type": "enum",
+    "values": {
+     "capitalise": {
+      "changed": 106,
+      "lines": 7860
+     },
+     "consistent": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "lower": {
+      "changed": 106,
+      "lines": 7815
+     },
+     "upper": {
+      "changed": 105,
+      "lines": 7842
+     }
+    }
+   },
+   "identifier_case": {
+    "default": "consistent",
+    "type": "enum",
+    "values": {
+     "capitalise": {
+      "changed": 109,
+      "lines": 9865
+     },
+     "consistent": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "lower": {
+      "changed": 106,
+      "lines": 8152
+     },
+     "upper": {
+      "changed": 108,
+      "lines": 9291
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 105,
+      "lines": 8666
+     },
+     "4": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "8": {
+      "changed": 105,
+      "lines": 9387
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "tab": {
+      "changed": 105,
+      "lines": 8862
+     }
+    }
+   },
+   "keyword_case": {
+    "default": "consistent",
+    "type": "enum",
+    "values": {
+     "capitalise": {
+      "changed": 109,
+      "lines": 9474
+     },
+     "consistent": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "lower": {
+      "changed": 109,
+      "lines": 9358
+     },
+     "upper": {
+      "changed": 105,
+      "lines": 7836
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 102,
+      "lines": 7111
+     },
+     "120": {
+      "changed": 101,
+      "lines": 6511
+     },
+     "80": {
+      "changed": 105,
+      "lines": 7798
+     }
+    }
+   },
+   "literal_case": {
+    "default": "consistent",
+    "type": "enum",
+    "values": {
+     "capitalise": {
+      "changed": 105,
+      "lines": 7837
+     },
+     "consistent": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "lower": {
+      "changed": 105,
+      "lines": 7805
+     },
+     "upper": {
+      "changed": 105,
+      "lines": 7830
+     }
+    }
+   },
+   "type_case": {
+    "default": "consistent",
+    "type": "enum",
+    "values": {
+     "capitalise": {
+      "changed": 106,
+      "lines": 8796
+     },
+     "consistent": {
+      "changed": 105,
+      "lines": 7798
+     },
+     "lower": {
+      "changed": 106,
+      "lines": 8018
+     },
+     "upper": {
+      "changed": 105,
+      "lines": 8536
+     }
+    }
+   }
+  }
+ }
+}

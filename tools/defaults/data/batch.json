@@ -1,0 +1,315 @@
+{
+ "analysis": {
+  "command_case": {
+   "default_loss": 0.0,
+   "margin": 71.82,
+   "signal": "clear",
+   "spread": 77.59,
+   "tie": [
+    "lower"
+   ],
+   "winner": "lower"
+  },
+  "continued_indent": {
+   "default_loss": 0.0,
+   "margin": 2.07,
+   "signal": "weak",
+   "spread": 2.07,
+   "tie": [
+    "as_written"
+   ],
+   "winner": "as_written"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 49.55,
+   "signal": "clear",
+   "spread": 49.55,
+   "tie": [
+    "crlf"
+   ],
+   "winner": "crlf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 4.0,
+   "signal": "clear",
+   "spread": 4.0,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_conversion": {
+   "default_loss": 0.0,
+   "margin": 27.22,
+   "signal": "clear",
+   "spread": 42.41,
+   "tie": [
+    "as_written"
+   ],
+   "winner": "as_written"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "2",
+    "4",
+    "8"
+   ],
+   "winner": "2"
+  },
+  "max_blank_lines": {
+   "default_loss": 2.59,
+   "margin": 2.59,
+   "signal": "clear",
+   "spread": 58.44,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "space_after_colons": {
+   "default_loss": 0.3,
+   "margin": 0.3,
+   "signal": "weak",
+   "spread": 0.3,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "crlf": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 2
+     }
+    },
+    "lf": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1
+     }
+    },
+    "4": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 3
+     }
+    }
+   }
+  },
+  "projects": 20,
+  "projects_with_config": 9,
+  "tool_projects": {
+   "editorconfig": 9
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {},
+  "options": {},
+  "tool": ""
+ },
+ "section": "batch",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 49,
+   "baseline_lines": 1658,
+   "files_per_project": {
+    "JetBrains__kotlin": 5,
+    "apache__kafka": 5,
+    "apache__maven": 5,
+    "apache__tomcat": 5,
+    "chocolatey__choco": 5,
+    "dotnet__aspnetcore": 1,
+    "dotnet__roslyn": 3,
+    "dotnet__runtime": 5,
+    "elastic__elasticsearch": 5,
+    "flutter__flutter": 5,
+    "git-for-windows__git": 3,
+    "gradle__gradle": 5,
+    "massgravel__Microsoft-Activation-Scripts": 5,
+    "microsoft__terminal": 5,
+    "microsoft__vcpkg": 3,
+    "nodejs__node": 5,
+    "opencv__opencv": 4,
+    "protocolbuffers__protobuf": 4,
+    "python__cpython": 5,
+    "spring-projects__spring-boot": 2
+   },
+   "files_rejected": 0,
+   "files_swept": 85,
+   "files_total": 85,
+   "projects": 20,
+   "projects_listed": 20,
+   "rejected_sample": [],
+   "runs": 16,
+   "runtime_s": 2.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "command_case": {
+    "default": "lower",
+    "type": "enum",
+    "values": {
+     "capitalise": {
+      "changed": 85,
+      "lines": 7398
+     },
+     "consistent": {
+      "changed": 45,
+      "lines": 831
+     },
+     "lower": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "upper": {
+      "changed": 81,
+      "lines": 5884
+     }
+    }
+   },
+   "continued_indent": {
+    "default": "as_written",
+    "type": "enum",
+    "values": {
+     "as_written": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "none": {
+      "changed": 54,
+      "lines": 1693
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "crlf": {
+      "changed": 79,
+      "lines": 5202
+     },
+     "lf": {
+      "changed": 55,
+      "lines": 10312
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 84,
+      "lines": 1727
+     },
+     "true": {
+      "changed": 49,
+      "lines": 1658
+     }
+    }
+   },
+   "indent_conversion": {
+    "default": "as_written",
+    "type": "enum",
+    "values": {
+     "as_written": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "spaces": {
+      "changed": 49,
+      "lines": 2879
+     },
+     "tabs": {
+      "changed": 53,
+      "lines": 2278
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "4": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "8": {
+      "changed": 49,
+      "lines": 1658
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 82,
+      "lines": 3886
+     },
+     "1": {
+      "changed": 49,
+      "lines": 1658
+     },
+     "2": {
+      "changed": 45,
+      "lines": 1615
+     }
+    }
+   },
+   "space_after_colons": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 49,
+      "lines": 1653
+     },
+     "true": {
+      "changed": 49,
+      "lines": 1658
+     }
+    }
+   }
+  }
+ }
+}

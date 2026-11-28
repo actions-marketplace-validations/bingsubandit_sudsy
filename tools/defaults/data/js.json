@@ -1,0 +1,1141 @@
+{
+ "analysis": {
+  "arrow_parens": {
+   "default_loss": 0.85,
+   "margin": 0.85,
+   "signal": "weak",
+   "spread": 0.85,
+   "tie": [
+    "avoid"
+   ],
+   "winner": "avoid"
+  },
+  "assignment_conditional": {
+   "default_loss": 0.0,
+   "margin": 0.19,
+   "signal": "none",
+   "spread": 0.19,
+   "tie": [
+    "binary_test"
+   ],
+   "winner": "binary_test"
+  },
+  "assignment_indent": {
+   "default_loss": 0.0,
+   "margin": 0.53,
+   "signal": "weak",
+   "spread": 0.53,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "assignment_layout": {
+   "default_loss": 0.0,
+   "margin": 0.02,
+   "signal": "clear",
+   "spread": 30.96,
+   "tie": [
+    "fluid"
+   ],
+   "winner": "fluid"
+  },
+  "binary_hug": {
+   "default_loss": 0.0,
+   "margin": 0.17,
+   "signal": "weak",
+   "spread": 0.34,
+   "tie": [
+    "statement"
+   ],
+   "winner": "statement"
+  },
+  "binary_indent": {
+   "default_loss": 0.0,
+   "margin": 0.14,
+   "signal": "none",
+   "spread": 0.14,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "binary_operator_line": {
+   "default_loss": 0.0,
+   "margin": 1.52,
+   "signal": "weak",
+   "spread": 1.52,
+   "tie": [
+    "end"
+   ],
+   "winner": "end"
+  },
+  "bracket_same_line": {
+   "default_loss": 0.0,
+   "margin": 0.26,
+   "signal": "none",
+   "spread": 0.26,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 0.96,
+   "signal": "weak",
+   "spread": 0.96,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "conditional_indent": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "1",
+    "2"
+   ],
+   "winner": "1"
+  },
+  "conditional_layout": {
+   "default_loss": 0.0,
+   "margin": 0.39,
+   "signal": "weak",
+   "spread": 0.49,
+   "tie": [
+    "chained"
+   ],
+   "winner": "chained"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 57.35,
+   "signal": "clear",
+   "spread": 57.35,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.29,
+   "signal": "weak",
+   "spread": 1.29,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "hug_first_argument": {
+   "default_loss": 0.0,
+   "margin": 0.36,
+   "signal": "weak",
+   "spread": 0.36,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "hug_last_argument": {
+   "default_loss": 0.0,
+   "margin": 6.13,
+   "signal": "clear",
+   "spread": 15.95,
+   "tie": [
+    "last"
+   ],
+   "winner": "last"
+  },
+  "indent_nested_binary": {
+   "default_loss": 0.0,
+   "margin": 0.05,
+   "signal": "none",
+   "spread": 0.05,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 44.11,
+   "signal": "clear",
+   "spread": 52.06,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 36.79,
+   "signal": "clear",
+   "spread": 36.79,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "jsx_single_quote": {
+   "default_loss": 0.0,
+   "margin": 1.4,
+   "signal": "weak",
+   "spread": 1.4,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "line_width": {
+   "default_loss": 7.0,
+   "margin": 1.6,
+   "signal": "clear",
+   "spread": 7.0,
+   "tie": [
+    "100"
+   ],
+   "winner": "100"
+  },
+  "member_chain_indent": {
+   "default_loss": 0.0,
+   "margin": 1.21,
+   "signal": "weak",
+   "spread": 1.31,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "member_chain_min_calls": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "2",
+    "3",
+    "4",
+    "6"
+   ],
+   "winner": "2"
+  },
+  "member_chain_short_head": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "member_chain_style": {
+   "default_loss": 0.0,
+   "margin": 0.44,
+   "signal": "weak",
+   "spread": 2.53,
+   "tie": [
+    "grouped"
+   ],
+   "winner": "grouped"
+  },
+  "quote_props": null,
+  "quote_style": {
+   "default_loss": 9.65,
+   "margin": 9.65,
+   "signal": "clear",
+   "spread": 9.65,
+   "tie": [
+    "single"
+   ],
+   "winner": "single"
+  },
+  "semi": {
+   "default_loss": 0.0,
+   "margin": 11.96,
+   "signal": "clear",
+   "spread": 11.96,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "trailing_commas": {
+   "default_loss": 0.0,
+   "margin": 0.73,
+   "signal": "clear",
+   "spread": 3.76,
+   "tie": [
+    "all"
+   ],
+   "winner": "all"
+  }
+ },
+ "configs": {
+  "options": {
+   "arrow_parens": {
+    "always": {
+     "projects": 2,
+     "tools": {
+      "prettier": 2
+     }
+    },
+    "avoid": {
+     "projects": 11,
+     "tools": {
+      "prettier": 11
+     }
+    }
+   },
+   "bracket_same_line": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "true": {
+     "projects": 2,
+     "tools": {
+      "prettier": 2
+     }
+    }
+   },
+   "bracket_spacing": {
+    "false": {
+     "projects": 7,
+     "tools": {
+      "prettier": 7
+     }
+    },
+    "true": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "auto": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "lf": {
+     "projects": 32,
+     "tools": {
+      "editorconfig[*]": 32,
+      "prettier": 3
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 35,
+     "tools": {
+      "editorconfig[*]": 35
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 29,
+     "tools": {
+      "biome": 2,
+      "editorconfig": 2,
+      "editorconfig[*]": 25,
+      "prettier": 8
+     }
+    },
+    "4": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 2,
+      "prettier": 1
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 29,
+     "tools": {
+      "biome": 4,
+      "editorconfig": 2,
+      "editorconfig[*]": 26,
+      "prettier": 3
+     }
+    },
+    "tab": {
+     "projects": 7,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 5,
+      "prettier": 3
+     }
+    }
+   },
+   "jsx_single_quote": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 8,
+     "tools": {
+      "biome": 2,
+      "editorconfig[*]": 1,
+      "prettier": 6
+     }
+    },
+    "120": {
+     "projects": 1,
+     "tools": {
+      "biome": 1
+     }
+    },
+    "60": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "80": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 3,
+      "prettier": 6
+     }
+    }
+   },
+   "quote_props": {
+    "preserve": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "quote_style": {
+    "double": {
+     "projects": 5,
+     "tools": {
+      "prettier": 5
+     }
+    },
+    "single": {
+     "projects": 18,
+     "tools": {
+      "biome": 2,
+      "editorconfig": 2,
+      "editorconfig[*]": 1,
+      "prettier": 16
+     }
+    }
+   },
+   "semi": {
+    "false": {
+     "projects": 8,
+     "tools": {
+      "prettier": 8
+     }
+    },
+    "true": {
+     "projects": 6,
+     "tools": {
+      "biome": 1,
+      "prettier": 5
+     }
+    }
+   },
+   "trailing_commas": {
+    "all": {
+     "projects": 8,
+     "tools": {
+      "biome": 1,
+      "prettier": 7
+     }
+    },
+    "es5": {
+     "projects": 11,
+     "tools": {
+      "biome": 1,
+      "prettier": 10
+     }
+    },
+    "none": {
+     "projects": 2,
+     "tools": {
+      "prettier": 2
+     }
+    }
+   }
+  },
+  "projects": 50,
+  "projects_with_config": 45,
+  "tool_projects": {
+   "biome": 4,
+   "editorconfig": 36,
+   "prettier": 24
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "airbnb": "Airbnb JavaScript Style Guide",
+   "google": "Google JavaScript Style Guide",
+   "standard": "StandardJS"
+  },
+  "options": {
+   "arrow_parens": {
+    "airbnb": "always",
+    "standard": "as needed",
+    "tool": "always"
+   },
+   "bracket_same_line": {
+    "airbnb": false,
+    "tool": false
+   },
+   "bracket_spacing": {
+    "airbnb": true,
+    "google": false,
+    "standard": true,
+    "tool": true
+   },
+   "end_of_line": {
+    "preset:js/biome": "lf",
+    "tool": "lf"
+   },
+   "final_newline": {
+    "airbnb": true,
+    "google": true,
+    "standard": true,
+    "tool": true
+   },
+   "indent_size": {
+    "airbnb": 2,
+    "google": 2,
+    "standard": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "airbnb": "space",
+    "google": "space",
+    "preset:js/biome": "tab",
+    "standard": "space",
+    "tool": "space"
+   },
+   "jsx_single_quote": {
+    "airbnb": false,
+    "tool": false
+   },
+   "line_width": {
+    "airbnb": 100,
+    "google": 80,
+    "standard": "no limit",
+    "tool": 80
+   },
+   "quote_props": {
+    "airbnb": "as_needed",
+    "google": "consistent",
+    "tool": "as_needed"
+   },
+   "quote_style": {
+    "airbnb": "single",
+    "google": "single",
+    "standard": "single",
+    "tool": "double"
+   },
+   "semi": {
+    "airbnb": true,
+    "google": true,
+    "standard": false,
+    "tool": true
+   },
+   "trailing_commas": {
+    "airbnb": "all (always-multiline)",
+    "google": "all (multiline)",
+    "standard": "none",
+    "tool": "all"
+   }
+  },
+  "tool": "Prettier 3"
+ },
+ "section": "js",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 443,
+    "failed": 0,
+    "lines": 29276
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 480,
+    "failed": 0,
+    "lines": 52377
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 482,
+    "failed": 0,
+    "lines": 61063
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 472,
+    "failed": 0,
+    "lines": 46314
+   }
+  },
+  "meta": {
+   "baseline_changed": 443,
+   "baseline_lines": 29276,
+   "files_per_project": {
+    "TanStack__query": 10,
+    "TryGhost__Ghost": 10,
+    "angular__angular": 10,
+    "ant-design__ant-design": 10,
+    "axios__axios": 10,
+    "babel__babel": 10,
+    "chalk__chalk": 5,
+    "chartjs__Chart.js": 10,
+    "colinhacks__zod": 10,
+    "cypress-io__cypress": 10,
+    "d3__d3": 10,
+    "date-fns__date-fns": 10,
+    "eslint__eslint": 10,
+    "excalidraw__excalidraw": 10,
+    "expressjs__express": 10,
+    "facebook__docusaurus": 10,
+    "facebook__react": 7,
+    "fastify__fastify": 10,
+    "gatsbyjs__gatsby": 10,
+    "immerjs__immer": 10,
+    "jestjs__jest": 10,
+    "koajs__koa": 7,
+    "lodash__lodash": 10,
+    "mermaid-js__mermaid": 10,
+    "microsoft__TypeScript": 10,
+    "microsoft__playwright": 10,
+    "moment__moment": 9,
+    "mrdoob__three.js": 10,
+    "mui__material-ui": 10,
+    "nestjs__nest": 10,
+    "pmndrs__zustand": 10,
+    "prisma__prisma": 10,
+    "puppeteer__puppeteer": 10,
+    "reduxjs__redux": 10,
+    "remix-run__react-router": 10,
+    "shadcn-ui__ui": 10,
+    "sindresorhus__got": 10,
+    "socketio__socket.io": 10,
+    "storybookjs__storybook": 10,
+    "strapi__strapi": 10,
+    "supabase__supabase": 10,
+    "sveltejs__svelte": 10,
+    "tailwindlabs__tailwindcss": 10,
+    "trpc__trpc": 10,
+    "typeorm__typeorm": 10,
+    "vercel__next.js": 10,
+    "vitejs__vite": 10,
+    "vuejs__core": 10,
+    "webpack__webpack": 10,
+    "yargs__yargs": 10
+   },
+   "files_rejected": 4,
+   "files_swept": 488,
+   "files_total": 492,
+   "projects": 50,
+   "projects_listed": 50,
+   "rejected_sample": [
+    "./facebook__react/packages/react-reconciler/src/ReactFiberThrow.js",
+    "./facebook__react/packages/react-reconciler/src/forks/ReactFiberConfig.noop.js",
+    "./facebook__react/packages/shared/ReactComponentInfoStack.js",
+    "./moment__moment/templates/locale-header.js"
+   ],
+   "runs": 52,
+   "runtime_s": 54.9,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "arrow_parens": {
+    "default": "always",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "avoid": {
+      "changed": 450,
+      "err": "error: microsoft__playwright/utils/doclint/documentation.js: internal error, file not changed: the rewritten source does not parse: Unexpected token\n488 file(s) checked, 450 reformatted, 37 unchanged, 1 failed\n",
+      "failed": 1,
+      "lines": 29028
+     }
+    }
+   },
+   "assignment_conditional": {
+    "default": "binary_test",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 444,
+      "lines": 29331
+     },
+     "binary_test": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "assignment_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "2": {
+      "changed": 449,
+      "lines": 29433
+     }
+    }
+   },
+   "assignment_layout": {
+    "default": "fluid",
+    "type": "enum",
+    "values": {
+     "break": {
+      "changed": 463,
+      "lines": 42402
+     },
+     "compact": {
+      "changed": 444,
+      "lines": 29282
+     },
+     "fluid": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "multiline": {
+      "changed": 463,
+      "lines": 42234
+     }
+    }
+   },
+   "binary_hug": {
+    "default": "statement",
+    "type": "enum",
+    "values": {
+     "assignment": {
+      "changed": 443,
+      "lines": 29325
+     },
+     "never": {
+      "changed": 445,
+      "lines": 29377
+     },
+     "statement": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "binary_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "2": {
+      "changed": 446,
+      "lines": 29317
+     }
+    }
+   },
+   "binary_operator_line": {
+    "default": "end",
+    "type": "enum",
+    "values": {
+     "end": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "start": {
+      "changed": 447,
+      "lines": 29729
+     }
+    }
+   },
+   "bracket_same_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "true": {
+      "changed": 444,
+      "lines": 29351
+     }
+    }
+   },
+   "bracket_spacing": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 477,
+      "lines": 29560
+     },
+     "true": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "conditional_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "2": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "conditional_layout": {
+    "default": "chained",
+    "type": "enum",
+    "values": {
+     "chained": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "indented": {
+      "changed": 444,
+      "lines": 29392
+     },
+     "ladder": {
+      "changed": 445,
+      "lines": 29421
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "crlf": {
+      "changed": 488,
+      "lines": 68649
+     },
+     "lf": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 486,
+      "lines": 29658
+     },
+     "true": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "hug_first_argument": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 445,
+      "lines": 29383
+     },
+     "true": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "hug_last_argument": {
+    "default": "last",
+    "type": "enum",
+    "values": {
+     "last": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "never": {
+      "changed": 466,
+      "lines": 34831
+     },
+     "sole": {
+      "changed": 453,
+      "lines": 31187
+     },
+     "sole_bare": {
+      "changed": 462,
+      "lines": 32919
+     }
+    }
+   },
+   "indent_nested_binary": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 445,
+      "lines": 29290
+     },
+     "true": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "4": {
+      "changed": 480,
+      "lines": 52377
+     },
+     "8": {
+      "changed": 482,
+      "lines": 61063
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "tab": {
+      "changed": 472,
+      "lines": 46314
+     }
+    }
+   },
+   "jsx_single_quote": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "true": {
+      "changed": 445,
+      "lines": 29693
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 457,
+      "lines": 27226
+     },
+     "120": {
+      "changed": 456,
+      "lines": 27670
+     },
+     "80": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "member_chain_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 450,
+      "lines": 29636
+     },
+     "1": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "2": {
+      "changed": 450,
+      "lines": 29664
+     }
+    }
+   },
+   "member_chain_min_calls": {
+    "default": 3,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "3": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "4": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "6": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "member_chain_short_head": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 443,
+      "lines": 29282
+     },
+     "2": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "3": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "4": {
+      "changed": 443,
+      "lines": 29275
+     }
+    }
+   },
+   "member_chain_style": {
+    "default": "grouped",
+    "type": "enum",
+    "values": {
+     "fluent": {
+      "changed": 449,
+      "lines": 29578
+     },
+     "grouped": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "soft": {
+      "changed": 456,
+      "lines": 30035
+     },
+     "wrapped": {
+      "changed": 447,
+      "lines": 29405
+     }
+    }
+   },
+   "quote_props": {
+    "default": "as_needed",
+    "type": "enum",
+    "values": {
+     "as_needed": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "consistent": {
+      "changed": 443,
+      "lines": 29297
+     },
+     "preserve": {
+      "changed": 443,
+      "lines": 29280
+     }
+    }
+   },
+   "quote_style": {
+    "default": "double",
+    "type": "enum",
+    "values": {
+     "double": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "single": {
+      "changed": 429,
+      "lines": 26451
+     }
+    }
+   },
+   "semi": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 474,
+      "lines": 33254
+     },
+     "true": {
+      "changed": 443,
+      "lines": 29276
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "all",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 443,
+      "lines": 29276
+     },
+     "es5": {
+      "changed": 458,
+      "lines": 29490
+     },
+     "none": {
+      "changed": 469,
+      "lines": 30419
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,360 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 77.88,
+   "signal": "clear",
+   "spread": 77.88,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 2.67,
+   "signal": "weak",
+   "spread": 2.67,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 67.97,
+   "signal": "clear",
+   "spread": 71.51,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 70.2,
+   "signal": "clear",
+   "spread": 70.2,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 18.41,
+   "margin": 2.99,
+   "signal": "clear",
+   "spread": 18.41,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.07,
+   "margin": 0.07,
+   "signal": "clear",
+   "spread": 23.68,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "single_quote": {
+   "default_loss": 0.0,
+   "margin": 6.28,
+   "signal": "clear",
+   "spread": 6.28,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 12,
+     "tools": {
+      "editorconfig[*]": 12
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 14,
+     "tools": {
+      "editorconfig[*]": 14
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 13,
+     "tools": {
+      "editorconfig[*]": 13,
+      "prettier": 2
+     }
+    },
+    "4": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 1
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 13,
+     "tools": {
+      "editorconfig[*]": 13,
+      "prettier": 2
+     }
+    },
+    "tab": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 7
+     }
+    },
+    "120": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "single_quote": {
+    "true": {
+     "projects": 8,
+     "tools": {
+      "prettier": 8
+     }
+    }
+   }
+  },
+  "projects": 24,
+  "projects_with_config": 17,
+  "tool_projects": {
+   "editorconfig": 14,
+   "prettier": 8
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "google": "Google HTML/CSS Style Guide",
+   "stylelint": "stylelint-config-standard-scss"
+  },
+  "options": {
+   "indent_size": {
+    "google": 2,
+    "stylelint": 2,
+    "tool": 2
+   },
+   "line_width": {
+    "google": 80,
+    "tool": 80
+   },
+   "max_blank_lines": {
+    "stylelint": 1,
+    "tool": 1
+   },
+   "single_quote": {
+    "google": true,
+    "stylelint": false,
+    "tool": false
+   }
+  },
+  "tool": "Prettier 3 / stylelint-config-standard-scss"
+ },
+ "section": "scss",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 98,
+    "failed": 0,
+    "lines": 4415
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 127,
+    "failed": 0,
+    "lines": 13782
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 128,
+    "failed": 0,
+    "lines": 15495
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 128,
+    "failed": 0,
+    "lines": 14815
+   }
+  },
+  "meta": {
+   "baseline_changed": 98,
+   "baseline_lines": 4415,
+   "files_per_project": {
+    "Dogfalo__materialize": 8,
+    "FortAwesome__Font-Awesome": 8,
+    "akveo__ngx-admin": 8,
+    "angular__angular": 8,
+    "angular__components": 8,
+    "coreui__coreui": 8,
+    "discourse__discourse": 8,
+    "gitlabhq__gitlabhq": 8,
+    "jekyll__jekyll": 8,
+    "jekyll__minima": 7,
+    "jgthms__bulma": 8,
+    "kenwheeler__slick": 2,
+    "lipis__flag-icons": 3,
+    "mastodon__mastodon": 8,
+    "mdbootstrap__mdb-ui-kit": 8,
+    "primer__css": 8,
+    "twbs__bootstrap": 8,
+    "uikit__uikit": 8
+   },
+   "files_rejected": 0,
+   "files_swept": 132,
+   "files_total": 132,
+   "projects": 18,
+   "projects_listed": 24,
+   "rejected_sample": [],
+   "runs": 17,
+   "runtime_s": 4.3,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 98,
+      "lines": 4415
+     },
+     "crlf": {
+      "changed": 132,
+      "lines": 19958
+     },
+     "lf": {
+      "changed": 98,
+      "lines": 4415
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 132,
+      "lines": 4536
+     },
+     "true": {
+      "changed": 98,
+      "lines": 4415
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 98,
+      "lines": 4415
+     },
+     "4": {
+      "changed": 127,
+      "lines": 13782
+     },
+     "8": {
+      "changed": 128,
+      "lines": 15495
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 98,
+      "lines": 4415
+     },
+     "tab": {
+      "changed": 128,
+      "lines": 14815
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 96,
+      "lines": 3713
+     },
+     "120": {
+      "changed": 97,
+      "lines": 3602
+     },
+     "80": {
+      "changed": 98,
+      "lines": 4415
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 124,
+      "lines": 5781
+     },
+     "1": {
+      "changed": 98,
+      "lines": 4415
+     },
+     "2": {
+      "changed": 98,
+      "lines": 4412
+     }
+    }
+   },
+   "single_quote": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 98,
+      "lines": 4415
+     },
+     "true": {
+      "changed": 91,
+      "lines": 4711
+     }
+    }
+   }
+  }
+ }
+}

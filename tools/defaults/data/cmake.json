@@ -1,0 +1,312 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 48.03,
+   "signal": "clear",
+   "spread": 48.03,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.13,
+   "signal": "weak",
+   "spread": 1.13,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 2.42,
+   "signal": "clear",
+   "spread": 27.23,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 20.56,
+   "signal": "clear",
+   "spread": 20.56,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 27.94,
+   "margin": 10.87,
+   "signal": "clear",
+   "spread": 27.94,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.06,
+   "margin": 0.06,
+   "signal": "weak",
+   "spread": 0.95,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 5
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 8
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 5,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 2
+     }
+    },
+    "4": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 4,
+      "editorconfig[*]": 6
+     }
+    }
+   }
+  },
+  "projects": 25,
+  "projects_with_config": 11,
+  "tool_projects": {
+   "editorconfig": 11
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "gersemi": "gersemi",
+   "kitware": "Kitware CMake source style"
+  },
+  "options": {
+   "indent_size": {
+    "gersemi": 4,
+    "kitware": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "gersemi": "space",
+    "kitware": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "gersemi": 80,
+    "kitware": 80,
+    "tool": 80
+   }
+  },
+  "tool": "cmake-format 0.6"
+ },
+ "section": "cmake",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 111,
+    "failed": 0,
+    "lines": 9116
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 113,
+    "failed": 0,
+    "lines": 8895
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 117,
+    "failed": 0,
+    "lines": 12223
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 117,
+    "failed": 0,
+    "lines": 11197
+   }
+  },
+  "meta": {
+   "baseline_changed": 113,
+   "baseline_lines": 8895,
+   "files_per_project": {
+    "ClickHouse__ClickHouse": 6,
+    "KDE__extra-cmake-modules": 6,
+    "KhronosGroup__Vulkan-Hpp": 6,
+    "Kitware__CMake": 6,
+    "Kitware__VTK": 6,
+    "Tencent__ncnn": 6,
+    "assimp__assimp": 6,
+    "bitcoin__bitcoin": 6,
+    "bulletphysics__bullet3": 6,
+    "catchorg__Catch2": 6,
+    "curl__curl": 6,
+    "fmtlib__fmt": 3,
+    "gabime__spdlog": 6,
+    "glfw__glfw": 6,
+    "google__googletest": 4,
+    "grpc__grpc": 6,
+    "libsdl-org__SDL": 6,
+    "libuv__libuv": 3,
+    "madler__zlib": 6,
+    "microsoft__vcpkg": 6,
+    "nlohmann__json": 6,
+    "ocornut__imgui": 2,
+    "opencv__opencv": 6,
+    "protocolbuffers__protobuf": 6,
+    "qt__qtbase": 6
+   },
+   "files_rejected": 0,
+   "files_swept": 138,
+   "files_total": 138,
+   "projects": 25,
+   "projects_listed": 25,
+   "rejected_sample": [],
+   "runs": 16,
+   "runtime_s": 4.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 113,
+      "lines": 8895
+     },
+     "crlf": {
+      "changed": 134,
+      "lines": 17153
+     },
+     "lf": {
+      "changed": 113,
+      "lines": 8915
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 134,
+      "lines": 8997
+     },
+     "true": {
+      "changed": 113,
+      "lines": 8895
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 111,
+      "lines": 9116
+     },
+     "4": {
+      "changed": 113,
+      "lines": 8895
+     },
+     "8": {
+      "changed": 117,
+      "lines": 12223
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 113,
+      "lines": 8895
+     },
+     "tab": {
+      "changed": 117,
+      "lines": 11197
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 109,
+      "lines": 7192
+     },
+     "120": {
+      "changed": 107,
+      "lines": 6410
+     },
+     "80": {
+      "changed": 113,
+      "lines": 8895
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 123,
+      "lines": 8975
+     },
+     "1": {
+      "changed": 113,
+      "lines": 8895
+     },
+     "2": {
+      "changed": 112,
+      "lines": 8890
+     }
+    }
+   }
+  }
+ }
+}

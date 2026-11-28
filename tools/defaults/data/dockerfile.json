@@ -1,0 +1,461 @@
+{
+ "analysis": {
+  "binary_operator_line": {
+   "default_loss": 0.0,
+   "margin": 4.12,
+   "signal": "clear",
+   "spread": 4.12,
+   "tie": [
+    "start"
+   ],
+   "winner": "start"
+  },
+  "comment_space": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 76.33,
+   "signal": "clear",
+   "spread": 76.33,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 4.89,
+   "signal": "clear",
+   "spread": 4.89,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_case_arms": {
+   "default_loss": 1.23,
+   "margin": 1.23,
+   "signal": "weak",
+   "spread": 1.23,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 3.35,
+   "margin": 3.35,
+   "signal": "clear",
+   "spread": 26.57,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 20.76,
+   "signal": "clear",
+   "spread": 20.76,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "json_copy_as_words": {
+   "default_loss": 0.0,
+   "margin": 0.28,
+   "signal": "none",
+   "spread": 0.28,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "keep_final_newline": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "key_value_pairs": {
+   "default_loss": 0.0,
+   "margin": 2.61,
+   "signal": "weak",
+   "spread": 2.61,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.73,
+   "margin": 0.73,
+   "signal": "clear",
+   "spread": 36.4,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "space_redirects": {
+   "default_loss": 0.0,
+   "margin": 0.83,
+   "signal": "weak",
+   "spread": 0.83,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 14,
+     "tools": {
+      "editorconfig[*]": 14
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    },
+    "4": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 10,
+     "tools": {
+      "editorconfig[*]": 10
+     }
+    }
+   }
+  },
+  "projects": 35,
+  "projects_with_config": 14,
+  "tool_projects": {
+   "editorconfig": 14
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "docker": "Docker best practices examples"
+  },
+  "options": {
+   "comment_space": {
+    "preset:dockerfile/dockerfmt": true
+   },
+   "final_newline": {
+    "docker": true
+   },
+   "indent_size": {
+    "docker": 4
+   },
+   "indent_style": {
+    "docker": "space"
+   },
+   "json_copy_as_words": {
+    "preset:dockerfile/dockerfmt": true
+   },
+   "keep_final_newline": {
+    "preset:dockerfile/dockerfmt": true
+   },
+   "key_value_pairs": {
+    "preset:dockerfile/dockerfmt": true
+   }
+  },
+  "tool": "hadolint (no formatter)"
+ },
+ "section": "dockerfile",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 85,
+    "failed": 0,
+    "lines": 1730
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 76,
+    "failed": 0,
+    "lines": 1790
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 85,
+    "failed": 0,
+    "lines": 2356
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 84,
+    "failed": 0,
+    "lines": 2259
+   }
+  },
+  "meta": {
+   "baseline_changed": 76,
+   "baseline_lines": 1790,
+   "files_per_project": {
+    "GoogleCloudPlatform__microservices-demo": 5,
+    "apache__airflow": 5,
+    "argoproj__argo-cd": 5,
+    "cockroachdb__cockroach": 5,
+    "docker-library__nginx": 2,
+    "docker__buildx": 1,
+    "dotnet__dotnet-docker": 5,
+    "elastic__beats": 5,
+    "gitlabhq__gitlabhq": 1,
+    "grafana__grafana": 5,
+    "hashicorp__vault": 4,
+    "home-assistant__core": 1,
+    "immich-app__immich": 5,
+    "istio__istio": 5,
+    "jenkinsci__docker": 4,
+    "jupyter__docker-stacks": 5,
+    "kubernetes-sigs__kind": 4,
+    "linuxserver__docker-baseimage-alpine": 3,
+    "mastodon__mastodon": 3,
+    "moby__moby": 5,
+    "nextcloud__docker": 3,
+    "nodejs__docker-node": 5,
+    "open-telemetry__opentelemetry-demo": 5,
+    "prometheus__prometheus": 2,
+    "pytorch__pytorch": 5,
+    "tensorflow__tensorflow": 5,
+    "traefik__traefik": 1,
+    "vercel__next.js": 5
+   },
+   "files_rejected": 2,
+   "files_swept": 109,
+   "files_total": 111,
+   "projects": 28,
+   "projects_listed": 35,
+   "rejected_sample": [
+    "./docker-library__mysql/Dockerfile.oracle",
+    "./docker-library__redis/Dockerfile.template"
+   ],
+   "runs": 21,
+   "runtime_s": 4.5,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "binary_operator_line": {
+    "default": "start",
+    "type": "enum",
+    "values": {
+     "end": {
+      "changed": 71,
+      "lines": 1867
+     },
+     "start": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   },
+   "comment_space": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "true": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "crlf": {
+      "changed": 109,
+      "lines": 7563
+     },
+     "lf": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 109,
+      "lines": 1882
+     },
+     "true": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   },
+   "indent_case_arms": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 76,
+      "lines": 1768
+     },
+     "true": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 85,
+      "lines": 1730
+     },
+     "4": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "8": {
+      "changed": 85,
+      "lines": 2356
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "tab": {
+      "changed": 84,
+      "lines": 2259
+     }
+    }
+   },
+   "json_copy_as_words": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "true": {
+      "changed": 77,
+      "lines": 1795
+     }
+    }
+   },
+   "keep_final_newline": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "true": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   },
+   "key_value_pairs": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "true": {
+      "changed": 78,
+      "lines": 1838
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 101,
+      "lines": 2794
+     },
+     "1": {
+      "changed": 76,
+      "lines": 1790
+     },
+     "2": {
+      "changed": 73,
+      "lines": 1777
+     }
+    }
+   },
+   "space_redirects": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 78,
+      "lines": 1805
+     },
+     "true": {
+      "changed": 76,
+      "lines": 1790
+     }
+    }
+   }
+  }
+ }
+}

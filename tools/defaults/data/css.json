@@ -1,0 +1,389 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 81.66,
+   "signal": "clear",
+   "spread": 81.66,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.49,
+   "signal": "weak",
+   "spread": 1.49,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 64.33,
+   "signal": "clear",
+   "spread": 67.09,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 63.35,
+   "signal": "clear",
+   "spread": 63.35,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 2.47,
+   "margin": 0.71,
+   "signal": "weak",
+   "spread": 2.47,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.0,
+   "margin": 0.1,
+   "signal": "clear",
+   "spread": 38.83,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "single_quote": {
+   "default_loss": 0.0,
+   "margin": 14.63,
+   "signal": "clear",
+   "spread": 14.63,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 17,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 16,
+      "prettier": 2
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 16,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 15
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 12,
+     "tools": {
+      "biome": 1,
+      "editorconfig": 2,
+      "editorconfig[*]": 10,
+      "prettier": 1
+     }
+    },
+    "4": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 13,
+     "tools": {
+      "biome": 1,
+      "editorconfig": 1,
+      "editorconfig[*]": 12,
+      "prettier": 1
+     }
+    },
+    "tab": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 4,
+     "tools": {
+      "biome": 1,
+      "editorconfig[*]": 1,
+      "prettier": 3
+     }
+    },
+    "120": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "80": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1,
+      "prettier": 3
+     }
+    }
+   },
+   "single_quote": {
+    "true": {
+     "projects": 8,
+     "tools": {
+      "prettier": 8
+     }
+    }
+   }
+  },
+  "projects": 28,
+  "projects_with_config": 21,
+  "tool_projects": {
+   "biome": 1,
+   "editorconfig": 17,
+   "prettier": 10
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "google": "Google HTML/CSS Style Guide",
+   "stylelint": "stylelint-config-standard"
+  },
+  "options": {
+   "final_newline": {
+    "google": true,
+    "tool": true
+   },
+   "indent_size": {
+    "google": 2,
+    "stylelint": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "google": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "google": 80,
+    "tool": 80
+   },
+   "max_blank_lines": {
+    "stylelint": 1,
+    "tool": 1
+   },
+   "single_quote": {
+    "google": true,
+    "stylelint": false,
+    "tool": false
+   }
+  },
+  "tool": "Prettier 3 / stylelint-config-standard"
+ },
+ "section": "css",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 105,
+    "failed": 0,
+    "lines": 7074
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 145,
+    "failed": 0,
+    "lines": 19830
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 151,
+    "failed": 0,
+    "lines": 21493
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 149,
+    "failed": 0,
+    "lines": 19303
+   }
+  },
+  "meta": {
+   "baseline_changed": 105,
+   "baseline_lines": 7074,
+   "files_per_project": {
+    "FortAwesome__Font-Awesome": 8,
+    "TryGhost__Ghost": 8,
+    "WordPress__WordPress": 8,
+    "animate-css__animate.css": 8,
+    "ant-design__ant-design": 1,
+    "django__django": 8,
+    "facebook__docusaurus": 8,
+    "foundation__foundation-sites": 8,
+    "gohugoio__hugo": 8,
+    "jgthms__bulma": 8,
+    "jupyterlab__jupyterlab": 8,
+    "mdn__learning-area": 8,
+    "microsoft__Web-Dev-For-Beginners": 8,
+    "mozilla__pdf.js": 8,
+    "mrdoob__three.js": 8,
+    "mrmrs__tachyons": 8,
+    "necolas__normalize.css": 1,
+    "primer__css": 2,
+    "sindresorhus__github-markdown-css": 7,
+    "tailwindlabs__tailwindcss": 3,
+    "twbs__bootstrap": 8,
+    "vuejs__vitepress": 8,
+    "wagtail__wagtail": 3
+   },
+   "files_rejected": 0,
+   "files_swept": 153,
+   "files_total": 153,
+   "projects": 23,
+   "projects_listed": 28,
+   "rejected_sample": [],
+   "runs": 17,
+   "runtime_s": 5.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 105,
+      "lines": 7074
+     },
+     "crlf": {
+      "changed": 153,
+      "lines": 38571
+     },
+     "lf": {
+      "changed": 105,
+      "lines": 7074
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 149,
+      "lines": 7181
+     },
+     "true": {
+      "changed": 105,
+      "lines": 7074
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 105,
+      "lines": 7074
+     },
+     "4": {
+      "changed": 145,
+      "lines": 19830
+     },
+     "8": {
+      "changed": 151,
+      "lines": 21493
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 105,
+      "lines": 7074
+     },
+     "tab": {
+      "changed": 149,
+      "lines": 19303
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 111,
+      "lines": 6948
+     },
+     "120": {
+      "changed": 111,
+      "lines": 6899
+     },
+     "80": {
+      "changed": 105,
+      "lines": 7074
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 144,
+      "lines": 11564
+     },
+     "1": {
+      "changed": 105,
+      "lines": 7074
+     },
+     "2": {
+      "changed": 105,
+      "lines": 7081
+     }
+    }
+   },
+   "single_quote": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 105,
+      "lines": 7074
+     },
+     "true": {
+      "changed": 100,
+      "lines": 8286
+     }
+    }
+   }
+  }
+ }
+}

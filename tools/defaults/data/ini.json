@@ -1,0 +1,183 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 78.71,
+   "signal": "clear",
+   "spread": 78.71,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 3.64,
+   "signal": "clear",
+   "spread": 3.64,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.0,
+   "margin": 1.12,
+   "signal": "clear",
+   "spread": 11.23,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "space_around_equals": {
+   "default_loss": 16.43,
+   "margin": 16.43,
+   "signal": "clear",
+   "spread": 16.43,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 11,
+     "tools": {
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 11,
+     "tools": {
+      "editorconfig[*]": 11
+     }
+    }
+   }
+  },
+  "projects": 28,
+  "projects_with_config": 11,
+  "tool_projects": {
+   "editorconfig": 11
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {},
+  "options": {
+   "space_around_equals": {
+    "tool": "no rule (git config writes `key = value`)"
+   }
+  },
+  "tool": "none (EditorConfig / .gitconfig style)"
+ },
+ "section": "ini",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 26,
+   "baseline_lines": 1059,
+   "files_per_project": {
+    "aio-libs__aiohttp": 3,
+    "apache__airflow": 5,
+    "celery__celery": 3,
+    "django__django": 2,
+    "encode__django-rest-framework": 1,
+    "gevent__gevent": 3,
+    "ipython__ipython": 1,
+    "matplotlib__matplotlib": 1,
+    "mongodb__mongo-python-driver": 1,
+    "numpy__numpy": 3,
+    "openstack__nova": 5,
+    "php__php-src": 1,
+    "psf__requests": 1,
+    "pypa__setuptools": 4,
+    "pytest-dev__pytest": 5,
+    "python-pillow__Pillow": 1,
+    "scrapy__scrapy": 2,
+    "sqlalchemy__sqlalchemy": 2,
+    "tornadoweb__tornado": 5
+   },
+   "files_rejected": 0,
+   "files_swept": 49,
+   "files_total": 49,
+   "projects": 19,
+   "projects_listed": 28,
+   "rejected_sample": [],
+   "runs": 8,
+   "runtime_s": 0.7,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 26,
+      "lines": 1059
+     },
+     "crlf": {
+      "changed": 45,
+      "lines": 4974
+     },
+     "lf": {
+      "changed": 26,
+      "lines": 1059
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 44,
+      "lines": 1099
+     },
+     "true": {
+      "changed": 26,
+      "lines": 1059
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 28,
+      "lines": 1193
+     },
+     "1": {
+      "changed": 26,
+      "lines": 1059
+     },
+     "2": {
+      "changed": 26,
+      "lines": 1071
+     }
+    }
+   },
+   "space_around_equals": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 41,
+      "lines": 885
+     },
+     "true": {
+      "changed": 26,
+      "lines": 1059
+     }
+    }
+   }
+  }
+ }
+}

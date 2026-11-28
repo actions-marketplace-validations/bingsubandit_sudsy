@@ -1,0 +1,821 @@
+{
+ "analysis": {
+  "assignment_conditional": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "always",
+    "binary_test"
+   ],
+   "winner": "always"
+  },
+  "assignment_indent": {
+   "default_loss": 0.0,
+   "margin": 0.95,
+   "signal": "weak",
+   "spread": 1.13,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "assignment_layout": {
+   "default_loss": 0.02,
+   "margin": 0.02,
+   "signal": "weak",
+   "spread": 0.79,
+   "tie": [
+    "multiline"
+   ],
+   "winner": "multiline"
+  },
+  "binary_hug": {
+   "default_loss": 0.0,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.11,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "binary_indent": {
+   "default_loss": 0.0,
+   "margin": 0.53,
+   "signal": "weak",
+   "spread": 0.58,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "binary_operator_line": {
+   "default_loss": 0.0,
+   "margin": 0.71,
+   "signal": "weak",
+   "spread": 0.71,
+   "tie": [
+    "start"
+   ],
+   "winner": "start"
+  },
+  "conditional_indent": {
+   "default_loss": 0.0,
+   "margin": 0.19,
+   "signal": "none",
+   "spread": 0.22,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "conditional_layout": {
+   "default_loss": 0.0,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.16,
+   "tie": [
+    "indented"
+   ],
+   "winner": "indented"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 49.4,
+   "signal": "clear",
+   "spread": 49.4,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.38,
+   "signal": "weak",
+   "spread": 1.38,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "hug_first_argument": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "hug_last_argument": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.03,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "indent_nested_binary": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 24.21,
+   "margin": 24.21,
+   "signal": "clear",
+   "spread": 50.24,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 24.9,
+   "signal": "clear",
+   "spread": 24.9,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 1.25,
+   "margin": 1.25,
+   "signal": "clear",
+   "spread": 12.32,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "member_chain_break_on_block": {
+   "default_loss": 0.0,
+   "margin": 0.06,
+   "signal": "none",
+   "spread": 0.09,
+   "tie": [
+    "any"
+   ],
+   "winner": "any"
+  },
+  "member_chain_indent": {
+   "default_loss": 0.0,
+   "margin": 0.56,
+   "signal": "weak",
+   "spread": 0.66,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "member_chain_keep_accesses": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.03,
+   "tie": [
+    "always",
+    "head"
+   ],
+   "winner": "always"
+  },
+  "member_chain_min_calls": {
+   "default_loss": 0.0,
+   "margin": 0.13,
+   "signal": "weak",
+   "spread": 1.58,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "member_chain_short_head": {
+   "default_loss": 0.05,
+   "margin": 0.04,
+   "signal": "none",
+   "spread": 0.05,
+   "tie": [
+    "8"
+   ],
+   "winner": "8"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 12,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 16,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 15
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 4
+     }
+    },
+    "4": {
+     "projects": 13,
+     "tools": {
+      "editorconfig": 8,
+      "editorconfig[*]": 5
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 14,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 11
+     }
+    },
+    "tab": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 1
+     }
+    },
+    "120": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 1
+     }
+    },
+    "140": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   }
+  },
+  "projects": 42,
+  "projects_with_config": 20,
+  "tool_projects": {
+   "editorconfig": 20
+  },
+  "unmapped": {
+   "line_width": {
+    "off": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "aosp": "AOSP Java style",
+   "google": "Google Java Style Guide",
+   "oracle": "Oracle/Sun Code Conventions",
+   "spring": "Spring Framework code style"
+  },
+  "options": {
+   "final_newline": {
+    "tool": true
+   },
+   "indent_size": {
+    "aosp": 4,
+    "google": 2,
+    "oracle": 4,
+    "preset:java/google": 2,
+    "spring": "tab",
+    "tool": 2
+   },
+   "indent_style": {
+    "aosp": "space",
+    "google": "space",
+    "oracle": "space",
+    "spring": "tab",
+    "tool": "space"
+   },
+   "line_width": {
+    "aosp": 100,
+    "google": 100,
+    "oracle": 80,
+    "preset:java/google": 100,
+    "spring": 90,
+    "tool": 100
+   }
+  },
+  "tool": "google-java-format"
+ },
+ "section": "java",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 334,
+    "failed": 0,
+    "lines": 29978
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 374,
+    "failed": 0,
+    "lines": 22719
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 401,
+    "failed": 0,
+    "lines": 45653
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 399,
+    "failed": 0,
+    "lines": 39917
+   }
+  },
+  "meta": {
+   "baseline_changed": 334,
+   "baseline_lines": 29978,
+   "files_per_project": {
+    "ReactiveX__RxJava": 10,
+    "TheAlgorithms__Java": 10,
+    "alibaba__fastjson": 10,
+    "apache__camel": 10,
+    "apache__cassandra": 10,
+    "apache__commons-lang": 10,
+    "apache__dubbo": 10,
+    "apache__flink": 10,
+    "apache__kafka": 10,
+    "apache__lucene": 10,
+    "apache__maven": 10,
+    "apache__shardingsphere": 10,
+    "apache__tomcat": 10,
+    "apache__zookeeper": 10,
+    "bazelbuild__bazel": 10,
+    "eclipse-vertx__vert.x": 10,
+    "elastic__elasticsearch": 10,
+    "google__dagger": 10,
+    "google__error-prone": 10,
+    "google__gson": 10,
+    "google__guava": 10,
+    "google__guice": 10,
+    "gradle__gradle": 10,
+    "hibernate__hibernate-orm": 10,
+    "iluwatar__java-design-patterns": 10,
+    "jenkinsci__jenkins": 10,
+    "junit-team__junit5": 10,
+    "libgdx__libgdx": 10,
+    "micronaut-projects__micronaut-core": 10,
+    "mockito__mockito": 10,
+    "mybatis__mybatis-3": 10,
+    "neo4j__neo4j": 10,
+    "netty__netty": 10,
+    "quarkusio__quarkus": 10,
+    "redisson__redisson": 10,
+    "skylot__jadx": 10,
+    "spring-projects__spring-boot": 10,
+    "spring-projects__spring-framework": 10,
+    "spring-projects__spring-petclinic": 10,
+    "square__okhttp": 10,
+    "square__retrofit": 10,
+    "trinodb__trino": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 420,
+   "files_total": 420,
+   "projects": 42,
+   "projects_listed": 42,
+   "rejected_sample": [],
+   "runs": 50,
+   "runtime_s": 44.0,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "assignment_conditional": {
+    "default": "always",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "binary_test": {
+      "changed": 334,
+      "lines": 29978
+     }
+    }
+   },
+   "assignment_indent": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 355,
+      "lines": 30266
+     },
+     "2": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "3": {
+      "changed": 355,
+      "lines": 30318
+     },
+     "4": {
+      "changed": 355,
+      "lines": 30321
+     }
+    }
+   },
+   "assignment_layout": {
+    "default": "break",
+    "type": "enum",
+    "values": {
+     "break": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "compact": {
+      "changed": 354,
+      "lines": 30208
+     },
+     "fluid": {
+      "changed": 353,
+      "lines": 30210
+     },
+     "multiline": {
+      "changed": 335,
+      "lines": 29972
+     }
+    }
+   },
+   "binary_hug": {
+    "default": "never",
+    "type": "enum",
+    "values": {
+     "assignment": {
+      "changed": 335,
+      "lines": 29985
+     },
+     "never": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "statement": {
+      "changed": 339,
+      "lines": 30012
+     }
+    }
+   },
+   "binary_indent": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 345,
+      "lines": 30151
+     },
+     "2": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "3": {
+      "changed": 345,
+      "lines": 30153
+     },
+     "4": {
+      "changed": 345,
+      "lines": 30137
+     }
+    }
+   },
+   "binary_operator_line": {
+    "default": "start",
+    "type": "enum",
+    "values": {
+     "end": {
+      "changed": 345,
+      "lines": 30192
+     },
+     "start": {
+      "changed": 334,
+      "lines": 29978
+     }
+    }
+   },
+   "conditional_indent": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 340,
+      "lines": 30035
+     },
+     "2": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "3": {
+      "changed": 340,
+      "lines": 30043
+     },
+     "4": {
+      "changed": 340,
+      "lines": 30040
+     }
+    }
+   },
+   "conditional_layout": {
+    "default": "indented",
+    "type": "enum",
+    "values": {
+     "chained": {
+      "changed": 340,
+      "lines": 30025
+     },
+     "indented": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "ladder": {
+      "changed": 335,
+      "lines": 29982
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "crlf": {
+      "changed": 420,
+      "lines": 59440
+     },
+     "lf": {
+      "changed": 334,
+      "lines": 30074
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 420,
+      "lines": 30396
+     },
+     "true": {
+      "changed": 334,
+      "lines": 29978
+     }
+    }
+   },
+   "hug_first_argument": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "true": {
+      "changed": 334,
+      "lines": 29978
+     }
+    }
+   },
+   "hug_last_argument": {
+    "default": "sole",
+    "type": "enum",
+    "values": {
+     "last": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "never": {
+      "changed": 333,
+      "lines": 29977
+     },
+     "sole": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "sole_bare": {
+      "changed": 333,
+      "lines": 29986
+     }
+    }
+   },
+   "indent_nested_binary": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "true": {
+      "changed": 334,
+      "lines": 29978
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "4": {
+      "changed": 374,
+      "lines": 22719
+     },
+     "8": {
+      "changed": 401,
+      "lines": 45653
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "tab": {
+      "changed": 399,
+      "lines": 39917
+     }
+    }
+   },
+   "line_width": {
+    "default": 100,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "120": {
+      "changed": 368,
+      "lines": 29603
+     },
+     "80": {
+      "changed": 379,
+      "lines": 33763
+     }
+    }
+   },
+   "member_chain_break_on_block": {
+    "default": "any",
+    "type": "enum",
+    "values": {
+     "any": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "inner": {
+      "changed": 335,
+      "lines": 29997
+     },
+     "never": {
+      "changed": 335,
+      "lines": 30004
+     }
+    }
+   },
+   "member_chain_indent": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 343,
+      "lines": 30178
+     },
+     "2": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "3": {
+      "changed": 343,
+      "lines": 30168
+     },
+     "4": {
+      "changed": 343,
+      "lines": 30148
+     }
+    }
+   },
+   "member_chain_keep_accesses": {
+    "default": "head",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "head": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "never": {
+      "changed": 334,
+      "lines": 29987
+     }
+    }
+   },
+   "member_chain_min_calls": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 352,
+      "lines": 30458
+     },
+     "2": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "3": {
+      "changed": 339,
+      "lines": 30017
+     },
+     "4": {
+      "changed": 340,
+      "lines": 30035
+     }
+    }
+   },
+   "member_chain_short_head": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "3": {
+      "changed": 334,
+      "lines": 29979
+     },
+     "4": {
+      "changed": 334,
+      "lines": 29978
+     },
+     "5": {
+      "changed": 334,
+      "lines": 29975
+     },
+     "8": {
+      "changed": 334,
+      "lines": 29964
+     }
+    }
+   }
+  }
+ }
+}

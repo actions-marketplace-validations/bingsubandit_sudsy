@@ -1,0 +1,383 @@
+{
+ "analysis": {
+  "array_bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "collapse": {
+   "default_loss": null,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "always",
+    "never",
+    "opening_break"
+   ],
+   "winner": "always"
+  },
+  "dialect": {
+   "default_loss": null,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "json",
+    "jsonc"
+   ],
+   "winner": "json"
+  },
+  "embedded_language_formatting": null,
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 95.21,
+   "signal": "clear",
+   "spread": 95.21,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.72,
+   "margin": 0.72,
+   "signal": "weak",
+   "spread": 0.72,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "2",
+    "4",
+    "8"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "space",
+    "tab"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "100",
+    "120",
+    "80"
+   ],
+   "winner": "100"
+  },
+  "trailing_commas": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "multiline",
+    "never"
+   ],
+   "winner": "multiline"
+  }
+ },
+ "configs": {
+  "options": {},
+  "projects": 25,
+  "projects_with_config": 0,
+  "tool_projects": {},
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {},
+  "options": {
+   "final_newline": {
+    "tool": true
+   },
+   "indent_size": {
+    "tool": 1
+   }
+  },
+  "tool": "nbformat (writes JSON with indent 1)"
+ },
+ "section": "jupyter",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 58,
+    "failed": 0,
+    "lines": 2496
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 58,
+    "failed": 0,
+    "lines": 2496
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 58,
+    "failed": 0,
+    "lines": 2496
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 58,
+    "failed": 0,
+    "lines": 2496
+   }
+  },
+  "meta": {
+   "baseline_changed": 58,
+   "baseline_lines": 2496,
+   "files_per_project": {
+    "CamDavidsonPilon__Probabilistic-Programming-and-Bayesian-Methods-for-Hackers": 2,
+    "NielsRogge__Transformers-Tutorials": 1,
+    "ageron__handson-ml": 2,
+    "ageron__handson-ml2": 1,
+    "ageron__handson-ml3": 3,
+    "donnemartin__data-science-ipython-notebooks": 4,
+    "fastai__fastai": 3,
+    "fastai__fastbook": 4,
+    "fchollet__deep-learning-with-python-notebooks": 4,
+    "google__jax": 4,
+    "huggingface__diffusers": 3,
+    "huggingface__notebooks": 4,
+    "jakevdp__PythonDataScienceHandbook": 4,
+    "jupyter__notebook": 4,
+    "jupyterlab__jupyterlab": 4,
+    "keras-team__keras-io": 4,
+    "matplotlib__matplotlib": 1,
+    "microsoft__ML-For-Beginners": 4,
+    "microsoft__generative-ai-for-beginners": 4,
+    "openai__openai-cookbook": 4,
+    "pandas-dev__pandas": 1,
+    "rasbt__python-machine-learning-book": 3,
+    "tensorflow__docs": 4,
+    "wesm__pydata-book": 4
+   },
+   "files_rejected": 0,
+   "files_swept": 76,
+   "files_total": 76,
+   "projects": 24,
+   "projects_listed": 25,
+   "rejected_sample": [],
+   "runs": 23,
+   "runtime_s": 6.8,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "array_bracket_spacing": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "true": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "bracket_spacing": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "true": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "collapse": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "never": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "opening_break": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "preserve": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "dialect": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "json": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "jsonc": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "embedded_language_formatting": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "off": {
+      "changed": 18,
+      "lines": 18
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "crlf": {
+      "changed": 76,
+      "lines": 54318
+     },
+     "lf": {
+      "changed": 58,
+      "lines": 2603
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 52,
+      "lines": 2478
+     },
+     "true": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "4": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "8": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "tab": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "120": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "80": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "never",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 58,
+      "lines": 2496
+     },
+     "never": {
+      "changed": 58,
+      "lines": 2496
+     }
+    }
+   }
+  }
+ }
+}

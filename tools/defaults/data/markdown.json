@@ -1,0 +1,229 @@
+{
+ "analysis": {
+  "embedded_language_formatting": null,
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 81.42,
+   "signal": "clear",
+   "spread": 81.42,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 2.19,
+   "signal": "weak",
+   "spread": 2.19,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 30.58,
+   "signal": "clear",
+   "spread": 38.07,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 14,
+     "tools": {
+      "editorconfig[*]": 14
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 15,
+     "tools": {
+      "editorconfig[*]": 15
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 8,
+      "prettier": 1
+     }
+    },
+    "4": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 6
+     }
+    }
+   }
+  },
+  "projects": 35,
+  "projects_with_config": 17,
+  "tool_projects": {
+   "editorconfig": 17,
+   "prettier": 1
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "google": "Google Markdown style guide",
+   "markdownlint": "markdownlint MD007"
+  },
+  "options": {
+   "end_of_line": {
+    "preset:markdown/prettier-compat": "lf"
+   },
+   "final_newline": {
+    "markdownlint": true,
+    "preset:markdown/prettier-compat": true,
+    "tool": true
+   },
+   "indent_size": {
+    "google": "4 (nested lists)",
+    "markdownlint": 2,
+    "preset:markdown/prettier-compat": 2,
+    "tool": 2
+   }
+  },
+  "tool": "Prettier 3 (proseWrap preserve) / markdownlint"
+ },
+ "section": "markdown",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 165,
+   "baseline_lines": 7591,
+   "files_per_project": {
+    "EbookFoundation__free-programming-books": 8,
+    "TheAlgorithms__Python": 8,
+    "airbnb__javascript": 8,
+    "avelino__awesome-go": 6,
+    "awesome-selfhosted__awesome-selfhosted": 2,
+    "django__django": 3,
+    "donnemartin__system-design-primer": 8,
+    "dotnet__docs": 8,
+    "facebook__docusaurus": 8,
+    "facebook__react": 8,
+    "getify__You-Dont-Know-JS": 8,
+    "github__docs": 8,
+    "goldbergyoni__nodebestpractices": 8,
+    "grafana__grafana": 8,
+    "hashicorp__terraform": 8,
+    "jlevy__the-art-of-command-line": 8,
+    "jwasham__coding-interview-university": 2,
+    "kamranahmedse__developer-roadmap": 8,
+    "kubernetes__website": 8,
+    "laravel__framework": 8,
+    "microsoft__Web-Dev-For-Beginners": 8,
+    "microsoft__vscode-docs": 8,
+    "moby__moby": 8,
+    "pallets__flask": 4,
+    "practical-tutorials__project-based-learning": 4,
+    "public-apis__public-apis": 4,
+    "rails__rails": 8,
+    "reactjs__react.dev": 8,
+    "rust-lang__book": 8,
+    "sindresorhus__awesome": 6,
+    "tailwindlabs__tailwindcss": 8,
+    "trekhleb__javascript-algorithms": 8,
+    "vercel__next.js": 8,
+    "vinta__awesome-python": 8,
+    "vuejs__docs": 8
+   },
+   "files_rejected": 0,
+   "files_swept": 247,
+   "files_total": 247,
+   "projects": 35,
+   "projects_listed": 35,
+   "rejected_sample": [],
+   "runs": 8,
+   "runtime_s": 11.8,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "embedded_language_formatting": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 165,
+      "lines": 7591
+     },
+     "off": {
+      "changed": 155,
+      "lines": 5608
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 165,
+      "lines": 7591
+     },
+     "crlf": {
+      "changed": 244,
+      "lines": 42219
+     },
+     "lf": {
+      "changed": 168,
+      "lines": 7843
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 238,
+      "lines": 7761
+     },
+     "true": {
+      "changed": 165,
+      "lines": 7591
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 165,
+      "lines": 7591
+     },
+     "4": {
+      "changed": 201,
+      "lines": 10935
+     },
+     "8": {
+      "changed": 201,
+      "lines": 12258
+     }
+    }
+   }
+  }
+ }
+}

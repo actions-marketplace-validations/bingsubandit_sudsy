@@ -1,0 +1,594 @@
+{
+ "analysis": {
+  "bracket_same_line": {
+   "default_loss": 3.29,
+   "margin": 3.29,
+   "signal": "clear",
+   "spread": 3.29,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "content_newline_with_attributes": {
+   "default_loss": 0.0,
+   "margin": 6.02,
+   "signal": "clear",
+   "spread": 6.02,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "content_newline_with_elements": {
+   "default_loss": 0.0,
+   "margin": 1.04,
+   "signal": "weak",
+   "spread": 1.04,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "embedded_language_formatting": null,
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 55.85,
+   "signal": "clear",
+   "spread": 55.85,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 2.0,
+   "signal": "weak",
+   "spread": 2.0,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_comment_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_expression_operands": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 55.42,
+   "signal": "clear",
+   "spread": 66.39,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 49.35,
+   "signal": "clear",
+   "spread": 49.35,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 37.63,
+   "margin": 13.84,
+   "signal": "clear",
+   "spread": 37.63,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_attributes_per_line": {
+   "default_loss": 0.0,
+   "margin": 11.09,
+   "signal": "clear",
+   "spread": 32.96,
+   "tie": [
+    "0"
+   ],
+   "winner": "0"
+  },
+  "self_closing_space": {
+   "default_loss": 0.0,
+   "margin": 1.71,
+   "signal": "weak",
+   "spread": 1.71,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "single_attribute_per_line": {
+   "default_loss": 0.0,
+   "margin": 32.96,
+   "signal": "clear",
+   "spread": 32.96,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "void_element_style": {
+   "default_loss": 0.03,
+   "margin": 0.03,
+   "signal": "none",
+   "spread": 0.03,
+   "tie": [
+    "omit"
+   ],
+   "winner": "omit"
+  },
+  "whitespace_sensitivity": {
+   "default_loss": 0.5,
+   "margin": 0.5,
+   "signal": "clear",
+   "spread": 9.52,
+   "tie": [
+    "strict"
+   ],
+   "winner": "strict"
+  }
+ },
+ "configs": {
+  "options": {
+   "bracket_same_line": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 7,
+      "prettier": 2
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 15,
+     "tools": {
+      "editorconfig[*]": 15
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 16,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 15,
+      "prettier": 5
+     }
+    },
+    "4": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 2
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 16,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 15,
+      "prettier": 6
+     }
+    },
+    "tab": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 7,
+     "tools": {
+      "prettier": 7
+     }
+    },
+    "120": {
+     "projects": 4,
+     "tools": {
+      "prettier": 4
+     }
+    },
+    "140": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "250": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "70": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "80": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   }
+  },
+  "projects": 19,
+  "projects_with_config": 18,
+  "tool_projects": {
+   "editorconfig": 17,
+   "prettier": 15
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "angular": "Angular style guide / angular/angular .prettierrc"
+  },
+  "options": {
+   "indent_size": {
+    "angular": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "angular": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "angular": 120,
+    "tool": 80
+   }
+  },
+  "tool": "Prettier 3 (angular parser)"
+ },
+ "section": "angular",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 72,
+    "failed": 0,
+    "lines": 3622
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 76,
+    "failed": 0,
+    "lines": 8124
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 78,
+    "failed": 0,
+    "lines": 10776
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 78,
+    "failed": 0,
+    "lines": 7151
+   }
+  },
+  "meta": {
+   "baseline_changed": 72,
+   "baseline_lines": 3622,
+   "files_per_project": {
+    "NG-ZORRO__ng-zorro-antd": 8,
+    "akveo__ngx-admin": 8,
+    "angular__angular": 8,
+    "angular__angular-cli": 1,
+    "coreui__coreui-free-angular-admin-template": 8,
+    "gothinkster__angular-realworld-example-app": 8,
+    "ng-bootstrap__ng-bootstrap": 8,
+    "ngrx__platform": 4,
+    "ngx-translate__core": 2,
+    "primefaces__primeng": 4,
+    "swimlane__ngx-datatable": 3,
+    "tomastrajan__angular-ngrx-material-starter": 8,
+    "valor-software__ngx-bootstrap": 8
+   },
+   "files_rejected": 0,
+   "files_swept": 78,
+   "files_total": 78,
+   "projects": 13,
+   "projects_listed": 19,
+   "rejected_sample": [],
+   "runs": 27,
+   "runtime_s": 5.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "bracket_same_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "true": {
+      "changed": 75,
+      "lines": 3503
+     }
+    }
+   },
+   "content_newline_with_attributes": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "true": {
+      "changed": 73,
+      "lines": 3854
+     }
+    }
+   },
+   "content_newline_with_elements": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "true": {
+      "changed": 72,
+      "lines": 3660
+     }
+    }
+   },
+   "embedded_language_formatting": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "off": {
+      "changed": 71,
+      "lines": 3419
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "crlf": {
+      "changed": 78,
+      "lines": 8203
+     },
+     "lf": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 78,
+      "lines": 3696
+     },
+     "true": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "indent_comment_lines": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "true": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "indent_expression_operands": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "true": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "4": {
+      "changed": 76,
+      "lines": 8124
+     },
+     "8": {
+      "changed": 78,
+      "lines": 10776
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "tab": {
+      "changed": 78,
+      "lines": 7151
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 65,
+      "lines": 2622
+     },
+     "120": {
+      "changed": 65,
+      "lines": 2259
+     },
+     "80": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "max_attributes_per_line": {
+    "default": 0,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "1": {
+      "changed": 76,
+      "lines": 5403
+     },
+     "2": {
+      "changed": 74,
+      "lines": 4074
+     }
+    }
+   },
+   "self_closing_space": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 74,
+      "lines": 3685
+     },
+     "true": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "single_attribute_per_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "true": {
+      "changed": 76,
+      "lines": 5403
+     }
+    }
+   },
+   "void_element_style": {
+    "default": "selfclose",
+    "type": "enum",
+    "values": {
+     "omit": {
+      "changed": 74,
+      "lines": 3621
+     },
+     "selfclose": {
+      "changed": 72,
+      "lines": 3622
+     }
+    }
+   },
+   "whitespace_sensitivity": {
+    "default": "css",
+    "type": "enum",
+    "values": {
+     "css": {
+      "changed": 72,
+      "lines": 3622
+     },
+     "ignore": {
+      "changed": 76,
+      "lines": 3983
+     },
+     "strict": {
+      "changed": 71,
+      "lines": 3604
+     }
+    }
+   }
+  }
+ }
+}
