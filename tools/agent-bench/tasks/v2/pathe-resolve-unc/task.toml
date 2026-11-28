@@ -1,5 +1,5 @@
 repo = "pathe"
-pairs = ["E1", "E7", "E2", "B"]
+pairs = ["E1", "E7", "E2", "B", "B-hooks"]
 kind = "bugfix"
 commit = "b52fcac"
 tests = "npx vitest run test/index.spec.ts"

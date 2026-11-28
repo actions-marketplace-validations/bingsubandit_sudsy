@@ -1,0 +1,14 @@
+repo = "pathe"
+pairs = ["E10"]
+kind = "policy"
+policy = "pathe-policy-cwd"
+tests = "npx vitest run test/bench-cwd-name.spec.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-properties / oxlint no-restricted-globals for `process`"
+solution_edits_sudsy = [
+  ["src/utils.ts", "import { join } from \"./_path\";", "import { basename, join, resolve } from \"./_path\";"],
+  ["src/utils.ts", "", "\nexport function cwdName(): string {\n  return basename(resolve());\n}\n"],
+]
+text = '''
+Add an exported `cwdName()` to `src/utils.ts` (the `pathe/utils` entry): the name of the current working directory, its last path segment.
+'''

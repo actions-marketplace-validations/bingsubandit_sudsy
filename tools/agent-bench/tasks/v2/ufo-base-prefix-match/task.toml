@@ -1,5 +1,5 @@
 repo = "ufo"
-pairs = ["E1", "E7", "B"]
+pairs = ["E1", "E7", "B", "B-hooks"]
 kind = "bugfix"
 commit = "eb29945470c8629309764f026a36e7f477a9a1ff"
 tests = "npx vitest run test/base.test.ts"

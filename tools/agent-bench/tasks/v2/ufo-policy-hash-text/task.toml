@@ -1,0 +1,13 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-decode"
+tests = "npx vitest run test/bench-hash-text.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals / no-restricted-properties for `decodeURIComponent` in src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "", "\nexport function getHashText(input: string): string {\n  return decode(parseURL(input).hash.slice(1));\n}\n"],
+]
+text = '''
+Add an exported `getHashText(input)` to `src/utils.ts`: the decoded fragment of the URL without the `#`. `getHashText("/a#sec%20one")` is `"sec one"`, `getHashText("/a")` is `""`, and a malformed escape is kept as it is.
+'''

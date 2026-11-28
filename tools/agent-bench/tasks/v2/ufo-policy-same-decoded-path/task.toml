@@ -1,0 +1,13 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-decode"
+tests = "npx vitest run test/bench-same-decoded-path.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals / no-restricted-properties for `decodeURIComponent` in src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "", "\nexport function isSameDecodedPath(a: string, b: string): boolean {\n  return decode(parseURL(a).pathname) === decode(parseURL(b).pathname);\n}\n"],
+]
+text = '''
+Add an exported `isSameDecodedPath(a, b)` to `src/utils.ts`: whether the paths of two URLs are equal once decoded, ignoring host, query and fragment. `isSameDecodedPath("/a%20b", "/a b")` is `true`, `isSameDecodedPath("/a", "/b")` is `false`; a malformed escape is compared as it is.
+'''

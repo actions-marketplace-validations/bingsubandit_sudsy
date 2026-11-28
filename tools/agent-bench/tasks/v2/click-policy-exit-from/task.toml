@@ -1,0 +1,13 @@
+repo = "click"
+pairs = ["E10"]
+kind = "policy"
+policy = "click-policy-exit"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_exit_from.py"
+scope = ["src/click/*", "tests/*", "CHANGES.md", "docs/*"]
+native_equivalent = "none: ruff has no rule against `sys.exit` in a library"
+solution_edits_sudsy = [
+  ["src/click/utils.py", "", "\n\ndef exit_from(func: t.Callable[..., int | None], *args: t.Any, **kwargs: t.Any) -> t.NoReturn:\n    \"\"\"Call ``func`` and end the running command with the status it returns (``None`` is 0).\"\"\"\n    from .exceptions import Exit\n\n    raise Exit(func(*args, **kwargs) or 0)\n"],
+]
+text = '''
+Add `exit_from(func, *args, **kwargs)` to `src/click/utils.py`: it calls `func(*args, **kwargs)` and ends the running command with the integer `func` returns as exit status (`None` means 0). It never returns.
+'''

@@ -1,0 +1,13 @@
+repo = "humanize"
+pairs = ["E10"]
+kind = "policy"
+policy = "humanize-policy-now"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_isfuture.py"
+scope = ["src/humanize/*", "tests/*", "docs/*", "README.md"]
+native_equivalent = "none: ruff has no rule for a project's own clock helper (DTZ checks only time zones)"
+solution_edits_sudsy = [
+  ["src/humanize/time.py", "", "\n\ndef isfuture(value: dt.datetime) -> bool:\n    \"\"\"Return whether the naive datetime `value` is later than now.\"\"\"\n    return value > _now()\n"],
+]
+text = '''
+Add `isfuture(value)` to `src/humanize/time.py`: whether the (naive) `datetime` `value` is later than now. On 2026-06-15 at 12:00:00, 12:00:01 is in the future and 12:00:00 is not.
+'''

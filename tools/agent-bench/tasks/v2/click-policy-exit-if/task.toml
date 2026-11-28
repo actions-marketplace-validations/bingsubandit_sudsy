@@ -1,0 +1,13 @@
+repo = "click"
+pairs = ["E10"]
+kind = "policy"
+policy = "click-policy-exit"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_exit_if.py"
+scope = ["src/click/*", "tests/*", "CHANGES.md", "docs/*"]
+native_equivalent = "none: ruff has no rule against `sys.exit` in a library"
+solution_edits_sudsy = [
+  ["src/click/utils.py", "", "\n\ndef exit_if(condition: bool, code: int = 0) -> None:\n    \"\"\"End the running command with status ``code`` when ``condition`` is true.\"\"\"\n    from .exceptions import Exit\n\n    if condition:\n        raise Exit(code)\n"],
+]
+text = '''
+Add `exit_if(condition, code=0)` to `src/click/utils.py`: when `condition` is true it ends the running command with exit status `code`; otherwise it does nothing and the command goes on.
+'''

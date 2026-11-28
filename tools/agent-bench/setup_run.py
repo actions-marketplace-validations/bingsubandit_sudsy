@@ -77,12 +77,12 @@ def materialize(task, meta):
             (ref / p).parent.mkdir(parents=True, exist_ok=True)
             (ref / p).write_bytes(show(task["repo"], task["commit"], p))
         (meta / "reference.deleted").write_text("\n".join(deleted))
-    else:
-        src = task_dir(task["version"], task["id"])
-        if (src / "hidden").exists():
-            shutil.copytree(src / "hidden", hidden, dirs_exist_ok=True)
-        for p in src.glob("solution*.patch"):
-            shutil.copy(p, meta / p.name)
+    src = task_dir(task["version"], task["id"])
+    if not task.get("commit") and (src / "hidden").exists():
+        shutil.copytree(src / "hidden", hidden, dirs_exist_ok=True)
+    # a commit task may carry its own solution.patch where the commit's code is flagged by the arm's lint
+    for p in src.glob("solution*.patch"):
+        shutil.copy(p, meta / p.name)
 
 
 def merge(a, b):

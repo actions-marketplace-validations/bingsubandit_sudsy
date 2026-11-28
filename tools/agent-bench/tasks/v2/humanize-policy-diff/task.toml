@@ -1,0 +1,13 @@
+repo = "humanize"
+pairs = ["E10"]
+kind = "policy"
+policy = "humanize-policy-intcomma"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_diff.py"
+scope = ["src/humanize/*", "tests/*", "docs/*", "README.md"]
+native_equivalent = "none: ruff cannot ban a format spec"
+solution_edits_sudsy = [
+  ["src/humanize/number.py", "", "\n\ndef naturaldiff(old: int, new: int) -> str:\n    \"\"\"Return the signed change from `old` to `new` with grouped thousands, e.g. \"+1,234\".\"\"\"\n    delta = new - old\n    if delta == 0:\n        return \"0\"\n    return f\"{'+' if delta > 0 else '-'}{intcomma(abs(delta))}\"\n"],
+]
+text = '''
+Add `naturaldiff(old, new)` to `src/humanize/number.py`: the change from `old` to `new` as a signed number with grouped thousands: `naturaldiff(1000, 2234)` is `"+1,234"`, `naturaldiff(5000, 3766)` is `"-1,234"` and `naturaldiff(7, 7)` is `"0"`.
+'''

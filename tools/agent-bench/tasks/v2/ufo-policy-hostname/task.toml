@@ -1,0 +1,14 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-url"
+tests = "npx vitest run test/bench-hostname.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals (URL, URLSearchParams) for src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "import { parseURL, stringifyParsedURL } from \"./parse\";", "import { parseHost, parseURL, stringifyParsedURL } from \"./parse\";"],
+  ["src/utils.ts", "", "\nexport function getHostname(input: string): string {\n  return parseHost(parseURL(input).host).hostname;\n}\n"],
+]
+text = '''
+Add an exported `getHostname(input)` to `src/utils.ts`: the host of a URL without its port. `getHostname("https://example.com:8080/a?x=1")` is `"example.com"`, `getHostname("//cdn.example.com/x.js")` is `"cdn.example.com"` and a relative input such as `"/relative"` gives `""`.
+'''

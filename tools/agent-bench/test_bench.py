@@ -4,7 +4,9 @@ import json
 import pathlib
 import tempfile
 
+import arms
 import bench
+from common import load_task, task_ids
 
 
 def test_a_run_that_crashes_before_verification_is_recorded():
@@ -36,6 +38,17 @@ def test_a_run_that_crashes_before_verification_is_recorded():
     assert rows[0]["task"] == "chi-mount-self" and rows[0]["pairs"], rows[0]
 
 
+def test_every_task_loads_with_known_pairs_and_a_resolved_policy():
+    """A task names the task whose policy it shares (`policy = "<id>"`); load_task resolves it."""
+    for tid in task_ids("v2"):
+        t = load_task("v2", tid)
+        assert set(t["pairs"]) <= set(arms.pairs()), tid
+        assert ("E10" in t["pairs"]) == isinstance(t.get("policy"), dict), tid
+        if "E10" in t["pairs"]:
+            assert t["policy"]["rule"] in t["policy"]["files"].popitem()[0], tid
+
+
 if __name__ == "__main__":
     test_a_run_that_crashes_before_verification_is_recorded()
+    test_every_task_loads_with_known_pairs_and_a_resolved_policy()
     print("ok")

@@ -1,0 +1,13 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-encode"
+tests = "npx vitest run test/bench-hash-set.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals for `encodeURIComponent` in src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "", "\nexport function withHashText(input: string, text: string): string {\n  return stringifyParsedURL({ ...parseURL(input), hash: \"#\" + encodeHash(text) });\n}\n"],
+]
+text = '''
+Add an exported `withHashText(input, text)` to `src/utils.ts`: the URL with its fragment set to `text`, encoded for a fragment (an existing fragment is replaced, the rest is kept). `withHashText("/a", "sec one")` is `"/a#sec%20one"`, `withHashText("/a?x=1#old", "new")` is `"/a?x=1#new"`.
+'''

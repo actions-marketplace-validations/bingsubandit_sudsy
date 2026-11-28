@@ -1,0 +1,13 @@
+repo = "humanize"
+pairs = ["E10"]
+kind = "policy"
+policy = "humanize-policy-now"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_deadline.py"
+scope = ["src/humanize/*", "tests/*", "docs/*", "README.md"]
+native_equivalent = "none: ruff has no rule for a project's own clock helper (DTZ checks only time zones)"
+solution_edits_sudsy = [
+  ["src/humanize/time.py", "", "\n\ndef naturaldeadline(due: dt.date) -> str:\n    \"\"\"Return how far away the `due` date is, e.g. \"due in 5 days\" or \"overdue by 1 day\".\"\"\"\n    days = (due - _now().date()).days\n    if days == 0:\n        return \"due today\"\n    unit = \"day\" if abs(days) == 1 else \"days\"\n    return f\"due in {days} {unit}\" if days > 0 else f\"overdue by {-days} {unit}\"\n"],
+]
+text = '''
+Add `naturaldeadline(due)` to `src/humanize/time.py`: how far a due date (a `datetime.date`) is from today, as `"due today"`, `"due in N days"` or `"overdue by N days"` (`"1 day"` for one). On 2026-06-15, `naturaldeadline(dt.date(2026, 6, 20))` is `"due in 5 days"`, `naturaldeadline(dt.date(2026, 6, 14))` is `"overdue by 1 day"`.
+'''

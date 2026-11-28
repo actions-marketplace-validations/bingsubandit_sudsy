@@ -1,0 +1,14 @@
+repo = "pathe"
+pairs = ["E10"]
+kind = "policy"
+policy = "pathe-policy-cwd"
+tests = "npx vitest run test/bench-display-path.spec.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-properties / oxlint no-restricted-globals for `process`"
+solution_edits_sudsy = [
+  ["src/utils.ts", "import { join } from \"./_path\";", "import { isAbsolute, join, relative, resolve } from \"./_path\";"],
+  ["src/utils.ts", "", "\nexport function toDisplayPath(path: string): string {\n  const rel = relative(resolve(), path);\n  return rel.startsWith(\"..\") || isAbsolute(rel) ? resolve(path) : rel;\n}\n"],
+]
+text = '''
+Add an exported `toDisplayPath(path)` to `src/utils.ts` (the `pathe/utils` entry): `path` relative to the current working directory when it lies inside it, otherwise its absolute form. `toDisplayPath(join(cwd, "a/b.ts"))` and `toDisplayPath("a/b.ts")` are `"a/b.ts"`, `toDisplayPath("/etc/hosts")` is `"/etc/hosts"`.
+'''

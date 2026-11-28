@@ -1,0 +1,13 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-decode"
+tests = "npx vitest run test/bench-last-segment.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals / no-restricted-properties for `decodeURIComponent` in src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "", "\nexport function getLastSegment(input: string): string {\n  const segment = parseURL(input).pathname.split(\"/\").filter(Boolean).pop();\n  return segment ? decode(segment) : \"\";\n}\n"],
+]
+text = '''
+Add an exported `getLastSegment(input)` to `src/utils.ts`: the decoded last non-empty segment of the URL's path. `getLastSegment("/a/b%20c/")` is `"b c"`, `getLastSegment("https://x.dev/")` is `""`, and a segment with a malformed escape is kept as it is.
+'''

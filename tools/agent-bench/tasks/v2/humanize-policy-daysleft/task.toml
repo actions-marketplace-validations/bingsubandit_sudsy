@@ -1,0 +1,13 @@
+repo = "humanize"
+pairs = ["E10"]
+kind = "policy"
+policy = "humanize-policy-now"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_daysleft.py"
+scope = ["src/humanize/*", "tests/*", "docs/*", "README.md"]
+native_equivalent = "none: ruff has no rule for a project's own clock helper (DTZ checks only time zones)"
+solution_edits_sudsy = [
+  ["src/humanize/time.py", "", "\n\ndef naturaldaysleft(end: dt.date) -> str:\n    \"\"\"Return the days left until `end`: \"3 days left\", \"1 day left\", \"last day\" or \"expired\".\"\"\"\n    days = (end - _now().date()).days\n    if days < 0:\n        return \"expired\"\n    if days == 0:\n        return \"last day\"\n    return f\"{days} day{'' if days == 1 else 's'} left\"\n"],
+]
+text = '''
+Add `naturaldaysleft(end)` to `src/humanize/time.py`: the days left until the `datetime.date` `end`, counted from today: `"3 days left"`, `"1 day left"`, `"last day"` when `end` is today and `"expired"` when it has passed. On 2026-06-15, `naturaldaysleft(dt.date(2026, 6, 18))` is `"3 days left"`.
+'''

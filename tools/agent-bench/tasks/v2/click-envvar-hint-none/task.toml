@@ -1,0 +1,10 @@
+repo = "click"
+pairs = ["E1", "E7", "E2"]
+kind = "bugfix"
+commit = "1b0e19f50595a07957bd96a600c37cd44b7e0cc3"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_options.py"
+hidden = ["tests/test_options.py"]
+scope = ["src/click/*", "tests/*", "CHANGES.rst"]
+text = '''
+`click.Option(['--foo'], show_envvar=True, required=True)` has no `envvar`, but its missing-option error reads `Missing option '--foo' (env var: 'None')`. Leave the hint out when no envvar is configured: the error is `Error: Missing option '--foo'.`. Add a line to CHANGES.rst.
+'''

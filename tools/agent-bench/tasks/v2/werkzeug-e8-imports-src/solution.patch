@@ -1,0 +1,697 @@
+diff --git a/src/werkzeug/_reloader.py b/src/werkzeug/_reloader.py
+index 0936224..b19a69b 100644
+--- a/src/werkzeug/_reloader.py
++++ b/src/werkzeug/_reloader.py
+@@ -256,13 +256,15 @@ class StatReloaderLoop(ReloaderLoop):
+ 
+ class WatchdogReloaderLoop(ReloaderLoop):
+     def __init__(self, *args: t.Any, **kwargs: t.Any) -> None:
+-        from watchdog.events import EVENT_TYPE_CLOSED
+-        from watchdog.events import EVENT_TYPE_CREATED
+-        from watchdog.events import EVENT_TYPE_DELETED
+-        from watchdog.events import EVENT_TYPE_MODIFIED
+-        from watchdog.events import EVENT_TYPE_MOVED
+-        from watchdog.events import FileSystemEvent
+-        from watchdog.events import PatternMatchingEventHandler
++        from watchdog.events import (
++            EVENT_TYPE_CLOSED,
++            EVENT_TYPE_CREATED,
++            EVENT_TYPE_DELETED,
++            EVENT_TYPE_MODIFIED,
++            EVENT_TYPE_MOVED,
++            FileSystemEvent,
++            PatternMatchingEventHandler,
++        )
+         from watchdog.observers import Observer
+ 
+         super().__init__(*args, **kwargs)
+diff --git a/src/werkzeug/datastructures/__init__.py b/src/werkzeug/datastructures/__init__.py
+index 67c4b8d..a3b2082 100644
+--- a/src/werkzeug/datastructures/__init__.py
++++ b/src/werkzeug/datastructures/__init__.py
+@@ -25,8 +25,8 @@ from .set import HeaderSet as HeaderSet
+ from .structures import CallbackDict as CallbackDict
+ from .structures import CombinedMultiDict as CombinedMultiDict
+ from .structures import ImmutableMultiDict as ImmutableMultiDict
+-from .structures import iter_multi_items as iter_multi_items
+ from .structures import MultiDict as MultiDict
++from .structures import iter_multi_items as iter_multi_items
+ 
+ if not t.TYPE_CHECKING:
+ 
+@@ -54,8 +54,7 @@ if not t.TYPE_CHECKING:
+             )
+             return _CharsetAccept
+ 
+-        from . import mixins
+-        from . import structures
++        from . import mixins, structures
+ 
+         alts = {
+             "ImmutableListMixin": (mixins, "collections.abc.Sequence"),
+diff --git a/src/werkzeug/datastructures/accept.py b/src/werkzeug/datastructures/accept.py
+index 015b712..aaf32d9 100644
+--- a/src/werkzeug/datastructures/accept.py
++++ b/src/werkzeug/datastructures/accept.py
+@@ -5,9 +5,7 @@ import collections.abc as cabc
+ import re
+ import typing as t
+ 
+-from ..http import dump_options_header
+-from ..http import parse_list_header
+-from ..http import parse_options_header
++from ..http import dump_options_header, parse_list_header, parse_options_header
+ 
+ _q_value_re = re.compile(r"0(\.[0-9]{,3})?|1(\.0{,3})?")
+ 
+diff --git a/src/werkzeug/datastructures/auth.py b/src/werkzeug/datastructures/auth.py
+index 54f0146..38fa0a6 100644
+--- a/src/werkzeug/datastructures/auth.py
++++ b/src/werkzeug/datastructures/auth.py
+@@ -5,9 +5,7 @@ import binascii
+ import collections.abc as cabc
+ import typing as t
+ 
+-from ..http import dump_header
+-from ..http import parse_dict_header
+-from ..http import quote_header_value
++from ..http import dump_header, parse_dict_header, quote_header_value
+ from .structures import CallbackDict
+ 
+ 
+diff --git a/src/werkzeug/datastructures/cache_control.py b/src/werkzeug/datastructures/cache_control.py
+index 6e77c2f..ae9a545 100644
+--- a/src/werkzeug/datastructures/cache_control.py
++++ b/src/werkzeug/datastructures/cache_control.py
+@@ -5,8 +5,7 @@ import typing as t
+ from inspect import cleandoc
+ 
+ from .._internal import _plain_int
+-from ..http import dump_header
+-from ..http import parse_dict_header
++from ..http import dump_header, parse_dict_header
+ 
+ 
+ def _deprecated_cache_control_property(
+diff --git a/src/werkzeug/datastructures/headers.py b/src/werkzeug/datastructures/headers.py
+index 8eef9aa..3e7d914 100644
+--- a/src/werkzeug/datastructures/headers.py
++++ b/src/werkzeug/datastructures/headers.py
+@@ -9,8 +9,7 @@ from .._internal import _missing
+ from ..exceptions import BadRequestKeyError
+ from ..http import dump_options_header
+ from .mixins import ImmutableHeadersMixin
+-from .structures import iter_multi_items
+-from .structures import MultiDict
++from .structures import MultiDict, iter_multi_items
+ 
+ T = t.TypeVar("T")
+ 
+diff --git a/src/werkzeug/datastructures/range.py b/src/werkzeug/datastructures/range.py
+index c69dfc1..c1447de 100644
+--- a/src/werkzeug/datastructures/range.py
++++ b/src/werkzeug/datastructures/range.py
+@@ -5,8 +5,7 @@ import datetime as dt
+ import typing as t
+ 
+ from .._internal import _plain_int
+-from ..http import http_date
+-from ..http import parse_date
++from ..http import http_date, parse_date
+ from .etag import ETag
+ 
+ T = t.TypeVar("T")
+diff --git a/src/werkzeug/datastructures/set.py b/src/werkzeug/datastructures/set.py
+index 75a6744..d426e46 100644
+--- a/src/werkzeug/datastructures/set.py
++++ b/src/werkzeug/datastructures/set.py
+@@ -3,8 +3,7 @@ from __future__ import annotations
+ import collections.abc as cabc
+ import typing as t
+ 
+-from ..http import dump_header
+-from ..http import parse_list_header
++from ..http import dump_header, parse_list_header
+ 
+ 
+ class HeaderSet(cabc.MutableSet[str]):
+diff --git a/src/werkzeug/datastructures/structures.py b/src/werkzeug/datastructures/structures.py
+index fc68eaf..91b3f70 100644
+--- a/src/werkzeug/datastructures/structures.py
++++ b/src/werkzeug/datastructures/structures.py
+@@ -6,9 +6,7 @@ from copy import deepcopy
+ 
+ from .. import exceptions
+ from .._internal import _missing
+-from .mixins import _ImmutableDictMixin
+-from .mixins import _ImmutableListMixin
+-from .mixins import ImmutableMultiDictMixin
++from .mixins import ImmutableMultiDictMixin, _ImmutableDictMixin, _ImmutableListMixin
+ 
+ K = t.TypeVar("K")
+ V = t.TypeVar("V")
+diff --git a/src/werkzeug/debug/__init__.py b/src/werkzeug/debug/__init__.py
+index bd74c5c..f83f623 100644
+--- a/src/werkzeug/debug/__init__.py
++++ b/src/werkzeug/debug/__init__.py
+@@ -18,23 +18,18 @@ from contextlib import ExitStack
+ from io import BytesIO
+ from itertools import chain
+ from multiprocessing import Value
+-from os.path import basename
+-from os.path import join
++from os.path import basename, join
+ from zlib import adler32
+ 
+-from .._internal import _log
+-from .._internal import _plain_int
+-from ..exceptions import NotFound
+-from ..exceptions import SecurityError
++from .._internal import _log, _plain_int
++from ..exceptions import NotFound, SecurityError
+ from ..http import parse_cookie
+ from ..sansio.utils import host_is_trusted
+ from ..utils import send_file
+ from ..wrappers.request import Request
+ from ..wrappers.response import Response
+ from .console import Console
+-from .tbtools import DebugFrameSummary
+-from .tbtools import DebugTraceback
+-from .tbtools import render_console_html
++from .tbtools import DebugFrameSummary, DebugTraceback, render_console_html
+ 
+ # A week
+ PIN_TIME = 60 * 60 * 24 * 7
+diff --git a/src/werkzeug/debug/console.py b/src/werkzeug/debug/console.py
+index 7fc75e1..5eb791e 100644
+--- a/src/werkzeug/debug/console.py
++++ b/src/werkzeug/debug/console.py
+@@ -8,9 +8,7 @@ from types import CodeType
+ 
+ from markupsafe import escape
+ 
+-from .repr import debug_repr
+-from .repr import dump
+-from .repr import helper
++from .repr import debug_repr, dump, helper
+ 
+ _stream: ContextVar[HTMLStringO] = ContextVar("werkzeug.debug.console.stream")
+ _ipy: ContextVar[_InteractiveConsole] = ContextVar("werkzeug.debug.console.ipy")
+diff --git a/src/werkzeug/exceptions.py b/src/werkzeug/exceptions.py
+index 0419bdf..3f1da7e 100644
+--- a/src/werkzeug/exceptions.py
++++ b/src/werkzeug/exceptions.py
+@@ -5,8 +5,7 @@ import typing as t
+ import wsgiref.types as wt
+ from http import HTTPStatus
+ 
+-from markupsafe import escape
+-from markupsafe import Markup
++from markupsafe import Markup, escape
+ 
+ if t.TYPE_CHECKING:
+     from .datastructures.auth import WWWAuthenticate
+diff --git a/src/werkzeug/formparser.py b/src/werkzeug/formparser.py
+index 3a95302..3319390 100644
+--- a/src/werkzeug/formparser.py
++++ b/src/werkzeug/formparser.py
+@@ -10,16 +10,10 @@ from urllib.parse import parse_qsl
+ from ._internal import _plain_int
+ from .datastructures.file_storage import FileStorage
+ from .datastructures.headers import Headers
+-from .datastructures.structures import ImmutableMultiDict
+-from .datastructures.structures import MultiDict
++from .datastructures.structures import ImmutableMultiDict, MultiDict
+ from .exceptions import RequestEntityTooLarge
+ from .http import parse_options_header
+-from .sansio.multipart import Data
+-from .sansio.multipart import Epilogue
+-from .sansio.multipart import Field
+-from .sansio.multipart import File
+-from .sansio.multipart import MultipartDecoder
+-from .sansio.multipart import NeedData
++from .sansio.multipart import Data, Epilogue, Field, File, MultipartDecoder, NeedData
+ 
+ F = t.TypeVar("F", bound=t.Callable[..., t.Any])
+ t_parse_result = tuple[t.IO[bytes], MultiDict[str, str], MultiDict[str, FileStorage]]
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index 02e9f83..543834d 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -10,13 +10,10 @@ import warnings
+ import wsgiref.types as wt
+ from base64 import b64encode
+ from enum import Enum
+-from time import mktime
+-from time import struct_time
+-from urllib.parse import quote
+-from urllib.parse import unquote
++from time import mktime, struct_time
++from urllib.parse import quote, unquote
+ 
+-from ._internal import _dt_as_utc
+-from ._internal import _plain_int
++from ._internal import _dt_as_utc, _plain_int
+ 
+ _token_chars = frozenset(
+     "!#$%&'*+-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ^_`abcdefghijklmnopqrstuvwxyz|~"
+diff --git a/src/werkzeug/local.py b/src/werkzeug/local.py
+index bb5144b..ab8667d 100644
+--- a/src/werkzeug/local.py
++++ b/src/werkzeug/local.py
+@@ -6,8 +6,7 @@ import operator
+ import typing as t
+ import wsgiref.types as wt
+ from contextvars import ContextVar
+-from functools import partial
+-from functools import update_wrapper
++from functools import partial, update_wrapper
+ from operator import attrgetter
+ 
+ T = t.TypeVar("T")
+diff --git a/src/werkzeug/middleware/http_proxy.py b/src/werkzeug/middleware/http_proxy.py
+index eda62af..ff07d1c 100644
+--- a/src/werkzeug/middleware/http_proxy.py
++++ b/src/werkzeug/middleware/http_proxy.py
+@@ -13,13 +13,10 @@ from __future__ import annotations
+ import typing as t
+ import wsgiref.types as wt
+ from http import client
+-from urllib.parse import quote
+-from urllib.parse import urlsplit
++from urllib.parse import quote, urlsplit
+ 
+-from .. import Request
+-from .. import Response
+-from ..datastructures import Headers
+-from ..datastructures import HeaderSet
++from .. import Request, Response
++from ..datastructures import Headers, HeaderSet
+ from ..exceptions import BadGateway
+ from ..http import is_hop_by_hop_header
+ 
+diff --git a/src/werkzeug/routing/__init__.py b/src/werkzeug/routing/__init__.py
+index 62adc48..902525b 100644
+--- a/src/werkzeug/routing/__init__.py
++++ b/src/werkzeug/routing/__init__.py
+@@ -125,10 +125,10 @@ from .map import Map as Map
+ from .map import MapAdapter as MapAdapter
+ from .matcher import StateMachineMatcher as StateMachineMatcher
+ from .rules import EndpointPrefix as EndpointPrefix
+-from .rules import parse_converter_args as parse_converter_args
+ from .rules import Rule as Rule
+ from .rules import RuleFactory as RuleFactory
+ from .rules import RuleTemplate as RuleTemplate
+ from .rules import RuleTemplateFactory as RuleTemplateFactory
+ from .rules import Subdomain as Subdomain
+ from .rules import Submount as Submount
++from .rules import parse_converter_args as parse_converter_args
+diff --git a/src/werkzeug/routing/exceptions.py b/src/werkzeug/routing/exceptions.py
+index 318157b..7072c3d 100644
+--- a/src/werkzeug/routing/exceptions.py
++++ b/src/werkzeug/routing/exceptions.py
+@@ -3,10 +3,8 @@ from __future__ import annotations
+ import difflib
+ import typing as t
+ 
+-from ..exceptions import BadRequest
+-from ..exceptions import HTTPException
+-from ..utils import cached_property
+-from ..utils import redirect
++from ..exceptions import BadRequest, HTTPException
++from ..utils import cached_property, redirect
+ 
+ if t.TYPE_CHECKING:
+     from ..wrappers.response import Response
+diff --git a/src/werkzeug/routing/map.py b/src/werkzeug/routing/map.py
+index 2482e7c..9bc408a 100644
+--- a/src/werkzeug/routing/map.py
++++ b/src/werkzeug/routing/map.py
+@@ -6,30 +6,26 @@ import warnings
+ import wsgiref.types as wt
+ from pprint import pformat
+ from threading import Lock
+-from urllib.parse import quote
+-from urllib.parse import urljoin
+-from urllib.parse import urlunsplit
++from urllib.parse import quote, urljoin, urlunsplit
+ 
+ from ..datastructures import HeaderSet
+ from ..datastructures.structures import MultiDict
+-from ..exceptions import BadHost
+-from ..exceptions import HTTPException
+-from ..exceptions import MethodNotAllowed
+-from ..exceptions import NotFound
++from ..exceptions import BadHost, HTTPException, MethodNotAllowed, NotFound
+ from ..sansio.request import Request as SansIORequest
+ from ..urls import _urlencode
+ from ..wrappers.request import Request
+ from . import converters
+ from .converters import BaseConverter
+-from .exceptions import BuildError
+-from .exceptions import NoMatch
+-from .exceptions import RequestAliasRedirect
+-from .exceptions import RequestPath
+-from .exceptions import RequestRedirect
+-from .exceptions import WebsocketMismatch
++from .exceptions import (
++    BuildError,
++    NoMatch,
++    RequestAliasRedirect,
++    RequestPath,
++    RequestRedirect,
++    WebsocketMismatch,
++)
+ from .matcher import StateMachineMatcher
+-from .rules import _simple_rule_re
+-from .rules import Rule
++from .rules import Rule, _simple_rule_re
+ 
+ if t.TYPE_CHECKING:
+     from .rules import RuleFactory
+diff --git a/src/werkzeug/routing/matcher.py b/src/werkzeug/routing/matcher.py
+index f416b1b..ecbb534 100644
+--- a/src/werkzeug/routing/matcher.py
++++ b/src/werkzeug/routing/matcher.py
+@@ -2,16 +2,11 @@ from __future__ import annotations
+ 
+ import re
+ import typing as t
+-from dataclasses import dataclass
+-from dataclasses import field
++from dataclasses import dataclass, field
+ 
+ from .converters import ValidationError
+-from .exceptions import DuplicateRuleError
+-from .exceptions import NoMatch
+-from .exceptions import RequestAliasRedirect
+-from .exceptions import RequestPath
+-from .rules import Rule
+-from .rules import RulePart
++from .exceptions import DuplicateRuleError, NoMatch, RequestAliasRedirect, RequestPath
++from .rules import Rule, RulePart
+ 
+ 
+ class SlashRequired(Exception):
+diff --git a/src/werkzeug/sansio/http.py b/src/werkzeug/sansio/http.py
+index a627e38..ae37789 100644
+--- a/src/werkzeug/sansio/http.py
++++ b/src/werkzeug/sansio/http.py
+@@ -5,8 +5,7 @@ import typing as t
+ 
+ from .._internal import _dt_as_utc
+ from ..datastructures.etag import ETag
+-from ..http import _generate_etag
+-from ..http import parse_date
++from ..http import _generate_etag, parse_date
+ 
+ 
+ def _is_resource_modified(
+diff --git a/src/werkzeug/sansio/multipart.py b/src/werkzeug/sansio/multipart.py
+index b3fe024..30776ca 100644
+--- a/src/werkzeug/sansio/multipart.py
++++ b/src/werkzeug/sansio/multipart.py
+@@ -3,8 +3,7 @@ from __future__ import annotations
+ import re
+ import typing as t
+ from dataclasses import dataclass
+-from enum import auto
+-from enum import Enum
++from enum import Enum, auto
+ 
+ from ..datastructures.headers import Headers
+ from ..exceptions import RequestEntityTooLarge
+diff --git a/src/werkzeug/sansio/request.py b/src/werkzeug/sansio/request.py
+index 70136ff..61af120 100644
+--- a/src/werkzeug/sansio/request.py
++++ b/src/werkzeug/sansio/request.py
+@@ -7,28 +7,26 @@ from urllib.parse import parse_qsl
+ 
+ from .._header_property import header_property
+ from .._internal import _plain_int
+-from ..datastructures.accept import Accept
+-from ..datastructures.accept import LanguageAccept
+-from ..datastructures.accept import MIMEAccept
++from ..datastructures.accept import Accept, LanguageAccept, MIMEAccept
+ from ..datastructures.auth import Authorization
+ from ..datastructures.cache_control import RequestCacheControl
+ from ..datastructures.etag import ETagSet
+ from ..datastructures.headers import Headers
+-from ..datastructures.range import IfRange
+-from ..datastructures.range import Range
++from ..datastructures.range import IfRange, Range
+ from ..datastructures.set import HeaderSet
+ from ..datastructures.structures import ImmutableMultiDict
+-from ..http import parse_cookie
+-from ..http import parse_date
+-from ..http import parse_list_header
+-from ..http import parse_options_header
+-from ..http import SecFetchDest
+-from ..http import SecFetchMode
+-from ..http import SecFetchSite
++from ..http import (
++    SecFetchDest,
++    SecFetchMode,
++    SecFetchSite,
++    parse_cookie,
++    parse_date,
++    parse_list_header,
++    parse_options_header,
++)
+ from ..user_agent import _UserAgent
+ from ..utils import cached_property
+-from .utils import get_current_url
+-from .utils import get_host
++from .utils import get_current_url, get_host
+ 
+ 
+ class Request:
+diff --git a/src/werkzeug/sansio/response.py b/src/werkzeug/sansio/response.py
+index fc4f27a..ba99a2e 100644
+--- a/src/werkzeug/sansio/response.py
++++ b/src/werkzeug/sansio/response.py
+@@ -5,9 +5,11 @@ import datetime as dt
+ import typing as t
+ from http import HTTPStatus
+ 
+-from .._header_property import header_property
+-from .._header_property import make_structure_on_update
+-from .._header_property import structure_property
++from .._header_property import (
++    header_property,
++    make_structure_on_update,
++    structure_property,
++)
+ from ..datastructures.auth import WWWAuthenticate
+ from ..datastructures.cache_control import ResponseCacheControl
+ from ..datastructures.csp import ContentSecurityPolicy
+@@ -16,20 +18,21 @@ from ..datastructures.headers import Headers
+ from ..datastructures.range import ContentRange
+ from ..datastructures.set import HeaderSet
+ from ..datastructures.structures import CallbackDict
+-from ..http import _dump_age
+-from ..http import _dump_retry_after
+-from ..http import _load_age
+-from ..http import _load_retry_after
+-from ..http import COEP
+-from ..http import COOP
+-from ..http import CORP
+-from ..http import dump_cookie
+-from ..http import dump_options_header
+-from ..http import http_date
+-from ..http import parse_date
+-from ..http import parse_options_header
+-from ..urls import iri_to_uri
+-from ..urls import uri_to_iri
++from ..http import (
++    COEP,
++    COOP,
++    CORP,
++    _dump_age,
++    _dump_retry_after,
++    _load_age,
++    _load_retry_after,
++    dump_cookie,
++    dump_options_header,
++    http_date,
++    parse_date,
++    parse_options_header,
++)
++from ..urls import iri_to_uri, uri_to_iri
+ from ..utils import _get_content_type
+ 
+ 
+diff --git a/src/werkzeug/serving.py b/src/werkzeug/serving.py
+index 51a752c..290ca9b 100644
+--- a/src/werkzeug/serving.py
++++ b/src/werkzeug/serving.py
+@@ -25,15 +25,11 @@ import socketserver
+ import sys
+ import typing as t
+ import wsgiref.types as wt
+-from http.server import BaseHTTPRequestHandler
+-from http.server import HTTPServer
++from http.server import BaseHTTPRequestHandler, HTTPServer
+ from types import TracebackType
+-from urllib.parse import unquote
+-from urllib.parse import urlsplit
++from urllib.parse import unquote, urlsplit
+ 
+-from ._internal import _log
+-from ._internal import _plain_int
+-from ._internal import _wsgi_encoding_dance
++from ._internal import _log, _plain_int, _wsgi_encoding_dance
+ from .datastructures.set import HeaderSet
+ from .exceptions import InternalServerError
+ from .urls import uri_to_iri
+diff --git a/src/werkzeug/test.py b/src/werkzeug/test.py
+index ef792c7..49b2296 100644
+--- a/src/werkzeug/test.py
++++ b/src/werkzeug/test.py
+@@ -13,32 +13,22 @@ from itertools import chain
+ from random import random
+ from time import time
+ from types import TracebackType
+-from urllib.parse import unquote
+-from urllib.parse import urlsplit
+-from urllib.parse import urlunsplit
++from urllib.parse import unquote, urlsplit, urlunsplit
+ 
+-from ._internal import _wsgi_decoding_dance
+-from ._internal import _wsgi_encoding_dance
++from ._internal import _wsgi_decoding_dance, _wsgi_encoding_dance
+ from .datastructures.auth import Authorization
+ from .datastructures.file_storage import FileMultiDict
+-from .datastructures.headers import EnvironHeaders
+-from .datastructures.headers import Headers
+-from .datastructures.structures import CallbackDict
+-from .datastructures.structures import CombinedMultiDict
+-from .datastructures.structures import MultiDict
+-from .http import dump_cookie
+-from .http import dump_options_header
+-from .http import parse_cookie
+-from .http import parse_date
+-from .http import parse_options_header
+-from .sansio.multipart import Data
+-from .sansio.multipart import Epilogue
+-from .sansio.multipart import Field
+-from .sansio.multipart import File
+-from .sansio.multipart import MultipartEncoder
+-from .sansio.multipart import Preamble
+-from .urls import _urlencode
+-from .urls import iri_to_uri
++from .datastructures.headers import EnvironHeaders, Headers
++from .datastructures.structures import CallbackDict, CombinedMultiDict, MultiDict
++from .http import (
++    dump_cookie,
++    dump_options_header,
++    parse_cookie,
++    parse_date,
++    parse_options_header,
++)
++from .sansio.multipart import Data, Epilogue, Field, File, MultipartEncoder, Preamble
++from .urls import _urlencode, iri_to_uri
+ from .utils import _get_content_type
+ from .wrappers.request import Request
+ from .wrappers.response import Response
+diff --git a/src/werkzeug/urls.py b/src/werkzeug/urls.py
+index eaa6fc4..9da21c1 100644
+--- a/src/werkzeug/urls.py
++++ b/src/werkzeug/urls.py
+@@ -4,11 +4,7 @@ import codecs
+ import re
+ import typing as t
+ import urllib.parse
+-from urllib.parse import quote
+-from urllib.parse import unquote
+-from urllib.parse import urlencode
+-from urllib.parse import urlsplit
+-from urllib.parse import urlunsplit
++from urllib.parse import quote, unquote, urlencode, urlsplit, urlunsplit
+ 
+ from .datastructures.structures import iter_multi_items
+ 
+diff --git a/src/werkzeug/utils.py b/src/werkzeug/utils.py
+index 12c1b4b..57ddf33 100644
+--- a/src/werkzeug/utils.py
++++ b/src/werkzeug/utils.py
+@@ -20,10 +20,8 @@ from ._internal import _missing
+ from .datastructures.cache_control import ResponseCacheControl
+ from .datastructures.etag import ETag
+ from .datastructures.headers import Headers
+-from .exceptions import HTTPException
+-from .exceptions import NotFound
+-from .security import _windows_device_files
+-from .security import safe_join
++from .exceptions import HTTPException, NotFound
++from .security import _windows_device_files, safe_join
+ 
+ if t.TYPE_CHECKING:
+     from .wrappers.response import Response
+diff --git a/src/werkzeug/wrappers/request.py b/src/werkzeug/wrappers/request.py
+index dc23ec1..0384b1f 100644
+--- a/src/werkzeug/wrappers/request.py
++++ b/src/werkzeug/wrappers/request.py
+@@ -11,20 +11,17 @@ from types import TracebackType
+ from .._internal import _wsgi_decoding_dance
+ from ..datastructures.file_storage import FileStorage
+ from ..datastructures.headers import EnvironHeaders
+-from ..datastructures.structures import CombinedMultiDict
+-from ..datastructures.structures import ImmutableMultiDict
+-from ..datastructures.structures import iter_multi_items
+-from ..datastructures.structures import MultiDict
+-from ..exceptions import BadRequest
+-from ..exceptions import RequestEntityTooLarge
+-from ..exceptions import UnsupportedMediaType
+-from ..formparser import _FormDataParser
+-from ..formparser import _make_stream_factory
++from ..datastructures.structures import (
++    CombinedMultiDict,
++    ImmutableMultiDict,
++    MultiDict,
++    iter_multi_items,
++)
++from ..exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
++from ..formparser import _FormDataParser, _make_stream_factory
+ from ..sansio.request import Request as _SansIORequest
+ from ..utils import cached_property
+-from ..wsgi import _FileWrapper
+-from ..wsgi import _get_server
+-from ..wsgi import _LimitedStream
++from ..wsgi import _FileWrapper, _get_server, _LimitedStream
+ 
+ T = t.TypeVar("T")
+ 
+diff --git a/src/werkzeug/wrappers/response.py b/src/werkzeug/wrappers/response.py
+index 8888cc7..d1aa40f 100644
+--- a/src/werkzeug/wrappers/response.py
++++ b/src/werkzeug/wrappers/response.py
+@@ -13,8 +13,7 @@ from ..http import _generate_etag
+ from ..sansio.response import Response as SansIOResponse
+ from ..urls import iri_to_uri
+ from ..utils import cached_property
+-from ..wsgi import _RangeWrapper
+-from ..wsgi import ClosingIterator
++from ..wsgi import ClosingIterator, _RangeWrapper
+ 
+ if t.TYPE_CHECKING:
+     from .request import Request
+diff --git a/src/werkzeug/wsgi.py b/src/werkzeug/wsgi.py
+index eb8c4aa..0dc22ae 100644
+--- a/src/werkzeug/wsgi.py
++++ b/src/werkzeug/wsgi.py
+@@ -3,12 +3,10 @@ from __future__ import annotations
+ import io
+ import typing as t
+ import wsgiref.types as wt
+-from functools import partial
+-from functools import update_wrapper
++from functools import partial, update_wrapper
+ 
+ from ._internal import _wsgi_decoding_dance
+-from .exceptions import ClientDisconnected
+-from .exceptions import RequestEntityTooLarge
++from .exceptions import ClientDisconnected, RequestEntityTooLarge
+ from .sansio import utils as _sansio_utils
+ 
+ 

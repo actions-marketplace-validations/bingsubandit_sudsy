@@ -1,0 +1,14 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-encode"
+tests = "npx vitest run test/bench-with-filename.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals for `encodeURIComponent` in src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "  encodePath,\n} from \"./encoding\";", "  encodeParam,\n  encodePath,\n} from \"./encoding\";"],
+  ["src/utils.ts", "", "\nexport function withFilename(input: string, name: string): string {\n  const parsed = parseURL(input);\n  const segments = parsed.pathname.split(\"/\");\n  segments[segments.length - 1] = encodeParam(name);\n  return stringifyParsedURL({ ...parsed, pathname: segments.join(\"/\") });\n}\n"],
+]
+text = '''
+Add an exported `withFilename(input, name)` to `src/utils.ts`: the URL with the last segment of its path replaced by `name`, encoded so it stays one segment; protocol, host, query and fragment are kept. `withFilename("/a/b.txt", "c d.txt")` is `"/a/c%20d.txt"`, `withFilename("https://x.dev/a/b?q=1#h", "n/m")` is `"https://x.dev/a/n%2Fm?q=1#h"`.
+'''

@@ -29,7 +29,7 @@ python3 tools/agent-bench/stats.py --compare A.jsonl B.jsonl # repeatability of 
   Claude Code version, models, reps, limits; `configs/`: the matched Sudsy configs of pair B.
 - `tasks/v2/<id>/task.toml`: `repo`, `pairs`, `kind`, `text`, `tests`, `scope`, and `commit` + `hidden`
   (tasks from a real commit) or `seed_edits` with `solution_edits[_<family>]` / `solution.patch`, and
-  `clean`, `clean_rules`, `formatted`, `project` (rules and config of the project) or `policy` (E10).
+  `clean`, `clean_rules`, `formatted`, `project` (rules and config of the project) or `policy` (E10; a string names the task whose policy it shares).
 - `setup_run.py`, `arms.py` (instruction template `instructions.md`, allowlist, hooks), `hook.py` (the native
   hook arms; the sudsy ones run `sudsy hook`), `wrap.py` (the `sudsy` of the shim arms), `verify.py`, `bench.py` (plan, run, record), `stats.py`.
 - Run directories and transcripts: `<slot>/agent-bench/` (`AGENT_BENCH_WORK`), never inside a checkout.

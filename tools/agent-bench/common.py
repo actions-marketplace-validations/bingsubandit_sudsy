@@ -45,6 +45,8 @@ def load_task(version, task_id):
     t = load_toml(task_dir(version, task_id) / "task.toml")
     t["id"] = task_id
     t["version"] = version
+    if isinstance(t.get("policy"), str):  # the policy of another task (several tasks tempt the same rule)
+        t["policy"] = load_toml(task_dir(version, t["policy"]) / "task.toml")["policy"]
     return t
 
 

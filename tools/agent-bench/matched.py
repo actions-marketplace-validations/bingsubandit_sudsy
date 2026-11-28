@@ -139,7 +139,7 @@ def python_repo(repo, sudsy, tree, env, probe, include, exclude, test_ignores=()
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sudsy", required=True)
-    ap.add_argument("repos", nargs="*", default=["click", "humanize", "ufo", "pathe"])
+    ap.add_argument("repos", nargs="*", default=["click", "humanize", "jinja", "werkzeug", "ufo", "pathe"])
     a = ap.parse_args()
     for repo in a.repos:
         cfg = {**repos()["repo"][repo], "name": repo}
@@ -171,6 +171,26 @@ def main():
                     ["**/*.py"],
                     [],
                     test_ignores=("D", "DTZ"),
+                )
+            elif repo == "jinja":
+                python_repo(
+                    repo,
+                    a.sudsy,
+                    tree,
+                    env,
+                    "src/jinja2/environment.py",
+                    ["**/*.py"],
+                    ["examples/**"],
+                )
+            elif repo == "werkzeug":
+                python_repo(
+                    repo,
+                    a.sudsy,
+                    tree,
+                    env,
+                    "src/werkzeug/wrappers/request.py",
+                    ["**/*.py"],
+                    ["examples/**"],
                 )
             elif repo == "ufo":
                 sel = eslint_selected(tree, env, "src/utils.ts")

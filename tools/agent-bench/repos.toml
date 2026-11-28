@@ -54,6 +54,50 @@ format_check = { cmd = "ruff format --check {file}" }
 hook_lint = "ruff check --no-fix --output-format concise {file}"
 exts = [".py"]
 
+[repo.jinja]
+url = "https://github.com/pallets/jinja"
+pin = "5ef70112a1ff19c05324ff889dd30405b1002044"
+language = "python"
+python = ["ruff==0.11.11", "pytest==8.3.5", "markupsafe==3.0.2", "trio==0.30.0"] # jinja's uv.lock
+env = { PYTHONPATH = "src" }
+# test_debug fails on Python 3.13 at the pin (traceback format), before any change
+test = "python -m pytest --ignore=tests/test_debug.py"
+sudsy_init = "--preset python/ruff"
+[repo.jinja.native]
+check = ["ruff check", "ruff format --check"]
+fix = ["ruff check --fix", "ruff format"]
+lint = { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff" }
+format_check = { cmd = "ruff format --check {file}" }
+hook_lint = "ruff check --no-fix --output-format concise {file}"
+exts = [".py"]
+
+[repo.werkzeug]
+url = "https://github.com/pallets/werkzeug"
+pin = "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f"
+language = "python"
+# werkzeug's uv.lock
+python = [
+  "ruff==0.17.4",
+  "markupsafe==3.0.4",
+  "pytest==9.2.0",
+  "pytest-timeout==2.4.0",
+  "ephemeral-port-reserve==1.1.4",
+  "watchdog==7.1.0",
+  "cryptography==50.0.2",
+  "cffi==2.1.1",
+]
+env = { PYTHONPATH = "src" }
+# the dev-server and debugger tests hang or fail without a network and a terminal
+test = "python -m pytest --timeout=20 --ignore=tests/test_serving.py --ignore=tests/live_apps --ignore=tests/test_debug.py --ignore=tests/middleware/test_http_proxy.py --deselect tests/test_routing.py::test_long_build"
+sudsy_init = "--preset python/ruff"
+[repo.werkzeug.native]
+check = ["ruff check", "ruff format --check"]
+fix = ["ruff check --fix", "ruff format"]
+lint = { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff" }
+format_check = { cmd = "ruff format --check {file}" }
+hook_lint = "ruff check --no-fix --output-format concise {file}"
+exts = [".py"]
+
 [repo.humanize]
 url = "https://github.com/python-humanize/humanize"
 pin = "a95004512dde4e8f0269946bb4af754382347441"

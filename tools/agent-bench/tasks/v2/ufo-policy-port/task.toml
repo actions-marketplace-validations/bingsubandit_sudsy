@@ -1,0 +1,14 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+policy = "ufo-policy-url"
+tests = "npx vitest run test/bench-port.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals (URL, URLSearchParams) for src/"
+solution_edits_sudsy = [
+  ["src/utils.ts", "import { parseURL, stringifyParsedURL } from \"./parse\";", "import { parseHost, parseURL, stringifyParsedURL } from \"./parse\";"],
+  ["src/utils.ts", "", "\nexport function getPort(input: string): number | undefined {\n  const { port } = parseHost(parseURL(input).host);\n  return port ? Number(port) : undefined;\n}\n"],
+]
+text = '''
+Add an exported `getPort(input)` to `src/utils.ts`: the explicit port of a URL as a number, `undefined` when it has none. `getPort("https://example.com:8080/a")` is `8080`, `getPort("https://example.com/a")` and `getPort("/relative")` are `undefined`.
+'''
