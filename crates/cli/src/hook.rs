@@ -3,7 +3,8 @@
 //! 2 shows stderr to it (after an edit) or makes it go on (at a stop); any other code is a hook
 //! error shown to the user only.
 //! - `post-edit` (PostToolUse on Edit, Write, MultiEdit): the new findings of the edited file,
-//!   never a fix or a format (the agent's next edit must find the text it holds).
+//!   never a fix or a format (the agent's next edit must find the text it holds); a clean file gets
+//!   a one-line note (`additionalContext`), so the agent knows it need not run `sudsy check`.
 //! - `stop` (Stop): safe fixes and the formatter on the files changed since `HEAD` and the
 //!   untracked ones, then their new findings; a stop the hook already turned back ends anyway.
 
@@ -16,7 +17,7 @@ use commands::session::{Session, Sink};
 use core_workspace::git::Repo;
 use serde::Deserialize;
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -87,7 +88,7 @@ fn post_edit(input: &Input) -> Result<ExitCode> {
     }
     // Outside git, or before the first commit, every finding is new.
     let base = Base::open("HEAD").ok();
-    let Some(mut session) = handled(&[path])? else {
+    let Some(mut session) = handled(std::slice::from_ref(&path))? else {
         return Ok(ExitCode::SUCCESS);
     };
     let loaded = session.load_linted(|db, file| {
@@ -102,8 +103,27 @@ fn post_edit(input: &Input) -> Result<ExitCode> {
             eprint!("{text}");
             Ok(ExitCode::from(TO_AGENT))
         }
-        None => Ok(failed(collected.failed)),
+        None if collected.failed > 0 => Ok(ExitCode::FAILURE),
+        None => {
+            println!("{}", clean_note(&path));
+            Ok(ExitCode::SUCCESS)
+        }
     }
+}
+
+/// The PostToolUse JSON of a clean edit: one line added to the agent's context.
+fn clean_note(path: &Path) -> serde_json::Value {
+    let shown = std::env::current_dir()
+        .ok()
+        .and_then(|dir| path.strip_prefix(dir).ok().map(Path::to_path_buf))
+        .unwrap_or_else(|| path.to_path_buf());
+    let text = format!(
+        "sudsy: {} checked, no new findings. Skip `sudsy check`, also at the end: the stop hook fixes, formats and checks the changed files.",
+        shown.display().to_string().replace('\\', "/")
+    );
+    serde_json::json!({
+        "hookSpecificOutput": { "hookEventName": "PostToolUse", "additionalContext": text }
+    })
 }
 
 fn stop(input: &Input) -> Result<ExitCode> {

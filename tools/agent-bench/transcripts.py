@@ -1,5 +1,6 @@
 """transcripts.py BATCH.jsonl [--arms A,B]: per run, where the turns go, read from its stream-json transcript:
-tool calls by kind, the post-edit hook calls and how many reported findings (exit 2), the stop hook
+tool calls by kind, the post-edit hook calls, how many reported findings (exit 2) and how many a clean note
+(`additionalContext`), the check runs after the agent's last edit, the stop hook
 calls with their exit codes and whether they wrote files, the tool calls the agent made after the first
 stop hook answered, and its check runs. One line per run, then the means per arm."""
 
@@ -12,6 +13,7 @@ import statistics
 def analyse(path):
     out = collections.Counter()
     after_stop = False
+    kinds = []  # the agent's tool calls in order
     for line in open(path, errors="replace"):
         try:
             e = json.loads(line)
@@ -23,6 +25,7 @@ def analyse(path):
             if ev == "PostToolUse":
                 out["post"] += 1
                 out["post_findings"] += code == 2
+                out["post_note"] += "additionalContext" in (e.get("stdout") or "")
             elif ev == "Stop":
                 out["stop"] += 1
                 out["stop_exit2"] += code == 2
@@ -46,10 +49,13 @@ def analyse(path):
                     )
                 )
                 out[f"tool:{kind}"] += 1
+                kinds.append(kind)
                 out["tools"] += 1
                 if after_stop:
                     out["tools_after_stop"] += 1
                     out[f"after_stop:{kind}"] += 1
+    edits = [i for i, k in enumerate(kinds) if k in ("Edit", "Write", "MultiEdit")]
+    out["check_after_edit"] = kinds[edits[-1] + 1 :].count("check") if edits else 0
     return out
 
 
@@ -66,9 +72,11 @@ def main():
         "tool:Read",
         "tool:Edit",
         "tool:check",
+        "check_after_edit",
         "tool:test",
         "post",
         "post_findings",
+        "post_note",
         "stop",
         "stop_exit2",
         "stop_wrote",

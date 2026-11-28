@@ -1,7 +1,7 @@
 """hook.py post|stop META: the hooks of the native hook arms (Claude Code hook protocol, as in the pilot).
 
 post (PostToolUse on Edit|Write|MultiEdit): lints the edited file with the family's `hook_lint`, never
-formats; clean: no output, exit 0; findings: the tool's output on stderr, exit 2 (the agent reads it in
+formats; clean: a one-line `additionalContext` note on stdout, exit 0; findings: the tool's output on stderr, exit 2 (the agent reads it in
 the same turn). stop (Stop): runs the family's fix commands on the changed files, exit 0. Every call is logged to META/calls.log.
 Used by the native hook arms; the sudsy ones run `sudsy hook post-edit` and `sudsy hook stop`."""
 
@@ -53,6 +53,10 @@ if mode == "post":
     if out and (r.returncode != 0 or re.search(r":\d+:\d+:", out)):
         print(out, file=sys.stderr)
         sys.exit(2)
+    # clean: the note `sudsy hook post-edit` gives (docs/ai/config/cli.md#agent-hooks)
+    note = f"{rel} checked, no new findings. Skip the checks, also at the end: the stop hook fixes, formats and checks the changed files."
+    ctx = {"hookEventName": "PostToolUse", "additionalContext": note}
+    print(json.dumps({"hookSpecificOutput": ctx}))
     sys.exit(0)
 
 if mode == "stop":

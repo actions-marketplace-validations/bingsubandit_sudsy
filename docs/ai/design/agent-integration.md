@@ -201,22 +201,25 @@ tools there and stays in the matcher for older versions). Behaviour and latency:
 [config/cli.md](../config/cli.md#agent-hooks).
 - `sudsy hook post-edit` (PostToolUse, matcher `Edit|Write|MultiEdit`): lints the edited file with
   `--new`, never formats (formatting under the agent makes its next edit miss the text it holds).
-  Clean: no output, exit 0. Findings: the step 2 output on stderr, exit 2, so the agent reads them in
-  the same turn.
+  Clean: exit 0 with a one-line `hookSpecificOutput.additionalContext` (the file was checked, skip
+  `sudsy check`, also at the end, the stop hook fixes, formats and checks). Findings: the step 2
+  output on stderr, exit 2, so the agent reads them in the same turn.
 - `sudsy hook stop` (Stop): `fix` (safe fixes) and format on the files changed since `HEAD`
   (tracked and untracked), then `lint --new` on them. Clean: exit 0. Errors left: exit 2 with them,
   so the agent continues; when the input says the stop hook already ran in this stop, exit 0 with
   the findings as a note, so it can never loop.
 - `init` writes the settings: the AI agents question (and `--agents`) also merges both hooks into
   `.claude/settings.json` (an existing file is merged with `json_edit.rs`, never overwritten; an
-  existing Sudsy hook is left as it is), and the agent block says formatting is automatic.
-- Open (agent bench, E1 diagnosis: `tools/agent-bench/transcripts.py` on paired runs): with the hooks, agents still run
-  `sudsy check` after their last edit about as often as without them (11 of 13 check calls came after the
-  last edit; 2.0 per run without hooks, 1.6 with), and the stop hook then finds nothing to do (no exit 2, no
-  write, no `systemMessage` in any run). A clean `post-edit` is silent, so the agent cannot tell the file was
-  checked. Proposed: on a clean file, `post-edit` answers with `hookSpecificOutput.additionalContext`
-  (`sudsy: <path> checked, no new findings; the stop hook fixes and formats`) at exit 0, and the agent block
-  says the hooks replace running `sudsy check`; measured by pair E1 before it lands.
+  existing Sudsy hook is left as it is), and the agent block says formatting is automatic and that
+  the hooks replace running `sudsy check` or `sudsy format`, also at the end.
+- Why the clean note (agent bench, pair E1 on Haiku, 4 tasks x 2 reps, `transcripts.py`
+  `check_after_edit`; data `tools/agent-bench/data/2026-11-28-945993ba9a-smoke-e1-clean-*.jsonl`): a silent
+  clean `post-edit` left the agent running `sudsy check` after its last edit in every hooks run (1.13 per
+  run). A note that only says the file is clean and the stop hook formats (`-after`) changed nothing (1.13):
+  the agent verifies before it finishes. Saying to skip the check also at the end (`-after2`, built): 0.38
+  per run, -67% (bootstrap 95% -91% to -33%); the hooks arm's turns -18% (-35% to +4%), cost -19% (-42% to
+  +16%); success 8/8, no run left findings or unformatted files. E1 itself (hooks against none) in that
+  batch: turns -14% (-33% to +12%), cost -17% (-32% to +1%); smoke size, far from the +-5% bar.
 - Other agents with hooks get their own event names behind the same command once their protocol is
   checked; the instructions-only setup keeps working everywhere.
 

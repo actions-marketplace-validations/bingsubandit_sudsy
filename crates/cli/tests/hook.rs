@@ -1,5 +1,5 @@
 //! `sudsy hook post-edit` and `sudsy hook stop`: the Claude Code hook input on stdin, the exit codes
-//! the agent reads (0 silent, 2 with stderr), the loop guard of the stop hook.
+//! the agent reads (0 silent or with a note, 2 with stderr), the loop guard of the stop hook.
 
 use super::lint::{err, out, read, write};
 use super::new::git;
@@ -71,11 +71,17 @@ fn repo() -> tempfile::TempDir {
 #[test]
 fn post_edit_shows_the_agent_only_the_new_findings() {
     let t = repo();
-    // The old `yes` is not this edit's: nothing to say.
+    // The old `yes` is not this edit's: exit 0 with the one-line note of the PostToolUse JSON.
     write(t.path(), "a.yaml", "- yes\n- 2\n");
+    let (code, stdout, stderr) = result(&hook(t.path(), "post-edit", &edited(t.path(), "a.yaml")));
+    assert_eq!((code, stderr.as_str()), (Some(0), ""), "{stdout}");
+    let note: serde_json::Value = serde_json::from_str(&stdout).unwrap();
     assert_eq!(
-        result(&hook(t.path(), "post-edit", &edited(t.path(), "a.yaml"))),
-        silent()
+        note,
+        serde_json::json!({"hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": "sudsy: a.yaml checked, no new findings. Skip `sudsy check`, also at the end: the stop hook fixes, formats and checks the changed files."
+        }})
     );
     // A new one: the human report on stderr, exit 2, never a fix or a format.
     write(t.path(), "a.yaml", "- yes\n- 2\n-    no\n");
