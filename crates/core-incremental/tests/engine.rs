@@ -11,7 +11,7 @@ use salsa::{EventKind, Setter};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-const UGLY_JSON: &str = "{\"a\":1,\n\"b\":[1,2,3]}";
+const UGLY_JSON: &str = "{\n\"a\":1,\n\"b\":[1,2,3]}";
 const UGLY_YAML: &str = "a:   1\nb:\n    - x\n";
 
 struct Harness {

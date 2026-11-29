@@ -9,13 +9,32 @@ use provider_api::{LanguageProvider, SourceFile};
 #[test]
 fn lays_out_lists_and_keeps_comments() {
     let input = "-- header\nSELECT /* inline */ a,b -- trailing\nFROM t;\n/* block\n   comment */\nSELECT 1;\n";
-    let subject = Formatting::new(lang_sql::provider(), "a.sql");
+    let subject = consistent();
     let want = "-- header\nSELECT /* inline */\n    a,\n    b -- trailing\nFROM t;\n/* block\n   comment */\nSELECT 1;\n";
     assert_eq!(assert_formats(&subject, input), want);
 }
 
+/// A formatting with `keyword_case: consistent`, which the expectations were written for (the default is `upper`).
+fn consistent() -> Formatting {
+    let mut formatting = Formatting::new(lang_sql::provider(), "a.sql");
+    formatting.options = vec![(
+        "keyword_case",
+        core_config::OptionValue::String("consistent".into()),
+    )];
+    formatting
+}
+
+#[test]
+fn keywords_are_upper_case_by_default() {
+    let subject = Formatting::new(lang_sql::provider(), "a.sql");
+    assert_eq!(
+        assert_formats(&subject, "select a from t where b = 1;\n"),
+        "SELECT a FROM t\nWHERE b = 1;\n"
+    );
+}
+
 fn formats(input: &str) -> String {
-    assert_formats(&Formatting::new(lang_sql::provider(), "a.sql"), input)
+    assert_formats(&consistent(), input)
 }
 
 #[test]
@@ -48,7 +67,7 @@ fn capitalisation_follows_the_first_word_or_the_option() {
         formats(input),
         "select\n    A,\n    B\nfrom T\nwhere X = Null and Y is Null and Z = CAST(1 as Int);\n"
     );
-    let mut subject = Formatting::new(lang_sql::provider(), "a.sql");
+    let mut subject = consistent();
     for (name, value) in [("keyword_case", "upper"), ("literal_case", "lower")] {
         subject
             .options
@@ -62,7 +81,7 @@ fn capitalisation_follows_the_first_word_or_the_option() {
 
 #[test]
 fn leading_commas() {
-    let mut subject = Formatting::new(lang_sql::provider(), "a.sql");
+    let mut subject = consistent();
     subject.options.push((
         "comma_position",
         core_config::OptionValue::String("leading".into()),
@@ -106,7 +125,7 @@ fn function_signature_brackets_close_up_and_procedure_brackets_stay() {
 
 #[test]
 fn a_line_start_colon_command_keeps_its_blank() {
-    let subject = Formatting::new(lang_sql::provider(), "a.sql");
+    let subject = consistent();
     assert_eq!(
         assert_formats(&subject, ":r file.sql\nselect 1;\n"),
         ":r file.sql\nselect 1;\n"
@@ -123,7 +142,7 @@ fn errors_are_refused() {
 
 #[test]
 fn tsql_indents_if_else_and_while_bodies() {
-    let mut subject = Formatting::new(lang_sql::provider(), "a.sql");
+    let mut subject = consistent();
     subject
         .options
         .push(("dialect", core_config::OptionValue::String("tsql".into())));
@@ -137,7 +156,7 @@ fn tsql_indents_if_else_and_while_bodies() {
 }
 
 fn formats_as(dialect: &str, input: &str) -> String {
-    let mut subject = Formatting::new(lang_sql::provider(), "a.sql");
+    let mut subject = consistent();
     subject
         .options
         .push(("dialect", core_config::OptionValue::String(dialect.into())));

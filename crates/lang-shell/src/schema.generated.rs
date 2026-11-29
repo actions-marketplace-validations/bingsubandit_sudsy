@@ -37,7 +37,7 @@ pub fn space_redirects(o: &core_config::ResolvedOptions) -> bool {
 }
 #[allow(dead_code)]
 pub fn indent_case_arms(o: &core_config::ResolvedOptions) -> bool {
-    o.flag(INDENT_CASE_ARMS, false)
+    o.flag(INDENT_CASE_ARMS, true)
 }
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,8 +54,8 @@ pub fn case_last_terminator(o: &core_config::ResolvedOptions) -> CaseLastTermina
 pub fn option_schema() -> core_config::OptionSchema {
     core_config::OptionSchema::lazy(|| {
         core_config::OptionSchema::new(vec![
-        core_config::shared::indent_size(4),
-        core_config::OptionDef::choice(core_config::opt::INDENT_STYLE, &["space", "tab"], "tab", "Indent with spaces or tabs."),
+        core_config::shared::indent_size(2),
+        core_config::OptionDef::choice(core_config::opt::INDENT_STYLE, &["space", "tab"], "space", "Indent with spaces or tabs."),
         core_config::shared::final_newline(true),
         shared::end_of_line(),
         core_config::shared::max_blank_lines(1, "Largest number of blank lines kept between statements and comments."),
@@ -63,7 +63,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::choice(core_config::opt::HEREDOC_INDENT, &["keep", "reindent"], "keep", "The body and the delimiter of a `<<-` heredoc: `keep` leaves them as written; `reindent` drops their leading tabs (which `<<-` ignores) and indents the body one level and the delimiter as deep as the command (tab indentation only)."),
         core_config::shared::binary_operator_line("end"),
         core_config::OptionDef::boolean(core_config::opt::SPACE_REDIRECTS, false, "A blank after the operator of a redirect that opens a file (`> file`, `>> file`, `< file`; shfmt's `-sr`); `>&2` and `2>&1` never get one."),
-        core_config::OptionDef::boolean(core_config::opt::INDENT_CASE_ARMS, false, "The arms of a `case` one level inside it (shfmt's `-ci`)."),
+        core_config::OptionDef::boolean(core_config::opt::INDENT_CASE_ARMS, true, "The arms of a `case` one level inside it (shfmt's `-ci`)."),
         core_config::OptionDef::choice(core_config::opt::CASE_LAST_TERMINATOR, &["keep", "add"], "keep", "The last arm of a `case` without `;;`: `keep` leaves it as written, `add` ends it with `;;`."),
         ])
         .with_presets(vec![

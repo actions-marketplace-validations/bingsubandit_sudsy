@@ -35,10 +35,10 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | final_newline | true | true (0.47%) | 0.0% | weak | true:16 | tool=true |  |
 | for_each_macros | ['foreach', 'Q_FOREACH', 'BOOST_FOREACH'] | not swept (list) | | | | | |
 | indent_braces | false | false (tie: false, true) | 0.0% | none |  | preset:cpp/gnu=true |  |
-| indent_case_labels | false | true (4.92%) **<** | 4.92% | clear | false:8, true:6 | tool=false; google=true; mozilla=true; webkit=false; microsoft=false; preset:cpp/google=true; preset:cpp/mozilla=true; preset:cpp/chromium=true |  |
+| indent_case_labels | true | true (4.92%) | 4.92% | clear | false:8, true:6 | tool=false; google=true; mozilla=true; webkit=false; microsoft=false; preset:cpp/gnu=false; preset:cpp/google=true; preset:cpp/mozilla=true; preset:cpp/microsoft=false; preset:cpp/webkit=false; preset:cpp/chromium=true |  |
 | indent_goto_labels | true | false (tie: false, true) | 0.0% | none | false:2, true:2 |  |  |
 | indent_pp_directives | none | all runs failed | | |  | preset:cpp/mozilla=keep | |
-| indent_size | 2 | 2 (35.48%) | 0.0% | clear | 4:14, 2:6, 8:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; preset:cpp/microsoft=4; preset:cpp/webkit=4 |  |
+| indent_size | 2 | 2 (35.48%) | 0.0% | clear | 4:14, 2:6, 8:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; preset:cpp/gnu=2; preset:cpp/google=2; preset:cpp/mozilla=2; preset:cpp/microsoft=4; preset:cpp/webkit=4; preset:cpp/chromium=2 |  |
 | indent_style | space | space (39.38%) | 0.0% | clear | space:17, tab:4 | tool=space; google=space; mozilla=space; webkit=space; microsoft=space |  |
 | join_closing_angles | false | false (0.0%) | 0.0% | none |  | preset:cpp/gnu=true; preset:cpp/google=true; preset:cpp/mozilla=true; preset:cpp/microsoft=true; preset:cpp/webkit=true; preset:cpp/chromium=true |  |
 | keep_blank_lines_at_end_of_blocks | false | true (0.01%) | 0.01% | none |  |  |  |
@@ -48,7 +48,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | max_blank_lines | 1 | 2 (0.03%) | 0.03% | clear | 1:6, 2:3 | tool=1; google=1; mozilla=1; webkit=1; microsoft=1 | monotone: a larger value keeps more of the source |
 | namespace_indentation | none | none (43.74%) | 0.0% | clear | none:8, all:4 | tool=none; google=none; mozilla=none; webkit=inner; microsoft=none; preset:cpp/webkit=inner |  |
 | penalty_return_type | 60 | 120 (tie: 120, 59, 60, 61) | 0.0% | none |  | preset:cpp/google=200; preset:cpp/mozilla=200; preset:cpp/microsoft=1000; preset:cpp/chromium=200 |  |
-| pointer_alignment | right | left (7.27%) **<** | 7.27% | clear | left:11, middle:2, right:2 | tool=right; google=left; mozilla=left; webkit=left; microsoft=right; preset:cpp/google=left; preset:cpp/mozilla=left; preset:cpp/webkit=left; preset:cpp/chromium=left |  |
+| pointer_alignment | left | left (7.27%) | 7.27% | clear | left:11, middle:2, right:2 | tool=right; google=left; mozilla=left; webkit=left; microsoft=right; preset:cpp/gnu=right; preset:cpp/google=left; preset:cpp/mozilla=left; preset:cpp/microsoft=right; preset:cpp/webkit=left; preset:cpp/chromium=left |  |
 | pointer_qualifier_words | ['noexcept', 'override', 'final', 'requires'] | not swept (list) | | | | | |
 | short_case_labels | false | false (tie: false, true) | 0.0% | none | false:6, true:6 |  |  |
 | short_enums | true | true (0.04%) | 0.0% | none |  | preset:cpp/microsoft=false |  |

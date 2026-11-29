@@ -1,6 +1,8 @@
 # Microsoft's C++ style as clang-format's Microsoft style: four spaces, 120 columns, braces on their own line.
 cpp:
   format:
+    indent_case_labels: false
+    pointer_alignment: right
     join_closing_angles: true
     empty_body_own_line: true
     collapse_empty_blocks: true

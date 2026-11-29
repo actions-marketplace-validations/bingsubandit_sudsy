@@ -14,4 +14,4 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | end_of_line | auto | lf (78.71%) | % | clear | lf:11 |  |  |
 | final_newline | true | true (3.64%) | 0.0% | clear | true:11 |  |  |
 | max_blank_lines | 1 | 1 (1.12%) | 0.0% | clear |  |  | monotone: a larger value keeps more of the source |
-| space_around_equals | true | false (16.43%) **<** | 16.43% | clear |  | tool=no rule (git config writes `key = value`) |  |
+| space_around_equals | false | false (16.43%) | 16.43% | clear |  | tool=no rule (git config writes `key = value`) |  |

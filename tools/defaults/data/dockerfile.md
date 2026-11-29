@@ -14,7 +14,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | end_of_line | auto | lf (76.33%) | % | clear | lf:9 |  |  |
 | final_newline | true | true (4.89%) | 0.0% | clear | true:14 | docker=true |  |
 | indent_case_arms | true | false (1.23%) | 1.23% | weak |  |  |  |
-| indent_size | 4 | 2 (3.35%) **<** | 3.35% | clear | 2:9, 4:3 | docker=4 |  |
+| indent_size | 2 | 2 (3.35%) | 3.35% | clear | 2:9, 4:3 | docker=4; preset:dockerfile/dockerfmt=4 |  |
 | indent_style | space | space (20.76%) | 0.0% | clear | space:10 | docker=space |  |
 | json_copy_as_words | false | false (0.28%) | 0.0% | none |  | preset:dockerfile/dockerfmt=true |  |
 | keep_final_newline | false | false (tie: false, true) | 0.0% | none |  | preset:dockerfile/dockerfmt=true |  |

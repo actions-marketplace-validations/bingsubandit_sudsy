@@ -196,6 +196,7 @@
    },
    "indent_case_arms": {
     "google": true,
+    "preset:shell/shfmt": false,
     "tool": false
    },
    "indent_size": {

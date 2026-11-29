@@ -1,4 +1,7 @@
-# The Sudsy side of the comparison with `prettier --no-config`: Sudsy's JS defaults are Prettier's,
-# except that Prettier always writes LF while Sudsy keeps the file's line ending.
+# The Sudsy side of the comparison with `prettier --no-config`: Prettier's double quotes are set,
+# and Prettier always writes LF while Sudsy keeps the file's line ending.
 format:
   end_of_line: lf
+js:
+  format:
+    quote_style: double

@@ -2,7 +2,7 @@
 
 Two languages, `c` and `cpp`, one crate (`lang-cpp`) with one hand-written lexer, one structural layer and a deep layer of lookahead. There is no parser for the full grammar: C and C++ cannot be parsed without the preprocessor and the types the headers declare, and the tree-sitter grammars and `cpp_parser` fail on many real files (unknown macros). The tree is a token-level structure in the manner of clang-format's unwrapped lines, and it never fails.
 
-Files: `.c` and `.h` are `c`; `.cc .cpp .cxx .hpp .hh .hxx .ipp` are `cpp`. A `.h` is C because the extension does not say, and the lexer differs only in keywords (C++ keywords are identifiers in C); C++ projects that use `.h` select `cpp` with a `files` override.
+C and C++ share their defaults (two columns, the `*` next to the type, indented `case` labels): they mix in one project. Files: `.c` and `.h` are `c`; `.cc .cpp .cxx .hpp .hh .hxx .ipp` are `cpp`. A `.h` is C because the extension does not say, and the lexer differs only in keywords (C++ keywords are identifiers in C); C++ projects that use `.h` select `cpp` with a `files` override.
 
 ## Lexer (`lexer.rs`)
 Lossless tokens: identifiers, keywords (by dialect), numbers (digit separators, hex floats, suffixes), strings and chars with encoding prefixes, raw strings and literal suffixes (`"a"_sv`; in a `.c` file a name after a string is a separate token, in a `.h` it may be C++), header names after `#include`/`#include_next`/`#import`, maximal-munch punctuators, and `Other` for a stray byte. Comments and backslash-newline continuations are trivia. A `#` that starts a line begins a directive; the directive's tokens carry its id. The only errors are an unterminated block comment or raw string.
@@ -50,13 +50,13 @@ Trailing comments follow `spaces_before_trailing_comments` and, with `align_trai
 | `wrap_lines` | bool | `true` | Break lines that are longer than `line_width`. When false, every line keeps the line breaks of the source (only indentation and spacing change). |
 | `continuation_indent` | int 0-16 | `4` | Columns a wrapped line is indented more than the line it continues, where it is not aligned to a bracket. |
 | `access_modifier_outdent` | int 0-16 | `2` | Columns `public:`, `private:` and `protected:` are outdented from the members of their class. |
-| `indent_case_labels` | bool | `false` | Indent `case` labels one level inside their `switch`. |
+| `indent_case_labels` | bool | `true` | Indent `case` labels one level inside their `switch`. |
 | `indent_goto_labels` | bool | `true` | A goto label stands one indent left of the statements of its block; when false it starts at column 0. |
 | `attach_case_block` | bool | `true` | The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`). |
 | `keep_leading_blank_lines` | bool | `true` | Blank lines at the start of the file stay. |
 | `indent_pp_directives` | `none`, `keep` | `none` | A preprocessor directive starts with `#` directly followed by its keyword (`none`) or keeps the blanks written after the `#` (`keep`). |
 | `namespace_indentation` | `none`, `inner`, `all` | `none` | Indent the contents of namespaces: `none`, only namespaces nested in another (`inner`), or `all`. |
-| `pointer_alignment` | `right`, `left`, `middle` | `right` | Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`). |
+| `pointer_alignment` | `right`, `left`, `middle` | `left` | Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`). |
 | `pointer_qualifier_words` | list of words | `[noexcept, override, final, requires]` | Words that are no name when they follow a `*`, `&` or `&&` of a declarator (`T &noexcept`): a blank stands before them. |
 | `derive_pointer_alignment` | bool | `false` | Take `pointer_alignment` from the file: the side that most of its declarators of pointers and references use (a `*` or `&` with a blank before and none after against none before and a blank after); `pointer_alignment` stays where both sides are equal. |
 | `space_after_cast` | bool | `false` | A blank after the `)` of a C cast (`(int) x` against `(int)x`). |

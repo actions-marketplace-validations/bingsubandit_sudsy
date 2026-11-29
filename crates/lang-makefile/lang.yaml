@@ -26,7 +26,7 @@ options:
       doc: "A comment after code keeps the blanks the source has before it when they are more than one."
   - spaced_assignments:
       values: ["all", "plain"]
-      default: "all"
+      default: "plain"
       doc: "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written."
   - conditional_body_indent:
       values: ["keep", "indent"]

@@ -153,10 +153,29 @@ fn conformance() {
     );
 }
 
-/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
+/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments),
+/// with ktlint's layout (`presets/ktlint.yaml`), which the expectations were written for.
 #[track_caller]
 fn fmt(input: &str) -> String {
-    core_format::testing::assert_formats(&Formatting::new(provider(), "A.kt"), input)
+    use core_config::OptionValue::{Int, String as S};
+    let mut formatting = Formatting::new(provider(), "A.kt");
+    formatting.options = vec![
+        ("function_signature_wrap_min_parameters", Int(2)),
+        ("assignment_layout", S("multiline".into())),
+    ];
+    core_format::testing::assert_formats(&formatting, input)
+}
+
+#[test]
+fn the_defaults_wrap_at_four_parameters_and_keep_short_values_on_the_line() {
+    let out = core_format::testing::assert_formats(
+        &Formatting::new(provider(), "A.kt"),
+        "fun f(a: Int, b: Int, c: Int) = a\nfun g(a: Int, b: Int, c: Int, d: Int) = a\n",
+    );
+    assert_eq!(
+        out,
+        "fun f(a: Int, b: Int, c: Int) = a\n\nfun g(\n    a: Int,\n    b: Int,\n    c: Int,\n    d: Int,\n) = a\n"
+    );
 }
 
 #[test]

@@ -2,5 +2,6 @@
 # indentation (a tab) and the line ending (always LF).
 js:
   format:
+    quote_style: double
     indent_style: tab
     end_of_line: lf

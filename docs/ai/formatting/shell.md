@@ -8,7 +8,7 @@ The tree is statements as nodes (`Command`, `Pipeline`, `List` (`&&`, `||`), `Re
 Files: `*.sh`, `*.bash`, `.bashrc`, `.bash_profile`, `.profile`. A file without an extension is not recognized by its `#!` line: file selection matches names and extensions only, and sniffing content for this one language is not worth a core feature.
 
 ## Formatting
-Layout follows shfmt's defaults (tabs, no flags) except the three options the `shfmt` preset sets (`comment_column`, `heredoc_indent`, `case_last_terminator`).
+Layout is shfmt's with two spaces and indented `case` arms by default (the Google style guide; the sweep of real scripts prefers both, [../design/defaults.md](../design/defaults.md)). The `shfmt` preset sets shfmt's own defaults: tabs, flush arms, and `comment_column`, `heredoc_indent` and `case_last_terminator`.
 - One statement per line; `a; b` on one line becomes two lines; a `;` before a line break goes; `a &` keeps `&` after the statement. Blank lines between statements, after an opener and before a closer are kept up to `max_blank_lines`.
 - `if cond; then`, `elif cond; then`, `while cond; do`, `for x in words; do`: `then` and `do` move to the head line (`; then`); bodies are indented one level; `fi`, `done`, `}`, `)` close at the head's column. A compound command written on one line with at most one statement per body (`if a; then b; fi`, `{ a; }`, `foo() { :; }`) stays on one line; any body with several statements, or a source with line breaks, is laid out on lines.
 - `function`: `name() {` (the `{` joins the line of the name), `function name {` keeps the keyword.
@@ -26,8 +26,8 @@ shfmt is the comparable tool; `scripts/parity.sh format shfmt` compares the outp
 <!-- generated:options -->
 | Option | Values | Default | Description |
 |---|---|---|---|
-| `indent_size` | int 1-16 | `4` | Columns per indentation level (also the width of a tab). |
-| `indent_style` | `space`, `tab` | `tab` | Indent with spaces or tabs. |
+| `indent_size` | int 1-16 | `2` | Columns per indentation level (also the width of a tab). |
+| `indent_style` | `space`, `tab` | `space` | Indent with spaces or tabs. |
 | `final_newline` | bool | `true` | End the file with a newline. |
 | `end_of_line` | `auto`, `lf`, `crlf` | `auto` | Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break. |
 | `max_blank_lines` | int 0-10 | `1` | Largest number of blank lines kept between statements and comments. |
@@ -35,7 +35,7 @@ shfmt is the comparable tool; `scripts/parity.sh format shfmt` compares the outp
 | `heredoc_indent` | `keep`, `reindent` | `keep` | The body and the delimiter of a `<<-` heredoc: `keep` leaves them as written; `reindent` drops their leading tabs (which `<<-` ignores) and indents the body one level and the delimiter as deep as the command (tab indentation only). |
 | `binary_operator_line` | `start`, `end` | `end` | Where an operator of a chain (`a + b + c`) that does not fit goes: `start` breaks before it and puts one operand per line; `end` keeps it at the end of the line and moves an operand down only when it does not fit (a chain that mixes node kinds breaks at every operator). |
 | `space_redirects` | bool | `false` | A blank after the operator of a redirect that opens a file (`> file`, `>> file`, `< file`; shfmt's `-sr`); `>&2` and `2>&1` never get one. |
-| `indent_case_arms` | bool | `false` | The arms of a `case` one level inside it (shfmt's `-ci`). |
+| `indent_case_arms` | bool | `true` | The arms of a `case` one level inside it (shfmt's `-ci`). |
 | `case_last_terminator` | `keep`, `add` | `keep` | The last arm of a `case` without `;;`: `keep` leaves it as written, `add` ends it with `;;`. |
 <!-- /generated -->
 

@@ -553,6 +553,7 @@
    "quote_style": {
     "airbnb": "single",
     "google": "single",
+    "preset:js/biome": "double",
     "standard": "single",
     "tool": "double"
    },

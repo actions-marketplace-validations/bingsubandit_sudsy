@@ -26,7 +26,7 @@ options:
       doc: "Indent the bodies of `BEGIN`, `LOOP`, `WHILE`, `REPEAT`, `IF` and `CASE` blocks one level under their opener."
   - keyword_case:
       values: ["consistent", "upper", "lower", "capitalise"]
-      default: "consistent"
+      default: "upper"
       doc: "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it."
   - identifier_case:
       values: ["consistent", "upper", "lower", "capitalise"]

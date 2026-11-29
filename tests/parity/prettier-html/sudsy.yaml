@@ -2,3 +2,10 @@
 extends: [preset:json/prettier-compat, preset:markdown/prettier-compat]
 format:
   end_of_line: lf
+js:
+  format:
+    quote_style: double
+html:
+  format:
+    bracket_same_line: false
+    whitespace_sensitivity: css

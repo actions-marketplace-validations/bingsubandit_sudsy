@@ -3,6 +3,7 @@
 # after the `#` of a comment, and no final newline added to a file that has none.
 dockerfile:
   format:
+    indent_size: 4
     key_value_pairs: true
     json_copy_as_words: true
     comment_space: true

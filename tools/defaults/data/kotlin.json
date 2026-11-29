@@ -360,8 +360,14 @@
    "conventions": "Kotlin coding conventions"
   },
   "options": {
+   "assignment_layout": {
+    "preset:kotlin/ktlint": "multiline"
+   },
    "final_newline": {
     "tool": true
+   },
+   "function_signature_wrap_min_parameters": {
+    "preset:kotlin/ktlint": 2
    },
    "indent_size": {
     "android": 4,
@@ -376,7 +382,11 @@
    "line_width": {
     "android": 100,
     "conventions": "120 (IDE default)",
+    "preset:kotlin/ktlint": 140,
     "tool": 140
+   },
+   "member_chain_style": {
+    "preset:kotlin/ktlint": "wrapped"
    },
    "trailing_commas": {
     "android": "multiline",

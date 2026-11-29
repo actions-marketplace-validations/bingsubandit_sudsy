@@ -15,9 +15,9 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | end_of_line | auto | lf (47.09%) | % | clear | lf:11 |  |  |
 | final_newline | true | true (1.24%) | 0.0% | weak | true:12 | tool=true; google=true |  |
 | heredoc_indent | keep | all runs failed | | |  | preset:shell/shfmt=reindent | |
-| indent_case_arms | false | true (3.38%) **<** | 3.38% | clear | true:1 | tool=false; google=true |  |
-| indent_size | 4 | 2 (tie: 2, 4, 8) | 0.0% | none | 2:10, 5:1 | tool=tab (-i 0); google=2 |  |
-| indent_style | tab | space (2.13%) | 2.13% | weak | space:11, tab:3 | tool=tab; google=space; preset:shell/shfmt=tab |  |
+| indent_case_arms | true | true (3.38%) | 3.38% | clear | true:1 | tool=false; google=true; preset:shell/shfmt=false |  |
+| indent_size | 2 | 2 (tie: 2, 4, 8) | 0.0% | none | 2:10, 5:1 | tool=tab (-i 0); google=2 |  |
+| indent_style | space | space (2.13%) | 2.13% | weak | space:11, tab:3 | tool=tab; google=space; preset:shell/shfmt=tab |  |
 | max_blank_lines | 1 | 2 (0.03%) | 0.03% | clear |  | tool=1 | monotone: a larger value keeps more of the source |
 | space_redirects | false | true (0.16%) | 0.16% | none | true:1 | tool=false |  |
 

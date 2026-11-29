@@ -680,3 +680,15 @@ fn skip_generated_false_formats_generated_files() {
         "class A { }\n"
     );
 }
+
+/// The defaults: a multi-line list gets a trailing comma, and the `)` of a wrapped parameter list
+/// follows the last parameter.
+#[test]
+fn the_defaults_add_commas_and_close_the_paren_after_the_last_item() {
+    let src = "class C {\nenum E {\nA,\nB\n}\nvoid LongMethodName(int parameterNumberOne, int parameterNumberTwo, int parameterNumberThree, int parameterNumberFour) {}\n}\n";
+    let out = core_format::testing::assert_formats(&subject(&[]).with_defaults(), src);
+    assert_eq!(
+        out,
+        "class C\n{\n    enum E\n    {\n        A,\n        B,\n    }\n    void LongMethodName(\n        int parameterNumberOne,\n        int parameterNumberTwo,\n        int parameterNumberThree,\n        int parameterNumberFour) { }\n}\n"
+    );
+}

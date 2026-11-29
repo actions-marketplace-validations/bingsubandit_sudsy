@@ -38,7 +38,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | indent_case_labels | false | true (0.15%) | 0.15% | none | false:4, true:1 | tool=false; google=true; mozilla=true; webkit=false; microsoft=false |  |
 | indent_goto_labels | true | false (0.01%) | 0.01% | none | false:1, true:1 | tool=true |  |
 | indent_pp_directives | none | all runs failed | | |  |  | |
-| indent_size | 2 | 4 (14.92%) **<** | 14.92% | clear | 4:5, 8:5, 2:3, 3:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; linux=8 |  |
+| indent_size | 4 | 4 (14.92%) | 14.92% | clear | 4:5, 8:5, 2:3, 3:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; linux=8 |  |
 | indent_style | space | space (4.05%) | 0.0% | clear | space:9, tab:6 | tool=space; google=space; mozilla=space; webkit=space; microsoft=space; linux=tab |  |
 | join_closing_angles | false | false (tie: false, true) | 0.0% | none |  |  |  |
 | keep_blank_lines_at_end_of_blocks | false | true (0.03%) | 0.03% | none |  |  |  |

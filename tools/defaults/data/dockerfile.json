@@ -184,7 +184,8 @@
     "docker": true
    },
    "indent_size": {
-    "docker": 4
+    "docker": 4,
+    "preset:dockerfile/dockerfmt": 4
    },
    "indent_style": {
     "docker": "space"

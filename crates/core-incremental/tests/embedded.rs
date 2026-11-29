@@ -154,7 +154,7 @@ fn sql_fences_are_linted_with_the_sql_config() {
 fn sql_fences_are_formatted_by_the_sql_formatter() {
     let md = "```sql\nselect a,b from t where x=1\n```\n\n```sql\nSELEC FROM ;;\n```\n";
     let want =
-        "```sql\nselect\n    a,\n    b\nfrom t\nwhere x = 1\n```\n\n```sql\nSELEC FROM ;;\n```\n";
+        "```sql\nSELECT\n    a,\n    b\nFROM t\nWHERE x = 1\n```\n\n```sql\nSELEC FROM ;;\n```\n";
     assert_eq!(formatted(&db(""), "a.md", md), want);
 }
 
@@ -252,7 +252,7 @@ fn angular_expressions_are_formatted_with_pipes_and_microsyntax() {
         "*ngFor=\"let h of hs; trackBy: tb\"",
         "[a]=\"x | async\"",
         "(c)=\"d(1); e = 2\"",
-        "{{ n | date: \"s\" }}",
+        "n | date: 's'",
     ] {
         assert!(once.contains(want), "{want}: {once}");
     }
@@ -285,7 +285,7 @@ fn html_front_matter_is_formatted_as_yaml() {
             vec![provider, Box::new(lang_yaml::provider())];
         let db = Database::new(providers);
         let once = formatted(&db, name, "---\ntitle:   'x'\n---\n<p>a</p>\n");
-        assert_eq!(once, "---\ntitle: 'x'\n---\n\n<p>a</p>\n", "{name}");
+        assert_eq!(once, "---\ntitle: \"x\"\n---\n\n<p>a</p>\n", "{name}");
         assert_eq!(formatted(&db, name, &once), once, "{name}");
     }
 }
@@ -331,37 +331,37 @@ fn run_shell_is_laid_out_as_continued_lines() {
     // a pipeline after `&&` starts level with it, the later `|` lines go one level in
     assert_eq!(
         f("FROM a\nRUN a b > /dev/null \\\n  && f \\\n    | c \\\n    | s \\\n    | x \\\n  && r"),
-        "FROM a\nRUN a b > /dev/null \\\n    && f \\\n    | c \\\n        | s \\\n        | x \\\n    && r"
+        "FROM a\nRUN a b > /dev/null \\\n  && f \\\n  | c \\\n    | s \\\n    | x \\\n  && r"
     );
     // control flow keeps its `;`, a `case` arm drops the one before `;;`, a subshell the last
     assert_eq!(
         f(
             "FROM a\nRUN if a; then \\\n  b; \\\n  fi; \\\n  for x in 1 2; do \\\n  echo $x; \\\n  done"
         ),
-        "FROM a\nRUN if a; then \\\n        b; \\\n    fi; \\\n    for x in 1 2; do \\\n        echo $x; \\\n    done"
+        "FROM a\nRUN if a; then \\\n    b; \\\n  fi; \\\n  for x in 1 2; do \\\n    echo $x; \\\n  done"
     );
     assert_eq!(
         f("FROM a\nRUN case $x in \\\n  a) \\\n  b; \\\n  ;; \\\n  c) d;; \\\n  esac"),
-        "FROM a\nRUN case $x in \\\n        a) \\\n            b \\\n            ;; \\\n        c) d ;; \\\n    esac"
+        "FROM a\nRUN case $x in \\\n    a) \\\n      b \\\n      ;; \\\n    c) d ;; \\\n  esac"
     );
     assert_eq!(
         f("FROM a\nRUN (a; \\\n b;) && \\\n  c"),
-        "FROM a\nRUN ( \\\n        a; \\\n        b \\\n    ) \\\n        && c"
+        "FROM a\nRUN ( \\\n    a; \\\n    b \\\n  ) \\\n    && c"
     );
     // a comment line stays between the lines, a multi-line quote stays verbatim
     assert_eq!(
         f("FROM a\nRUN a \\\n  # note\n  && b \\\n  && c"),
-        "FROM a\nRUN a \\\n    # note\n    && b \\\n    && c"
+        "FROM a\nRUN a \\\n  # note\n  && b \\\n  && c"
     );
     assert_eq!(
         f("FROM a\nRUN echo \"x  \\\n   y\" \\\n  && b"),
-        "FROM a\nRUN echo \"x  \\\n   y\" \\\n    && b"
+        "FROM a\nRUN echo \"x  \\\n   y\" \\\n  && b"
     );
     // `RUN \` and the command on the next line joins, unless a comment follows
     assert_eq!(f("FROM a\nRUN \\\n  a && b"), "FROM a\nRUN a && b");
     assert_eq!(
         f("FROM a\nRUN \\\n  # c\n  a"),
-        "FROM a\nRUN \\\n    # c\n    a"
+        "FROM a\nRUN \\\n  # c\n  a"
     );
     // shell text that does not parse stays as written
     let bad = "FROM a\nRUN Write-Host (a)  b";
@@ -375,13 +375,13 @@ fn dockerfile_rewrites_are_options() {
     let off = db("");
     assert_eq!(
         formatted(&off, "Dockerfile", text),
-        "FROM a\nENV A b c\nENV P=1 \\\n    Q=2\nLABEL k v\nCOPY [\"a\", \"/d/\"]\n#x\n##y\n"
+        "FROM a\nENV A b c\nENV P=1 \\\n  Q=2\nLABEL k v\nCOPY [\"a\", \"/d/\"]\n#x\n##y\n"
     );
     let on = db(
         "dockerfile:\n  format:\n    key_value_pairs: true\n    json_copy_as_words: true\n    comment_space: true\n    keep_final_newline: true\n",
     );
     assert_eq!(
         formatted(&on, "Dockerfile", text),
-        "FROM a\nENV A=\"b c\"\nENV P=1 \\\n    Q=2\nLABEL k=v\nCOPY a /d/\n# x\n## y"
+        "FROM a\nENV A=\"b c\"\nENV P=1 \\\n  Q=2\nLABEL k=v\nCOPY a /d/\n# x\n## y"
     );
 }

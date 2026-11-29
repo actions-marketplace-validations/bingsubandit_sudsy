@@ -11,7 +11,7 @@ Files: `*.java`.
 
 ## Formatting
 The layout of google-java-format (Google style) in `crates/lang-java/src/format/` (`decl.rs` declarations, `stmt.rs` statements, `expr.rs` expressions, `format.rules` token spacing, `mod.rs` the shared helpers). It is one pass over the tree: every list (arguments, parameters, type parameters, chain links, array initializers (`ListStyle`: `rows`, `fill_below` 10, a trailing comma of the source stays and breaks); binary operands are core-format's `binary_chain` with the `binary_*` options, and `expr.rs` keeps only the hooks for token operands and line comments) is a group that fits on a line or breaks as google-java-format breaks it.
-- Indentation is `indent_size` (2); a continuation is two levels, so AOSP style is `indent_size: 4` (no other option is needed). The width is `line_width` (100).
+- Indentation is `indent_size` (4); a continuation is two levels, so Google style is `indent_size: 2` (the `java/google` preset) and no other option is needed. The width is `line_width` (100).
 - Blank lines: the source's blank lines are kept (at most one) between members and statements; one is added around a method, around a type with a body and between the static and the other imports. A class body starts and ends without a blank line, except after a documented first enum constant.
 - A parameter or argument list that does not fit moves below the opening parenthesis (one continuation), then goes one per line; a sole block lambda hugs the call; a `throws` clause moves to its own line when the parameters broke.
 - A method chain is core-format's `call_chain` in the `fluent` style (options `member_chain_*` below): it fits on one line or breaks before every `.` with a continuation indent; a leading type name, `this` or a short name and the calls in `member_chain_head_calls` stay on the first line; a chain with fewer than two calls breaks as a whole expression.
@@ -36,7 +36,7 @@ The preset `java/google` (`extends: [preset:java/google@1]`) sets 2-column inden
 <!-- generated:options -->
 | Option | Values | Default | Description |
 |---|---|---|---|
-| `indent_size` | int 1-16 | `2` | Columns per indentation level (also the width of a tab). |
+| `indent_size` | int 1-16 | `4` | Columns per indentation level (also the width of a tab). |
 | `line_width` | int 20-1000 | `100` | Preferred maximum line width in columns. |
 | `indent_style` | `space`, `tab` | `space` | Indent with spaces or tabs. |
 | `final_newline` | bool | `true` | End the file with a newline. |

@@ -356,6 +356,7 @@
    "quote_style": {
     "preset:yaml/kubernetes": "prefer_double",
     "preset:yaml/prettier-compat": "prefer_double",
+    "preset:yaml/yamllint": "preserve",
     "tool": "double (singleQuote false)",
     "yamllint": "any"
    },

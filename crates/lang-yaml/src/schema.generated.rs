@@ -19,9 +19,9 @@ pub enum SequenceIndent { Preserve, Indented, Flush }
 #[allow(dead_code)]
 pub fn sequence_indent(o: &core_config::ResolvedOptions) -> SequenceIndent {
     match o.text(SEQUENCE_INDENT) {
-        "indented" => SequenceIndent::Indented,
+        "preserve" => SequenceIndent::Preserve,
         "flush" => SequenceIndent::Flush,
-        _ => SequenceIndent::Preserve,
+        _ => SequenceIndent::Indented,
     }
 }
 #[allow(dead_code)]
@@ -30,10 +30,10 @@ pub enum QuoteStyle { Preserve, Single, Double, PreferDouble }
 #[allow(dead_code)]
 pub fn quote_style(o: &core_config::ResolvedOptions) -> QuoteStyle {
     match o.text(QUOTE_STYLE) {
+        "preserve" => QuoteStyle::Preserve,
         "single" => QuoteStyle::Single,
         "double" => QuoteStyle::Double,
-        "prefer_double" => QuoteStyle::PreferDouble,
-        _ => QuoteStyle::Preserve,
+        _ => QuoteStyle::PreferDouble,
     }
 }
 #[allow(dead_code)]
@@ -93,8 +93,8 @@ pub fn option_schema() -> core_config::OptionSchema {
         shared::end_of_line(),
         core_config::shared::bracket_spacing(true),
         core_config::shared::array_bracket_spacing(false),
-        core_config::OptionDef::choice(core_config::opt::SEQUENCE_INDENT, &["preserve", "indented", "flush"], "preserve", "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written."),
-        core_config::OptionDef::choice(core_config::opt::QUOTE_STYLE, &["preserve", "single", "double", "prefer_double"], "preserve", "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written)."),
+        core_config::OptionDef::choice(core_config::opt::SEQUENCE_INDENT, &["preserve", "indented", "flush"], "indented", "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written."),
+        core_config::OptionDef::choice(core_config::opt::QUOTE_STYLE, &["preserve", "single", "double", "prefer_double"], "prefer_double", "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written)."),
         core_config::OptionDef::choice(core_config::opt::DOCUMENT_START, &["preserve", "always", "never"], "preserve", "The `---` marker: `always` starts every document with it, `never` leaves it out of the first document when that is possible, `preserve` keeps what is written."),
         core_config::OptionDef::choice(core_config::opt::DOCUMENT_END, &["preserve", "always", "never"], "preserve", "The `...` marker: `always` ends every document with it, `never` leaves it out unless the next document has a directive or no `---`, or the document is empty, `preserve` keeps what is written."),
         core_config::shared::max_blank_lines(1, "Largest number of blank lines kept between entries, comments and documents."),

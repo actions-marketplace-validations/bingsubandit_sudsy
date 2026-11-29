@@ -1,6 +1,8 @@
 # The GNU coding standards as clang-format's GNU style: braces on their own line and indented, return type on its own line, a space before every parenthesis.
 cpp:
   format:
+    indent_case_labels: false
+    pointer_alignment: right
     join_closing_angles: true
     empty_body_own_line: true
     collapse_empty_blocks: true

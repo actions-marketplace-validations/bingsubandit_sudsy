@@ -9,10 +9,10 @@ composite:
   continuation: true
   tolerant: [variable_assignment, test_command, string, concatenation, command_substitution, process_substitution]
 options:
-  - indent_size: 4
+  - indent_size: 2
   - indent_style:
       values: ["space", "tab"]
-      default: "tab"
+      default: "space"
       doc: "Indent with spaces or tabs."
   - final_newline: true
   - end_of_line
@@ -30,7 +30,7 @@ options:
       default: false
       doc: "A blank after the operator of a redirect that opens a file (`> file`, `>> file`, `< file`; shfmt's `-sr`); `>&2` and `2>&1` never get one."
   - indent_case_arms:
-      default: false
+      default: true
       doc: "The arms of a `case` one level inside it (shfmt's `-ci`)."
   - case_last_terminator:
       values: ["keep", "add"]

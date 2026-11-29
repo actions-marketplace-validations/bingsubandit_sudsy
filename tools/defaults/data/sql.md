@@ -19,7 +19,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | identifier_case | consistent | lower (12.26%) | % | clear |  | tool=consistent; holywell=lower; dbt=lower |  |
 | indent_size | 4 | 4 (10.02%) | 0.0% | clear | 4:5, 2:3 | tool=4; holywell=4; dbt=4 |  |
 | indent_style | space | space (12.01%) | 0.0% | clear | space:8, tab:3 | tool=space; holywell=space; dbt=space |  |
-| keyword_case | consistent | upper (16.26%) | % | clear |  | tool=consistent; holywell=upper; dbt=lower |  |
+| keyword_case | upper | upper (16.26%) | % | clear |  | tool=consistent; holywell=upper; dbt=lower |  |
 | line_width | 80 | 120 (8.44%) **<** | 16.5% | clear | 120:1 | tool=80; dbt=80 | monotone: a larger value keeps more of the source |
 | literal_case | consistent | lower (0.32%) | % | weak |  | tool=consistent; holywell=upper; dbt=lower |  |
 | type_case | consistent | lower (6.07%) | % | clear |  | tool=consistent; holywell=upper; dbt=lower |  |

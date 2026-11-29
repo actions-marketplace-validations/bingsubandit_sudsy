@@ -5,14 +5,28 @@ use core_config::OptionValue;
 use core_format::testing::assert_formats;
 use provider_api::format_testing::Formatting;
 
+/// Prettier's double quotes, which the expectations were checked with (the default is single).
+fn double() -> (&'static str, OptionValue) {
+    ("quote_style", OptionValue::String("double".into()))
+}
+
 fn fmt(input: &str) -> String {
-    assert_formats(&Formatting::new(lang_js::provider(), "a.ts"), input)
+    fmt_with(Vec::new(), input)
 }
 
 fn fmt_with(options: Vec<(&'static str, OptionValue)>, input: &str) -> String {
     let mut subject = Formatting::new(lang_js::provider(), "a.ts");
-    subject.options = options;
+    subject.options = [vec![double()], options].concat();
     assert_formats(&subject, input)
+}
+
+#[test]
+fn strings_are_single_quoted_by_default() {
+    let subject = Formatting::new(lang_js::provider(), "a.ts");
+    assert_eq!(
+        assert_formats(&subject, "a = \"x\" + 'y' + \"it's\";\n"),
+        "a = 'x' + 'y' + \"it's\";\n"
+    );
 }
 
 #[test]

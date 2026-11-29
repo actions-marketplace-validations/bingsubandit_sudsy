@@ -11,10 +11,10 @@ pub enum Collapse { Preserve, Always, Never, OpeningBreak }
 #[allow(dead_code)]
 pub fn collapse(o: &core_config::ResolvedOptions) -> Collapse {
     match o.text(COLLAPSE) {
+        "preserve" => Collapse::Preserve,
         "always" => Collapse::Always,
         "never" => Collapse::Never,
-        "opening_break" => Collapse::OpeningBreak,
-        _ => Collapse::Preserve,
+        _ => Collapse::OpeningBreak,
     }
 }
 #[allow(dead_code)]
@@ -50,7 +50,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         shared::end_of_line(),
         core_config::shared::bracket_spacing(true),
         core_config::shared::array_bracket_spacing(false),
-        core_config::OptionDef::choice(core_config::opt::COLLAPSE, &["preserve", "always", "never", "opening_break"], "preserve", "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line."),
+        core_config::OptionDef::choice(core_config::opt::COLLAPSE, &["preserve", "always", "never", "opening_break"], "opening_break", "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line."),
         core_config::OptionDef::choice(core_config::opt::TRAILING_COMMAS, &["never", "multiline"], "never", "Trailing commas after the last item of a multi-line object or array (JSONC only)."),
         core_config::OptionDef::choice(core_config::opt::DIALECT, &["auto", "json", "jsonc"], "auto", "JSON or JSONC (comments, trailing commas); `auto` decides by file name."),
         ])

@@ -1,6 +1,6 @@
 # tools/defaults: evidence for the format defaults
 
-Collects what is popular per language and format option, so the defaults of `sudsy.yaml` can be chosen on data (roadmap: "Default options for every language"). It changes no default. Everything is data plus four small scripts (Python 3.11+ with PyYAML; `git`; a release `sudsy`).
+Collects what is popular per language and format option, so the defaults of `sudsy.yaml` can be chosen on data (roadmap: "Default options for every language"). The decisions made from it are in [docs/ai/design/defaults.md](../../docs/ai/design/defaults.md); re-running shows where a default has drifted from the evidence. Everything is data plus four small scripts (Python 3.11+ with PyYAML; `git`; a release `sudsy`).
 
 | File | What |
 |---|---|
@@ -53,7 +53,7 @@ Reading it:
 
 ## Limits
 
-- C# is not swept: the host has no .NET 10 runtime, so every C# file is rejected; `data/csharp.json` holds configs and references only. Run `sweep.py csharp` where the worker runs (fetch is done by `fetch.py csharp`).
+- C# needs the worker: `SUDSY_CSHARP_WORKER=<Sudsy.Worker.dll> python3 sweep.py csharp` (a published worker, .NET 10). Options whose every run failed (`accessor_blank_lines`, `member_attribute_line`, ... under a `preserve` default) have no sweep numbers.
 - One sample of 1-50 projects per language, chosen by the author; the options of the layout algorithms (member chains, hugging, assignment layouts) have no published reference and no config key, so only the sweep speaks for them, and it speaks about what the corpus's formatter-free code looks like, which is weak evidence for a layout.
 - Reference values are written from the tools' and guides' documentation by hand; a source that has no rule for an option is absent. Presets (`crates/lang-*/presets`) are added as `preset:` sources automatically.
 - The corpus is the HEAD of the default branch at pin time; `repos.toml` commits make a re-run reproducible.

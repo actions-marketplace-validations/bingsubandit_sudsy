@@ -16,7 +16,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | assignment_hug_kinds | ['CollectionLiteralExpression', 'LabeledExpression', 'LambdaExpression'] | not swept (list) | | | | | |
 | assignment_indent | 1 | 1 (8.35%) | 0.0% | clear |  |  |  |
 | assignment_keep_break_kinds | ['Property', 'BinaryExpression', 'PropertyAccessor'] | not swept (list) | | | | | |
-| assignment_layout | multiline | compact (0.04%) **<** | 21.45% | clear |  |  |  |
+| assignment_layout | compact | compact (0.04%) | 21.45% | clear |  | preset:kotlin/ktlint=multiline |  |
 | assignment_left_min_parameters | 2 | 1 (0.66%) | 0.66% | weak |  |  |  |
 | assignment_left_unless_kinds | ['Colon'] | not swept (list) | | | | | |
 | block_comment_keep_tight | true | false (tie: false, true) | 0.0% | none |  |  |  |
@@ -30,14 +30,14 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | end_of_line | auto | lf (68.57%) | % | clear | lf:12 |  |  |
 | final_newline | true | true (2.43%) | 0.0% | weak | true:19 | tool=true |  |
 | format_rules | ['curly', 'redundant-return-type', 'comment-space'] | not swept (list) | | | | | |
-| function_signature_wrap_min_parameters | 2 | 4 (0.68%) | 2.97% | clear |  |  |  |
+| function_signature_wrap_min_parameters | 4 | 4 (0.68%) | 2.97% | clear |  | preset:kotlin/ktlint=2 |  |
 | indent_size | 4 | 4 (44.1%) | 0.0% | clear | 4:10, 2:7 | tool=4; conventions=4; android=4 |  |
 | indent_style | space | space (53.69%) | 0.0% | clear | space:10 | tool=space; conventions=space; android=space |  |
-| line_width | 140 | 140 (2.67%) | 0.0% | clear | 120:6, 100:3, 140:1, 150:1 ... | tool=140; conventions=120 (IDE default); android=100 | monotone: a larger value keeps more of the source |
+| line_width | 120 | 140 (2.67%) | 0.0% | clear | 120:6, 100:3, 140:1, 150:1 ... | tool=140; conventions=120 (IDE default); android=100; preset:kotlin/ktlint=140 | monotone: a larger value keeps more of the source |
 | member_chain_force_links | 4 | 8 (0.15%) | 0.52% | clear |  |  |  |
 | member_chain_indent | 1 | 0 (tie: 0, 1, 2) | 0.0% | none |  |  |  |
 | member_chain_min_calls | 2 | 2 (0.01%) | 0.0% | none |  |  |  |
-| member_chain_style | wrapped | grouped (0.02%) **<** | 3.34% | clear |  |  |  |
+| member_chain_style | grouped | grouped (0.02%) | 3.34% | clear |  | preset:kotlin/ktlint=wrapped |  |
 | open_comment_inside_parents | ['Try', 'Catch', 'Finally'] | not swept (list) | | | | | |
 | raw_string_calls | ['trimIndent', 'trimMargin'] | not swept (list) | | | | | |
 | redundant_return_types | ['Unit'] | not swept (list) | | | | | |

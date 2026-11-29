@@ -11,9 +11,9 @@ pub enum Collapse { Preserve, Always, Never }
 #[allow(dead_code)]
 pub fn collapse(o: &core_config::ResolvedOptions) -> Collapse {
     match o.text(COLLAPSE) {
-        "always" => Collapse::Always,
+        "preserve" => Collapse::Preserve,
         "never" => Collapse::Never,
-        _ => Collapse::Preserve,
+        _ => Collapse::Always,
     }
 }
 #[allow(dead_code)]
@@ -36,13 +36,13 @@ pub fn option_schema() -> core_config::OptionSchema {
     core_config::OptionSchema::lazy(|| {
         core_config::OptionSchema::new(vec![
         core_config::shared::line_width(80),
-        core_config::shared::indent_size(2),
+        core_config::shared::indent_size(4),
         shared::indent_style(),
         core_config::shared::final_newline(true),
         shared::end_of_line(),
         core_config::shared::bracket_spacing(true),
         core_config::shared::array_bracket_spacing(false),
-        core_config::OptionDef::choice(core_config::opt::COLLAPSE, &["preserve", "always", "never"], "preserve", "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines."),
+        core_config::OptionDef::choice(core_config::opt::COLLAPSE, &["preserve", "always", "never"], "always", "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines."),
         core_config::OptionDef::choice(core_config::opt::TRAILING_COMMAS, &["never", "multiline"], "multiline", "Trailing comma after the last item of a multi-line array."),
         core_config::shared::max_blank_lines(1, "Largest number of blank lines kept between entries, tables and comments."),
         core_config::OptionDef::boolean(core_config::opt::ALIGN_COMMENTS, false, "Start the trailing comments of consecutive entries in one column (entries with no              blank line or comment line between them); a run with an entry on several lines is not \n             aligned."),

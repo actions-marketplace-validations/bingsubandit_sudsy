@@ -19647,7 +19647,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "val a = 1\n// about b\nval b = 2\n\n@Deprecated(\"x\")\nfun c() {}\n\nfun d(x: Int,\n      y: Int) {\n}\n",
+        "input": "val a = 1\n// about b\nval b = 2\n\n@Deprecated(\"x\")\nfun c() {}\n\nfun d(x: Int, y: Int,\n      z: Int, w: Int) {\n}\n",
         "language": "kotlin",
         "other_lines": [
           8,
@@ -19751,7 +19751,7 @@
         ],
         "spans": [
           {
-            "column": 13,
+            "column": 37,
             "length": 1,
             "line": 10
           }
@@ -19839,7 +19839,9 @@
           5,
           9,
           11,
+          15,
           16,
+          17,
           21
         ],
         "spans": [
@@ -19981,7 +19983,9 @@
           5,
           9,
           11,
-          16
+          15,
+          16,
+          17
         ],
         "spans": [
           {
@@ -20101,9 +20105,9 @@
         "other_lines": [
           1,
           2,
+          5,
           9,
           11,
-          16,
           21
         ],
         "spans": [
@@ -20113,9 +20117,19 @@
             "line": 3
           },
           {
-            "column": 17,
+            "column": 9,
             "length": 1,
-            "line": 5
+            "line": 15
+          },
+          {
+            "column": 9,
+            "length": 1,
+            "line": 16
+          },
+          {
+            "column": 5,
+            "length": 1,
+            "line": 17
           }
         ]
       },
@@ -20199,7 +20213,9 @@
           2,
           3,
           11,
+          15,
           16,
+          17,
           21
         ],
         "spans": [
@@ -20300,7 +20316,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "val a = 1\n// about b\nval b = 2\n\n@Deprecated(\"x\")\nfun c() {}\n\nfun d(x: Int,\n      y: Int) {\n}\n",
+        "input": "val a = 1\n// about b\nval b = 2\n\n@Deprecated(\"x\")\nfun c() {}\n\nfun d(x: Int, y: Int,\n      z: Int, w: Int) {\n}\n",
         "language": "kotlin",
         "other_lines": [
           2
@@ -20312,7 +20328,7 @@
             "line": 8
           },
           {
-            "column": 12,
+            "column": 15,
             "length": 1,
             "line": 9
           }
@@ -20520,7 +20536,6 @@
           5,
           9,
           11,
-          16,
           21
         ],
         "spans": [
@@ -20533,6 +20548,21 @@
             "column": 13,
             "length": 1,
             "line": 3
+          },
+          {
+            "column": 9,
+            "length": 1,
+            "line": 15
+          },
+          {
+            "column": 9,
+            "length": 1,
+            "line": 16
+          },
+          {
+            "column": 5,
+            "length": 1,
+            "line": 17
           }
         ]
       },
@@ -20659,6 +20689,7 @@
         "other_lines": [
           3,
           4,
+          5,
           7
         ],
         "spans": [
@@ -20668,17 +20699,12 @@
             "line": 2
           },
           {
-            "column": 13,
-            "length": 1,
-            "line": 5
-          },
-          {
             "column": 16,
             "length": 1,
             "line": 6
           },
           {
-            "column": 13,
+            "column": 37,
             "length": 1,
             "line": 10
           },
@@ -20723,7 +20749,9 @@
           3,
           5,
           9,
+          15,
           16,
+          17,
           21
         ],
         "spans": [
@@ -20768,6 +20796,9 @@
           5,
           9,
           11,
+          15,
+          16,
+          17,
           21
         ],
         "spans": [
@@ -20775,11 +20806,6 @@
             "column": 18,
             "length": 1,
             "line": 2
-          },
-          {
-            "column": 14,
-            "length": 1,
-            "line": 16
           }
         ]
       },

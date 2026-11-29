@@ -4,7 +4,6 @@ import a.A
 //     ^ import-ordering
 
 fun f(x: Int) = when (x) {
-//              ^ function-signature
 //              ^^^^^^^^^^ multiline-expression-wrapping
     1 -> {
         foo()

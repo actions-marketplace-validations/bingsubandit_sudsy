@@ -9,7 +9,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 
 | option | default | winner (margin) | loss | signal | configs (value:projects) | reference | note |
 |---|---|---|---|---|---|---|---|
-| bracket_same_line | false | true (3.43%) **<** | 3.43% | clear | true:4, false:1 | tool=false |  |
+| bracket_same_line | true | true (3.43%) | 3.43% | clear | true:4, false:1 | tool=false |  |
 | content_newline_with_attributes | false | false (6.65%) | 0.0% | clear |  |  |  |
 | content_newline_with_elements | false | false (1.72%) | 0.0% | weak |  | preset:html/html-eslint-recommended=true |  |
 | dialect | auto | template (0.61%) | % | weak |  | preset:html/html-eslint-recommended=template-open |  |
@@ -25,7 +25,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | self_closing_space | true | true (0.68%) | 0.0% | weak |  | preset:html/html-eslint-recommended=false |  |
 | single_attribute_per_line | false | false (19.25%) | 0.0% | clear |  |  |  |
 | void_element_style | selfclose | omit (0.57%) | 0.57% | weak |  | google=omit self-closing slash on void elements (HTML5); whatwg=either; preset:html/html-eslint-recommended=omit |  |
-| whitespace_sensitivity | css | strict (5.6%) **<** | 5.6% | clear | css:1 | tool=css; preset:html/html-eslint-recommended=ignore |  |
+| whitespace_sensitivity | strict | strict (5.6%) | 5.6% | clear | css:1 | tool=css; preset:html/html-eslint-recommended=ignore |  |
 
 Indentation, style and width swept together (lines changed; the default is the pair of the two defaults):
 

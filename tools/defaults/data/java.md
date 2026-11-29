@@ -22,7 +22,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | hug_first_argument | false | false (tie: false, true) | 0.0% | none |  |  |  |
 | hug_last_argument | sole | never (0.0%) | 0.0% | none |  |  |  |
 | indent_nested_binary | true | false (tie: false, true) | 0.0% | none |  |  |  |
-| indent_size | 2 | 4 (24.21%) **<** | 24.21% | clear | 4:13, 2:6 | tool=2; google=2; oracle=4; aosp=4; spring=tab; preset:java/google=2 |  |
+| indent_size | 4 | 4 (24.21%) | 24.21% | clear | 4:13, 2:6 | tool=2; google=2; oracle=4; aosp=4; spring=tab; preset:java/google=2 |  |
 | indent_style | space | space (24.9%) | 0.0% | clear | space:14, tab:4 | tool=space; google=space; oracle=space; aosp=space; spring=tab |  |
 | line_width | 100 | 120 (1.25%) | 1.25% | clear | 100:3, 120:3, 140:1 | tool=100; google=100; oracle=80; aosp=100; spring=90; preset:java/google=100 | monotone: a larger value keeps more of the source |
 | member_chain_break_on_block | any | any (0.06%) | 0.0% | none |  |  |  |

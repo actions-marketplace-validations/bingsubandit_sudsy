@@ -10076,7 +10076,7 @@
               "type": "boolean"
             },
             "indent_case_labels": {
-              "default": false,
+              "default": true,
               "description": "Indent `case` labels one level inside their `switch`.",
               "type": "boolean"
             },
@@ -10162,7 +10162,7 @@
               "type": "integer"
             },
             "pointer_alignment": {
-              "default": "right",
+              "default": "left",
               "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
               "enum": [
                 "right",
@@ -10584,7 +10584,7 @@
               "type": "boolean"
             },
             "indent_case_labels": {
-              "default": false,
+              "default": true,
               "description": "Indent `case` labels one level inside their `switch`.",
               "type": "boolean"
             },
@@ -10670,7 +10670,7 @@
               "type": "integer"
             },
             "pointer_alignment": {
-              "default": "right",
+              "default": "left",
               "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
               "enum": [
                 "right",
@@ -11085,7 +11085,7 @@
               "type": "string"
             },
             "closing_paren_line": {
-              "default": "own_line",
+              "default": "same_line",
               "description": "The `)` of a parameter, argument or attribute argument list that does not fit on one line: `own_line` puts it on a line of its own after the last item; `same_line` right after the last item.",
               "enum": [
                 "own_line",
@@ -11571,7 +11571,7 @@
               "type": "string"
             },
             "trailing_commas": {
-              "default": "preserve",
+              "default": "multiline",
               "description": "Trailing comma after the last element of initializers, collection expressions, enums and switch expressions: `preserve` keeps what the source has; `never` removes it; `multiline` adds one when the list is on several lines and removes it otherwise.",
               "enum": [
                 "preserve",
@@ -11752,7 +11752,7 @@
               "type": "boolean"
             },
             "indent_size": {
-              "default": 4,
+              "default": 2,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
@@ -12110,7 +12110,7 @@
               "type": "integer"
             },
             "quote_style": {
-              "default": "preserve",
+              "default": "prefer_double",
               "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
               "enum": [
                 "preserve",
@@ -12121,7 +12121,7 @@
               "type": "string"
             },
             "sequence_indent": {
-              "default": "preserve",
+              "default": "indented",
               "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
               "enum": [
                 "preserve",
@@ -12695,7 +12695,7 @@
               "type": "integer"
             },
             "space_around_equals": {
-              "default": true,
+              "default": false,
               "description": "Write `key = value` rather than `key=value`.",
               "type": "boolean"
             }
@@ -12842,7 +12842,7 @@
               "type": "boolean"
             },
             "indent_size": {
-              "default": 2,
+              "default": 4,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
@@ -13191,7 +13191,7 @@
               "type": "string"
             },
             "quote_style": {
-              "default": "double",
+              "default": "single",
               "description": "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes.",
               "enum": [
                 "double",
@@ -13286,7 +13286,7 @@
               "type": "boolean"
             },
             "collapse": {
-              "default": "preserve",
+              "default": "opening_break",
               "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
               "enum": [
                 "preserve",
@@ -13400,7 +13400,7 @@
               "type": "boolean"
             },
             "collapse": {
-              "default": "preserve",
+              "default": "opening_break",
               "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
               "enum": [
                 "preserve",
@@ -13582,7 +13582,7 @@
               "type": "array"
             },
             "assignment_layout": {
-              "default": "multiline",
+              "default": "compact",
               "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
               "enum": [
                 "compact",
@@ -13698,7 +13698,7 @@
               "type": "array"
             },
             "function_signature_wrap_min_parameters": {
-              "default": 2,
+              "default": 4,
               "description": "A function or constructor with at least this many parameters puts each on a line of its own, even when the signature fits.",
               "maximum": 1000,
               "minimum": 1,
@@ -13721,7 +13721,7 @@
               "type": "string"
             },
             "line_width": {
-              "default": 140,
+              "default": 120,
               "description": "Preferred maximum line width in columns.",
               "maximum": 1000,
               "minimum": 20,
@@ -14160,7 +14160,7 @@
               "type": "boolean"
             },
             "spaced_assignments": {
-              "default": "all",
+              "default": "plain",
               "description": "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written.",
               "enum": [
                 "all",
@@ -14812,7 +14812,7 @@
                     "type": "boolean"
                   },
                   "indent_case_labels": {
-                    "default": false,
+                    "default": true,
                     "description": "Indent `case` labels one level inside their `switch`.",
                     "type": "boolean"
                   },
@@ -14898,7 +14898,7 @@
                     "type": "integer"
                   },
                   "pointer_alignment": {
-                    "default": "right",
+                    "default": "left",
                     "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
                     "enum": [
                       "right",
@@ -15320,7 +15320,7 @@
                     "type": "boolean"
                   },
                   "indent_case_labels": {
-                    "default": false,
+                    "default": true,
                     "description": "Indent `case` labels one level inside their `switch`.",
                     "type": "boolean"
                   },
@@ -15406,7 +15406,7 @@
                     "type": "integer"
                   },
                   "pointer_alignment": {
-                    "default": "right",
+                    "default": "left",
                     "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
                     "enum": [
                       "right",
@@ -15821,7 +15821,7 @@
                     "type": "string"
                   },
                   "closing_paren_line": {
-                    "default": "own_line",
+                    "default": "same_line",
                     "description": "The `)` of a parameter, argument or attribute argument list that does not fit on one line: `own_line` puts it on a line of its own after the last item; `same_line` right after the last item.",
                     "enum": [
                       "own_line",
@@ -16307,7 +16307,7 @@
                     "type": "string"
                   },
                   "trailing_commas": {
-                    "default": "preserve",
+                    "default": "multiline",
                     "description": "Trailing comma after the last element of initializers, collection expressions, enums and switch expressions: `preserve` keeps what the source has; `never` removes it; `multiline` adds one when the list is on several lines and removes it otherwise.",
                     "enum": [
                       "preserve",
@@ -16488,7 +16488,7 @@
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 4,
+                    "default": 2,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
@@ -16778,7 +16778,7 @@
                     "type": "integer"
                   },
                   "quote_style": {
-                    "default": "preserve",
+                    "default": "prefer_double",
                     "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
                     "enum": [
                       "preserve",
@@ -16789,7 +16789,7 @@
                     "type": "string"
                   },
                   "sequence_indent": {
-                    "default": "preserve",
+                    "default": "indented",
                     "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
                     "enum": [
                       "preserve",
@@ -17356,7 +17356,7 @@
                     "type": "integer"
                   },
                   "space_around_equals": {
-                    "default": true,
+                    "default": false,
                     "description": "Write `key = value` rather than `key=value`.",
                     "type": "boolean"
                   }
@@ -17503,7 +17503,7 @@
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 2,
+                    "default": 4,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
@@ -17852,7 +17852,7 @@
                     "type": "string"
                   },
                   "quote_style": {
-                    "default": "double",
+                    "default": "single",
                     "description": "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes.",
                     "enum": [
                       "double",
@@ -17947,7 +17947,7 @@
                     "type": "boolean"
                   },
                   "collapse": {
-                    "default": "preserve",
+                    "default": "opening_break",
                     "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
                     "enum": [
                       "preserve",
@@ -18061,7 +18061,7 @@
                     "type": "boolean"
                   },
                   "collapse": {
-                    "default": "preserve",
+                    "default": "opening_break",
                     "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
                     "enum": [
                       "preserve",
@@ -18243,7 +18243,7 @@
                     "type": "array"
                   },
                   "assignment_layout": {
-                    "default": "multiline",
+                    "default": "compact",
                     "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
                     "enum": [
                       "compact",
@@ -18359,7 +18359,7 @@
                     "type": "array"
                   },
                   "function_signature_wrap_min_parameters": {
-                    "default": 2,
+                    "default": 4,
                     "description": "A function or constructor with at least this many parameters puts each on a line of its own, even when the signature fits.",
                     "maximum": 1000,
                     "minimum": 1,
@@ -18382,7 +18382,7 @@
                     "type": "string"
                   },
                   "line_width": {
-                    "default": 140,
+                    "default": 120,
                     "description": "Preferred maximum line width in columns.",
                     "maximum": 1000,
                     "minimum": 20,
@@ -18767,7 +18767,7 @@
                     "type": "boolean"
                   },
                   "spaced_assignments": {
-                    "default": "all",
+                    "default": "plain",
                     "description": "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written.",
                     "enum": [
                       "all",
@@ -19674,19 +19674,19 @@
                     "type": "string"
                   },
                   "indent_case_arms": {
-                    "default": false,
+                    "default": true,
                     "description": "The arms of a `case` one level inside it (shfmt's `-ci`).",
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 4,
+                    "default": 2,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
                     "type": "integer"
                   },
                   "indent_style": {
-                    "default": "tab",
+                    "default": "space",
                     "description": "Indent with spaces or tabs.",
                     "enum": [
                       "space",
@@ -19826,7 +19826,7 @@
                     "type": "string"
                   },
                   "keyword_case": {
-                    "default": "consistent",
+                    "default": "upper",
                     "description": "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it.",
                     "enum": [
                       "consistent",
@@ -20066,7 +20066,7 @@
                     "type": "boolean"
                   },
                   "collapse": {
-                    "default": "preserve",
+                    "default": "always",
                     "description": "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines.",
                     "enum": [
                       "preserve",
@@ -20091,7 +20091,7 @@
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 2,
+                    "default": 4,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
@@ -20487,7 +20487,7 @@
                     "type": "integer"
                   },
                   "quote_style": {
-                    "default": "preserve",
+                    "default": "prefer_double",
                     "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
                     "enum": [
                       "preserve",
@@ -20498,7 +20498,7 @@
                     "type": "string"
                   },
                   "sequence_indent": {
-                    "default": "preserve",
+                    "default": "indented",
                     "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
                     "enum": [
                       "preserve",
@@ -21263,19 +21263,19 @@
               "type": "string"
             },
             "indent_case_arms": {
-              "default": false,
+              "default": true,
               "description": "The arms of a `case` one level inside it (shfmt's `-ci`).",
               "type": "boolean"
             },
             "indent_size": {
-              "default": 4,
+              "default": 2,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
               "type": "integer"
             },
             "indent_style": {
-              "default": "tab",
+              "default": "space",
               "description": "Indent with spaces or tabs.",
               "enum": [
                 "space",
@@ -21415,7 +21415,7 @@
               "type": "string"
             },
             "keyword_case": {
-              "default": "consistent",
+              "default": "upper",
               "description": "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it.",
               "enum": [
                 "consistent",
@@ -21655,7 +21655,7 @@
               "type": "boolean"
             },
             "collapse": {
-              "default": "preserve",
+              "default": "always",
               "description": "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines.",
               "enum": [
                 "preserve",
@@ -21680,7 +21680,7 @@
               "type": "boolean"
             },
             "indent_size": {
-              "default": 2,
+              "default": 4,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
@@ -22076,7 +22076,7 @@
               "type": "integer"
             },
             "quote_style": {
-              "default": "preserve",
+              "default": "prefer_double",
               "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
               "enum": [
                 "preserve",
@@ -22087,7 +22087,7 @@
               "type": "string"
             },
             "sequence_indent": {
-              "default": "preserve",
+              "default": "indented",
               "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
               "enum": [
                 "preserve",

@@ -8,7 +8,6 @@ fun f(x: Int) {
     else 2
 //     ^ multiline-if-else
     val b = when (x) {
-//          ^ statement-wrapping
 //          ^^^^^^^^^^ multiline-expression-wrapping
         1 -> { println(1) }
 //             ^ statement-wrapping
@@ -18,8 +17,8 @@ fun f(x: Int) {
     }
     foo(); bar()
     val c = someVeryLongReceiverName.firstFunctionCall(argumentNumberOne).secondFunctionCall(argumentNumberTwo).thirdFunctionCall(argumentNumberThree)
-//          ^ chain-method-continuation
-//          ^ statement-wrapping
+//                                  ^ chain-method-continuation
+//                                  ^ statement-wrapping
     callTheFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree, argumentNumberFour, argumentNumberFive, argumentNumberSix, argumentNumberSeven)
 //                  ^ argument-list-wrapping
 //                  ^ statement-wrapping

@@ -1,5 +1,631 @@
 {
- "analysis": {},
+ "analysis": {
+  "accessor_blank_lines": null,
+  "assignment_conditional": {
+   "default_loss": 0.0,
+   "margin": 0.5,
+   "signal": "weak",
+   "spread": 0.5,
+   "tie": [
+    "always"
+   ],
+   "winner": "always"
+  },
+  "assignment_indent": {
+   "default_loss": 0.0,
+   "margin": 0.47,
+   "signal": "weak",
+   "spread": 0.47,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "assignment_layout": {
+   "default_loss": 0.57,
+   "margin": 0.57,
+   "signal": "clear",
+   "spread": 5.38,
+   "tie": [
+    "fluid"
+   ],
+   "winner": "fluid"
+  },
+  "base_list_layout": {
+   "default_loss": 0.07,
+   "margin": 0.07,
+   "signal": "none",
+   "spread": 0.07,
+   "tie": [
+    "hanging"
+   ],
+   "winner": "hanging"
+  },
+  "binary_group_mixed_chains": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "binary_group_single": {
+   "default_loss": 0.09,
+   "margin": 0.09,
+   "signal": "none",
+   "spread": 0.09,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "binary_hug": {
+   "default_loss": 0.02,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "statement"
+   ],
+   "winner": "statement"
+  },
+  "binary_indent": {
+   "default_loss": 0.0,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "binary_operator_line": {
+   "default_loss": 0.0,
+   "margin": 0.08,
+   "signal": "none",
+   "spread": 0.08,
+   "tie": [
+    "start"
+   ],
+   "winner": "start"
+  },
+  "blank_line_after_comment": null,
+  "blank_line_before_comment": null,
+  "blank_lines_after_block": null,
+  "blank_lines_between_members": {
+   "default_loss": null,
+   "margin": 1.85,
+   "signal": "weak",
+   "spread": 1.85,
+   "tie": [
+    "separate"
+   ],
+   "winner": "separate"
+  },
+  "brace_newline": {
+   "default_loss": 0.0,
+   "margin": 31.79,
+   "signal": "clear",
+   "spread": 31.79,
+   "tie": [
+    "all"
+   ],
+   "winner": "all"
+  },
+  "catch_line": {
+   "default_loss": null,
+   "margin": 0.61,
+   "signal": "weak",
+   "spread": 0.61,
+   "tie": [
+    "new_line"
+   ],
+   "winner": "new_line"
+  },
+  "clause_keyword_line": {
+   "default_loss": 0.0,
+   "margin": 2.54,
+   "signal": "weak",
+   "spread": 2.54,
+   "tie": [
+    "new_line"
+   ],
+   "winner": "new_line"
+  },
+  "closing_paren_line": {
+   "default_loss": 10.86,
+   "margin": 10.86,
+   "signal": "clear",
+   "spread": 10.86,
+   "tie": [
+    "same_line"
+   ],
+   "winner": "same_line"
+  },
+  "collection_blank_lines": null,
+  "conditional_indent": {
+   "default_loss": 0.0,
+   "margin": 0.38,
+   "signal": "weak",
+   "spread": 0.38,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "conditional_layout": {
+   "default_loss": 0.0,
+   "margin": 0.05,
+   "signal": "none",
+   "spread": 0.16,
+   "tie": [
+    "indented"
+   ],
+   "winner": "indented"
+  },
+  "constructor_initializer_line": {
+   "default_loss": 0.26,
+   "margin": 0.26,
+   "signal": "none",
+   "spread": 0.26,
+   "tie": [
+    "new_line"
+   ],
+   "winner": "new_line"
+  },
+  "derive_symbol_sets": {
+   "default_loss": 0.0,
+   "margin": 3.23,
+   "signal": "clear",
+   "spread": 3.23,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "do_while_line": {
+   "default_loss": 0.0,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "new_line"
+   ],
+   "winner": "new_line"
+  },
+  "else_line": {
+   "default_loss": null,
+   "margin": 1.6,
+   "signal": "weak",
+   "spread": 1.6,
+   "tie": [
+    "new_line"
+   ],
+   "winner": "new_line"
+  },
+  "empty_braces": {
+   "default_loss": 0.71,
+   "margin": 0.71,
+   "signal": "weak",
+   "spread": 0.94,
+   "tie": [
+    "expanded"
+   ],
+   "winner": "expanded"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 70.87,
+   "signal": "clear",
+   "spread": 70.87,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 2.13,
+   "signal": "weak",
+   "spread": 2.13,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "finally_line": {
+   "default_loss": null,
+   "margin": 0.25,
+   "signal": "none",
+   "spread": 0.25,
+   "tie": [
+    "new_line"
+   ],
+   "winner": "new_line"
+  },
+  "hug_last_argument": {
+   "default_loss": 0.0,
+   "margin": 0.55,
+   "signal": "weak",
+   "spread": 2.05,
+   "tie": [
+    "last"
+   ],
+   "winner": "last"
+  },
+  "indent_nested_binary": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 70.02,
+   "signal": "clear",
+   "spread": 71.96,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 71.53,
+   "signal": "clear",
+   "spread": 71.53,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "indent_switch_section_block": {
+   "default_loss": 0.0,
+   "margin": 0.31,
+   "signal": "weak",
+   "spread": 0.31,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "initializer_collapse": null,
+  "initializer_expand": {
+   "default_loss": 0.0,
+   "margin": 0.25,
+   "signal": "none",
+   "spread": 0.25,
+   "tie": [
+    "fit"
+   ],
+   "winner": "fit"
+  },
+  "initializer_group": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "creation",
+    "own"
+   ],
+   "winner": "creation"
+  },
+  "inline_accessor_bodies": {
+   "default_loss": 0.0,
+   "margin": 0.27,
+   "signal": "none",
+   "spread": 0.27,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "label_blank_line": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "label_indent": {
+   "default_loss": null,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "flush_left",
+    "one_less"
+   ],
+   "winner": "flush_left"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 24.36,
+   "signal": "clear",
+   "spread": 46.01,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "member_attribute_line": null,
+  "member_chain_break_on_block": {
+   "default_loss": 0.0,
+   "margin": 0.08,
+   "signal": "none",
+   "spread": 0.29,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "member_chain_factory_heads": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "member_chain_hold_comments": {
+   "default_loss": 0.0,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.01,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "member_chain_hug_calls": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "0",
+    "1",
+    "2"
+   ],
+   "winner": "0"
+  },
+  "member_chain_indent": {
+   "default_loss": 0.0,
+   "margin": 0.51,
+   "signal": "weak",
+   "spread": 0.61,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "member_chain_indent_head": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "member_chain_keep_accesses": {
+   "default_loss": 0.02,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "always",
+    "head"
+   ],
+   "winner": "always"
+  },
+  "member_chain_min_calls": {
+   "default_loss": 0.51,
+   "margin": 0.51,
+   "signal": "weak",
+   "spread": 0.79,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "member_chain_short_head": {
+   "default_loss": 0.03,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.04,
+   "tie": [
+    "8"
+   ],
+   "winner": "8"
+  },
+  "member_chain_style": {
+   "default_loss": 0.38,
+   "margin": 0.16,
+   "signal": "weak",
+   "spread": 0.38,
+   "tie": [
+    "soft"
+   ],
+   "winner": "soft"
+  },
+  "parameter_attribute_layout": {
+   "default_loss": 0.08,
+   "margin": 0.08,
+   "signal": "none",
+   "spread": 0.08,
+   "tie": [
+    "hanging"
+   ],
+   "winner": "hanging"
+  },
+  "preserve_query_breaks": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "preserve_single_line_blocks": {
+   "default_loss": 3.64,
+   "margin": 3.64,
+   "signal": "clear",
+   "spread": 3.64,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "preserve_single_line_statements": {
+   "default_loss": 1.85,
+   "margin": 1.85,
+   "signal": "weak",
+   "spread": 1.85,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "separate_using_groups": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "skip_generated": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "sort_usings": {
+   "default_loss": 0.0,
+   "margin": 0.43,
+   "signal": "weak",
+   "spread": 0.43,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "sort_usings_system_first": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "space_after_delegate": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "space_after_empty_last_for_clause": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "space_between_empty_for_clauses": {
+   "default_loss": 0.01,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.01,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "switch_arm_layout": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "assignment",
+    "inline"
+   ],
+   "winner": "assignment"
+  },
+  "trailing_commas": {
+   "default_loss": null,
+   "margin": 0.58,
+   "signal": "weak",
+   "spread": 0.58,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "unbreakable_single_item_lists": {
+   "default_loss": 0.74,
+   "margin": 0.74,
+   "signal": "weak",
+   "spread": 0.74,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "wrapped_brace_line": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "weak",
+   "spread": 0.42,
+   "tie": [
+    "all",
+    "creation"
+   ],
+   "winner": "all"
+  }
+ },
  "configs": {
   "options": {
    "brace_newline": {
@@ -267,6 +893,8 @@
     "preset:csharp/google": "same_line"
    },
    "closing_paren_line": {
+    "preset:csharp/csharpier-compat": "own_line",
+    "preset:csharp/google": "own_line",
     "preset:csharp/stylecop": "same_line"
    },
    "collection_blank_lines": {
@@ -441,10 +1069,1134 @@
  },
  "section": "csharp",
  "sweep": {
-  "meta": {
-   "files_total": 400,
-   "unavailable": "error: App-vNext__Polly/src/Polly/Caching/ContextualTtl.cs: Sudsy needs the .NET 10 runtime to format and lint C#. JSON and YAML keep working. Download it from https://dotnet.microsoft.com/download/dotnet/10.0 (cannot start `dotnet`: No such file or directory (os error 2))\nerror: App-vNext__Polly/sr"
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 389,
+    "failed": 0,
+    "lines": 40717
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 321,
+    "failed": 0,
+    "lines": 12205
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 391,
+    "failed": 0,
+    "lines": 43532
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 384,
+    "failed": 0,
+    "lines": 42867
+   }
   },
-  "options": {}
+  "meta": {
+   "baseline_changed": 321,
+   "baseline_lines": 12205,
+   "files_per_project": {
+    "App-vNext__Polly": 10,
+    "AutoMapper__AutoMapper": 10,
+    "Azure__azure-sdk-for-net": 10,
+    "DapperLib__Dapper": 10,
+    "FluentValidation__FluentValidation": 10,
+    "Humanizr__Humanizer": 10,
+    "JamesNK__Newtonsoft.Json": 10,
+    "MonoGame__MonoGame": 10,
+    "OrchardCMS__OrchardCore": 10,
+    "PowerShell__PowerShell": 10,
+    "ShareX__ShareX": 10,
+    "StackExchange__StackExchange.Redis": 10,
+    "abpframework__abp": 10,
+    "ardalis__CleanArchitecture": 10,
+    "dotnet__BenchmarkDotNet": 10,
+    "dotnet__Silk.NET": 10,
+    "dotnet__aspnetcore": 10,
+    "dotnet__command-line-api": 10,
+    "dotnet__docfx": 10,
+    "dotnet__efcore": 10,
+    "dotnet__extensions": 10,
+    "dotnet__maui": 10,
+    "dotnet__orleans": 10,
+    "dotnet__roslyn": 10,
+    "dotnet__runtime": 10,
+    "dotnet__winforms": 10,
+    "dotnet__wpf": 10,
+    "files-community__Files": 10,
+    "grpc__grpc-dotnet": 10,
+    "jbogard__MediatR": 10,
+    "jellyfin__jellyfin": 10,
+    "microsoft__PowerToys": 10,
+    "microsoft__semantic-kernel": 10,
+    "moq__moq4": 10,
+    "nopSolutions__nopCommerce": 10,
+    "nunit__nunit": 10,
+    "ppy__osu": 10,
+    "restsharp__RestSharp": 10,
+    "serilog__serilog": 10,
+    "xunit__xunit": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 400,
+   "files_total": 400,
+   "projects": 40,
+   "projects_listed": 40,
+   "rejected_sample": [],
+   "runs": 100,
+   "runtime_s": 193.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "accessor_blank_lines": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "remove": {
+      "changed": 321,
+      "lines": 12206
+     }
+    }
+   },
+   "assignment_conditional": {
+    "default": "always",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "binary_test": {
+      "changed": 321,
+      "lines": 12266
+     }
+    }
+   },
+   "assignment_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "2": {
+      "changed": 321,
+      "lines": 12263
+     }
+    }
+   },
+   "assignment_layout": {
+    "default": "compact",
+    "type": "enum",
+    "values": {
+     "break": {
+      "changed": 322,
+      "lines": 12825
+     },
+     "compact": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "fluid": {
+      "changed": 321,
+      "lines": 12135
+     },
+     "multiline": {
+      "changed": 323,
+      "lines": 12814
+     }
+    }
+   },
+   "base_list_layout": {
+    "default": "inline",
+    "type": "enum",
+    "values": {
+     "hanging": {
+      "changed": 321,
+      "lines": 12196
+     },
+     "inline": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "binary_group_mixed_chains": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "binary_group_single": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12194
+     }
+    }
+   },
+   "binary_hug": {
+    "default": "assignment",
+    "type": "enum",
+    "values": {
+     "assignment": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "never": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "statement": {
+      "changed": 321,
+      "lines": 12202
+     }
+    }
+   },
+   "binary_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "2": {
+      "changed": 321,
+      "lines": 12207
+     }
+    }
+   },
+   "binary_operator_line": {
+    "default": "start",
+    "type": "enum",
+    "values": {
+     "end": {
+      "changed": 321,
+      "lines": 12215
+     },
+     "start": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "blank_line_after_comment": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "remove": {
+      "changed": 321,
+      "lines": 12210
+     }
+    }
+   },
+   "blank_line_before_comment": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "require": {
+      "changed": 321,
+      "lines": 12255
+     }
+    }
+   },
+   "blank_lines_after_block": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "require": {
+      "changed": 328,
+      "lines": 12496
+     }
+    }
+   },
+   "blank_lines_between_members": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 335,
+      "lines": 12563
+     },
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "separate": {
+      "changed": 327,
+      "lines": 12331
+     }
+    }
+   },
+   "brace_newline": {
+    "default": "all",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "none": {
+      "changed": 389,
+      "lines": 17892
+     }
+    }
+   },
+   "catch_line": {
+    "default": "inherit",
+    "type": "enum",
+    "values": {
+     "inherit": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "new_line": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "same_line": {
+      "changed": 323,
+      "lines": 12280
+     }
+    }
+   },
+   "clause_keyword_line": {
+    "default": "new_line",
+    "type": "enum",
+    "values": {
+     "new_line": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "same_line": {
+      "changed": 324,
+      "lines": 12523
+     }
+    }
+   },
+   "closing_paren_line": {
+    "default": "own_line",
+    "type": "enum",
+    "values": {
+     "own_line": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "same_line": {
+      "changed": 317,
+      "lines": 10880
+     }
+    }
+   },
+   "collection_blank_lines": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "remove": {
+      "changed": 321,
+      "lines": 12204
+     }
+    }
+   },
+   "conditional_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "2": {
+      "changed": 322,
+      "lines": 12252
+     }
+    }
+   },
+   "conditional_layout": {
+    "default": "indented",
+    "type": "enum",
+    "values": {
+     "chained": {
+      "changed": 321,
+      "lines": 12224
+     },
+     "indented": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "ladder": {
+      "changed": 321,
+      "lines": 12211
+     }
+    }
+   },
+   "constructor_initializer_line": {
+    "default": "same_line",
+    "type": "enum",
+    "values": {
+     "new_line": {
+      "changed": 320,
+      "lines": 12173
+     },
+     "same_line": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "derive_symbol_sets": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 325,
+      "lines": 12613
+     }
+    }
+   },
+   "do_while_line": {
+    "default": "new_line",
+    "type": "enum",
+    "values": {
+     "new_line": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "same_line": {
+      "changed": 321,
+      "lines": 12207
+     }
+    }
+   },
+   "else_line": {
+    "default": "inherit",
+    "type": "enum",
+    "values": {
+     "inherit": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "new_line": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "same_line": {
+      "changed": 322,
+      "lines": 12403
+     }
+    }
+   },
+   "empty_braces": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "expanded": {
+      "changed": 317,
+      "lines": 12118
+     },
+     "space": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "tight": {
+      "changed": 325,
+      "lines": 12233
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "crlf": {
+      "changed": 397,
+      "lines": 50886
+     },
+     "lf": {
+      "changed": 324,
+      "lines": 14821
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 383,
+      "lines": 12470
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "finally_line": {
+    "default": "inherit",
+    "type": "enum",
+    "values": {
+     "inherit": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "new_line": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "same_line": {
+      "changed": 321,
+      "lines": 12235
+     }
+    }
+   },
+   "hug_last_argument": {
+    "default": "last",
+    "type": "enum",
+    "values": {
+     "last": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "never": {
+      "changed": 321,
+      "lines": 12461
+     },
+     "sole": {
+      "changed": 321,
+      "lines": 12272
+     },
+     "sole_bare": {
+      "changed": 321,
+      "lines": 12287
+     }
+    }
+   },
+   "indent_nested_binary": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 389,
+      "lines": 40717
+     },
+     "4": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "8": {
+      "changed": 391,
+      "lines": 43532
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "tab": {
+      "changed": 384,
+      "lines": 42867
+     }
+    }
+   },
+   "indent_switch_section_block": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12243
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "initializer_collapse": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 322,
+      "lines": 12217
+     },
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "initializer_expand": {
+    "default": "fit",
+    "type": "enum",
+    "values": {
+     "crowded": {
+      "changed": 322,
+      "lines": 12235
+     },
+     "fit": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "initializer_group": {
+    "default": "own",
+    "type": "enum",
+    "values": {
+     "creation": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "own": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "inline_accessor_bodies": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 320,
+      "lines": 12238
+     }
+    }
+   },
+   "label_blank_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "label_indent": {
+    "default": "no_change",
+    "type": "enum",
+    "values": {
+     "flush_left": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "no_change": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "one_less": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "line_width": {
+    "default": 120,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 335,
+      "lines": 16136
+     },
+     "120": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "80": {
+      "changed": 357,
+      "lines": 22606
+     }
+    }
+   },
+   "member_attribute_line": {
+    "default": "own_line",
+    "type": "enum",
+    "values": {
+     "keep": {
+      "changed": 321,
+      "lines": 12197
+     },
+     "own_line": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "member_chain_break_on_block": {
+    "default": "never",
+    "type": "enum",
+    "values": {
+     "any": {
+      "changed": 321,
+      "lines": 12240
+     },
+     "inner": {
+      "changed": 321,
+      "lines": 12215
+     },
+     "never": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "member_chain_factory_heads": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "member_chain_hold_comments": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12206
+     }
+    }
+   },
+   "member_chain_hug_calls": {
+    "default": 0,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "1": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "2": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "member_chain_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 321,
+      "lines": 12267
+     },
+     "1": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "2": {
+      "changed": 321,
+      "lines": 12280
+     }
+    }
+   },
+   "member_chain_indent_head": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "member_chain_keep_accesses": {
+    "default": "never",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 321,
+      "lines": 12203
+     },
+     "head": {
+      "changed": 321,
+      "lines": 12203
+     },
+     "never": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "member_chain_min_calls": {
+    "default": 3,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 320,
+      "lines": 12143
+     },
+     "3": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "4": {
+      "changed": 321,
+      "lines": 12240
+     },
+     "6": {
+      "changed": 321,
+      "lines": 12238
+     }
+    }
+   },
+   "member_chain_short_head": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "3": {
+      "changed": 321,
+      "lines": 12206
+     },
+     "4": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "5": {
+      "changed": 321,
+      "lines": 12204
+     },
+     "8": {
+      "changed": 321,
+      "lines": 12201
+     }
+    }
+   },
+   "member_chain_style": {
+    "default": "fluent",
+    "type": "enum",
+    "values": {
+     "fluent": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "grouped": {
+      "changed": 320,
+      "lines": 12179
+     },
+     "soft": {
+      "changed": 321,
+      "lines": 12159
+     },
+     "wrapped": {
+      "changed": 319,
+      "lines": 12201
+     }
+    }
+   },
+   "parameter_attribute_layout": {
+    "default": "inline",
+    "type": "enum",
+    "values": {
+     "hanging": {
+      "changed": 321,
+      "lines": 12195
+     },
+     "inline": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "preserve_query_breaks": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "preserve_single_line_blocks": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 318,
+      "lines": 11761
+     }
+    }
+   },
+   "preserve_single_line_statements": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 320,
+      "lines": 11979
+     }
+    }
+   },
+   "separate_using_groups": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "skip_generated": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "sort_usings": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 325,
+      "lines": 12258
+     }
+    }
+   },
+   "sort_usings_system_first": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "space_after_delegate": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "space_after_empty_last_for_clause": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "space_between_empty_for_clauses": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12204
+     }
+    }
+   },
+   "switch_arm_layout": {
+    "default": "inline",
+    "type": "enum",
+    "values": {
+     "assignment": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "inline": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 327,
+      "lines": 12304
+     },
+     "never": {
+      "changed": 325,
+      "lines": 12233
+     },
+     "preserve": {
+      "changed": 321,
+      "lines": 12205
+     }
+    }
+   },
+   "unbreakable_single_item_lists": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "true": {
+      "changed": 321,
+      "lines": 12115
+     }
+    }
+   },
+   "wrapped_brace_line": {
+    "default": "creation",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "creation": {
+      "changed": 321,
+      "lines": 12205
+     },
+     "none": {
+      "changed": 323,
+      "lines": 12257
+     }
+    }
+   }
+  }
  }
 }

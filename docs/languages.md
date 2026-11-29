@@ -423,7 +423,7 @@ The status and the numbers of every language are in the generated table "Languag
 - **Formatter:** ktlint 1.8.0 (`ktlint_official`). Corpus: coroutines, ktor, nowinandroid, ktlint.
 - **Linter:** ktlint.
 - **Presets:** `kotlin/ktlint`.
-- **Options:** `trailing_commas`, `function_signature_wrap_min_parameters`, `class_signature_wrap_min_parameters`, `member_chain_style`. Default `line_width` is 140.
+- **Options:** `trailing_commas`, `function_signature_wrap_min_parameters`, `class_signature_wrap_min_parameters`, `member_chain_style`. Default `line_width` is 120.
 - **Differences:**
   - ktlint rewrites not done: modifier order and comments in the modifier list.
   - Operator chains follow the source breaks.

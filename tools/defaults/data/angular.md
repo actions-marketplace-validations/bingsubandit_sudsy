@@ -9,7 +9,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 
 | option | default | winner (margin) | loss | signal | configs (value:projects) | reference | note |
 |---|---|---|---|---|---|---|---|
-| bracket_same_line | false | true (3.29%) **<** | 3.29% | clear | false:1 |  |  |
+| bracket_same_line | true | true (3.29%) | 3.29% | clear | false:1 |  |  |
 | content_newline_with_attributes | false | false (6.02%) | 0.0% | clear |  |  |  |
 | content_newline_with_elements | false | false (1.04%) | 0.0% | weak |  |  |  |
 | embedded_language_formatting | auto | all runs failed | | |  |  | |
@@ -24,7 +24,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | self_closing_space | true | true (1.71%) | 0.0% | weak |  |  |  |
 | single_attribute_per_line | false | false (32.96%) | 0.0% | clear |  |  |  |
 | void_element_style | selfclose | omit (0.03%) | 0.03% | none |  |  |  |
-| whitespace_sensitivity | css | strict (0.5%) | 0.5% | clear |  |  |  |
+| whitespace_sensitivity | strict | strict (0.5%) | 0.5% | clear |  |  |  |
 
 Indentation, style and width swept together (lines changed; the default is the pair of the two defaults):
 

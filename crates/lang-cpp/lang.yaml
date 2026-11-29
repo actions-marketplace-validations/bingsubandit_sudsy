@@ -21,7 +21,7 @@ options:
       kinds:
         outdent: [AccessSpecifier]
   - indent_case_labels:
-      default: false
+      default: true
       doc: "Indent `case` labels one level inside their `switch`."
       kinds:
         outdent_unless: [CaseClause]
@@ -53,7 +53,7 @@ options:
         flat: [NamespaceDeclaration]
   - pointer_alignment:
       values: ["right", "left", "middle"]
-      default: "right"
+      default: "left"
       doc: "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`)."
       kinds:
         tight_after: [Ellipsis]

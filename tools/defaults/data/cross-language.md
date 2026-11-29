@@ -8,18 +8,18 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 |---|---|---|---|---|---|
 | angular | 2 | 2 | clear | 2:16, 4:2 | tool=2; angular=2 |
 | batch | 4 | 2 (tie) | none | 4:3, 2:2 |  |
-| c | 2 | 4 | clear < | 4:5, 8:5, 2:3, 3:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; linux=8 |
+| c | 4 | 4 | clear | 4:5, 8:5, 2:3, 3:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; linux=8 |
 | cmake | 4 | 4 | clear | 4:6, 2:5 | tool=2; gersemi=4; kitware=2 |
-| cpp | 2 | 2 | clear | 4:14, 2:6, 8:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; preset:cpp/microsoft=4; preset:cpp/webkit=4 |
-| csharp | 4 | n/a |  | 4:33, 2:4 | tool=4; microsoft=4; stylecop=4; preset:csharp/google=2 |
+| cpp | 2 | 2 | clear | 4:14, 2:6, 8:1 | tool=2; google=2; mozilla=2; webkit=4; microsoft=4; preset:cpp/gnu=2; preset:cpp/google=2; preset:cpp/mozilla=2; preset:cpp/microsoft=4; preset:cpp/webkit=4; preset:cpp/chromium=2 |
+| csharp | 4 | 4 | clear | 4:33, 2:4 | tool=4; microsoft=4; stylecop=4; preset:csharp/google=2 |
 | css | 2 | 2 | clear | 2:12, 4:2 | tool=2; google=2; stylelint=2 |
-| dockerfile | 4 | 2 | clear < | 2:9, 4:3 | docker=4 |
+| dockerfile | 2 | 2 | clear | 2:9, 4:3 | docker=4; preset:dockerfile/dockerfmt=4 |
 | github-actions | 2 | 2 | clear | 2:19, 4:4 | docs=2 |
 | gradle | 4 | 4 | clear | 4:4, 2:3 | gradle=4; android=4 |
 | graphql | 2 | 2 | clear | 2:6, 4:2 | tool=2; spec=2 |
 | hcl | 2 | 2 | clear | 2:8 | tool=2; hashicorp=2 |
 | html | 2 | 2 | clear | 2:15, 4:5 | tool=2; google=2; preset:html/html-eslint-recommended=4 |
-| java | 2 | 4 | clear < | 4:13, 2:6 | tool=2; google=2; oracle=4; aosp=4; spring=tab; preset:java/google=2 |
+| java | 4 | 4 | clear | 4:13, 2:6 | tool=2; google=2; oracle=4; aosp=4; spring=tab; preset:java/google=2 |
 | js | 2 | 2 | clear | 2:29, 4:3 | tool=2; airbnb=2; standard=2; google=2 |
 | json | 2 | 2 | clear | 2:20, 4:4 | tool=2; google=2; preset:json/prettier-compat=2; preset:json/biome=2; preset:json/dprint=2 |
 | jupyter | 2 | 2 (tie) | none |  | tool=1 |
@@ -34,10 +34,10 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 | python | 4 | 4 | clear | 4:22, 2:1 | tool=4; pep8=4; google=4 |
 | ruby | 2 | 2 | clear | 2:10 | tool=2; community=2; standard=2 |
 | scss | 2 | 2 | clear | 2:13, 4:2 | tool=2; google=2; stylelint=2 |
-| shell | 4 | 2 (tie) | none | 2:10, 5:1 | tool=tab (-i 0); google=2 |
+| shell | 2 | 2 (tie) | none | 2:10, 5:1 | tool=tab (-i 0); google=2 |
 | sql | 4 | 4 | clear | 4:5, 2:3 | tool=4; holywell=4; dbt=4 |
 | svelte | 2 | 2 | clear | 2:6, 4:1 | tool=2 |
-| toml | 2 | 4 | clear < | 4:6, 2:5 | tool=2; toml=2; preset:toml/taplo-compat=2 |
+| toml | 4 | 4 | clear | 4:6, 2:5 | tool=2; toml=2; preset:toml/taplo-compat=2 |
 | vue | 2 | 2 | clear | 2:13, 4:2 | tool=2; vue=2 |
 | xml | 2 | 2 | clear | 2:13, 4:8 | tool=2; msbuild=2; android=4; preset:xml/csharpier-compat=2 |
 | yaml | 2 | 2 | clear | 2:13, 4:2 | tool=2; yamllint=consistent; k8s=2; preset:yaml/kubernetes=2; preset:yaml/yamllint=2; preset:yaml/prettier-compat=2 |
@@ -50,7 +50,7 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 | c | space | space | clear | space:9, tab:6 | tool=space; google=space; mozilla=space; webkit=space; microsoft=space; linux=tab |
 | cmake | space | space | clear | space:10 | tool=space; gersemi=space; kitware=space |
 | cpp | space | space | clear | space:17, tab:4 | tool=space; google=space; mozilla=space; webkit=space; microsoft=space |
-| csharp | space | n/a |  | space:35, tab:4 | tool=space; microsoft=space; stylecop=space |
+| csharp | space | space | clear | space:35, tab:4 | tool=space; microsoft=space; stylecop=space |
 | css | space | space | clear | space:13, tab:3 | tool=space; google=space |
 | dockerfile | space | space | clear | space:10 | docker=space |
 | go | space | space (tie) | none | space:6, tab:6 | tool=tab; effective=tab; google=tab |
@@ -70,7 +70,7 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 | python | space | space | clear | space:25 | tool=space; pep8=space; google=space |
 | ruby | space | space (tie) | none | space:9 | tool=space; community=space; standard=space |
 | scss | space | space | clear | space:13, tab:1 |  |
-| shell | tab | space | weak | space:11, tab:3 | tool=tab; google=space; preset:shell/shfmt=tab |
+| shell | space | space | weak | space:11, tab:3 | tool=tab; google=space; preset:shell/shfmt=tab |
 | sql | space | space | clear | space:8, tab:3 | tool=space; holywell=space; dbt=space |
 | svelte | space | space | clear | space:7, tab:6 | tool=space; svelte=tab (sv create template) |
 | toml | space | space | clear | space:11 | tool=space; preset:toml/taplo-compat=space |
@@ -85,7 +85,7 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 | c | 80 | 80 | weak | 80:5, 100:2, 109:1, 79:1 ... | tool=80; google=80; mozilla=80; webkit=no limit (0); microsoft=120; linux=80 |
 | cmake | 80 | 120 | clear < |  | tool=80; gersemi=80; kitware=80 |
 | cpp | 80 | 80 | weak | 120:3, 100:2, 80:2, 90:2 ... | tool=80; google=80; mozilla=80; webkit=no limit (0); microsoft=120; preset:cpp/gnu=79; preset:cpp/microsoft=120 |
-| csharp | 120 | n/a |  | 140:1, 300:1 | tool=100; microsoft=120; preset:csharp/csharpier-compat=100; preset:csharp/google=100 |
+| csharp | 120 | 120 | clear | 140:1, 300:1 | tool=100; microsoft=120; preset:csharp/csharpier-compat=100; preset:csharp/google=100 |
 | css | 80 | 120 | weak | 100:4, 80:4, 120:1 | tool=80; google=80 |
 | github-actions | 80 | 120 | clear < | 120:1, 80:1, 88:1 |  |
 | graphql | 80 | 120 | clear < | 120:3, 80:3, 100:1 | tool=80 |
@@ -94,7 +94,7 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 | js | 80 | 100 | clear < | 100:8, 80:7, 120:1, 60:1 | tool=80; airbnb=100; standard=no limit; google=80 |
 | json | 80 | 120 | clear < | 80:4, 100:3, 120:1, 92:1 | tool=80; preset:json/prettier-compat=80; preset:json/biome=80; preset:json/dprint=120 |
 | jupyter | 80 | 100 (tie) | none |  |  |
-| kotlin | 140 | 140 | clear | 120:6, 100:3, 140:1, 150:1 ... | tool=140; conventions=120 (IDE default); android=100 |
+| kotlin | 120 | 140 | clear | 120:6, 100:3, 140:1, 150:1 ... | tool=140; conventions=120 (IDE default); android=100; preset:kotlin/ktlint=140 |
 | less | 80 | 100 (tie) | clear < | 100:5, 120:2, 80:1 | tool=80; google=80 |
 | php | 120 | 100 (tie) | none |  | psr12=120 (soft); percs=120 (soft); symfony=no rule |
 | python | 88 | 88 | clear | 88:17, 79:6, 100:4, 120:3 ... | tool=88; pep8=79; google=80 |
@@ -111,10 +111,10 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 
 | language | default | sweep winner | signal | configs | reference |
 |---|---|---|---|---|---|
-| github-actions | preserve | single | clear |  | docs=mixed |
-| js | double | single | clear < | single:18, double:5 | tool=double; airbnb=single; standard=single; google=single |
+| github-actions | single | single | clear |  | docs=mixed |
+| js | single | single | clear | single:18, double:5 | tool=double; airbnb=single; standard=single; google=single; preset:js/biome=double |
 | python | double | double | clear | double:4, preserve:2, single:1 | tool=double; pep8=no rule; google=consistent (single or double) |
-| yaml | preserve | double (tie) | clear | single:6 | tool=double (singleQuote false); yamllint=any; preset:yaml/kubernetes=prefer_double; preset:yaml/prettier-compat=prefer_double |
+| yaml | prefer_double | double (tie) | clear | single:6 | tool=double (singleQuote false); yamllint=any; preset:yaml/kubernetes=prefer_double; preset:yaml/yamllint=preserve; preset:yaml/prettier-compat=prefer_double |
 
 ## single_quote
 
@@ -134,7 +134,7 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 
 | language | default | sweep winner | signal | configs | reference |
 |---|---|---|---|---|---|
-| csharp | preserve | n/a |  |  | tool=multiline; preset:csharp/csharpier-compat=multiline; preset:csharp/google=multiline; preset:csharp/stylecop=multiline |
+| csharp | multiline | never | weak |  | tool=multiline; preset:csharp/csharpier-compat=multiline; preset:csharp/google=multiline; preset:csharp/stylecop=multiline |
 | js | all | all | clear | es5:11, all:8, none:2 | tool=all; airbnb=all (always-multiline); standard=none; google=all (multiline) |
 | json | never | never | weak |  | tool=never; google=never; preset:json/prettier-compat=never; preset:json/biome=never; preset:json/dprint=never |
 | jupyter | never | multiline (tie) | none |  |  |
@@ -163,7 +163,7 @@ Per key and language: the current default, the sweep winner (signal; `<` marks a
 | c | true | true | weak | true:13 | tool=true |
 | cmake | true | true | weak | true:10 |  |
 | cpp | true | true | weak | true:16 | tool=true |
-| csharp | true | n/a |  | true:27, false:4 | tool=true; microsoft=true |
+| csharp | true | true | weak | true:27, false:4 | tool=true; microsoft=true |
 | css | true | true | weak | true:16 | tool=true; google=true |
 | dockerfile | true | true | clear | true:14 | docker=true |
 | editorconfig | true | true | clear | true:24, false:1 | tool=true |
@@ -233,15 +233,16 @@ Lines changed per pair (current default marked `*`); `tab` is indent_style tab.
 | language | default | space2 | space4 | space8 | tab | winner |
 |---|---|---|---|---|---|---|
 | angular | space2 | 3622* | 8124 | 10776 | 7151 | space2 |
-| c | space2 | 51430* | 43757 | 62424 | 53600 | space4 |
+| c | space4 | 51430 | 43757* | 62424 | 53600 | space4 |
 | cmake | space4 | 9116 | 8895* | 12223 | 11197 | space4 |
 | cpp | space2 | 45684* | 70810 | 84665 | 75360 | space2 |
+| csharp | space4 | 40717 | 12205* | 43532 | 42867 | space4 |
 | css | space2 | 7074* | 19830 | 21493 | 19303 | space2 |
-| dockerfile | space4 | 1730 | 1790* | 2356 | 2259 | space2 |
+| dockerfile | space2 | 1730* | 1790 | 2356 | 2259 | space2 |
 | gradle | space4 | 1577 | 1334* | 2135 | 1588 | space4 |
 | graphql | space2 | 987* | 2813 | 2966 | 2973 | space2 |
 | html | space2 | 14832* | 21213 | 30150 | 17931 | space2 |
-| java | space2 | 29978* | 22719 | 45653 | 39917 | space4 |
+| java | space4 | 29978 | 22719* | 45653 | 39917 | space4 |
 | js | space2 | 29276* | 52377 | 61063 | 46314 | space2 |
 | json | space2 | 8609* | 30288 | 34340 | 30515 | space2 |
 | jupyter | space2 | 2496* | 2496 | 2496 | 2496 | space2 |
@@ -254,9 +255,9 @@ Lines changed per pair (current default marked `*`); `tab` is indent_style tab.
 | python | space4 | 101041 | 9100* | 105899 | 103357 | space4 |
 | ruby | space2 | 695* | 30847 | 32738 | 695 | space2 |
 | scss | space2 | 4415* | 13782 | 15495 | 14815 | space2 |
-| shell | tab | 10538 | 15536 | 18271 | 15874* | space2 |
+| shell | space2 | 10538* | 15536 | 18271 | 15874 | space2 |
 | sql | space4 | 8666 | 7798* | 9387 | 8862 | space4 |
 | svelte | space2 | 6408* | 11537 | 12787 | 9071 | space2 |
-| toml | space2 | 3768* | 3421 | 5059 | 5040 | space4 |
+| toml | space4 | 3768 | 3421* | 5059 | 5040 | space4 |
 | vue | space2 | 5931* | 9123 | 10290 | 8611 | space2 |
 | xml | space2 | 14121* | 20290 | 24455 | 19227 | space2 |

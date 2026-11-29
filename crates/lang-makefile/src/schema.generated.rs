@@ -31,8 +31,8 @@ pub enum SpacedAssignments { All, Plain }
 #[allow(dead_code)]
 pub fn spaced_assignments(o: &core_config::ResolvedOptions) -> SpacedAssignments {
     match o.text(SPACED_ASSIGNMENTS) {
-        "plain" => SpacedAssignments::Plain,
-        _ => SpacedAssignments::All,
+        "all" => SpacedAssignments::All,
+        _ => SpacedAssignments::Plain,
     }
 }
 #[allow(dead_code)]
@@ -69,7 +69,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::SPACE_BEFORE_COLON, false, "Write `target : prerequisite` rather than `target: prerequisite`."),
         core_config::shared::max_blank_lines(2, "Largest number of blank lines kept between statements and comments."),
         core_config::OptionDef::boolean(core_config::opt::KEEP_COMMENT_GAP, false, "A comment after code keeps the blanks the source has before it when they are more than one."),
-        core_config::OptionDef::choice(core_config::opt::SPACED_ASSIGNMENTS, &["all", "plain"], "all", "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written."),
+        core_config::OptionDef::choice(core_config::opt::SPACED_ASSIGNMENTS, &["all", "plain"], "plain", "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written."),
         core_config::OptionDef::choice(core_config::opt::CONDITIONAL_BODY_INDENT, &["keep", "indent"], "keep", "The lines inside a conditional (`ifeq` ... `endif`) outside a recipe: `keep` leaves their indentation as written; `indent` indents the body one level (`indent_size`, `indent_style`) per nesting."),
         core_config::OptionDef::choice(core_config::opt::CONTINUED_LINE_INDENT, &["keep", "indent", "first"], "keep", "The lines after the first of a rule, directive, variable value or recipe command written over several lines: `keep` leaves their indentation as written; `indent` indents the lines of a rule or directive one level; `first` gives every line the indentation of the second (a recipe command that has a shell block keyword, and a line that starts inside quotes, keep theirs)."),
         core_config::shared::continued_block_words(&["if", "then", "else", "elif", "fi", "for", "do", "done", "while", "until", "case", "esac"]),

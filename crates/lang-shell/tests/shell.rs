@@ -1,10 +1,46 @@
 use core_config::OptionValue;
 use provider_api::format_testing::{Formatting, assert_file_names, assert_formats, check_corpus};
 
-/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
+/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments),
+/// with the tab indent and flush `case` arms the layout expectations were written for.
 #[track_caller]
 fn fmt(input: &str) -> String {
-    assert_formats(lang_shell::provider(), "a.sh", input)
+    let formatting = Formatting {
+        options: tabs(),
+        ..Formatting::new(lang_shell::provider(), "a.sh")
+    };
+    core_format::testing::assert_formats(&formatting, input)
+}
+
+fn tabs() -> Vec<(&'static str, OptionValue)> {
+    vec![
+        ("indent_style", OptionValue::String("tab".into())),
+        ("indent_case_arms", OptionValue::Bool(false)),
+    ]
+}
+
+#[test]
+fn the_default_is_two_spaces_and_indented_case_arms() {
+    assert_eq!(
+        assert_formats(
+            lang_shell::provider(),
+            "a.sh",
+            "if a; then
+b
+case $x in
+a) c ;;
+esac
+fi
+"
+        ),
+        "if a; then
+  b
+  case $x in
+    a) c ;;
+  esac
+fi
+"
+    );
 }
 
 /// Every `.sh` and `.bash` file of the pinned corpus (`tests/conformance/fetch-shell-corpus.sh`)
@@ -128,7 +164,7 @@ fn shfmt_style(input: &str) -> String {
     });
     core_format::testing::assert_formats(
         &Formatting {
-            options: options.to_vec(),
+            options: [tabs(), options.to_vec()].concat(),
             ..Formatting::new(lang_shell::provider(), "a.sh")
         },
         input,

@@ -381,10 +381,24 @@ fn shapes_c() {
     check_corpus_shapes(provider(Dialect::C), "cpp", &["c", "h"]);
 }
 
+/// A C++ formatting with the options the layout tests were written for; `the_defaults_*` check the defaults.
+fn pinned(file: &'static str) -> provider_api::format_testing::Formatting {
+    use core_config::OptionValue as V;
+    let mut formatting =
+        provider_api::format_testing::Formatting::new(provider(Dialect::Cpp), file);
+    formatting.options = vec![
+        ("pointer_alignment", V::String("right".into())),
+        ("indent_case_labels", V::Bool(false)),
+    ];
+    formatting
+}
+
 fn fmt(input: &str) -> String {
-    use provider_api::format_testing::Formatting;
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = vec![("indent_goto_labels", core_config::OptionValue::Bool(false))];
+    let mut formatting = pinned("a.cc");
+    formatting.options.extend(vec![(
+        "indent_goto_labels",
+        core_config::OptionValue::Bool(false),
+    )]);
     core_format::testing::assert_formats(&formatting, input)
 }
 
@@ -507,18 +521,17 @@ fn a_header_keeps_the_text_of_cpp_strings() {
         };
         assert!(out.contains("\"a\"_sv;"), "{id}: {out}");
         assert!(out.contains("R\"(a \" b  ;  { c\n     x)\""), "{id}: {out}");
-        assert!(out.contains("  int y;"), "{id}: {out}");
+        assert!(out.contains(" int y;"), "{id}: {out}");
     }
 }
 
 fn fmt_pointers(side: &str, derive: bool, input: &str) -> String {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = vec![
+    let mut formatting = pinned("a.cc");
+    formatting.options.extend(vec![
         ("pointer_alignment", V::String(side.into())),
         ("derive_pointer_alignment", V::Bool(derive)),
-    ];
+    ]);
     core_format::testing::assert_formats(&formatting, input)
 }
 
@@ -570,8 +583,7 @@ fn the_file_gives_the_pointer_alignment_when_asked() {
 
 #[test]
 fn binary_operators_get_a_blank_on_both_sides() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "void f() {\n  x = a*b+1;\n  y = a&&b || c&d;\n  T *p = q;\n  z = (a & MASK) * b;\n  n = sizeof(T **) + f((U)&v) + sizeof(char *[5]);\n  m = x + (uint32_t)*A + (T)&b[i];\n  k = (x)*1000;\n  w = (t&nz) | !(e &M);\n}\nvoid (*fp)(const Foo *Self, Node *N);\n";
     let out = core_format::testing::assert_formats(&formatting, src);
     assert_eq!(
@@ -583,7 +595,6 @@ fn binary_operators_get_a_blank_on_both_sides() {
 #[test]
 fn braced_lists_are_padded_by_option() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
     let src = "S s = {1,2};\nS t = { };\nint y[] = {{1},{ 2 }};\nauto l = f([&] { x += 2; });\n";
     for (padded, want) in [
         (
@@ -595,8 +606,10 @@ fn braced_lists_are_padded_by_option() {
             "S s = { 1, 2 };\nS t = {};\nint y[] = { { 1 }, { 2 } };\nauto l = f([&] { x += 2; });\n",
         ),
     ] {
-        let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-        formatting.options = vec![("braced_list_padding", V::Bool(padded))];
+        let mut formatting = pinned("a.cc");
+        formatting
+            .options
+            .extend(vec![("braced_list_padding", V::Bool(padded))]);
         assert_eq!(core_format::testing::assert_formats(&formatting, src), want);
     }
 }
@@ -604,26 +617,25 @@ fn braced_lists_are_padded_by_option() {
 #[test]
 fn a_call_with_a_block_is_a_function_unless_it_is_a_loop_macro() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
     let src = "void f() {\n  list_for_each(a, b) { x(); }\n  my_loop(a) { x(); }\n}\n";
     let words = |w: &[&str]| V::List(w.iter().map(|s| V::String((*s).into())).collect());
     let run = |wrapping: &[&str], macros: &[&str]| {
-        let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-        formatting.options = vec![
+        let mut formatting = pinned("a.cc");
+        formatting.options.extend(vec![
             ("brace_wrapping", words(wrapping)),
             ("for_each_macros", words(macros)),
-        ];
+        ]);
         core_format::testing::assert_formats(&formatting, src)
     };
     assert_eq!(
         run(&["function"], &["my_loop"]),
         "void f()\n{\n  list_for_each(a, b)\n  { x(); }\n  my_loop(a) {\n    x();\n  }\n}\n"
     );
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = vec![
+    let mut formatting = pinned("a.cc");
+    formatting.options.extend(vec![
         ("brace_wrapping", words(&["function"])),
         ("split_empty_braces", words(&["function"])),
-    ];
+    ]);
     assert_eq!(
         core_format::testing::assert_formats(&formatting, "void f() {}\nstruct S {};\nm(x) {}\n"),
         "void f()\n{\n}\nstruct S {};\nm(x)\n{\n}\n"
@@ -637,7 +649,6 @@ fn a_call_with_a_block_is_a_function_unless_it_is_a_loop_macro() {
 #[test]
 fn a_cast_has_a_blank_after_it_by_option() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
     let src = "void f() {\n  x = (int) a.b;\n  char *p = (char *) q;\n}\n";
     for (spaced, want) in [
         (
@@ -649,16 +660,17 @@ fn a_cast_has_a_blank_after_it_by_option() {
             "void f() {\n  x = (int) a.b;\n  char *p = (char *) q;\n}\n",
         ),
     ] {
-        let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-        formatting.options = vec![("space_after_cast", V::Bool(spaced))];
+        let mut formatting = pinned("a.cc");
+        formatting
+            .options
+            .extend(vec![("space_after_cast", V::Bool(spaced))]);
         assert_eq!(core_format::testing::assert_formats(&formatting, src), want);
     }
 }
 
 #[test]
 fn spacing_of_declarators_in_conditions_templates_and_small_forms() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "template <typename... >\nvoid g(Ts &&...args);\ntemplate <typename T>\nvoid h(T&& rng, T&b);\nvoid k(void (*cb)(int* a, char&b), int&c);\nvoid f() {\n  x = a ? : b;\n  asm(\"x\" : \"r\" (v));\n  asm volatile(\"\" : \"=r\" (x) : \"r\" (y));\n  do {\n    y++;\n  }while (z);\n  for (auto&x : v) {\n  }\n  for (i = 0; i < n && ok; ++i) {\n  }\n  for (auto it = e; it && *it; ++it) {\n  }\n  try {\n  } catch (E &e) {\n  }\n  f(Size *x);\n}\n";
     assert_eq!(
         core_format::testing::assert_formats(&formatting, src),
@@ -669,11 +681,12 @@ fn spacing_of_declarators_in_conditions_templates_and_small_forms() {
 #[test]
 fn closing_template_brackets_join_by_option_and_comparisons_stay_apart() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
     let src = "std::map<int, std::vector<std::pair<int, int> > > m;\ntemplate <class T = std::vector<int> >\nstruct S {};\nbool b = a < b > > c;\nint x = a > > 1;\n";
     let run = |join: bool| {
-        let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-        formatting.options = vec![("join_closing_angles", V::Bool(join))];
+        let mut formatting = pinned("a.cc");
+        formatting
+            .options
+            .extend(vec![("join_closing_angles", V::Bool(join))]);
         core_format::testing::assert_formats(&formatting, src)
     };
     assert_eq!(
@@ -688,8 +701,7 @@ fn closing_template_brackets_join_by_option_and_comparisons_stay_apart() {
 
 #[test]
 fn a_comment_before_a_function_does_not_keep_its_body_expanded() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     assert_eq!(
         core_format::testing::assert_formats(
             &formatting,
@@ -701,8 +713,7 @@ fn a_comment_before_a_function_does_not_keep_its_body_expanded() {
 
 #[test]
 fn a_macro_call_statement_in_a_body_has_its_arguments_read() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     assert_eq!(
         core_format::testing::assert_formats(
             &formatting,
@@ -714,8 +725,7 @@ fn a_macro_call_statement_in_a_body_has_its_arguments_read() {
 
 #[test]
 fn a_mark_that_ends_a_type_is_a_declarator_in_any_group() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     assert_eq!(
         core_format::testing::assert_formats(
             &formatting,
@@ -727,8 +737,7 @@ fn a_mark_that_ends_a_type_is_a_declarator_in_any_group() {
 
 #[test]
 fn an_operator_behind_a_cast_touches_it_and_one_behind_an_operand_does_not() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     assert_eq!(
         core_format::testing::assert_formats(
             &formatting,
@@ -741,15 +750,14 @@ fn an_operator_behind_a_cast_touches_it_and_one_behind_an_operand_does_not() {
 #[test]
 fn a_brace_of_an_unknown_construct_stays_on_its_line_unless_a_construct_wraps_its_brace() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
     let src = "template <class T> CPP_ret(int)(requires X<T> AND Y<T>) f(T a)\n{\n  return 1;\n}\n";
     let run = |wrap: bool| {
-        let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+        let mut formatting = pinned("a.cc");
         if wrap {
-            formatting.options = vec![(
+            formatting.options.extend(vec![(
                 "brace_wrapping",
                 V::List(vec![V::String("function".into())]),
-            )];
+            )]);
         }
         core_format::testing::assert_formats(&formatting, src)
     };
@@ -762,8 +770,7 @@ fn a_brace_of_an_unknown_construct_stays_on_its_line_unless_a_construct_wraps_it
 
 #[test]
 fn a_brace_after_a_directive_line_stays_on_its_own_line() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "void f()\n#if defined(X)\n{\n  y;\n}\n#else\n{\n  z;\n}\n#endif\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, src), src);
 }
@@ -771,9 +778,10 @@ fn a_brace_after_a_directive_line_stays_on_its_own_line() {
 #[test]
 fn an_empty_block_with_a_comment_is_stable_when_empty_blocks_collapse() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = vec![("collapse_empty_blocks", V::Bool(true))];
+    let mut formatting = pinned("a.cc");
+    formatting
+        .options
+        .extend(vec![("collapse_empty_blocks", V::Bool(true))]);
     // (formatting twice gives the same text: `assert_formats` checks it)
     core_format::testing::assert_formats(
         &formatting,
@@ -783,8 +791,7 @@ fn an_empty_block_with_a_comment_is_stable_when_empty_blocks_collapse() {
 
 #[test]
 fn clang_format_off_and_on_keep_a_region_as_written() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "int  a;\n// clang-format off\nint   b  =  1;\n// clang-format on\nint   c;\n";
     let want = "int a;\n// clang-format off\nint   b  =  1;\n// clang-format on\nint c;\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, src), want);
@@ -792,8 +799,7 @@ fn clang_format_off_and_on_keep_a_region_as_written() {
 
 #[test]
 fn blank_lines_before_a_closing_brace_go_except_in_a_namespace_and_before_a_keyword() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "void g() {\n  if (a) {\n    b;\n\n  } else {\n    c;\n\n  }\n  try {\n    b;\n\n  } catch (E) {\n    c;\n  }\n}\nnamespace n {\nint a;\n\n}\n";
     let want = "void g() {\n  if (a) {\n    b;\n\n  } else {\n    c;\n  }\n  try {\n    b;\n\n  } catch (E) {\n    c;\n  }\n}\nnamespace n {\nint a;\n\n}\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, src), want);
@@ -802,12 +808,11 @@ fn blank_lines_before_a_closing_brace_go_except_in_a_namespace_and_before_a_keyw
 #[test]
 fn empty_bodies_have_one_line_or_two_by_their_construct_and_a_semicolon_body_its_own_line() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = vec![
+    let mut formatting = pinned("a.cc");
+    formatting.options.extend(vec![
         ("collapse_empty_blocks", V::Bool(true)),
         ("empty_body_own_line", V::Bool(true)),
-    ];
+    ]);
     let src = "void g() {\n  for (;;) {}\n  while (x) {}\n  do {} while (x);\n  try {} catch (E) {}\n  { }\n  for (;;);\n  while (x);\n  auto f = [] {};\n  auto l = [x]\n  { return 1; };\n  auto m = [] noexcept\n  { return 1; };\n  std::vector<std::vector<int*>> v;\n  const auto&[k, v] = f();\n  for (auto&& [_, i] : f()) g(i);\n}\nstruct S {};\nT (*fp)(int);\nT(*fq)(int);\nvoid h(std::vector<std::vector<int>>*, int*[3]);\n";
     let want = "void g() {\n  for (;;) {\n  }\n  while (x) {\n  }\n  do {\n  } while (x);\n  try {\n  } catch (E) {\n  }\n  {\n  }\n  for (;;)\n    ;\n  while (x)\n    ;\n  auto f = [] {};\n  auto l = [x] { return 1; };\n  auto m = [] noexcept { return 1; };\n  std::vector<std::vector<int *>> v;\n  const auto &[k, v] = f();\n  for (auto &&[_, i] : f())\n    g(i);\n}\nstruct S {};\nT (*fp)(int);\nT(*fq)(int);\nvoid h(std::vector<std::vector<int>> *, int *[3]);\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, src), want);
@@ -816,12 +821,11 @@ fn empty_bodies_have_one_line_or_two_by_their_construct_and_a_semicolon_body_its
 #[test]
 fn a_macro_body_and_a_condition_are_laid_out_as_the_code_they_are() {
     use core_config::OptionValue as V;
-    use provider_api::format_testing::Formatting;
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = vec![
+    let mut formatting = pinned("a.cc");
+    formatting.options.extend(vec![
         ("collapse_empty_blocks", V::Bool(true)),
         ("empty_body_own_line", V::Bool(true)),
-    ];
+    ]);
     let src = "#define A(x) do { f(x); g(x); } while (0)\n#define B(a) ({ f(a); g(a); })\n#define C(r) {.name = #r, .offset = off(r)}\n#define D(a) case V::a: return x(a);\n#define E(a) FOO_BAR(&a,b)\n#define F 1 // comment\n#define G(I) (((I) & M1)==S1||((I) & M2)==S2)\n#define H(a) do {\\\n} while (0)\n#define W(C) DenseSet<C *, C##Info> x;\n#define T template<typename...>\n#define U bool N,\n#define V 1 + 0 /* a\n b */\n#if defined(A)&&B>=3\n#elif __has_include(<compare>)\n#endif\nvoid f() {\n  FOO_BAR(&a,b)\n  EXPECT_THROW({ a(); b(); }, E);\n}\n";
     let pad = |s: &str| format!("{s:<79}\\\n");
     let want = [
@@ -853,8 +857,7 @@ fn a_macro_body_and_a_condition_are_laid_out_as_the_code_they_are() {
 
 #[test]
 fn a_macro_body_that_fits_one_line_stays_on_the_line_of_its_name_up_to_the_width() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let fits = "#define FOLLY_PRAGMA_UNROLL_N(N) _Pragma(FOLLY_PRAGMA_DETAIL_STR(GCC unroll(N)))\n";
     assert_eq!(
         core_format::testing::assert_formats(&formatting, fits),
@@ -886,8 +889,7 @@ fn only_the_tree_for_formatting_reads_the_code_of_directives() {
 
 #[test]
 fn macros_in_declarations_short_bodies_and_comments_before_labels() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     // (attribute macros after the type, a `template(` macro, `NAME(arg)(params)`, an initializer list
     // that ends on its last value, and comments held at the indentation of their neighbours)
     let src = "static void __init f(void) { return; }\nvoid __iomem *g(int a) { return 0; }\n__CRTDECL operator new(int a) { return 0; }\ntemplate(typename T)(requires C<T>) void h(T t) { return; }\nRANGES_FUNC(count)(I first, S last) { return 1; }\nMEM_STATIC U16 MEM_read16(const void *p) { return 1; }\nnoinline void nf() { return; }\ntemplate <typename... Ts> void k(Ts&... args);\nint a[] = {1, 2,\n           3\n};\nclass A {\n  int x;\n  // c\npublic:\n  int y;\n};\nvoid m() {\n  /* c */ for_each_x(a, b) {\n    q();\n  }\n lbl:\n  // note\n  x();\n}\n";
@@ -897,8 +899,7 @@ fn macros_in_declarations_short_bodies_and_comments_before_labels() {
 
 #[test]
 fn a_closing_brace_of_a_list_stays_apart_from_comments_directives_and_statements() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "int a[] = {1, 2, // x\n};\nint b[] = {\n#ifdef X\n    1,\n#endif\n};\nauto f = [] {\n  int c[] = {1};\n  ;\n};\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, src), src);
     // (a `}` after a directive that ends with a value stays on its own line)
@@ -907,9 +908,8 @@ fn a_closing_brace_of_a_list_stays_apart_from_comments_directives_and_statements
 }
 
 fn fmt_opts(options: Vec<(&'static str, core_config::OptionValue)>, input: &str) -> String {
-    use provider_api::format_testing::Formatting;
-    let mut formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
-    formatting.options = options;
+    let mut formatting = pinned("a.cc");
+    formatting.options.extend(options);
     core_format::testing::assert_formats(&formatting, input)
 }
 
@@ -1112,8 +1112,7 @@ fn a_declaration_line_and_a_directive_follow_the_pointer_alignment() {
 /// comment included) does not fit, a directive stands in it or an item is a braced body.
 #[test]
 fn a_list_with_a_comment_hugs_its_bracket_only_where_it_fits() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let fit = "void f(int a, // one\n       int b) {}\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, fit), fit);
     let wide = "class A {\n  explicit ReadLinesCallback(\n      Callback &&fdLineCb,\n      uint64_t maxLineLength = 0, // No line length limit by default\n      char delimiter = 'x')\n      : f_(1) {}\n};\n";
@@ -1199,8 +1198,7 @@ fn a_list_with_a_comment_hugs_its_bracket_only_where_it_fits() {
 /// declaration spacing.
 #[test]
 fn a_deduction_guide_is_a_declaration() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let guide = "template <typename T> A(const T &x) -> A<T>;\n";
     assert_eq!(
         core_format::testing::assert_formats(&formatting, guide),
@@ -1212,8 +1210,7 @@ fn a_deduction_guide_is_a_declaration() {
 /// variable name; a function name stands where the line of the comment does).
 #[test]
 fn a_declaration_line_behind_a_comment_is_indented() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let out =
         core_format::testing::assert_formats(&formatting, "struct S {\n  int //c\n  v;\n};\n");
     assert_eq!(out, "struct S {\n  int //c\n      v;\n};\n");
@@ -1223,8 +1220,7 @@ fn a_declaration_line_behind_a_comment_is_indented() {
 /// its own line, where it fits.
 #[test]
 fn the_name_moves_down_where_commented_parameters_do_not_fit_behind_the_type() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "SQLITE_API int sqlite3_carray_bind(sqlite3_stmt *pStmt, /* Statement to be bound */\n    int i /* Parameter index */\n);\n";
     let want = "SQLITE_API int\nsqlite3_carray_bind(sqlite3_stmt *pStmt, /* Statement to be bound */\n                    int i                /* Parameter index */\n);\n";
     assert_eq!(core_format::testing::assert_formats(&formatting, src), want);
@@ -1233,8 +1229,7 @@ fn the_name_moves_down_where_commented_parameters_do_not_fit_behind_the_type() {
 /// A function defined in a macro body is a declaration: its pointer marks follow the alignment.
 #[test]
 fn a_function_in_a_macro_body_has_declarator_marks() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let out =
         core_format::testing::assert_formats(&formatting, "#define D(x) void f(T* x, int v) {}\n");
     assert!(out.contains("f(T *x, int v)"), "{out}");
@@ -1249,8 +1244,7 @@ fn a_function_in_a_macro_body_has_declarator_marks() {
 /// The marks of a macro call's group are declarators where an item of the group is a declaration.
 #[test]
 fn the_marks_of_a_group_with_a_declaration_item_are_declarators() {
-    use provider_api::format_testing::Formatting;
-    let formatting = Formatting::new(provider(Dialect::Cpp), "a.cc");
+    let formatting = pinned("a.cc");
     let src = "template(typename Rng)(requires C<Rng>)\nR<Rng> //\nconstexpr RANGES_FUNC(copy)(Rng && rng, O out) {}\n";
     let out = core_format::testing::assert_formats(&formatting, src);
     assert!(out.contains("(Rng &&rng, O out)"), "{out}");
@@ -1485,5 +1479,19 @@ fn a_function_name_behind_a_comment_stands_at_the_declaration_indent() {
     assert_eq!(
         fmt(src),
         "struct S {\n  int // c\n  f(int a) {\n    return 1;\n  }\n  int // c\n  g(int a);\n  int // c\n      v;\n};\ntemplate <class T>\nvoid // c\nh(T a);\n"
+    );
+}
+
+#[test]
+fn c_and_cpp_share_their_defaults() {
+    use provider_api::format_testing::assert_formats;
+    let src = "void f() {\nint* p;\nswitch (a) {\ncase 1: break;\n}\n}\n";
+    assert_eq!(
+        assert_formats(provider(Dialect::Cpp), "a.cc", src),
+        "void f() {\n  int* p;\n  switch (a) {\n    case 1:\n      break;\n  }\n}\n"
+    );
+    assert_eq!(
+        assert_formats(provider(Dialect::C), "a.c", src),
+        "void f() {\n  int* p;\n  switch (a) {\n    case 1:\n      break;\n  }\n}\n"
     );
 }

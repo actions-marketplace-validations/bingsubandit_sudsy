@@ -2,6 +2,7 @@
 # at most two blank lines, sequences indented) and the lint levels it sets.
 yaml:
   format:
+    quote_style: preserve
     line_width: 80
     indent_size: 2
     sequence_indent: indented

@@ -332,3 +332,14 @@ fn line_ending_and_bracket_spacing_options() {
         "[\r\n  1\r\n]\r\n"
     );
 }
+
+/// The default `collapse` is `opening_break`: a line break after the opening bracket keeps the
+/// object or array expanded, a break elsewhere does not.
+#[test]
+fn the_default_collapse_is_opening_break() {
+    let src = "{\"a\": [1,\n2], \"b\": {\n\"c\": 1}}\n";
+    assert_eq!(
+        provider_api::format_testing::assert_formats(lang_json::provider(), "a.json", src),
+        "{\n  \"a\": [1, 2],\n  \"b\": {\n    \"c\": 1\n  }\n}\n"
+    );
+}

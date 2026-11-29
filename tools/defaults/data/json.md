@@ -11,7 +11,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 |---|---|---|---|---|---|---|---|
 | array_bracket_spacing | false | false (3.79%) | 0.0% | clear |  | preset:json/prettier-compat=false; preset:json/biome=false; preset:json/dprint=false |  |
 | bracket_spacing | true | true (0.8%) | 0.0% | weak | false:3 | tool=true; preset:json/prettier-compat=true; preset:json/biome=true; preset:json/dprint=true |  |
-| collapse | preserve | opening_break (24.69%) | % | clear |  | preset:json/prettier-compat=opening_break; preset:json/biome=opening_break; preset:json/dprint=opening_break |  |
+| collapse | opening_break | opening_break (24.69%) | % | clear |  | preset:json/prettier-compat=opening_break; preset:json/biome=opening_break; preset:json/dprint=opening_break |  |
 | dialect | auto | json (0.69%) | % | weak |  |  |  |
 | end_of_line | auto | lf (73.96%) | % | clear | lf:19 | preset:json/prettier-compat=lf; preset:json/biome=lf; preset:json/dprint=lf |  |
 | final_newline | true | true (1.82%) | 0.0% | weak | true:25, false:1 | tool=true |  |

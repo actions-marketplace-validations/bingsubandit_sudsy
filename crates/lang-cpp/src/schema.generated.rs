@@ -186,7 +186,7 @@ pub fn access_modifier_outdent(o: &core_config::ResolvedOptions) -> usize {
 }
 #[allow(dead_code)]
 pub fn indent_case_labels(o: &core_config::ResolvedOptions) -> bool {
-    o.flag(INDENT_CASE_LABELS, false)
+    o.flag(INDENT_CASE_LABELS, true)
 }
 #[allow(dead_code)]
 pub fn indent_goto_labels(o: &core_config::ResolvedOptions) -> bool {
@@ -227,9 +227,9 @@ pub enum PointerAlignment { Right, Left, Middle }
 #[allow(dead_code)]
 pub fn pointer_alignment(o: &core_config::ResolvedOptions) -> PointerAlignment {
     match o.text(POINTER_ALIGNMENT) {
-        "left" => PointerAlignment::Left,
+        "right" => PointerAlignment::Right,
         "middle" => PointerAlignment::Middle,
-        _ => PointerAlignment::Right,
+        _ => PointerAlignment::Left,
     }
 }
 #[allow(dead_code)]
@@ -452,13 +452,13 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::WRAP_LINES, true, "Break lines that are longer than `line_width`. When false, every line keeps the line breaks of the source (only indentation and spacing change)."),
         core_config::OptionDef::int(core_config::opt::CONTINUATION_INDENT, 4, (0, 16), "Columns a wrapped line is indented more than the line it continues, where it is not aligned to a bracket."),
         core_config::OptionDef::int(core_config::opt::ACCESS_MODIFIER_OUTDENT, 2, (0, 16), "Columns `public:`, `private:` and `protected:` are outdented from the members of their class."),
-        core_config::OptionDef::boolean(core_config::opt::INDENT_CASE_LABELS, false, "Indent `case` labels one level inside their `switch`."),
+        core_config::OptionDef::boolean(core_config::opt::INDENT_CASE_LABELS, true, "Indent `case` labels one level inside their `switch`."),
         core_config::OptionDef::boolean(core_config::opt::INDENT_GOTO_LABELS, true, "A goto label stands one indent left of the statements of its block; when false it starts at column 0."),
         core_config::OptionDef::boolean(core_config::opt::ATTACH_CASE_BLOCK, true, "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`)."),
         core_config::OptionDef::boolean(core_config::opt::KEEP_LEADING_BLANK_LINES, true, "Blank lines at the start of the file stay."),
         core_config::OptionDef::choice(core_config::opt::INDENT_PP_DIRECTIVES, &["none", "keep"], "none", "A preprocessor directive starts with `#` directly followed by its keyword (`none`) or keeps the blanks written after the `#` (`keep`)."),
         core_config::OptionDef::choice(core_config::opt::NAMESPACE_INDENTATION, &["none", "inner", "all"], "none", "Indent the contents of namespaces: `none`, only namespaces nested in another (`inner`), or `all`."),
-        core_config::OptionDef::choice(core_config::opt::POINTER_ALIGNMENT, &["right", "left", "middle"], "right", "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`)."),
+        core_config::OptionDef::choice(core_config::opt::POINTER_ALIGNMENT, &["right", "left", "middle"], "left", "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`)."),
         core_config::OptionDef::words(core_config::opt::POINTER_QUALIFIER_WORDS, &["noexcept", "override", "final", "requires"], "Words that are no name when they follow a `*`, `&` or `&&` of a declarator (`T &noexcept`): a blank stands before them."),
         core_config::OptionDef::boolean(core_config::opt::DERIVE_POINTER_ALIGNMENT, false, "Take `pointer_alignment` from the file: the side that most of its declarators of pointers and references use (a `*` or `&` with a blank before and none after against none before and a blank after); `pointer_alignment` stays where both sides are equal."),
         core_config::OptionDef::boolean(core_config::opt::SPACE_AFTER_CAST, false, "A blank after the `)` of a C cast (`(int) x` against `(int)x`)."),

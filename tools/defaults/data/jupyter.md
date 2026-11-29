@@ -11,7 +11,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 |---|---|---|---|---|---|---|---|
 | array_bracket_spacing | false | false (tie: false, true) | 0.0% | none |  |  |  |
 | bracket_spacing | true | false (tie: false, true) | 0.0% | none |  |  |  |
-| collapse | preserve | always (tie: always, never, opening_break) | % | none |  |  |  |
+| collapse | opening_break | always (tie: always, never, opening_break) | % | none |  |  |  |
 | dialect | auto | json (tie: json, jsonc) | % | none |  |  |  |
 | embedded_language_formatting | auto | all runs failed | | |  |  | |
 | end_of_line | auto | lf (95.21%) | % | clear |  |  |  |

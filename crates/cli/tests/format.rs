@@ -21,7 +21,7 @@ fn read(dir: &Path, rel: &str) -> String {
     fs::read_to_string(dir.join(rel)).unwrap()
 }
 
-const MESSY: &str = "{\"a\":   1,\n \"b\":[1,2]}";
+const MESSY: &str = "{\n\"a\":   1,\n \"b\":[1,2]}";
 const CLEAN: &str = "{\n  \"a\": 1,\n  \"b\": [1, 2]\n}\n";
 
 #[test]
@@ -156,7 +156,7 @@ fn invalid_option_values_are_reported() {
 #[test]
 fn keeps_crlf_and_byte_order_mark() {
     let t = tempfile::tempdir().unwrap();
-    fs::write(t.path().join("a.json"), "\u{feff}{\"a\":\r\n1}").unwrap();
+    fs::write(t.path().join("a.json"), "\u{feff}{\r\n\"a\":\r\n1}").unwrap();
     let out = sudsy(t.path(), &[]);
     assert_eq!(out.status.code(), Some(0));
     let bytes = fs::read(t.path().join("a.json")).unwrap();

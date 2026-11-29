@@ -114,6 +114,8 @@ pub struct CsSubject {
     preset: Option<&'static str>,
     options: Vec<(String, OptionValue)>,
     symbols: Vec<String>,
+    /// The two options the cases were written for are set (see `resolved`).
+    pinned: bool,
 }
 
 pub fn subject(options: &[(&str, OptionValue)]) -> CsSubject {
@@ -124,6 +126,7 @@ pub fn subject(options: &[(&str, OptionValue)]) -> CsSubject {
             .map(|(k, v)| (k.to_string(), v.clone()))
             .collect(),
         symbols: Vec::new(),
+        pinned: true,
     }
 }
 
@@ -140,6 +143,12 @@ pub fn n(v: i64) -> OptionValue {
 }
 
 impl CsSubject {
+    /// The defaults as they are, without the pins of the layout cases.
+    pub fn with_defaults(mut self) -> Self {
+        self.pinned = false;
+        self
+    }
+
     pub fn with_symbols(mut self, symbols: &[&str]) -> Self {
         self.symbols = symbols.iter().map(|s| s.to_string()).collect();
         self
@@ -165,6 +174,16 @@ impl CsSubject {
             .format_options(&core_config::FileInput::language("csharp"), &schema)
             .unwrap()
             .options;
+        // The cases were written for these values; the defaults are `multiline` and `same_line`
+        // (`the_defaults_*` in `format.rs`). A preset sets its own.
+        let pins = [
+            ("trailing_commas", s("preserve")),
+            ("closing_paren_line", s("own_line")),
+        ];
+        let pins = pins.iter().filter(|_| self.preset.is_none() && self.pinned);
+        for (k, v) in pins {
+            schema.apply(&mut options, k, v).unwrap();
+        }
         for (k, v) in &self.options {
             schema.apply(&mut options, k, v).unwrap();
         }

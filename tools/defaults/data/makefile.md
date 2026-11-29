@@ -20,7 +20,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | max_blank_lines | 2 | 3 (tie: 3, 4) | 0.21% | clear |  | gnu=no rule; preset:makefile/mbake=1 | monotone: a larger value keeps more of the source |
 | space_around_assignment | true | true (63.29%) | 0.0% | clear |  |  |  |
 | space_before_colon | false | false (70.97%) | 0.0% | clear |  |  |  |
-| spaced_assignments | all | plain (22.32%) **<** | 22.32% | clear |  | preset:makefile/mbake=plain |  |
+| spaced_assignments | plain | plain (22.32%) | 22.32% | clear |  | preset:makefile/mbake=plain |  |
 
 Indentation, style and width swept together (lines changed; the default is the pair of the two defaults):
 

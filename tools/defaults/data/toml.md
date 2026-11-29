@@ -12,10 +12,10 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | align_comments | false | false (0.26%) | 0.0% | none |  | tool=true; preset:toml/taplo-compat=true |  |
 | array_bracket_spacing | false | false (19.97%) | 0.0% | clear |  | tool=true; preset:toml/taplo-compat=false |  |
 | bracket_spacing | true | true (25.37%) | 0.0% | clear |  | tool=true; preset:toml/taplo-compat=true |  |
-| collapse | preserve | always (44.53%) | % | clear |  | tool=always (array_auto_collapse true); preset:toml/taplo-compat=always |  |
+| collapse | always | always (44.53%) | % | clear |  | tool=always (array_auto_collapse true); preset:toml/taplo-compat=always |  |
 | end_of_line | auto | lf (79.86%) | % | clear | lf:11 | preset:toml/taplo-compat=lf |  |
 | final_newline | true | true (4.39%) | 0.0% | clear | true:10 | preset:toml/taplo-compat=true |  |
-| indent_size | 2 | 4 (9.21%) **<** | 9.21% | clear | 4:6, 2:5 | tool=2; toml=2; preset:toml/taplo-compat=2 |  |
+| indent_size | 4 | 4 (9.21%) | 9.21% | clear | 4:6, 2:5 | tool=2; toml=2; preset:toml/taplo-compat=2 |  |
 | indent_style | space | space (25.24%) | 0.0% | clear | space:11 | tool=space; preset:toml/taplo-compat=space |  |
 | line_width | 80 | 120 (4.23%) **<** | 13.43% | clear | 100:1, 79:1, 88:1 | tool=80; preset:toml/taplo-compat=80 | monotone: a larger value keeps more of the source |
 | max_blank_lines | 1 | 2 (0.37%) | 0.37% | clear |  | tool=2; preset:toml/taplo-compat=2 | monotone: a larger value keeps more of the source |

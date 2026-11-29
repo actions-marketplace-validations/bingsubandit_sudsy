@@ -8,7 +8,7 @@ deps: [rowan, tree-sitter, unicode-width]
 dev-deps: [insta]
 options:
   - line_width: 80
-  - indent_size: 2
+  - indent_size: 4
   - indent_style
   - final_newline: true
   - end_of_line
@@ -16,7 +16,7 @@ options:
   - array_bracket_spacing: false
   - collapse:
       values: ["preserve", "always", "never"]
-      default: "preserve"
+      default: "always"
       doc: "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines."
   - trailing_commas:
       values: ["never", "multiline"]

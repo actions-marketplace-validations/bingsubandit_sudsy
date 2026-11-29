@@ -1,5 +1,9 @@
-# ktlint's ktlint_official rules that Sudsy has, at warn, with their default options.
+# ktlint's ktlint_official rules that Sudsy has, at warn, with their default options, and its layout (the formatter options below, the values the rules read).
 kotlin:
+  format:
+    line_width: 140
+    function_signature_wrap_min_parameters: 2
+    assignment_layout: multiline
   lint:
     rules:
       argument-list-wrapping: warn

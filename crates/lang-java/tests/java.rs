@@ -3,10 +3,14 @@ use provider_api::format_testing::{
     check_corpus,
 };
 
-/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
+/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments),
+/// with google-java-format's two columns (the default is four).
 #[track_caller]
 fn fmt(input: &str) -> String {
-    assert_formats(lang_java::provider(), "A.java", input)
+    let mut formatting =
+        provider_api::format_testing::Formatting::new(lang_java::provider(), "A.java");
+    formatting.options = vec![("indent_size", core_config::OptionValue::Int(2))];
+    core_format::testing::assert_formats(&formatting, input)
 }
 
 /// Every `.java` file of the pinned corpus (`tests/conformance/fetch-java-corpus.sh`) parses,
@@ -100,7 +104,11 @@ fn imports_sort_static_first() {
 fn rewrites_run_before_layout() {
     // (`fmt`'s checks compare the input's tokens with the output's, which the rewrites change)
     let provider = lang_java::provider();
-    let options = provider_api::LanguageProvider::option_schema(&provider).defaults();
+    let mut options = provider_api::LanguageProvider::option_schema(&provider).defaults();
+    options.set(
+        core_config::opt::INDENT_SIZE,
+        core_config::OptionValue::Int(2),
+    );
     let run = |text: &str| {
         let file = provider_api::SourceFile::new("A.java", 1, text);
         let directives = core_format::DirectiveTable::default();
@@ -195,16 +203,15 @@ fn line_comments_keep_their_line() {
 ");
 }
 
-/// The AOSP style is four columns of indentation (continuations double it).
+/// The default is four columns of indentation (continuations double it).
 #[test]
-fn aosp_is_a_four_column_indent() {
-    let mut subject =
-        provider_api::format_testing::Formatting::new(lang_java::provider(), "A.java");
-    subject
-        .options
-        .push(("indent_size", core_config::OptionValue::Int(4)));
+fn the_default_is_a_four_column_indent() {
     assert_eq!(
-        core_format::testing::assert_formats(&subject, "class A { void f() { g(); } }\n"),
+        assert_formats(
+            lang_java::provider(),
+            "A.java",
+            "class A { void f() { g(); } }\n"
+        ),
         "class A {\n    void f() {\n        g();\n    }\n}\n"
     );
 }

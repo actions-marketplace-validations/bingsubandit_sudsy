@@ -13,12 +13,19 @@ pub struct YamlSubject {
     options: Vec<(String, OptionValue)>,
 }
 
+/// The cases were written for `sequence_indent` and `quote_style` `preserve`; the defaults are
+/// `indented` and `prefer_double` (`the_defaults_*` in `format.rs`).
 pub fn subject(options: &[(&str, OptionValue)]) -> YamlSubject {
+    let pins = [
+        ("sequence_indent", s("preserve")),
+        ("quote_style", s("preserve")),
+    ];
     YamlSubject {
         provider: lang_yaml::provider(),
-        options: options
-            .iter()
-            .map(|(k, v)| (k.to_string(), v.clone()))
+        options: pins
+            .into_iter()
+            .chain(options.iter().map(|(k, v)| (*k, v.clone())))
+            .map(|(k, v)| (k.to_string(), v))
             .collect(),
     }
 }

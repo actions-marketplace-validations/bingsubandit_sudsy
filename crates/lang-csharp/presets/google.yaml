@@ -2,6 +2,7 @@
 # `{}` for an empty body, trailing commas in multi-line lists.
 csharp:
   format:
+    closing_paren_line: own_line
     line_width: 100
     indent_size: 2
     brace_newline: none

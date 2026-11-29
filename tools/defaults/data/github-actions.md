@@ -21,5 +21,5 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | indent_size | 2 | 2 (98.03%) | 0.0% | clear | 2:19, 4:4 | docs=2 |  |
 | line_width | 80 | 120 (0.25%) **<** | 6.44% | clear | 120:1, 80:1, 88:1 |  | monotone: a larger value keeps more of the source |
 | max_blank_lines | 1 | 2 (0.48%) | 0.48% | clear |  |  | monotone: a larger value keeps more of the source |
-| quote_style | preserve | single (25.52%) | % | clear |  | docs=mixed |  |
-| sequence_indent | preserve | indented (92.03%) | % | clear |  |  |  |
+| quote_style | single | single (25.52%) | % | clear |  | docs=mixed |  |
+| sequence_indent | indented | indented (92.03%) | % | clear |  |  |  |

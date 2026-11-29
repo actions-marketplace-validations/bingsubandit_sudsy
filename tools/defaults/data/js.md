@@ -37,7 +37,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | member_chain_short_head | 2 | 4 (0.0%) | 0.0% | none |  |  |  |
 | member_chain_style | grouped | grouped (0.44%) | 0.0% | weak |  |  |  |
 | quote_props | as_needed | all runs failed | | | preserve:1 | tool=as_needed; airbnb=as_needed; google=consistent | |
-| quote_style | double | single (9.65%) **<** | 9.65% | clear | single:18, double:5 | tool=double; airbnb=single; standard=single; google=single |  |
+| quote_style | single | single (9.65%) | 9.65% | clear | single:18, double:5 | tool=double; airbnb=single; standard=single; google=single; preset:js/biome=double |  |
 | rewrite_parenthesize_pairs | ['TSIntersectionType', 'TSUnionType', 'TSTypeQuery', 'TSArrayType'] | not swept (list) | | | | | |
 | semi | true | true (11.96%) | 0.0% | clear | false:8, true:6 | tool=true; airbnb=true; standard=false; google=true |  |
 | trailing_commas | all | all (0.73%) | 0.0% | clear | es5:11, all:8, none:2 | tool=all; airbnb=all (always-multiline); standard=none; google=all (multiline) |  |

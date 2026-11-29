@@ -14,7 +14,7 @@ options:
       doc: "Elements whose opening brace stays on the line of the declaration or statement although `brace_newline` is `all`: `types`, `methods`, `properties`, `accessors`, `anonymous_methods`, `anonymous_types`, `control_blocks`, `lambdas`, `object_collection_array_initializers` (types include namespaces, methods include constructors, operators and local functions, properties include indexers and events, control blocks include `switch` statements and bare blocks)."
   - trailing_commas:
       values: ["preserve", "never", "multiline"]
-      default: "preserve"
+      default: "multiline"
       doc: "Trailing comma after the last element of initializers, collection expressions, enums and switch expressions: `preserve` keeps what the source has; `never` removes it; `multiline` adds one when the list is on several lines and removes it otherwise."
   - skip_generated: [true]
   - generated_names: [["TemporaryGeneratedFile_*", "*.designer", "*.generated", "*.g", "*.g.i"]]
@@ -205,7 +205,7 @@ options:
       doc: "Braces with nothing between them: `space` prints `{ }`, `tight` prints `{}`, `expanded` puts the closing brace of an empty body on the line after the opening one (initializers, and lambdas and anonymous methods, stay `{ }`)."
   - closing_paren_line:
       values: ["own_line", "same_line"]
-      default: "own_line"
+      default: "same_line"
       doc: "The `)` of a parameter, argument or attribute argument list that does not fit on one line: `own_line` puts it on a line of its own after the last item; `same_line` right after the last item."
   - blank_lines_after_block:
       values: ["preserve", "require"]

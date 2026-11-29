@@ -257,7 +257,7 @@ fn editorconfig_changes_reach_open_documents() {
         "root = true\n[*.json]\nindent_size = 2\n",
     );
     let mut client = Client::start(t.path(), providers());
-    let text = "{\"a\":{\"b\":[1,\n2]}}\n";
+    let text = "{\n\"a\":{\"b\":[1,\n2]}}\n";
     let uri = client.open("a.json", "json", text);
     let two = apply(text, &client.format(&uri));
     assert!(two.contains("\n  \"a\""), "{two}");

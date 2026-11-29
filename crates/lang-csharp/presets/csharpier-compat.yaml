@@ -1,6 +1,7 @@
 # Formats like CSharpier 1.x, for migrating without reformat churn.
 csharp:
   format:
+    closing_paren_line: own_line
     line_width: 100
     trailing_commas: multiline
     blank_lines_between_members: separate

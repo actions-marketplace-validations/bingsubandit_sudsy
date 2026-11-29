@@ -9,7 +9,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 
 | option | default | winner (margin) | loss | signal | configs (value:projects) | reference | note |
 |---|---|---|---|---|---|---|---|
-| bracket_same_line | false | false (4.66%) | 0.0% | clear | false:1 |  |  |
+| bracket_same_line | true | false (4.66%) | 0.0% | clear | false:1 |  |  |
 | content_newline_with_attributes | false | false (2.1%) | 0.0% | weak |  | preset:html/eslint-plugin-vue-recommended=true |  |
 | content_newline_with_elements | false | false (0.1%) | 0.0% | none |  |  |  |
 | embedded_language_formatting | auto | all runs failed | | |  |  | |
@@ -25,7 +25,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | self_closing_space | true | true (3.51%) | 0.0% | clear |  |  |  |
 | single_attribute_per_line | false | false (21.03%) | 0.0% | clear |  | preset:html/eslint-plugin-vue-recommended=true |  |
 | void_element_style | selfclose | selfclose (0.34%) | 0.0% | weak |  |  |  |
-| whitespace_sensitivity | css | css (0.02%) | 0.0% | weak |  | preset:html/eslint-plugin-vue-recommended=ignore |  |
+| whitespace_sensitivity | strict | css (0.02%) | 0.0% | weak |  | preset:html/eslint-plugin-vue-recommended=ignore |  |
 
 Indentation, style and width swept together (lines changed; the default is the pair of the two defaults):
 

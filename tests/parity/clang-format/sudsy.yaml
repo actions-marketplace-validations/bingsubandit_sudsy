@@ -1,2 +1,5 @@
+# clang-format's LLVM style: two spaces, the pointer next to the name, `case` labels not indented.
 cpp:
-  format: {}
+  format:
+    pointer_alignment: right
+    indent_case_labels: false
