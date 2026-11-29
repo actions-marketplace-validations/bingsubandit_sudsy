@@ -5910,6 +5910,14 @@
                             "type": "string"
                           },
                           "type": "array"
+                        },
+                        "skip_in": {
+                          "default": [],
+                          "description": "Kinds of the nodes whose assignments are not assignments to a variable (an object initializer names the members of the new object)",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "type": "object"

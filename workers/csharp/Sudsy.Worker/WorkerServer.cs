@@ -83,7 +83,7 @@ public sealed class WorkerServer(Stream input, Stream output)
             GrammarHash = CsharpGrammar.Hash,
             FlowGraphFormat = ProtocolInfo.FlowGraphFormatVersion,
             WireFormat = ProtocolInfo.WireFormatVersion,
-            // Hello.Capabilities gets the static field of the same name (docs/ai/bugs.md: no-self-assign)
+            // Hello.Capabilities gets the static field of the same name (the released checker reports it as a self-assignment)
             // sudsy-disable-next-line no-self-assign
             Capabilities = Capabilities,
         };

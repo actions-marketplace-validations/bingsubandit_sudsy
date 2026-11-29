@@ -76,6 +76,9 @@ pub struct Spec {
     /// The text of the node (a token: its text) is an item of this `list` option.
     #[serde(rename = "in-option")]
     pub in_option: Option<String>,
+    /// The kind name of the node's parent is not an item of this `list` option.
+    #[serde(rename = "parent-kind-not-in-option")]
+    pub parent_kind_not_in_option: Option<String>,
     /// A `#catch` whose body raises the caught error again: a `#throw` with no `value`, or a `value`
     /// or `cause` that is the catch's `binding` (nested `try`, functions and classes are not read).
     pub rethrows: Option<bool>,
@@ -185,6 +188,7 @@ pub enum Expr {
     ChildToken(Vec<SyntaxKind>),
     Option(String),
     InOption(String),
+    ParentKindNotInOption(String),
     Rethrows,
     RegexOption(String, RegexCache),
     All(Vec<Expr>),
@@ -540,6 +544,16 @@ impl Expr {
             };
             all.push(Expr::Same(a.clone(), b.clone()));
         }
+        // After the cheap atoms: read for the nodes that matched them only.
+        if let Some(name) = &spec.parent_kind_not_in_option {
+            if !options
+                .iter()
+                .any(|o| o.name == name && matches!(o.default, Opt::List(_)))
+            {
+                return Err(format!("option `{name}` is not a declared `list` option"));
+            }
+            all.push(Expr::ParentKindNotInOption(name.clone()));
+        }
         if spec.empty == Some(true) {
             all.push(Expr::Empty);
         }
@@ -558,7 +572,7 @@ impl Expr {
         match all.len() {
             0 => Err(
                 "a rule needs at least one of pattern, kind, regex, path, nth, inside, not-inside, \
-                      has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, all, any, not, role, operator, fields, \
+                      has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, all, any, not, role, operator, fields, \
                       items, single, same, empty, bare, commented, cell-output, inner, regex-option, rethrows"
                     .into(),
             ),
@@ -647,6 +661,10 @@ impl Expr {
                     .list_has(name, &cx.text[range], cx.grammar.is_case_insensitive())
                     .then(Captures::new)
             }
+            Expr::ParentKindNotInOption(name) => node
+                .parent()
+                .is_none_or(|p| !cx.options.list_has(name, cx.grammar.name(p.kind()), false))
+                .then(Captures::new),
             Expr::Rethrows => {
                 let g = cx.grammar;
                 let text = |e: SyntaxElement| match e {
@@ -811,6 +829,7 @@ impl Expr {
             | Expr::ChildToken(_)
             | Expr::Option(_)
             | Expr::InOption(_)
+            | Expr::ParentKindNotInOption(_)
             | Expr::RegexOption(..)
             | Expr::Rethrows
             | Expr::Role(..)
@@ -874,6 +893,7 @@ impl Expr {
             | Expr::Nth(_)
             | Expr::Option(_)
             | Expr::InOption(_)
+            | Expr::ParentKindNotInOption(_)
             | Expr::RegexOption(..)
             | Expr::Rethrows
             | Expr::Has(_)

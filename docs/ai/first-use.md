@@ -121,9 +121,9 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 25. **false positive** · Python · `forward-annotation-syntax-error` (error). Input: `def f(a: "int" "str") -> None:`. Python joins implicit string concatenation, so the annotation is `"intstr"`. Hits: 16 findings (black); 10 of 10 sampled are false positives. **Fixed.**
 
-26. **false positive** · `.editorconfig` · `invalid-property-value` (warning). Input: `csharp_style_var_for_built_in_types = true:hint`. The `value:severity` form is valid Roslyn syntax. Hits: 19 findings (MediatR 5 of 10 sampled false positives; the nvm values are real errors).
+26. **false positive** · `.editorconfig` · `invalid-property-value` (warning). Input: `csharp_style_var_for_built_in_types = true:hint`. The `value:severity` form is valid Roslyn syntax. Hits: 19 findings (MediatR 5 of 10 sampled false positives; the nvm values are real errors). **Fixed.**
 
-27. **false positive** · C# · `no-self-assign` (warning). Input: `var p = new B { T = T };`. The left side is a member of the new object, not a self assignment. Hits: 34 findings in the sweep; 1 of 10 sampled (App-vNext/Polly). Reproduced on a standalone `.cs` file.
+27. **false positive** · C# · `no-self-assign` (warning). Input: `var p = new B { T = T };`. The left side is a member of the new object, not a self assignment. Hits: 34 findings in the sweep; 1 of 10 sampled (App-vNext/Polly). Reproduced on a standalone `.cs` file. **Fixed.**
 
 28. **false positive** · Dockerfile · `no-secret-in-env` (warning). Input: `ARG USERNAME=vscode`. A user name is not a secret. Hits: 1 (jekyll `.devcontainer/Dockerfile`). **Fixed.**
 

@@ -11,6 +11,7 @@
 language csharp 2 "C#"
 imports keywords "using" modifiers "global" "static" "unsafe" alias-before "="
 roles
+rule no-self-assign skip_in "ObjectInitializerExpression"
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
 precedence 1 right "??"
 precedence 2 left "||"

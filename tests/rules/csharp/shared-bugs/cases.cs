@@ -1,5 +1,6 @@
 class A
 {
+    int T;
     void F(int a, bool b)
     {
         if (a == a) { }
@@ -15,5 +16,8 @@ class A
 //                        ^^^^^^^^^ no-empty-catch
         var c = 1 == 2;
 //              ^^^^^^ no-constant-comparison
+        a = a;
+//          ^ no-self-assign
+        var d = new A { T = T };
     }
 }

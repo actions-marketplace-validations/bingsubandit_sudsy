@@ -18,6 +18,7 @@ const SEVERITIES: &[&str] = &[
     "warning",
     "error",
     "refactoring",
+    "hint",
 ];
 
 /// What one line of the data file allows.

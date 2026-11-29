@@ -15,9 +15,11 @@ severity: warn
 report-on: field right
 category: suspicious
 options:
+  - { name: skip_in, type: list, default: [], description: Kinds of the nodes whose assignments are not assignments to a variable (an object initializer names the members of the new object) }
   - { name: operators, type: list, default: ['=', '||=', '&&=', '??='], description: The assignment operators that store the right side as it is }
 rule:
   role: assignment
   fields:
     operator: { in-option: operators }
   same: [left, right]
+  parent-kind-not-in-option: skip_in
