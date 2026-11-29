@@ -89,6 +89,14 @@ fn comment_before_a_block_statement_does_not_move_into_it() {
     assert_eq!(out, "a(1); //\n{\n}\n");
 }
 
+/// Each input once changed on a second format: a block comment after the last comma of a padded
+/// list, and a line comment right after a declaration keyword.
+#[test]
+fn comments_in_lists_and_after_keywords_are_stable() {
+    assert_eq!(fmt("x = {a: 1, /* c */}\n"), "x = { a: 1 /* c */ };\n");
+    assert_eq!(fmt("let//\nx=1\n"), "let x = 1; //\n");
+}
+
 #[test]
 fn comments_stay_with_their_tokens() {
     assert_eq!(

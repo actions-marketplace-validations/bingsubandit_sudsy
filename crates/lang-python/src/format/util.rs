@@ -117,13 +117,21 @@ pub(crate) fn bracketed_by(
     inner: Doc,
     close: &SyntaxToken,
 ) -> Doc {
-    let end = core_format::comments::leading_comments(cx.grammar, close);
-    if end.is_empty() {
-        return parenthesized(cx.token(open), inner, cx.token(close));
-    }
-    cx.hold_leading(close);
-    let end = concat(vec![doc::hardline(), core_format::comment_lines(&end)]);
-    parenthesized(cx.token(open), concat(vec![inner, end]), cx.token(close))
+    // (a line comment after the closing bracket ends the line outside the group)
+    let laid_out = cx.trailing_after(Some(close), || {
+        let end = core_format::comments::leading_comments(cx.grammar, close);
+        if end.is_empty() {
+            return Ok(parenthesized(cx.token(open), inner, cx.token(close)));
+        }
+        cx.hold_leading(close);
+        let end = concat(vec![doc::hardline(), core_format::comment_lines(&end)]);
+        Ok(parenthesized(
+            cx.token(open),
+            concat(vec![inner, end]),
+            cx.token(close),
+        ))
+    });
+    laid_out.unwrap_or(Doc::Nil)
 }
 
 /// Operands of the binary-like chains and other places that name a bracket kind.

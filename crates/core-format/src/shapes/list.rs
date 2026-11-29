@@ -357,7 +357,13 @@ fn list_of(
             )
         },
     ]);
-    let closing = if inline_close {
+    let closing = if inline_close && style.padding {
+        // (the padding goes after the comment: `{ a /* c */ }`)
+        doc::concat(vec![
+            cx.leading_comments_doc(&c.close),
+            cx.token_text(&c.close),
+        ])
+    } else if inline_close {
         cx.close_token(&c.close)
     } else {
         cx.token_text(&c.close)

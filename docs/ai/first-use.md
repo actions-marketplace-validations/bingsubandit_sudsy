@@ -66,11 +66,11 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 3. **refused** · JavaScript (minified) · formatter safety check. Actual: `Invalid Character Ⓐ`. Hits: 1 (django `select2.full.min.js`, 79 KB on one line, reduced to 38 KB and not further). The character alone formats fine (`var x = "Ⓐ"`).
 
-4. **unstable** · Python · `format`, then `format --check`. Input: `n[t,p[i]#` / `]:p` (a comment inside a subscript in an annotation). Actual: `would reformat`. Expected: stable. Also `x[a,b[i]#c` / `]: p` reproduces. Hits: 1 of the 3 black files (`fmtskip_line_closes_earlier_bracket.py`); the other two are not reduced.
+4. **fixed** (a comment after the `]` of an inner subscript broke it) · Python · `format`, then `format --check`. Input: `n[t,p[i]#` / `]:p` (a comment inside a subscript in an annotation). Actual: `would reformat`. Expected: stable. Also `x[a,b[i]#c` / `]: p` reproduces. Hits: 1 of the 3 black files (`fmtskip_line_closes_earlier_bracket.py`); the other two are not reduced.
 
-5. **unstable** · JavaScript · `format`, then `format --check`. Input: `let//` / `x=1` (a line comment right after a declaration keyword; `export const//` is the same cause). Hits: 1 (vercel-next.js, `46/output.js` reduces to it); the other vercel files are not reduced.
+5. **fixed** (a comment after the declaration keyword broke the layout) · JavaScript · `format`, then `format --check`. Input: `let//` / `x=1` (a line comment right after a declaration keyword; `export const//` is the same cause). Hits: 1 (vercel-next.js, `46/output.js` reduces to it); the other vercel files are not reduced.
 
-6. **unstable** · Markdown · a list item with an indented fence. Input:
+6. **fixed for the react file** (its cause was a JS block comment after the last comma of an object, `{ a, /* c */}`); the reduced input below is still refused, see `bugs.md` · Markdown · a list item with an indented fence. Input:
    ````text
       -
         ```
@@ -79,9 +79,9 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
    ````
    Actual: `would reformat`. Hits: 1 (react `docs/passes/28-propagateEarlyReturns.md`).
 
-7. **unstable** · Python · a tuple `yield` with calls, one line: `def g():rst,econd=(yield get_first.asynq(first_argument),get_second.asynq(second_argument))`. Hits: 1 (black `preview_redundant_yield_parentheses.py`).
+7. **fixed** (the tuple of a `yield` is laid out like a `return` value) · Python · a tuple `yield` with calls, one line: `def g():rst,econd=(yield get_first.asynq(first_argument),get_second.asynq(second_argument))`. Hits: 1 (black `preview_redundant_yield_parentheses.py`).
 
-8. **unstable, not minimised**: django `testcases.py` (reduced to 8 lines), django `xregexp.js` (40 lines), react `App.js` (78), got `test/arguments.ts` (71), petclinic `PostgresIntegrationTests.java` (7 lines), bootstrap `snippets.js` (6 lines), next.js `tracer.test.ts` (311), `_document.tsx` (449), `storage.ts` (41), eight more next.js files and one black file. The partial reductions are in `firstuse/reduced*/`. Unstable files in total: 23 (django 2, react 2, black 3, got 2, petclinic 1, bootstrap 1, vercel-next.js 12).
+8. **partly fixed, rest in `bugs.md`** (Python `testcases.py` and `preview_redundant_generator_parentheses_skip_mtc.py` are fixed: doubled pairs; also fixed: a chain in an assignment target and `((x := 1))` produced output that did not parse), 14 files still change on a second format: not minimised: django `testcases.py` (reduced to 8 lines), django `xregexp.js` (40 lines), react `App.js` (78), got `test/arguments.ts` (71), petclinic `PostgresIntegrationTests.java` (7 lines), bootstrap `snippets.js` (6 lines), next.js `tracer.test.ts` (311), `_document.tsx` (449), `storage.ts` (41), eight more next.js files and one black file. The partial reductions are in `firstuse/reduced*/`. Unstable files in total: 23 (django 2, react 2, black 3, got 2, petclinic 1, bootstrap 1, vercel-next.js 12).
 
 ### Parse errors (exit 2)
 
