@@ -2,7 +2,7 @@
 # Pre-commit gate. Usage: scripts/gate.sh [--rust-only] [--affected [--base REV]] [-p <crate>]...
 # Default: everything. --affected: what `cargo xtask affected` selects for the change against REV
 # (default the merge-base with origin/main): its crates (clippy, tests, doctests), the codegen check,
-# the repo's own `sudsy check` (scripts/self-check.sh), the sample plugin, the changed workers (workers/<name>/check.sh), the extension and the landing check
+# the repo's own `sudsy check`, the sample plugin, the changed workers (workers/<name>/check.sh), the extension and the landing check
 # (`scripts/parity.sh landing`: when formatting code changed). -p (repeatable)
 # limits clippy and tests to those crates and skips the rest. fmt always checks the whole workspace.
 # Each step is killed after GATE_TIMEOUT seconds (default 1800) and the gate fails.
@@ -99,8 +99,8 @@ gate "cargo fmt" cargo fmt --all -- --check
 # Cheap checks first: stale generated files fail before clippy and the tests build.
 has codegen && gate "cargo xtask codegen --check" cargo xtask codegen --check
 has codegen && gate "cargo xtask dupes --check" cargo xtask dupes --check
-# The repo checks itself (sudsy.yaml): a debug CLI and worker, then `sudsy check` of every file.
-has codegen && gate "sudsy check (scripts/self-check.sh)" bash scripts/self-check.sh
+# The repo checks itself (sudsy.yaml) with the release CI uses (ci.yml, job self-check).
+has codegen && gate "sudsy check" npx --yes @sudsylint/sudsy@0.0.4 check --format concise
 has codegen && gate "parity runner tests" bash scripts/parity.sh --test
 has codegen && gate "clean-slots test" bash scripts/test-clean-slots.sh
 if [ ${#ws[@]} -gt 0 ]; then

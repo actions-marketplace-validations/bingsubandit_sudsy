@@ -247,7 +247,7 @@ Slot size: 240-266 GB before pruning the outputs of earlier worktrees, 56-70 GB 
 | `scripts/analyzer-driver` on the corpus (one compilation, `/usr/bin/time -v`; Linux arm64, 8 cores, 15 GB, one run) | StyleCop (no references): 212 s, peak 3.3 GB; Roslynator (`--framework --implicit-usings`): 137 s, peak 3.1 GB (the same run without them: 125 s, 3.1 GB) |
 | `sudsy lint` of the same files (debug CLI with worker, same machine)                                                | `csharp/roslynator`: 335 s, peak 1.2 GB; `csharp/stylecop`: 337 s, peak 5.7 GB                                                                            |
 
-## Repo self-check (`scripts/self-check.sh time`, [development/testing.md](../development/testing.md#the-repo-checks-itself))
+## Repo self-check (`time npx @sudsylint/sudsy@0.0.4 check`, [development/testing.md](../development/testing.md#the-repo-checks-itself))
 
 | Path                                                                                                                                                                                                                                                               | Number |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |

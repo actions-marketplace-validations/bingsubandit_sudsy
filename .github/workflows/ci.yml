@@ -241,20 +241,15 @@ jobs:
           node-version: 24
       - run: scripts/package-dry-run.sh
 
-  # The repo checks itself (sudsy.yaml) with the pinned Sudsy release from npm, as a project using
-  # Sudsy does (scripts/self-check.sh), with annotations; a warning fails like an error. Not gated on
-  # `changes`: the prose files the other gates skip (CHANGELOG, site/) are checked too.
+  # The repo checks itself (sudsy.yaml) with a released Sudsy, as any project does; the version is
+  # moved after each release (also in scripts/gate.sh). Runs for prose-only changes too.
   self-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # The C# worker in the npm package needs a .NET 10 runtime.
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      - uses: bingsubandit/sudsy@v0.0.4
         with:
-          dotnet-version: 10.0.x
-      - run: scripts/self-check.sh
-        env:
-          SELF_CHECK_FORMAT: github
+          version: 0.0.4
 
   # The composite action (action.yml) from the local path, with a debug build of this commit instead
   # of a release download (`version: local`): passes on a formatted file, fails on an unformatted one.
