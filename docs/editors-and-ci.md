@@ -83,9 +83,10 @@ Or use the action of this repository (composite, installs `@sudsylint/sudsy` fro
     version: latest # default: the release of the tag (@v0: the latest 0.x; @v0.1.0: 0.1.0); `local` uses the sudsy already on PATH
     args: src # optional, after `sudsy check --format github`
     working-directory: . # optional
+    dotnet: false # optional; true installs a .NET 10 runtime for C# when the runner has none
 ```
 
-`--format github` prints one annotation per finding. The step fails on any error or unformatted file. If the repo has C# files and the runner has no .NET 10 runtime, the action installs one.
+`--format github` prints one annotation per finding. The step fails on any error or unformatted file. C# files need a .NET 10 runtime: GitHub's Ubuntu runners have one; elsewhere add `dotnet: true` and the action installs it.
 
 ### Code scanning (SARIF)
 
