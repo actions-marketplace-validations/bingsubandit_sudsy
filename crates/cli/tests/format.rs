@@ -550,8 +550,20 @@ fn single_byte_reads_that_could_be_other_text_are_refused_or_kept() {
         assert_ne!(out.status.code(), Some(0), "{name}");
         assert_eq!(fs::read(t.path().join(name)).unwrap(), bytes, "{name}");
     }
-    // A UTF-8 file with a NUL byte is refused by every command.
-    fs::write(t.path().join("nul.sql"), b"select 1 /* \0 */;\n").unwrap();
+    // A UTF-8 file that is mostly NUL (UTF-16 without a mark) is refused by every command; one NUL
+    // byte in a long file is kept.
+    fs::write(t.path().join("nul.sql"), b"s\0e\0l\0e\0c\0t\0 \x001\0;\0").unwrap();
+    let mut one = b"select 1 /* \0 */;\n".to_vec();
+    one.extend_from_slice(&b"select 2;\n".repeat(10));
+    fs::write(t.path().join("one.sql"), &one).unwrap();
+    let out = sudsy(t.path(), &["one.sql"]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(fs::read(t.path().join("one.sql")).unwrap().contains(&0));
     for command in ["format", "lint", "fix"] {
         let out = Command::new(env!("CARGO_BIN_EXE_sudsy"))
             .args([command, "nul.sql"])
@@ -573,4 +585,24 @@ fn single_byte_reads_that_could_be_other_text_are_refused_or_kept() {
         "{kept:?} {}",
         String::from_utf8_lossy(&out.stderr)
     );
+}
+
+#[test]
+fn a_csharp_file_without_a_worker_says_so() {
+    let t = tempfile::tempdir().unwrap();
+    write(t.path(), "a.cs", "class A{}\n");
+    // Unset: no `csharp-worker/` beside the test executable; set to a path that is not there.
+    for var in [None, Some("/no/such/Sudsy.Worker.dll")] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_sudsy"));
+        cmd.args(["format", "a.cs"]).current_dir(t.path());
+        match var {
+            Some(v) => cmd.env("SUDSY_CSHARP_WORKER", v),
+            None => cmd.env_remove("SUDSY_CSHARP_WORKER"),
+        };
+        let out = cmd.output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_ne!(out.status.code(), Some(0), "{err}");
+        assert!(err.contains("C# worker not found"), "{var:?}: {err}");
+        assert!(!err.contains("exceeds the limit"), "{err}");
+    }
 }

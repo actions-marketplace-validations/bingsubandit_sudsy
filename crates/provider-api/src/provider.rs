@@ -275,7 +275,9 @@ pub struct SourceFile {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("{id} is not valid UTF-8 text (or holds a NUL byte)")]
+#[error(
+    "{id} is not valid text: not UTF-8, or full of NUL bytes (binary, or UTF-16 without a mark)"
+)]
 pub struct SourceError {
     pub id: String,
 }
@@ -302,8 +304,9 @@ impl SourceFile {
     ) -> Result<Self, SourceError> {
         let id = id.into();
         let mut text = match String::from_utf8(bytes) {
-            // (a NUL byte means a binary or a wide encoding without a mark)
-            Ok(text) if text.contains('\0') => return Err(SourceError { id }),
+            // (many NUL bytes mean a binary or a wide encoding without a mark: that has one in
+            // two bytes; one in a string of valid source is kept)
+            Ok(text) if looks_wide(&text) => return Err(SourceError { id }),
             Ok(text) => text,
             Err(e) => crate::encoding::decode(e.as_bytes())
                 .ok_or_else(|| SourceError { id: id.clone() })?,
@@ -322,6 +325,11 @@ impl SourceFile {
             for_format: false,
         })
     }
+}
+
+/// Whether more than one byte in sixteen of `text` is NUL.
+fn looks_wide(text: &str) -> bool {
+    text.bytes().filter(|&b| b == 0).count() * 16 > text.len()
 }
 
 #[derive(Clone, Debug)]

@@ -99,12 +99,29 @@ public enum Kind { A = 1, B, C }
 
 /// A C# provider that runs the framework-dependent worker through the `dotnet` host.
 pub fn provider(worker_dll: &Path) -> OutOfProcessProvider {
+    if !worker_dll.exists() {
+        // (`dotnet` would print its error on stdout, where the protocol reads a frame)
+        return provider_unavailable(format!(
+            "C# worker not found at {}: set {WORKER_ENV} to Sudsy.Worker.dll (build it with `dotnet build workers/csharp`)",
+            worker_dll.display()
+        ));
+    }
     provider_with_command(vec!["dotnet".into(), worker_dll.into()])
+}
+
+/// A C# provider whose every request fails with `reason` (no worker to start).
+pub fn provider_unavailable(reason: String) -> OutOfProcessProvider {
+    build(Vec::new(), Some(reason))
 }
 
 /// A C# provider whose worker is started with `command` (tests use a host that cannot run).
 pub fn provider_with_command(command: Vec<OsString>) -> OutOfProcessProvider {
+    build(command, None)
+}
+
+fn build(command: Vec<OsString>, unavailable: Option<String>) -> OutOfProcessProvider {
     let mut config = WorkerConfig::new(command, generated::GRAMMAR_HASH);
+    config.unavailable = unavailable;
     config.pool_size = pool_size();
     // The worker is a batch process: start counting calls at once, so that its hot methods
     // reach optimized code in the first second instead of after the default 100 ms of quiet.
