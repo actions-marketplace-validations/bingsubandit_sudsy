@@ -107,6 +107,16 @@ fn the_trailing_blank_of_a_value_is_kept() {
     assert_eq!(fmt(src), src);
 }
 
+/// The same holds for a glued operator, a blank before a comment, an `export` and a conditional.
+#[test]
+fn the_trailing_blank_is_kept_in_every_assignment_form() {
+    let src = "A=b \nexport B = c \nC = d # e\nifdef X\nF = g \nendif\n";
+    assert_eq!(
+        fmt(src),
+        "A = b \nexport B = c \nC = d # e\nifdef X\nF = g \nendif\n"
+    );
+}
+
 /// The blanks before the backslash that continues a line after the first are one blank in make.
 #[test]
 fn blanks_before_a_value_continuation_are_one() {
