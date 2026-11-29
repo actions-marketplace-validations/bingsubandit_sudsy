@@ -17,8 +17,15 @@ fetch_tarballs() {
     args=()
     for p in $patterns; do case "$p" in "!"*) args+=("--exclude=${p#!}") ;; *) args+=(--wildcards "$p") ;; esac; done
     # TARBALL_LENIENT=1: a pattern that matches nothing in a repository is not an error (a repository with no file at all is)
-    curl -sSfL "https://codeload.github.com/$repo/tar.gz/$sha" | tar -xz -C "$out.tmp" --strip-components=1 "${args[@]}" ||
-      { [ -n "${TARBALL_LENIENT:-}" ] && [ -n "$(ls -A "$out.tmp")" ]; }
+    # (an `if`, not `|| { ...; }`: set -e does not stop a failing group at the end of an || list, and the empty folder
+    # would stay behind as a finished fetch)
+    if ! curl -sSfL "https://codeload.github.com/$repo/tar.gz/$sha" | tar -xz -C "$out.tmp" --strip-components=1 "${args[@]}"; then
+      [ -n "${TARBALL_LENIENT:-}" ] && [ -n "$(ls -A "$out.tmp")" ] || {
+        rm -rf "$out.tmp"
+        echo "fetch of $repo failed" >&2
+        return 1
+      }
+    fi
     mv "$out.tmp" "$out"
   done
   echo "corpus ready: $dest"

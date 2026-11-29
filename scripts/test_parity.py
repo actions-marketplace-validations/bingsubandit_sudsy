@@ -2,8 +2,10 @@
 
 import contextlib
 import io
+import os
 import shutil
 import stat
+import sys
 import tempfile
 import unittest
 import unittest.mock
@@ -500,6 +502,44 @@ class SpeedRuns(unittest.TestCase):
         self.assertEqual(
             speed.files_checked("x\n12 file(s) checked, 0 error(s), 0 warning(s)\n"), 12
         )
+
+
+class SpeedToolRuns(unittest.TestCase):
+    """The tool side of a coverage run: a tool that did not run is no timing, a file it never finishes is left out."""
+
+    def test_a_tool_that_exits_outside_ok_codes_fails_the_row(self):
+        sudsy = [
+            sys.executable,
+            "-c",
+            "import sys; sys.stderr.write('1 file(s) checked')",
+        ]
+        tool = [
+            ([sys.executable, "-c", "raise SystemExit(2)"], ".")
+        ]  # ESLint: config not loaded
+        with self.assertRaises(SystemExit) as e:
+            speed.best_of(sudsy, tool, ".", os.environ, os.environ, 1, {"timeout": 5})
+        self.assertIn("did not run", str(e.exception))
+        ok = [([sys.executable, "-c", "raise SystemExit(1)"], ".")]  # findings
+        speed.best_of(sudsy, ok, ".", os.environ, os.environ, 1, {"timeout": 5})
+
+    def test_a_file_the_tool_does_not_finish_is_left_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for name in ("a.sh", "hang.sh"):
+                (work / name).write_text("x\n", encoding="utf-8")
+            hang = "import sys, time; time.sleep(60 if 'hang' in sys.argv[1] else 0)"
+            command = [sys.executable, "-c", hang, "{files}"]
+            kept, size, left = speed.prune_failing(
+                command,
+                {},
+                work,
+                os.environ,
+                ["a.sh", "hang.sh"],
+                {"timeout": 1},
+                work,
+                4,
+            )
+        self.assertEqual((kept, size, left), (["a.sh"], 2, 1))
 
 
 class Stability(unittest.TestCase):

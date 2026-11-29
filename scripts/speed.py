@@ -11,10 +11,12 @@ import json
 import os
 import platform
 import re
+import resource
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -47,15 +49,15 @@ def coverage_of(name, config):
     return config.get("coverage") or pf.tools()["lint"][name]["coverage"]
 
 
-def commands_for(command, values, paths):
-    """The tool's commands with the placeholders filled; `{files}` is every corpus file, in chunks of CHUNK per process."""
+def commands_for(command, values, paths, chunk=CHUNK):
+    """The tool's commands with the placeholders filled; `{files}` is every corpus file, in chunks of `chunk` per process."""
     fill = lambda a: str(a).format(**values)  # noqa: E731
     if "{files}" not in command:
         return [[fill(a) for a in command]]
     i = command.index("{files}")
     return [
         [*map(fill, command[:i]), *paths[k : k + CHUNK], *map(fill, command[i + 1 :])]
-        for k in range(0, len(paths), CHUNK)
+        for k in range(0, len(paths), chunk)
     ]
 
 
@@ -236,9 +238,11 @@ def prune_unparsable(sudsy_cmd, work_c, paths, size):
     return kept, size, len(paths) - len(kept)
 
 
-def measure(command, cwd, env, capture=False):
+def measure(command, cwd, env, capture=False, limits=None):
     """One run in a new process: (wall seconds, peak resident MB of the process and the children it waited for, exit
-    code, stderr text when `capture`)."""
+    code, stderr text when `capture`). `limits` is the `timeout` (seconds, the process is killed) and `memory_gb`
+    (address space) of a coverage run; a killed run has a negative exit code."""
+    limits = limits or {}
     err = tempfile.TemporaryFile() if capture else subprocess.DEVNULL
     start = time.perf_counter()
     p = subprocess.Popen(
@@ -248,8 +252,20 @@ def measure(command, cwd, env, capture=False):
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=err,
+        preexec_fn=(
+            lambda: resource.setrlimit(
+                resource.RLIMIT_AS, (limits["memory_gb"] << 30,) * 2
+            )
+        )
+        if "memory_gb" in limits
+        else None,
     )
+    timer = threading.Timer(limits["timeout"], p.kill) if "timeout" in limits else None
+    if timer:
+        timer.start()
     _, status, usage = os.wait4(p.pid, 0)
+    if timer:
+        timer.cancel()
     seconds = time.perf_counter() - start
     p.returncode = os.waitstatus_to_exitcode(status)
     if p.returncode in (126, 127):
@@ -267,31 +283,57 @@ def measure(command, cwd, env, capture=False):
     )  # ru_maxrss is KiB on Linux
 
 
-def measure_all(commands, env, capture=False):
+def measure_all(commands, env, capture=False, limits=None, ok=None):
     """The `(command, cwd)` pairs one after the other (a tool given `{files}` runs once per chunk, a grouped one once per
-    project): the seconds add up, the memory is the peak."""
-    runs = [measure(c, cwd, env, capture) for c, cwd in commands]
+    project): the seconds add up, the memory is the peak, the exit code the first one outside `ok` (else the highest)."""
+    runs = [measure(c, cwd, env, capture, limits) for c, cwd in commands]
+    codes = [r[2] for r in runs]
     return (
         sum(r[0] for r in runs),
         max(r[1] for r in runs),
-        max(r[2] for r in runs),
+        next((c for c in codes if ok is not None and c not in ok), max(codes)),
         runs[-1][3],
     )
 
 
-def best_of(sudsy_cmd, tool_cmds, sudsy_cwd, sudsy_env, tool_env, runs=RUNS):
-    """Alternates Sudsy and the tool; the best run of each by wall time, as {"s", "mb"}."""
+def prune_failing(command, values, cwd, env, paths, cov, work_c, size):
+    """A coverage run with `chunk: 1` runs the tool once per file: deletes the files it does not finish within the run's
+    `timeout` and `memory_gb` or fails on (an exit outside `ok_codes`: ShellCheck on nvm.sh never ends), as the coverage
+    run leaves them out, so both sides check the same files; returns (kept paths, kept bytes, number left out)."""
+    bad = set()
+    for p in paths:
+        cmd = commands_for(command, values, ["c/" + p], 1)[0]
+        code = measure(cmd, cwd, env, limits=cov)[2]
+        if code not in cov.get("ok_codes", [0, 1]):
+            bad.add(p)
+            size -= (work_c / p).stat().st_size
+            (work_c / p).unlink()
+    return [p for p in paths if p not in bad], size, len(bad)
+
+
+def best_of(sudsy_cmd, tool_cmds, sudsy_cwd, sudsy_env, tool_env, runs=RUNS, cov=None):
+    """Alternates Sudsy and the tool; the best run of each by wall time, as {"s", "mb"}. A coverage run (`cov`) fails the
+    row when the tool exits outside its `ok_codes` or runs past its limits: its time would be the time of an error."""
     best = {}
     for _ in range(runs):
         for key, commands, env in (
             ("sudsy", [(sudsy_cmd, sudsy_cwd)], sudsy_env),
             ("other", tool_cmds, tool_env),
         ):
+            tool_ok = cov.get("ok_codes", [0, 1]) if cov else None
             seconds, mb, code, summary = measure_all(
-                commands, env, capture=key == "sudsy"
+                commands,
+                env,
+                capture=key == "sudsy",
+                limits=cov if key == "other" else None,
+                ok=tool_ok if key == "other" else None,
             )
             if key == "sudsy":
                 check_sudsy_run(sudsy_cmd, sudsy_cwd, code, summary)
+            elif tool_ok is not None and code not in tool_ok:
+                raise SystemExit(
+                    f"{commands[0][0][0]}: exit {code}, the tool did not run"
+                )
             if key not in best or seconds < best[key]["s"]:
                 best[key] = {"s": round(seconds, 3), "mb": round(mb)}
     return best
@@ -367,7 +409,11 @@ def main():
             **{k: v.format(prefix=prefix) for k, v in config.get("env", {}).items()},
         }
         for i, speed in enumerate(specs):
-            work = parity / f"{name}-speed{i or ''}"
+            work = (  # a coverage run works inside the tool's prefix, as the coverage run does: its config imports the tool's packages from there
+                prefix / f"speed{i or ''}"
+                if prefix and speed.get("lint") == "coverage"
+                else parity / f"{name}-speed{i or ''}"
+            )
             corpus_info = None
             dropped = 0
             for task in ("format", "lint"):
@@ -449,6 +495,26 @@ def main():
                             files=len(kept),
                             bytes=kept_bytes,
                         )
+                        cov = coverage_of(name, config) if coverage else None
+                        if cov and cov.get("chunk") == 1:
+                            kept, kept_bytes, left_out = prune_failing(
+                                command,
+                                {**values, "work": work},
+                                work,
+                                env,
+                                kept,
+                                cov,
+                                work / "c",
+                                kept_bytes,
+                            )
+                            dropped += left_out
+                            corpus_info = (len(kept), kept_bytes, corpus_info[2], kept)
+                            row.update(
+                                corpus=corpus_info[2]
+                                + f", without {dropped} files Sudsy cannot parse or the tool does not finish",
+                                files=len(kept),
+                                bytes=kept_bytes,
+                            )
                         paths = ["c/" + p for p in kept] if coverage else kept
                         group_spec = (
                             speed
@@ -467,7 +533,10 @@ def main():
                             cmds = [
                                 (c, cwd)
                                 for c in commands_for(
-                                    command, {**values, "work": work}, paths
+                                    command,
+                                    {**values, "work": work},
+                                    paths,
+                                    cov.get("chunk", CHUNK) if cov else CHUNK,
                                 )
                             ]
                         row.update(
@@ -478,6 +547,7 @@ def main():
                                 os.environ,
                                 env,
                                 speed.get("runs", RUNS),
+                                cov,
                             )
                         )
                     except (SystemExit, Exception) as e:  # a run that fails is a row "not measured", with the error

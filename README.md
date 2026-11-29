@@ -178,7 +178,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | JSON | Format | Prettier | 26× faster | 0.009 s / 0.23 s | 43 / 85 MB |
 |  |  | Biome | 4.1× faster | 0.009 s / 0.037 s | 43 / 42 MB |
 |  |  | dprint | 1.7× faster | 0.007 s / 0.012 s | 73 / 73 MB |
-|  | Lint | eslint-plugin-jsonc | 1.4× faster | 0.87 s / 1.18 s | 866 / 75 MB |
+|  | Lint | eslint-plugin-jsonc | not measured | - | - |
 | Markdown | Lint | markdownlint | 7.5× faster | 0.096 s / 0.72 s | 87 / 198 MB |
 | Python | Format | ruff | 4.8× slower | 0.31 s / 0.066 s | 224 / 58 MB |
 |  | Lint | ruff | 2.1× slower | 0.34 s / 0.17 s | 245 / 57 MB |
@@ -186,7 +186,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 |  |  | dprint | 1.4× faster | 0.17 s / 0.23 s | 99 / 73 MB |
 |  | Lint | yamllint | 18× faster | 0.071 s / 1.25 s | 62 / 55 MB |
 | Shell | Format | shfmt | 2.6× slower | 0.059 s / 0.023 s | 79 / 52 MB |
-|  | Lint | ShellCheck | 1913× faster | 0.089 s / 170.25 s | 86 / 9735 MB |
+|  | Lint | ShellCheck | not measured | - | - |
 | Dockerfile | Lint | hadolint | 36× faster | 0.071 s / 2.57 s | 70 / 74 MB |
 | SQL | Format | sqlfluff | 386× faster | 0.012 s / 4.63 s | 57 / 52 MB |
 |  | Lint | sqlfluff | 122× faster | 0.043 s / 5.27 s | 52 / 52 MB |
