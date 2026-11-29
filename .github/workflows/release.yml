@@ -41,6 +41,10 @@ on:
         description: "winget: pull request to microsoft/winget-pkgs (secret WINGET_TOKEN)"
         type: boolean
         default: false
+      action_tag:
+        description: "GitHub Action: move the major tag (v0) to this release, after npm (not for pre-releases)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -348,3 +352,21 @@ jobs:
           gh pr create --repo microsoft/winget-pkgs --head "$owner:sudsy-$version" \
             --title "New version: Sudsy.Sudsy version $version" \
             --body "Sudsy $version, rendered from the release assets by scripts/package-channels.py."
+
+  # `uses: bingsubandit/sudsy@v0` follows the latest release: the major tag moves to the released
+  # commit, after npm has the version (the action installs from npm). A tag pushed with the workflow
+  # token starts no workflow run.
+  action-tag:
+    needs: npm
+    if: >-
+      !failure() && !cancelled() && github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
+      && inputs.action_tag && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          major=${TAG%%.*}
+          git tag -f "$major" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$major"

@@ -80,7 +80,7 @@ Or use the action of this repository (composite, installs `@sudsylint/sudsy` fro
 - uses: actions/checkout@v4
 - uses: bingsubandit/sudsy@v0
   with:
-    version: latest # default: the release of the tag (@v0.1.0 installs 0.1.0); `local` uses the sudsy already on PATH
+    version: latest # default: the release of the tag (@v0: the latest 0.x; @v0.1.0: 0.1.0); `local` uses the sudsy already on PATH
     args: src # optional, after `sudsy check --format github`
     working-directory: . # optional
 ```
