@@ -227,7 +227,7 @@ jobs:
           retention-days: 3
 
   # Dry run of the package-manager packages (npm, PyPI, Homebrew, Scoop, winget) from the latest
-  # published release's assets; publishes nothing (publish.yml does, by hand).
+  # published release's assets; publishes nothing (release.yml does, in a run started by hand).
   packages:
     needs: changes
     if: needs.changes.outputs.package == 'true'

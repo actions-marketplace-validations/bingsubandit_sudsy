@@ -1,10 +1,12 @@
 name: Release
 
 # Pushing a tag vX.Y.Z runs every gate of ci.yml, builds the CLI and the VS Code extension for each
-# platform, and drafts a GitHub release with the archives and checksums. Nothing is published to
-# a registry from here except by the manual `marketplace` and `openvsx` jobs below, which need the
-# trusted publishing (OIDC; OVSX_PAT only for the first Open VSX publish) and a run started by hand on the tag. The package managers have their own hand-started
-# workflow, publish.yml.
+# platform, and drafts a GitHub release with the archives, the .vsix files and checksums. Nothing is
+# published by a tag push. Publishing is a run started by hand on the tag (Run workflow, pick the tag)
+# with one input ticked per channel, after the draft is published: every channel reads the published
+# release's assets, so the stores get exactly the reviewed files and nothing is rebuilt. Trusted
+# publishing (OIDC) names this file for the Marketplace, Open VSX, npm and PyPI; a channel whose
+# secret is missing is skipped with a warning. Setup per channel: docs/ai/development/ci-release.md.
 
 on:
   push:
@@ -12,11 +14,31 @@ on:
   workflow_dispatch:
     inputs:
       publish_marketplace:
-        description: "Publish the built extensions to the VS Code Marketplace (run this on a tag)"
+        description: "VS Code Marketplace: the release's .vsix files (trusted publishing, no secret)"
         type: boolean
         default: false
       publish_openvsx:
-        description: "Publish the built extensions to Open VSX (run this on a tag)"
+        description: "Open VSX: the release's .vsix files (trusted publishing; OVSX_PAT only for the first publish)"
+        type: boolean
+        default: false
+      npm:
+        description: "npm: @sudsylint/sudsy and @sudsylint/cli-* (trusted publisher, no secret)"
+        type: boolean
+        default: false
+      pypi:
+        description: "PyPI: sudsy wheels (trusted publisher, no secret)"
+        type: boolean
+        default: false
+      homebrew:
+        description: "Homebrew tap bingsubandit/homebrew-sudsy (secret HOMEBREW_TAP_TOKEN)"
+        type: boolean
+        default: false
+      scoop:
+        description: "Scoop bucket bingsubandit/scoop-sudsy (secret SCOOP_BUCKET_TOKEN)"
+        type: boolean
+        default: false
+      winget:
+        description: "winget: pull request to microsoft/winget-pkgs (secret WINGET_TOKEN)"
         type: boolean
         default: false
 
@@ -25,9 +47,13 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
 
 jobs:
+  # The build: a tag push only.
   version:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -99,7 +125,6 @@ jobs:
 
   # A draft: someone looks at it and publishes it by hand.
   release:
-    if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -122,12 +147,13 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --draft $prerelease --title "Sudsy $version" \
             --notes "$notes" dist/*
 
+  # Publishing: a run started by hand on the tag, after the draft is published.
   marketplace:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_marketplace && github.ref_type == 'tag'
-    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish_marketplace
     runs-on: ubuntu-latest
     # Trusted Publishing: the Marketplace policy (publisher sudsy, this repo, release.yml, no environment) trusts the OIDC token; no secret.
     permissions:
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -137,10 +163,8 @@ jobs:
       # vsce comes from package-lock.json, never from an unpinned download.
       - run: npm ci
         working-directory: editors/vscode
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          path: dist
-          merge-multiple: true
+      - name: The .vsix files of the published release
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern '*.vsix' --dir dist
       - name: Publish every platform package
         run: |
           # Every package is tried; one failure never hides the rest. A version already on the
@@ -158,17 +182,15 @@ jobs:
           [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
 
   openvsx:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_openvsx && github.ref_type == 'tag'
-    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish_openvsx
     runs-on: ubuntu-latest
     # Trusted publishing once a trusted publisher is registered on open-vsx.org; OVSX_PAT is only for the first publish (it takes precedence when set).
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          path: dist
-          merge-multiple: true
+      - name: The .vsix files of the published release
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern '*.vsix' --dir dist
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
@@ -188,3 +210,137 @@ jobs:
             fi
           done
           [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+
+  npm:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC); provenance is added by npm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.6.2
+      - run: python3 scripts/package-channels.py npm "${TAG#v}" assets out "$TAG"
+      # Platform packages first, so `sudsy` never points at a version that is not there yet.
+      - run: |
+          next=""
+          case "$TAG" in *-*) next="--tag next" ;; esac
+          for dir in out/npm/cli-* out/npm/sudsy; do
+            # A re-run skips the packages an earlier run already published.
+            spec=$(node -p "const p=require('./$dir/package.json'); p.name+'@'+p.version")
+            if npm view "$spec" version >/dev/null 2>&1; then echo "skip $spec (published)"; continue; fi
+            # npm shows an upload only after processing it (minutes); until then `npm view` misses it
+            # and publishing again fails with E409, so that conflict counts as published too.
+            if npm publish "$dir" --access public $next 2>publish-err.log; then cat publish-err.log >&2; continue; fi
+            cat publish-err.log >&2
+            grep -q "Cannot publish over previously staged version" publish-err.log || exit 1
+            echo "::warning::skip $spec (uploaded by an earlier run, still processing)"
+          done
+
+  pypi:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: python3 scripts/package-channels.py pypi "${TAG#v}" assets out "$TAG"
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: out/pypi
+
+  homebrew:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.homebrew
+    runs-on: ubuntu-latest
+    env:
+      TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+    steps:
+      - name: Needs HOMEBREW_TAP_TOKEN
+        id: s
+        run: if [ -n "$TAP_TOKEN" ]; then echo ok=true >> "$GITHUB_OUTPUT"; else echo "::warning::HOMEBREW_TAP_TOKEN is not set; Homebrew skipped"; fi
+      - if: steps.s.outputs.ok
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: steps.s.outputs.ok
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: bingsubandit/homebrew-sudsy
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+      - if: steps.s.outputs.ok
+        run: |
+          python3 scripts/package-channels.py homebrew "${TAG#v}" assets out "$TAG"
+          cp -r out/homebrew/Formula tap/
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/sudsy.rb
+          git commit -m "sudsy ${TAG#v}"
+          git push
+
+  scoop:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.scoop
+    runs-on: ubuntu-latest
+    env:
+      BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
+    steps:
+      - name: Needs SCOOP_BUCKET_TOKEN
+        id: s
+        run: if [ -n "$BUCKET_TOKEN" ]; then echo ok=true >> "$GITHUB_OUTPUT"; else echo "::warning::SCOOP_BUCKET_TOKEN is not set; Scoop skipped"; fi
+      - if: steps.s.outputs.ok
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: steps.s.outputs.ok
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: bingsubandit/scoop-sudsy
+          token: ${{ secrets.SCOOP_BUCKET_TOKEN }}
+          path: bucket
+      - if: steps.s.outputs.ok
+        run: |
+          python3 scripts/package-channels.py scoop "${TAG#v}" assets out "$TAG"
+          cp -r out/scoop/bucket/. bucket/bucket/
+          cd bucket
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/sudsy.json
+          git commit -m "sudsy ${TAG#v}"
+          git push
+
+  # Pushes the manifests to a fork of microsoft/winget-pkgs and opens the pull request. The fork
+  # is made on the first run, by the owner of WINGET_TOKEN.
+  winget:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.winget
+    runs-on: ubuntu-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Needs WINGET_TOKEN
+        id: s
+        run: if [ -n "$WINGET_TOKEN" ]; then echo ok=true >> "$GITHUB_OUTPUT"; else echo "::warning::WINGET_TOKEN is not set; winget skipped"; fi
+      - if: steps.s.outputs.ok
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: steps.s.outputs.ok
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          version="${TAG#v}"
+          python3 scripts/package-channels.py winget "$version" assets out "$TAG"
+          owner=$(gh api user -q .login)
+          gh repo fork microsoft/winget-pkgs --clone=false || true
+          git clone --depth 1 "https://x-access-token:$WINGET_TOKEN@github.com/$owner/winget-pkgs.git" fork
+          cd fork
+          git checkout -b "sudsy-$version"
+          cp -r ../out/winget/manifests .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifests
+          git commit -m "New version: Sudsy.Sudsy version $version"
+          git push origin "sudsy-$version"
+          gh pr create --repo microsoft/winget-pkgs --head "$owner:sudsy-$version" \
+            --title "New version: Sudsy.Sudsy version $version" \
+            --body "Sudsy $version, rendered from the release assets by scripts/package-channels.py."
