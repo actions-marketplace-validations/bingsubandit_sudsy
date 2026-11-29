@@ -1,6 +1,7 @@
 ---
 // The install commands as tabs, from scripts/install.mjs. Used by the landing page (twice) and Getting started;
 // `id` keeps the tab ids of several instances apart. The first panel shows without JavaScript.
+import { Code } from '@astrojs/starlight/components';
 import { channels } from '../../scripts/install.mjs';
 const { id } = Astro.props;
 ---
@@ -13,10 +14,7 @@ const { id } = Astro.props;
   {channels.map((c, i) => (
     <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} tabindex="0">
       {c.command && (
-        <div class="cmd">
-          <pre><code>{c.command}</code></pre>
-          <button type="button" class="copy js-only" data-copy={c.command} aria-label={`Copy the ${c.label} command`}>Copy</button>
-        </div>
+        <Code code={c.command} lang="sh" frame="terminal" />
       )}
       {c.note && <p class="install-note" set:html={c.note} />}
     </div>

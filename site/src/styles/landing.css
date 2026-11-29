@@ -1,17 +1,15 @@
 /* Landing page and the install tabs (components/InstallTabs.astro, components/landing/). Plain CSS on Starlight's
-   tokens: the pink is the logo's, the blue is the site accent; light and dark follow the theme. Type scale:
+   tokens: the accent tokens of site.css are the logo's pink; light and dark follow the theme. Type scale:
    h1 3.75 / h2 2.25 / h3 1.25 / body 1.0625 / small 0.875 rem, fluid between a phone and a desktop. */
 :root {
-  --pink: #f58ad7;
   --pink-glow: rgba(240, 104, 203, 0.18);
-  --blue-glow: rgba(90, 120, 255, 0.2);
+  --violet-glow: rgba(190, 120, 255, 0.18);
   --term-bg: #13141c;
   --term-fg: #e6e8f0;
 }
 :root[data-theme="light"] {
-  --pink: #d63f97;
   --pink-glow: rgba(240, 104, 203, 0.22);
-  --blue-glow: rgba(70, 110, 255, 0.16);
+  --violet-glow: rgba(170, 100, 255, 0.14);
 }
 
 /* Hidden until the head script marks <html class="js">. */
@@ -119,7 +117,7 @@ body:has(.landing) main {
   overflow: hidden;
   background:
     radial-gradient(60rem 28rem at 88% 0%, var(--pink-glow), transparent 70%),
-    radial-gradient(50rem 26rem at 0% 10%, var(--blue-glow), transparent 70%);
+    radial-gradient(50rem 26rem at 0% 10%, var(--violet-glow), transparent 70%);
 }
 .hero-grid {
   display: grid;
@@ -138,7 +136,7 @@ body:has(.landing) main {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--pink);
+  color: var(--sl-color-text-accent);
 }
 .hero h1 {
   font-size: clamp(2.25rem, 5.4vw, 3.75rem);
@@ -184,13 +182,13 @@ body:has(.landing) main {
   border-color: var(--sl-color-accent);
 }
 .button.primary {
-  border-color: #3d52e6;
-  background: #3d52e6;
-  color: #fff;
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent);
+  color: var(--sl-color-black);
 }
 .button.primary:hover {
-  border-color: #5468ff;
-  background: #5468ff;
+  border-color: var(--sl-color-accent-high);
+  background: var(--sl-color-accent-high);
 }
 .button.ghost {
   border-color: transparent;
@@ -201,7 +199,7 @@ body:has(.landing) main {
 }
 .button:focus-visible,
 .landing a:focus-visible,
-.install button:focus-visible {
+[data-tabs] button:focus-visible {
   outline: 2px solid var(--sl-color-accent-high);
   outline-offset: 3px;
 }
@@ -217,8 +215,7 @@ body:has(.landing) main {
   flex-wrap: wrap;
   margin-bottom: 0.6rem;
 }
-.install [role="tab"],
-.terminal [role="tab"] {
+[data-tabs] [role="tab"] {
   padding: 0.2rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -228,59 +225,18 @@ body:has(.landing) main {
   font-size: 0.875rem;
   cursor: pointer;
 }
-.install [role="tab"][aria-selected="true"] {
+[data-tabs] [role="tab"][aria-selected="true"] {
   border-color: var(--sl-color-accent);
   background: var(--sl-color-accent-low);
   color: var(--sl-color-accent-high);
 }
-.install [role="tab"]:hover {
+[data-tabs] [role="tab"]:hover {
   color: var(--sl-color-white);
 }
-.install [role="tabpanel"]:focus-visible {
+[data-tabs] [role="tabpanel"]:focus-visible {
   outline: 2px solid var(--sl-color-accent-high);
   outline-offset: 4px;
   border-radius: 0.5rem;
-}
-.cmd {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.15rem 0.5rem 0.15rem 0;
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.5rem;
-  background: var(--sl-color-bg);
-}
-.cmd pre {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 0.7rem 0.4rem 0.7rem 1rem;
-  overflow-x: auto;
-  background: none;
-  border: 0;
-}
-.cmd code {
-  font-size: 0.9375rem;
-  white-space: pre;
-  color: var(--sl-color-white);
-}
-.cmd code::before {
-  content: "$ ";
-  color: var(--pink);
-}
-button.copy {
-  padding: 0.25rem 0.7rem;
-  border: 1px solid var(--sl-color-gray-4);
-  border-radius: 0.375rem;
-  background: var(--sl-color-gray-6);
-  color: var(--sl-color-text);
-  font: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-button.copy:hover {
-  border-color: var(--sl-color-accent);
 }
 .install-note {
   padding-top: 0.6rem;
@@ -302,6 +258,12 @@ button.copy:hover {
   align-items: start;
 }
 .terminal {
+  /* Always dark: the shared tab rules read these tokens. */
+  --sl-color-accent: #f068cb;
+  --sl-color-accent-low: rgba(245, 138, 215, 0.14);
+  --sl-color-accent-high: #ffc4ef;
+  --sl-color-gray-2: #9aa0b8;
+  --sl-color-white: #fff;
   min-width: 0;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.75rem;
@@ -334,19 +296,6 @@ button.copy:hover {
 .terminal .tab-list {
   gap: 0.25rem;
 }
-.terminal [role="tab"] {
-  color: #9aa0b8;
-  font-family: var(--__sl-font-mono);
-  font-size: 0.8125rem;
-}
-.terminal [role="tab"][aria-selected="true"] {
-  border-color: rgba(245, 138, 215, 0.5);
-  background: rgba(245, 138, 215, 0.12);
-  color: #fff;
-}
-.terminal [role="tab"]:hover {
-  color: #fff;
-}
 .term-body pre {
   margin: 0;
   padding: 1rem 1.1rem 0.5rem;
@@ -366,7 +315,7 @@ button.copy:hover {
   text-indent: -2ch;
 }
 .term-body pre:focus-visible {
-  outline: 2px solid #9db4ff;
+  outline: 2px solid var(--sl-color-accent-high);
   outline-offset: -2px;
 }
 .t-prompt {
@@ -411,42 +360,6 @@ button.copy:hover {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 1.25rem;
-}
-figure.code {
-  margin: 0;
-  min-width: 0;
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.75rem;
-  background: var(--sl-color-bg-nav);
-  overflow: hidden;
-}
-figure.code figcaption {
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--sl-color-hairline);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-2);
-}
-figure.code pre {
-  margin: 0;
-  padding: 1rem;
-  overflow-x: auto;
-  background: none;
-  border: 0;
-}
-figure.code code {
-  font-size: 0.8125rem;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-figure.code .t-add {
-  color: var(--sl-color-green-high);
-}
-figure.code .t-del {
-  color: var(--sl-color-red-high);
 }
 
 /* Language grid. */
@@ -549,7 +462,7 @@ figure.code .t-del {
   background: var(--sl-color-gray-3);
 }
 .race .fill.sudsy {
-  background: linear-gradient(90deg, var(--sl-color-accent), var(--pink));
+  background: var(--sl-color-accent);
 }
 .time {
   text-align: right;
@@ -633,8 +546,7 @@ figure.code .t-del {
 }
 @media (prefers-reduced-motion: no-preference) {
   .button,
-  button.copy,
-  .install [role="tab"] {
+  [data-tabs] [role="tab"] {
     transition:
       background-color 0.15s,
       border-color 0.15s,

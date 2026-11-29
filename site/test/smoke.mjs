@@ -977,22 +977,27 @@ test('speed page: every measured row, the languages that lose are marked, the cl
   assert.ok(claim.slower.length > 0 && claim.left.every((r) => r.reason));
 });
 
+const codeLines = (sel) =>
+  page
+    .locator(`${sel} .ec-line`)
+    .evaluateAll((ls) => ls.map((l) => l.textContent).join('\n'));
+
 test("landing page: the CI step and the config are the README's and the demo's", async () => {
   await page.goto(`${B}/`);
   assert.equal(
-    (await page.locator('#before-after code').textContent()).trimEnd(),
-    beforeAfter(),
+    (await codeLines('#before-after')).trimEnd(),
+    beforeAfter().replace(/^[-+] ?/gm, ''), // the diff language drops the markers
   );
   assert.equal(
-    (await page.locator('#config code').textContent()).trimEnd(),
+    (await codeLines('#config')).trimEnd(),
     readFileSync(
       new URL('../demo/sudsy.yaml', import.meta.url),
       'utf8',
     ).trimEnd(),
   );
   assert.ok(
-    (await page.locator('#before-after .t-del').count()) >= 2 &&
-      (await page.locator('#before-after .t-add').count()) === 1,
+    (await page.locator('#before-after .del').count()) >= 2 &&
+      (await page.locator('#before-after .ins').count()) === 1,
   );
 });
 
@@ -1049,13 +1054,12 @@ test('landing page: install tabs switch by click and keyboard, copy works; comma
       configurable: true,
     });
   });
-  await page.locator('#hero-panel-0 .copy').click();
+  await page.locator('#hero-panel-0 .copy button').click();
   await page.waitForFunction(() => window.__copied !== null);
   assert.equal(
     await page.evaluate(() => window.__copied),
     'npm i -D @sudsylint/sudsy',
   );
-  assert.equal(await page.locator('#hero-panel-0 .copy').innerText(), 'Copied');
 });
 
 test('landing page: the terminal shows what the CLI printed and its tabs switch', async () => {
@@ -1096,7 +1100,10 @@ test('landing page: usable without JavaScript, with reduced motion, and 360 px w
     ),
   );
   assert.equal(await p.locator('.hero .tab-list').isVisible(), false);
-  assert.equal(await p.locator('.hero .copy').first().isVisible(), false);
+  assert.equal(
+    await p.locator('.hero .copy button').first().isVisible(),
+    false,
+  );
   assert.equal(await p.locator('.terminal [role=tabpanel]:visible').count(), 1);
   assert.equal(await p.locator('.tile').count(), 12);
   await plain.close();
