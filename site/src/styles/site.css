@@ -277,7 +277,9 @@ a.badge:hover {
 }
 .rs-panel .rs-count {
   margin-left: auto;
+  padding-left: 0.4rem;
   color: var(--sl-color-gray-3);
+  white-space: nowrap;
 }
 .rs-chips {
   display: flex;
@@ -290,6 +292,7 @@ a.badge:hover {
 }
 .rs-chip,
 .rs-clear {
+  margin: 0;
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--sl-color-accent);
   border-radius: 999px;

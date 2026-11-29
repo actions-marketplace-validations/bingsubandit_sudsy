@@ -866,7 +866,7 @@ test('landing page: every section, one h1, the numbers come from the data', asyn
     text.includes(`${c.ready} languages ready, ${c.progress} in progress`),
   );
   assert.ok(
-    text.includes(`${c.rules} rules with their own pages`) &&
+    text.includes(`${c.rules} configurable rules`) &&
       text.includes(`${c.presets} presets`) &&
       text.includes(`${c.safe} rules carry a fix marked safe`),
   );
