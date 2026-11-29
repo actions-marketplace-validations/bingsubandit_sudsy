@@ -117,9 +117,9 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 23. **false positive, check the decision** · Python · flake8 `# noqa` comments are not honoured. Inputs: `def f(x=[]):  # noqa: B006` (`mutable-argument-default`), `import os  # noqa: F811` / `import os` (`redeclared-variable`), `getattr(x, "__call__", None)  # noqa: B004` (`hasattr-call`). Hits: fastapi (7 hasattr-call, 1 mutable default), requests (1 redeclared). Decide first whether Sudsy should honour `noqa` (its suppression syntax is in `docs/ai/rules/engine.md`).
 
-24. **false positive** · Python · `no-duplicate-case` (error). Input: `match x:` / `    case 1 if x:` / `        pass` / `    case 1 if not x:` / `        pass`. Guarded cases are not duplicates. Hits: 21 findings (django, black); 7 of 10 sampled are false positives.
+24. **false positive** · Python · `no-duplicate-case` (error). Input: `match x:` / `    case 1 if x:` / `        pass` / `    case 1 if not x:` / `        pass`. Guarded cases are not duplicates. Hits: 21 findings (django, black); 7 of 10 sampled are false positives. **Fixed.**
 
-25. **false positive** · Python · `forward-annotation-syntax-error` (error). Input: `def f(a: "int" "str") -> None:`. Python joins implicit string concatenation, so the annotation is `"intstr"`. Hits: 16 findings (black); 10 of 10 sampled are false positives.
+25. **false positive** · Python · `forward-annotation-syntax-error` (error). Input: `def f(a: "int" "str") -> None:`. Python joins implicit string concatenation, so the annotation is `"intstr"`. Hits: 16 findings (black); 10 of 10 sampled are false positives. **Fixed.**
 
 26. **false positive** · `.editorconfig` · `invalid-property-value` (warning). Input: `csharp_style_var_for_built_in_types = true:hint`. The `value:severity` form is valid Roslyn syntax. Hits: 19 findings (MediatR 5 of 10 sampled false positives; the nvm values are real errors).
 
@@ -127,7 +127,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 28. **false positive** · Dockerfile · `no-secret-in-env` (warning). Input: `ARG USERNAME=vscode`. A user name is not a secret. Hits: 1 (jekyll `.devcontainer/Dockerfile`). **Fixed.**
 
-29. **false positive** · Python · `undefined-variable` (warning). Input: `x = frozendict()`. `frozendict` is a built-in from Python 3.15 (PEP 814); the default target does not know it. Hits: 2 of 10 sampled (django). The rule has 9,495 findings in the sweep, most of them correct.
+29. **false positive** · Python · `undefined-variable` (warning). Input: `x = frozendict()`. `frozendict` is a built-in from Python 3.15 (PEP 814); the default target does not know it. Hits: 2 of 10 sampled (django). The rule has 9,495 findings in the sweep, most of them correct. **Fixed.**
 
 Rules where most sampled findings were false positives: `from-first`, `at-rule-no-unknown`, `no-invalid-position-at-import-rule`, `no-missing-space-atx`, `no-missing-references` (Django and Flask template tags inside attribute values), `copy-from-unknown-stage`, `forward-annotation-syntax-error`, `invalid-syntax` (6 of 10), `no-invalid-position-declaration` (SCSS maps in fences), `invalid-runs-on` (6 of 6, GitHub-hosted labels only; org runner labels are valid, not reproduced standalone), `property-no-unknown`, `no-duplicate-case`, `syntax-error` (7 of 10: templates, Flow, JSONC, Logstash), `hasattr-call` (7 of 8, the `noqa` case). Half-false-positive rules: `function-call-in-default` (FastAPI `Depends` and `Default`), `redeclared-variable`, `yield-outside-function`, `attribute-allowed-values` (template tags), `invalid-property-value`.
 

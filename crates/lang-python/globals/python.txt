@@ -114,6 +114,7 @@ exit
 filter
 float
 format
+frozendict
 frozenset
 getattr
 globals

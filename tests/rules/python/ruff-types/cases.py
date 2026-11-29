@@ -70,3 +70,8 @@ class A:
 from typing import TypeVar
 T = TypeVar("T", covariant=True)
 ^ type-var-name-variance
+
+import typing as t
+if t.TYPE_CHECKING:
+    from foo import Bar
+def typing_only(x: "Bar") -> "Bar": ...

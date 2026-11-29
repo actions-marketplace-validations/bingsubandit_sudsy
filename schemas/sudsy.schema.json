@@ -4922,7 +4922,7 @@
             },
             "no-duplicate-case": {
               "$ref": "#/definitions/rule",
-              "description": "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as the test of an earlier arm of the same statement (`case 1:` twice)."
+              "description": "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as the test of an earlier arm of the same statement (`case 1:` twice), with the same guard."
             },
             "no-duplicate-class": {
               "$ref": "#/definitions/rule",

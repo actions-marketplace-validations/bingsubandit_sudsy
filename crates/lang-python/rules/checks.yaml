@@ -1066,7 +1066,8 @@ params: { check: quoted-annotation }
 message: "remove the quotes from the annotation"
 description: >-
   Reports a quoted name in a parameter, return or variable annotation when the `target_version` does
-  not evaluate annotations at definition (3.14 and later).
+  not evaluate annotations at definition (3.14 and later). Not reported for a name that is bound only
+  under `if TYPE_CHECKING:`.
 why: >-
   The quotes are there to delay evaluation of a name that is not defined yet. From Python 3.14
   annotations are evaluated lazily by themselves, so the quotes only hide the name from tools and

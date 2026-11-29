@@ -19,6 +19,11 @@ match a:
     case 1: pass
     case 1: pass
 #   ^^^^^^^^^^^^ no-duplicate-case
+    case 2 if d: pass
+    case 2 if not d: pass
+    case 3 if d: pass
+    case 3 if d: pass
+#   ^^^^^^^^^^^^^^^^^ no-duplicate-case
 try:
     int()
 except Exception:

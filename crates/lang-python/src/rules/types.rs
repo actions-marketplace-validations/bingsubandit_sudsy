@@ -155,9 +155,17 @@ pub(super) fn quoted_annotation(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext
         quoted(&cx, &a, &mut found);
     }
     for s in found {
-        c.hit(ctx, span(ctx, &s), "");
+        if !cx
+            .s
+            .guarded_read(s.text_range(), &cx.root, cx.g, TYPE_ONLY_GUARDS)
+        {
+            c.hit(ctx, span(ctx, &s), "");
+        }
     }
 }
+
+/// The names that only type checkers see (`if TYPE_CHECKING:`): their quotes are needed.
+const TYPE_ONLY_GUARDS: &[&str] = &["TYPE_CHECKING"];
 
 /// UP040: `X: TypeAlias = ...` where the `type` statement exists.
 pub(super) fn type_alias_annotation(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
