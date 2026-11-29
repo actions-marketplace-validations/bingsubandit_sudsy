@@ -122,6 +122,9 @@ pub struct FileContext<'a> {
     pub text: &'a str,
     pub root: &'a SyntaxNode,
     pub grammar: &'a Grammar,
+    /// The language of the code: a dialect's own name (`scss`, `less`), also for code embedded in a
+    /// file of another language, whose `path` is the host's.
+    pub language: &'a str,
     pub lines: &'a LineIndex,
     /// The provider's methods, lambdas and local functions: body-scope rules are called once for
     /// each node of these kinds.

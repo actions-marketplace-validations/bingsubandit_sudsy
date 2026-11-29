@@ -2742,11 +2742,11 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an at-rule that no CSS specification lists. Vendor-prefixed ones are not reported; SCSS has its own (`@include`, `@mixin`, ...) and Less at-rules are not checked. Tailwind's are left out by default; the `ignore` option lists more.",
+      "description": "Reports an at-rule that no CSS specification lists. Vendor-prefixed ones are not reported; SCSS has its own (`@include`, `@mixin`, ...) and Less at-rules are not checked. Tailwind's and `@value` (CSS Modules) are left out by default; the `ignore` option lists more.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n",
+        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n@value b1 from \"c.css\";\n.a { composes: b from \"c.css\"; }\n:export { b1: red }\n",
         "language": "css",
         "other_lines": [
           2,
@@ -2783,7 +2783,8 @@
             "plugin",
             "config",
             "reference",
-            "screen"
+            "screen",
+            "value"
           ],
           "description": "Names left out: names, or `/regex/`.",
           "name": "ignore",
@@ -4325,7 +4326,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n",
+        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n@value b1 from \"c.css\";\n.a { composes: b from \"c.css\"; }\n:export { b1: red }\n",
         "language": "css",
         "other_lines": [
           1,
@@ -5601,18 +5602,20 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`.",
+      "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`. Not reported in SCSS and Less, which take an `@import` anywhere.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": ".a { color: red }\n@import \"a\";\n",
+        "input": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\na { color: red }\n@import \"c.css\";\n",
         "language": "css",
-        "other_lines": [],
+        "other_lines": [
+          3
+        ],
         "spans": [
           {
             "column": 1,
-            "length": 12,
-            "line": 2
+            "length": 16,
+            "line": 8
           }
         ]
       },
@@ -5923,7 +5926,7 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports a property that no CSS specification lists. Vendor-prefixed and custom properties, descriptors of `@font-face` and the like, and names with interpolation or SCSS and Less variables are not reported. The option `ignore` lists names to leave out.",
+      "description": "Reports a property that no CSS specification lists. Vendor-prefixed and custom properties, descriptors of `@font-face` and the like, names inside `:export` and `:import`, quoted names (SCSS map keys), names with interpolation or SCSS and Less variables and `composes` (CSS Modules) are not reported. The option `ignore` lists names to leave out.",
       "example": {
         "config": null,
         "fixed": null,
@@ -5963,7 +5966,9 @@
       ],
       "options": [
         {
-          "default": [],
+          "default": [
+            "composes"
+          ],
           "description": "Names left out: names, or `/regex/`.",
           "name": "ignore",
           "type": "list"
@@ -7241,7 +7246,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n",
+        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n@value b1 from \"c.css\";\n.a { composes: b from \"c.css\"; }\n:export { b1: red }\n",
         "language": "css",
         "other_lines": [
           1,
@@ -7443,7 +7448,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n",
+        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n@value b1 from \"c.css\";\n.a { composes: b from \"c.css\"; }\n:export { b1: red }\n",
         "language": "css",
         "other_lines": [
           1,
@@ -7546,7 +7551,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n",
+        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n@value b1 from \"c.css\";\n.a { composes: b from \"c.css\"; }\n:export { b1: red }\n",
         "language": "css",
         "other_lines": [
           1,
@@ -7770,7 +7775,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n",
+        "input": "@foo {}\n@media (foo: 1) and (min-width: 1px) and (-webkit-min-device-pixel-ratio: 2) and (400px <= width) {}\n@media (min-resolution: 2x) {}\na { colour: red; width: 1foo; height: 2x; -webkit-foo: 1; --x: 1foo; width: foo(1) bar(2) var(--a) calc(1px + 2px) }\na { background: image-set(url(\"a.png\") 1x); margin: 1PX 2% 1e3em }\na:foo, a:hover, a::foo, a::before, a:before, a:-moz-foo, a:nth-child(even), a:lang(en), a:not(:bar) {}\nfoo, div, b::slotted(x-y), svg > circle {}\n::-webkit-scrollbar-thumb:horizontal {}\na:horizontal {}\n@page :first { margin: 1cm }\n@font-face {\n  src: url(\"a\");\n  font-display: swap;\n}\n@keyframes k { from { color: red } 50% { color: blue } }\n@value b1 from \"c.css\";\n.a { composes: b from \"c.css\"; }\n:export { b1: red }\n",
         "language": "css",
         "other_lines": [
           1,

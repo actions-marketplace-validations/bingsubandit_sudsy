@@ -163,6 +163,7 @@ fn with_file<T>(
         text: &file.text,
         root: &decoded.root,
         grammar: decoded.grammar,
+        language: &file.language,
         lines: &decoded.lines,
         body_kinds: &decoded.body_kinds,
         hooks: &core_rules::DEFAULT_HOOKS,

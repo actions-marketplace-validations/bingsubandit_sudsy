@@ -63,8 +63,14 @@ pub fn rule_fixtures_dialects(provider: &dyn LanguageProvider, dialects: &[&dyn 
     let bless = std::env::var_os("SUDSY_BLESS").is_some();
     let (mut count, mut failures) = (0, Vec::new());
     let (mut named, mut seen) = (HashSet::new(), HashMap::new());
-    for p in std::iter::once(provider).chain(dialects.iter().copied()) {
-        count += run_folders(p, bless, &mut named, &mut seen, &mut failures);
+    // The base language's folders may hold inputs of a dialect (`.scss`): the dialect's provider
+    // runs them.
+    for (i, p) in std::iter::once(provider)
+        .chain(dialects.iter().copied())
+        .enumerate()
+    {
+        let own = if i == 0 { dialects } else { &[] };
+        count += run_folders(p, own, bless, &mut named, &mut seen, &mut failures);
     }
     let root = fixture_root(provider.language());
     assert!(count > 0, "no rule fixtures under {}", root.display());
@@ -94,6 +100,7 @@ pub fn rule_fixtures_dialects(provider: &dyn LanguageProvider, dialects: &[&dyn 
 /// Runs the fixture folders of one provider's language; returns the number of inputs.
 fn run_folders(
     provider: &dyn LanguageProvider,
+    dialects: &[&dyn LanguageProvider],
     bless: bool,
     named: &mut HashSet<String>,
     seen: &mut HashMap<(String, String), PathBuf>,
@@ -123,7 +130,10 @@ fn run_folders(
             if let Some(other) = seen.insert((annotated.text, rules.clone()), file.clone()) {
                 failures.push(format!("{}\nrepeats {}", file.display(), other.display()));
             }
-            let run = || check(provider, &file, &rules, bless);
+            let dialect = dialects
+                .iter()
+                .find(|d| d.file_matchers().iter().any(|m| m.matches(&file)));
+            let run = || check(dialect.copied().unwrap_or(provider), &file, &rules, bless);
             if let Err(panic) = catch_unwind(AssertUnwindSafe(run)) {
                 let message = panic
                     .downcast_ref::<String>()

@@ -96,6 +96,8 @@ pub(crate) fn context<'a>(provider: &'a dyn LanguageProvider, p: &'a Parsed) -> 
         text: &p.text,
         root: &p.tree,
         grammar: provider.grammar(),
+        #[cfg(file_language)]
+        language: provider.language(),
         lines: &p.lines,
         body_kinds: provider.body_kinds(),
         hooks: provider.rule_hooks(),

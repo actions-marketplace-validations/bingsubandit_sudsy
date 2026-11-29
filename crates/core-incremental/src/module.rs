@@ -59,6 +59,7 @@ fn with_context<R>(
         text,
         root: &root,
         grammar: provider.grammar(),
+        language: provider.language(),
         lines: &lines,
         body_kinds: provider.body_kinds(),
         hooks: provider.rule_hooks(),

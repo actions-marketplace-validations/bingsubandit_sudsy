@@ -145,6 +145,27 @@ fn whole_file_rules_do_not_run_on_a_fragment() {
 }
 
 #[test]
+fn a_fence_is_linted_in_the_dialect_of_its_language() {
+    let db = db("");
+    let fence = |lang: &str, code: &str| format!("# T\n\n```{lang}\n{code}\n```\n");
+    let scss = "@use \"a\" as *;\n@mixin m { color: red }\n\"danger\": (\n  \"base\": 1,\n);\n";
+    // A map key at the top level is a piece of a map: no unknown property.
+    let unknown = |text: &str| {
+        let mut f = found(&db, "a.md", text);
+        f.retain(|(r, _)| r.ends_with("no-unknown"));
+        f
+    };
+    let f = unknown(&fence("scss", scss));
+    assert!(f.is_empty(), "{f:?}");
+    let less = "@rhythm: 1.5em;\n.a { color: red }\n";
+    let f = unknown(&fence("less", less));
+    assert!(f.is_empty(), "{f:?}");
+    // CSS is still CSS.
+    let css = fence("css", "@mixin m { color: red }\n");
+    assert_eq!(unknown(&css).len(), 1);
+}
+
+#[test]
 fn fences_are_linted_with_their_language() {
     let db = db("");
     let text = "# T\n\n- item\n\n  ```json\n  {\"a\": 1, \"a\": 2}\n  ```\n\n```text\n{\"a\": 1, \"a\": 2}\n```\n";

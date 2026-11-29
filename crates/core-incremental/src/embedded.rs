@@ -148,6 +148,7 @@ pub(crate) fn lint_embedded(
             text: &e.code,
             root: &e.root,
             grammar: e.provider.grammar(),
+            language: e.provider.language(),
             lines: &lines,
             body_kinds: e.provider.body_kinds(),
             hooks: e.provider.rule_hooks(),

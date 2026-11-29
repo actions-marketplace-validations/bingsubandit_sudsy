@@ -105,11 +105,11 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 17. **false positive** · Markdown · `yield-outside-function` (warning) and `invalid-syntax` (error). Input: a `python` fence with `burgers = await get_burgers(2)`. Fences are checked as whole files. Hits: 75 and 70 findings (fastapi docs fences; black docs). Sampled false positives: 5 of 10 and 6 of 10. **Fixed.**
 
-18. **false positive** · CSS, Sass, Less, Markdown · `at-rule-no-unknown` (warning). Input: `@use "a" as *;` in a `.css` file. Also `@value` (CSS Modules), and Sass or Less in Markdown fences. Expected: a dialect per file or fence. Hits: 53 findings; 10 of 10 sampled are false positives.
+18. **false positive** · CSS, Sass, Less, Markdown · `at-rule-no-unknown` (warning). Input: `@use "a" as *;` in a `.css` file. Also `@value` (CSS Modules), and Sass or Less in Markdown fences. Expected: a dialect per file or fence. Hits: 53 findings; 10 of 10 sampled are false positives. **Fixed.**
 
-19. **false positive** · CSS · `property-no-unknown` (warning). Input (`.module.css`): `.a { composes: b from "c.css"; }`. Also SCSS map keys (`"danger": (`) in Markdown fences. Hits: 62 findings; 7 of 10 sampled are false positives (3 unsure: IE hacks such as `*zoom`).
+19. **false positive** · CSS · `property-no-unknown` (warning). Input (`.module.css`): `.a { composes: b from "c.css"; }`. Also SCSS map keys (`"danger": (`) in Markdown fences. Hits: 62 findings; 7 of 10 sampled are false positives (3 unsure: IE hacks such as `*zoom`). **Fixed** (IE hacks such as `*zoom` stay reported).
 
-20. **false positive** · SCSS · `no-invalid-position-at-import-rule` (error). Input: `a { b: c; }` / `@import "x";` in a `.scss` file. Sass accepts `@import` anywhere. Hits: 17 findings (jekyll, petclinic, docker, vercel-next.js); 10 of 10 sampled are false positives.
+20. **false positive** · SCSS · `no-invalid-position-at-import-rule` (error). Input: `a { b: c; }` / `@import "x";` in a `.scss` file. Sass accepts `@import` anywhere. Hits: 17 findings (jekyll, petclinic, docker, vercel-next.js); 10 of 10 sampled are false positives. **Fixed.**
 
 21. **false positive** · Markdown · `no-missing-space-atx` (warning). Input: `# T`, blank line, `- #20 item`. The line is a list item, not a heading. Hits: 22 findings (react `rust-port-orchestrator-log.md`, Polly CHANGELOG, fastapi test data); 10 of 10 sampled are false positives. **Fixed.**
 

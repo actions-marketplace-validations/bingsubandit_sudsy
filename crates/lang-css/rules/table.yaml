@@ -4,8 +4,8 @@ params: { target: property, mode: unknown, data: property }
 message: "unknown property `{name}`"
 description: >-
   Reports a property that no CSS specification lists. Vendor-prefixed and custom properties,
-  descriptors of `@font-face` and the like, and names with interpolation or SCSS and Less variables
-  are not reported. The option `ignore` lists names to leave out.
+  descriptors of `@font-face` and the like, names inside `:export` and `:import`, quoted names (SCSS map keys),
+  names with interpolation or SCSS and Less variables and `composes` (CSS Modules) are not reported. The option `ignore` lists names to leave out.
 why: >-
   An unknown property is almost always a typo (`colour`) or a property that is not yet supported,
   and the browser drops the declaration without an error, so the style is silently missing.
@@ -14,7 +14,7 @@ why: >-
 example: "a { colour: red }   # reported"
 category: correctness
 options:
-  - { name: ignore, type: list, default: [], description: "Names left out: names, or `/regex/`." }
+  - { name: ignore, type: list, default: [composes], description: "Names left out: names, or `/regex/`." }
 ---
 id: at-rule-no-unknown
 family: table
@@ -22,7 +22,7 @@ params: { target: at-rule, mode: unknown, data: at-rule }
 message: "unknown at-rule `@{name}`"
 description: >-
   Reports an at-rule that no CSS specification lists. Vendor-prefixed ones are not reported; SCSS
-  has its own (`@include`, `@mixin`, ...) and Less at-rules are not checked. Tailwind's are left out
+  has its own (`@include`, `@mixin`, ...) and Less at-rules are not checked. Tailwind's and `@value` (CSS Modules) are left out
   by default; the `ignore` option lists more.
 why: >-
   An unknown at-rule is a typo or a rule that the browser does not implement, and the browser skips
@@ -32,7 +32,7 @@ why: >-
 example: "@foo {}   # reported"
 category: correctness
 options:
-  - { name: ignore, type: list, default: [tailwind, apply, theme, utility, variant, custom-variant, source, plugin, config, reference, screen], description: "Names left out: names, or `/regex/`." }
+  - { name: ignore, type: list, default: [tailwind, apply, theme, utility, variant, custom-variant, source, plugin, config, reference, screen, value], description: "Names left out: names, or `/regex/`." }
 ---
 id: unit-no-unknown
 family: table

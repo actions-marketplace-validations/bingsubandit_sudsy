@@ -157,6 +157,7 @@ fn analyze(
         text,
         root: &parsed.tree,
         grammar: provider.grammar(),
+        language: provider.language(),
         lines: &lines,
         body_kinds: provider.body_kinds(),
         hooks: provider.rule_hooks(),

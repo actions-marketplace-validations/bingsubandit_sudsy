@@ -127,7 +127,7 @@ fn opaque(piece: &Piece) -> bool {
 }
 
 pub(super) fn dialect(ctx: &RuleContext<'_>) -> Option<&'static str> {
-    match ctx.file.path.extension()?.to_str()? {
+    match ctx.file.language {
         "scss" => Some("scss"),
         "less" => Some("less"),
         _ => None,
@@ -144,7 +144,7 @@ impl Table {
                 if let Some((name, at)) = model::property(node)
                     && !model::is_custom(&name)
                     && !(unknown
-                        && (name.starts_with('-')
+                        && (name.starts_with(['-', '"', '\''])
                             || name.contains(['{', '$', '@', '&'])
                             || is_descriptor(node)))
                 {
@@ -294,8 +294,11 @@ impl Table {
             let name = lower(&p.name);
             let keep = match (self.target, p.part) {
                 (Target::PseudoClass, Part::PseudoClass) => {
-                    let legacy =
-                        matches!(&*name, "before" | "after" | "first-line" | "first-letter");
+                    // Legacy one-colon pseudo-elements and the rules of CSS Modules (ICSS).
+                    let legacy = matches!(
+                        &*name,
+                        "before" | "after" | "first-line" | "first-letter" | "export" | "import"
+                    );
                     !name.starts_with('-')
                         && !legacy
                         && !(scrollbar && data::has("scrollbar-pseudo-class", &name))
@@ -344,10 +347,27 @@ impl Table {
     }
 }
 
+/// Rules of CSS Modules (ICSS), `:export` and `:import`, whose declarations are exported or
+/// imported names.
+const EXPORT_RULES: &[&str] = &["export", "import"];
+
 fn is_descriptor(decl: &SyntaxNode) -> bool {
     decl.ancestors()
         .find(|a| a.kind() == k::AT_RULE)
         .is_some_and(|a| DESCRIPTOR_AT_RULES.contains(&model::at_name(&a).as_str()))
+}
+
+/// Is the declaration in an `:export` or `:import` rule? Read for a name that is unknown only.
+fn is_exported(decl: &SyntaxNode) -> bool {
+    let exported = || {
+        let prelude = decl
+            .ancestors()
+            .find(|a| a.kind() == k::RULE)?
+            .child(k::PRELUDE)?;
+        let mut tokens = model::tokens(&prelude);
+        Some(tokens.next()?.text() == ":" && EXPORT_RULES.contains(&tokens.next()?.text()))
+    };
+    exported().unwrap_or(false)
 }
 
 impl Rule for Table {
@@ -360,7 +380,6 @@ impl Rule for Table {
     }
 
     fn check(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-        let ignore = ctx.options.list("ignore");
         for (written, range) in self.collect(node, ctx) {
             let name = lower(&written);
             let hit = match self.mode {
@@ -372,7 +391,14 @@ impl Rule for Table {
                         && data::has(&self.data, model::unprefixed(&name))
                 }
             };
-            if hit && !ignore.iter().any(|e| selects(e, &name, true)) {
+            if hit
+                && !(self.target == Target::Property && is_exported(node))
+                && !ctx
+                    .options
+                    .list("ignore")
+                    .iter()
+                    .any(|e| selects(e, &name, true))
+            {
                 ctx.report(range, self.message.replace("{name}", &written));
             }
         }

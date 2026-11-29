@@ -942,7 +942,8 @@
                             "plugin",
                             "config",
                             "reference",
-                            "screen"
+                            "screen",
+                            "value"
                           ],
                           "description": "Names left out: names, or `/regex/`.",
                           "items": {
@@ -6628,7 +6629,9 @@
                       "additionalProperties": false,
                       "properties": {
                         "ignore": {
-                          "default": [],
+                          "default": [
+                            "composes"
+                          ],
                           "description": "Names left out: names, or `/regex/`.",
                           "items": {
                             "type": "string"
