@@ -6,8 +6,8 @@ branding:
   color: blue
 inputs:
   version:
-    description: "sudsy release to install from npm (`latest`, `0.1.0`), or `local` to use the sudsy already on PATH."
-    default: latest
+    description: "sudsy release to install from npm (`latest`, `0.1.0`), or `local` to use the sudsy already on PATH. Default: the release of the action's tag (`@v0.1.0` installs 0.1.0), `latest` for a branch or commit."
+    default: ""
   args:
     description: Arguments after `sudsy check --format github`, for example paths or `--config sudsy.yaml`.
     default: ""
@@ -22,7 +22,12 @@ runs:
       shell: bash
       env:
         VERSION: ${{ inputs.version }}
-      run: npm install --global "@sudsylint/sudsy@$VERSION"
+        ACTION_REF: ${{ github.action_ref }}
+      run: |
+        if [ -z "$VERSION" ]; then
+          case "$ACTION_REF" in v[0-9]*.*.*) VERSION=${ACTION_REF#v} ;; *) VERSION=latest ;; esac
+        fi
+        npm install --global "@sudsylint/sudsy@$VERSION"
     # C# is parsed by a worker that needs a .NET 10 runtime: installed when the files to check
     # include C# and the runner has none.
     - name: Look for C# and a .NET 10 runtime
