@@ -195,6 +195,22 @@ snap!(
     "{\"compilerOptions\": {\n// strict\n\"strict\": true,\n}}",
     []
 );
+/// The well-known configuration files that tools read as JSONC parse with comments.
+#[test]
+fn well_known_jsonc_files_take_comments() {
+    for path in [
+        "tsconfig.build.json",
+        "jsconfig.json",
+        ".devcontainer/devcontainer.json",
+        ".devcontainer.json",
+        ".devcontainer/rust/devcontainer-feature.json",
+        ".eslintrc.json",
+        "a/b.code-workspace",
+    ] {
+        fmt_path(path, "{\n  // c\n  \"a\": 1,\n}\n", &[]);
+    }
+}
+
 snap!(
     vscode_settings_are_jsonc,
     ".vscode/settings.json",

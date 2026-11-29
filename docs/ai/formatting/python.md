@@ -59,5 +59,5 @@ Resolution is by name up the scope chain and does not depend on order, like hois
 | `keep_statement_parentheses` | bool | `false` | Keep one pair of parentheses around an expression statement written with them (a notebook cell shows the value of its last expression). |
 | `module_docstring` | bool | `true` | Format the first string of a module as its docstring (quotes, indentation, the blank line after it). A notebook cell has none. |
 | `dialect` | `auto`, `python`, `ipython` | `auto` | `ipython` also reads IPython syntax: lines of `%magic`, `!shell` and `?help` stay as written. `auto` is Python. |
-| `target_version` | `3.9`, `3.10`, `3.11`, `3.12`, `3.13`, `3.14`, `3.15` | `3.14` | The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15). |
+| `target_version` | `3.9`, `3.10`, `3.11`, `3.12`, `3.13`, `3.14`, `3.15` | `3.15` | The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15). |
 <!-- /generated -->

@@ -38,6 +38,6 @@ options:
       doc: "`ipython` also reads IPython syntax: lines of `%magic`, `!shell` and `?help` stay as written. `auto` is Python."
   - target_version:
       values: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-      default: "3.14"
+      default: "3.15"
       doc: "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15)."
 presets: [ruff]

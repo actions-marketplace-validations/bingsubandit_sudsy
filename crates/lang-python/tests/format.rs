@@ -350,6 +350,15 @@ fn targets_and_doubled_walrus_parentheses_parse() {
     );
 }
 
+/// Python 3.15 `lazy import` parses by default and keeps its keyword.
+#[test]
+fn lazy_imports_are_kept() {
+    assert_eq!(
+        fmt("lazy import os\nlazy from a import b\n"),
+        "lazy import os\nlazy from a import b\n"
+    );
+}
+
 /// What ruff does with a `;` and a power under a unary operator
 /// (ruff 0.17.4 output for each input).
 #[test]

@@ -80,6 +80,9 @@ pub fn resolve<'a>(
                 {
                     false
                 }
+                FilePattern::FileNames(names) if plain => {
+                    names.iter().any(|n| *n == name || *n == file)
+                }
                 FilePattern::FileName(n) if plain && !n.contains('/') => {
                     match n.strip_suffix('*') {
                         Some(prefix) => name.starts_with(prefix) || file.starts_with(prefix),

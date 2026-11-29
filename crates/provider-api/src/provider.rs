@@ -167,8 +167,11 @@ pub trait LanguageProvider: Send + Sync {
 pub enum FilePattern {
     /// Extension without the dot, e.g. `cs`.
     Extension(String),
-    /// Exact file name, e.g. `tsconfig.json`; a trailing `*` makes it a prefix (`Dockerfile.*`), a leading one a suffix (`*.component.html`); with a `/` it is a path suffix (`.git/info/exclude`).
+    /// Exact file name, e.g. `tsconfig.json`; one `*` stands for any text: a trailing one makes it a prefix (`Dockerfile.*`), a leading one a suffix (`*.component.html`), one inside both (`tsconfig*.json`); with a `/` it is a path suffix (`.git/info/exclude`).
     FileName(String),
+    /// Any of these file names (patterns as of `FileName`, none with a `/`), found with one look
+    /// at the path.
+    FileNames(&'static [&'static str]),
     /// Files with this extension directly inside a directory of this name, e.g. `.vscode/*.json`.
     InDirectory { dir: String, extension: String },
     /// `pattern`, but not the files whose name matches one of `except` (patterns as of `FileName`,
@@ -194,6 +197,10 @@ impl FilePattern {
         match self {
             FilePattern::Extension(e) => has_extension(e),
             FilePattern::FileName(n) => name_matches(n, path),
+            FilePattern::FileNames(names) => path
+                .file_name()
+                .and_then(|x| x.to_str())
+                .is_some_and(|x| names.iter().any(|n| str_name_matches(n, x))),
             FilePattern::InDirectory { dir, extension } => {
                 has_extension(extension)
                     && path
@@ -213,13 +220,29 @@ fn name_matches(n: &str, path: &Path) -> bool {
     if n.contains('/') {
         return path.ends_with(n);
     }
-    path.file_name().is_some_and(|x| match n.strip_suffix('*') {
-        Some(prefix) => x.to_string_lossy().starts_with(prefix),
-        None => match n.strip_prefix('*') {
-            Some(suffix) => x.to_string_lossy().ends_with(suffix),
-            None => x == n,
-        },
-    })
+    file_name_matches(n, path.file_name())
+}
+
+/// [`name_matches`] of a name without `/`, against the file name of a path.
+fn file_name_matches(n: &str, name: Option<&std::ffi::OsStr>) -> bool {
+    name.and_then(|x| x.to_str())
+        .is_some_and(|x| str_name_matches(n, x))
+}
+
+/// A file name pattern without `/` (one `*` at most) against a file name.
+fn str_name_matches(n: &str, name: &str) -> bool {
+    // (most names differ at the first byte: no scan for the `*`)
+    if n.as_bytes().first() != name.as_bytes().first() && !n.starts_with('*') {
+        return false;
+    }
+    match n.split_once('*') {
+        Some((prefix, suffix)) => {
+            name.len() >= prefix.len() + suffix.len()
+                && name.starts_with(prefix)
+                && name.ends_with(suffix)
+        }
+        None => name == n,
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -247,7 +270,7 @@ impl FileMatcher {
             match pattern {
                 FilePattern::Extension(_) => 1,
                 FilePattern::InDirectory { .. } => 2,
-                FilePattern::FileName(_) => 3,
+                FilePattern::FileName(_) | FilePattern::FileNames(_) => 3,
                 FilePattern::Except { pattern, .. } => of(pattern),
             }
         }
@@ -399,6 +422,21 @@ mod tests {
         let m = FileMatcher::extension("cs");
         assert!(m.matches(Path::new("src/A.CS")));
         assert!(!m.matches(Path::new("src/A.csx")));
+    }
+
+    #[test]
+    fn a_star_inside_a_name_stands_for_any_text() {
+        let m = FileMatcher {
+            pattern: FilePattern::FileName("tsconfig*.json".into()),
+            dialect: None,
+        };
+        assert!(m.matches(Path::new("a/tsconfig.json")));
+        assert!(m.matches(Path::new("tsconfig.build.json")));
+        assert!(!m.matches(Path::new("tsconfig.jsonc")));
+        assert!(!m.matches(Path::new("tsconfig")));
+        let any = FilePattern::FileNames(&["a.b", "x*.json"]);
+        assert!(any.matches(Path::new("q/a.b")) && any.matches(Path::new("xy.json")));
+        assert!(!any.matches(Path::new("e")) && !any.matches(Path::new("b")));
     }
 
     #[test]

@@ -227,7 +227,7 @@ fn import_from(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
                 head.push(cx.token(t));
                 head.push(sp());
             }
-            SyntaxElement::Token(t) if t.kind() == k::FROM => {
+            SyntaxElement::Token(t) if matches!(t.kind(), k::FROM | k::LAZY) => {
                 head.push(cx.token(t));
                 head.push(sp());
             }

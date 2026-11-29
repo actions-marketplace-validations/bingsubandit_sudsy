@@ -143,6 +143,15 @@ public class WorkerContractTests
     }
 
     [Fact]
+    public void Parse_AcceptsTheDirectivesOfFileBasedPrograms()
+    {
+        const string text = "#:package Foo@1.0.0\n#:property X=1\nConsole.WriteLine(1);\n";
+        var (parsed, tree) = ParseThroughServer(text);
+        Assert.Empty(parsed.Errors);
+        Assert.Equal(text, string.Concat(Tokens(tree, text).Select(t => t.Text)));
+    }
+
+    [Fact]
     public void Parse_ProducesALosslessTreeWithSharedTriviaAttachment()
     {
         const string text = "int x; // c\n  /* b */ int y;\n";

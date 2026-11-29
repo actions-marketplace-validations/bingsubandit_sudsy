@@ -18,6 +18,21 @@ use provider_api::{FileMatcher, FilePattern, ParseResult, ParserProvider, Parser
 use std::path::Path;
 use std::sync::LazyLock;
 
+/// The file names that tools and editors read as JSONC (TypeScript's and the editors' files).
+const JSONC_FILES: &[&str] = &[
+    "tsconfig*.json",
+    "jsconfig*.json",
+    "devcontainer.json",
+    "devcontainer-feature.json",
+    ".devcontainer.json",
+    ".eslintrc.json",
+    ".swcrc",
+    "api-extractor.json",
+    "language-configuration.json",
+    "*.code-workspace",
+    "*.code-snippets",
+];
+
 /// The file matchers, each with the dialect it selects.
 static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
     let matcher = |pattern, dialect: &str| FileMatcher {
@@ -32,7 +47,6 @@ static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
         matcher(ext("asmdef"), "json"),
         matcher(ext("asmref"), "json"),
         matcher(ext("inputactions"), "json"),
-        matcher(FilePattern::FileName("tsconfig.json".into()), "jsonc"),
         matcher(
             FilePattern::InDirectory {
                 dir: ".vscode".into(),
@@ -41,6 +55,9 @@ static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
             "jsonc",
         ),
     ]
+    .into_iter()
+    .chain([matcher(FilePattern::FileNames(JSONC_FILES), "jsonc")])
+    .collect()
 });
 
 pub fn provider() -> ParserProvider {

@@ -28,7 +28,8 @@ internal sealed class Document(string id, ulong version, string text, SyntaxTree
 /// </summary>
 internal sealed class Workspace
 {
-    private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest);
+    private static readonly CSharpParseOptions ParseOptions = new CSharpParseOptions(
+        LanguageVersion.Latest).WithFeatures(WorkerServer.FileBasedProgram);
 
     private static readonly CSharpCompilationOptions CompilationOptions = new(
         OutputKind.DynamicallyLinkedLibrary,

@@ -19417,7 +19417,7 @@
                     "type": "string"
                   },
                   "target_version": {
-                    "default": "3.14",
+                    "default": "3.15",
                     "description": "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15).",
                     "enum": [
                       "3.9",
@@ -21006,7 +21006,7 @@
               "type": "string"
             },
             "target_version": {
-              "default": "3.14",
+              "default": "3.15",
               "description": "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15).",
               "enum": [
                 "3.9",

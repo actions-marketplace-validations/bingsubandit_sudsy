@@ -117,6 +117,9 @@ public sealed class WorkerServer(Stream input, Stream output)
         return (Envelope.Encode("Hello", ours), null);
     }
 
+    /// <summary>Lets `#:` directives of .NET 10 file-based programs parse (`#:package`, `#:property`, `#:sdk`).</summary>
+    internal static readonly KeyValuePair<string, string>[] FileBasedProgram = [new("FileBasedProgram", "true")];
+
     private static byte[] Parse(ParseRequest request)
     {
         var languageVersion = LanguageVersion.Latest;
@@ -125,7 +128,9 @@ public sealed class WorkerServer(Stream input, Stream output)
             return Error("bad_request", $"unknown language version '{v}'");
         }
 
-        var options = new CSharpParseOptions(languageVersion, preprocessorSymbols: request.PreprocessorSymbols);
+        var options = new CSharpParseOptions(
+            languageVersion,
+            preprocessorSymbols: request.PreprocessorSymbols).WithFeatures(FileBasedProgram);
         var tree = CSharpSyntaxTree.ParseText(request.Text, options);
         var root = tree.GetRoot();
         var flat = TreeMapper.Map(root, request.Text);
