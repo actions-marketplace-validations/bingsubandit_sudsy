@@ -249,10 +249,10 @@ Slot size: 240-266 GB before pruning the outputs of earlier worktrees, 56-70 GB 
 
 ## Repo self-check (`scripts/self-check.sh time`, [development/testing.md](../development/testing.md#the-repo-checks-itself))
 
-| Path                                                                                                                                                                                                                                                                     | Number |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| `sudsy check` (format check and lint, `sudsy.yaml` of the repo) of 601 files (Rust is not checked): C#, JSON, YAML, TOML, Markdown, shell, Python, JS and TS; debug CLI (`dev` profile, optimized), C# worker, 4 cores of an Intel Xeon 2.1 GHz, x86-64 Linux, best of 3 | 4.1 s  |
-| `sudsy format --check` alone, same files                                                                                                                                                                                                                                 | 1.7 s  |
+| Path                                                                                                                                                                                                                                                               | Number |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| `sudsy check` (format check and lint, `sudsy.yaml` of the repo) of 601 files (Rust is not checked): C#, JSON, YAML, TOML, Markdown, shell, Python, JS and TS; release 0.0.4 from npm with its C# worker, 4 cores of an Intel Xeon 2.1 GHz, x86-64 Linux, best of 3 | 3.4 s  |
+| `sudsy format --check` alone, same files                                                                                                                                                                                                                           | 1.1 s  |
 
 ## Documentation site (`scripts/site.sh scale-test`, [development/site.md](../development/site.md))
 
