@@ -462,7 +462,13 @@ test('the compared tools index shows the format share of a formatter, per langua
       .evaluateAll((els) =>
         els.map((e) => e.getAttribute('aria-label').split(':')[0]),
       ),
-    ['Lint', 'Format'],
+    [
+      'Lint',
+      ...formatShares(
+        data,
+        data.tools.find((t) => t.tool === 'ruff'),
+      ).map(() => 'Format'),
+    ],
   );
   assert.equal(
     await page
@@ -655,7 +661,7 @@ test('progress bars: width equals the number, tick at 85, not-measured state, la
       'Format: 95% of files identical to Prettier',
     ),
   );
-  await page.goto(`${B}/languages/dockerfile/`); // a leg without a reference tool: its text, no bar
+  await page.goto(`${B}/languages/toml/`); // a leg without a reference tool: its text, no bar
   assert.equal(await page.locator('.leg-empty').count(), 1);
   await page.goto(`${B}/compare/`);
   const tools = await barsOf('main table');

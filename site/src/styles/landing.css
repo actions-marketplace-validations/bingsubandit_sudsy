@@ -72,7 +72,7 @@ body:has(.landing) main {
 .landing code {
   font-size: 0.9em;
 }
-.landing .wrap {
+.landing .page-wrap {
   max-width: 74rem;
   margin-inline: auto;
   padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 2rem);
@@ -81,8 +81,8 @@ body:has(.landing) main {
   border-block: 1px solid var(--sl-color-hairline);
   background: var(--sl-color-bg-nav);
 }
-.landing .band + .wrap,
-.landing .wrap + .band {
+.landing .band + .page-wrap,
+.landing .page-wrap + .band {
   border-top: 0;
 }
 .landing h2 {
