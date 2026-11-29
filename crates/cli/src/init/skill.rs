@@ -1,4 +1,4 @@
-//! The Claude Code project skill `sudsy init` adds with the agent block: `.claude/skills/sudsy/
+//! The Claude Code project skill `sudsy init` adds with the agent step: `.claude/skills/sudsy/
 //! SKILL.md`, what an agent needs to fix or silence a finding, change `sudsy.yaml` or write a
 //! rule (`skill.md`, whose tagged fences `tests/init.rs` runs). Written once; a file that is there
 //! is the project's and is left alone.

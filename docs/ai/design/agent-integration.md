@@ -6,7 +6,7 @@ Haiku and Sonnet; hooks, one command and actionable messages were clear on both 
 
 What exists today: `sudsy check` (`format --check` + `lint`), `sudsy fix [--unsafe]` (applies fixes
 until none is left, then formats, reports what remains), `sudsy rules <id>`, `init --agents` (the
-agent block in `AGENTS.md`/`CLAUDE.md`, the hooks, the MCP server and the Claude Code skill `.claude/skills/sudsy/SKILL.md`, also a question of the interactive `init`), the LSP over the
+hooks, the MCP server and the Claude Code skill `.claude/skills/sudsy/SKILL.md`, also a question of the interactive `init`), the LSP over the
 incremental database, the pattern-rule engine `core-patterns`. Fix kinds (`core_rules::FixKind`):
 `Safe` (applied by `fix`), `Unsafe` (by `fix --unsafe` and editor quick fixes), `Suggestion` (editor
 only). The human output prints `path:line:col: severity[rule]: message`, `note:` lines and
@@ -224,7 +224,7 @@ tools there and stays in the matcher for older versions). Behaviour and latency:
   the findings as a note, so it can never loop.
 - `init` writes the settings: the AI agents question (and `--agents`) also merges both hooks into
   `.claude/settings.json` (an existing file is merged with `json_edit.rs`, never overwritten; an
-  existing Sudsy hook is left as it is), and the agent block says formatting is automatic and that
+  existing Sudsy hook is left as it is), and the skill says formatting is automatic and that
   the hooks replace running `sudsy check` or `sudsy format`, also at the end.
 - Why the clean note (agent bench, pair E1 on Haiku, 4 tasks x 2 reps, `transcripts.py`
   `check_after_edit`; data `tools/agent-bench/data/2026-11-28-945993ba9a-smoke-e1-clean-*.jsonl`): a silent

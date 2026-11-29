@@ -1,9 +1,8 @@
-//! `sudsy init`: writes a starter `sudsy.yaml`; in a terminal it asks first (languages, style,
-//! tools to migrate, lint level, agents, editor, CI), with `--from <tool>` it writes the
+//! `sudsy init`: writes a starter `sudsy.yaml`; in a terminal it asks first (style and lint when
+//! another tool's config is found, agents, editor, CI), with `--from <tool>` it writes the
 //! equivalent of another tool's config in the working directory (docs/ai/config/cli.md).
 //! Questions and flags fill one `Answers` struct; `plan` turns it into files.
 
-mod agents;
 mod ask;
 mod biome;
 mod csharpier;
@@ -12,6 +11,7 @@ mod editorconfig;
 mod eslint;
 mod hooks;
 mod html;
+mod js_config;
 mod json_edit;
 mod mcp;
 mod out;
@@ -30,6 +30,7 @@ mod tests;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, ValueEnum};
+use js_config::JsConfig;
 use languages::providers;
 use out::{Out, Report};
 use plan::{Action, Answers, Plan};
@@ -39,7 +40,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use world::{Found, World};
 
-#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 enum Tool {
     Yamllint,
     Prettier,
@@ -82,16 +83,17 @@ pub struct InitArgs {
     /// With `--from stylecop` or `csharpier`: append the `.editorconfig` entries to the file.
     #[arg(long, requires = "from")]
     write_editorconfig: bool,
-    /// Add a block about `sudsy check` and `sudsy fix` to `AGENTS.md` (`CLAUDE.md` when only that
-    /// exists). Alone it writes nothing else; once only.
+    /// Set up AI agents: the Claude Code skill, the MCP server and the Claude Code hooks. Alone it
+    /// writes nothing else.
     #[arg(long)]
     agents: bool,
+    /// A JavaScript config (`eslint.config.js`, `stylelint.config.js`, `prettier.config.js`) is
+    /// read by running the tool installed in `node_modules`; without this flag a terminal is asked.
+    #[arg(long)]
+    run_tools: bool,
     /// Answer every question with its default, also without a terminal.
     #[arg(long, short = 'y')]
     yes: bool,
-    /// Set up only these languages (names as in `sudsy.yaml`); the others found are excluded.
-    #[arg(long, value_delimiter = ',')]
-    languages: Vec<String>,
     /// Recommend the VS Code extension and format on save for the languages set up.
     #[arg(long)]
     vscode: bool,
@@ -120,8 +122,7 @@ pub fn run(args: InitArgs) -> Result<ExitCode> {
     let only_agents = args.agents
         && args.presets.is_empty()
         && args.from.is_empty()
-        && args.languages.is_empty()
-        && !(args.force || args.yes || args.vscode || args.ci);
+        && !(args.force || args.yes || args.vscode || args.ci || args.run_tools);
     if only_agents {
         add_agents()?;
         return Ok(ExitCode::SUCCESS);
@@ -143,13 +144,9 @@ pub fn run(args: InitArgs) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// The agent block, the Claude Code hooks, the MCP server and the skill.
+/// The Claude Code hooks, the MCP server and the skill.
 fn add_agents() -> Result<()> {
     let dir = Path::new(".");
-    match agents::add(dir)? {
-        (name, true) => eprintln!("added the Sudsy block to {name}"),
-        (name, false) => eprintln!("{name} already has the Sudsy block"),
-    }
     let mut plan = Plan::default();
     hooks::add(dir, &mut plan);
     mcp::add(dir, &mut plan);
@@ -183,19 +180,6 @@ fn interactive(args: InitArgs) -> Result<()> {
     let providers = providers();
     let dir = std::env::current_dir()?;
     let mut world = World::load(&dir, &providers, true)?;
-    for &tool in &args.from {
-        if !world.tools.iter().any(|f| f.tool == tool) {
-            world.tools.push(detect_tool(tool)?);
-        }
-    }
-    let flags = ask::Flags {
-        languages: (!args.languages.is_empty()).then(|| args.languages.clone()),
-        presets: args.presets.clone(),
-        from: args.from.clone(),
-        agents: args.agents,
-        vscode: args.vscode,
-        ci: args.ci,
-    };
     let mut prompter: Box<dyn Prompter> = if args.yes {
         Box::new(prompt::Defaults)
     } else if std::env::var("TERM").is_ok_and(|t| t == "dumb") {
@@ -206,7 +190,26 @@ fn interactive(args: InitArgs) -> Result<()> {
     } else {
         Box::new(prompt::Terminal::new())
     };
-    let answers = ask::ask(&world, &flags, &dir, prompter.as_mut())?;
+    let flags = ask::Flags {
+        presets: args.presets.clone(),
+        from: args.from.clone(),
+        agents: args.agents,
+        vscode: args.vscode,
+        ci: args.ci,
+    };
+    js_config::resolve(
+        &mut world,
+        &dir,
+        args.run_tools,
+        args.yes,
+        prompter.as_mut(),
+    )?;
+    for &tool in &args.from {
+        if !world.tools.iter().any(|f| f.tool == tool) {
+            world.tools.push(detect_tool(tool, None)?);
+        }
+    }
+    let answers = ask::ask(&world, &flags, prompter.as_mut())?;
     let header = header(&args.from);
     let plan = plan::plan(&world, &answers, &dir, &path, &header)?;
     for note in &plan.notes {
@@ -300,14 +303,32 @@ fn tool_name(tool: Tool) -> String {
         .to_string()
 }
 
-fn detect_tool(tool: Tool) -> Result<Found> {
-    let (out, source) = migrate(tool)?;
-    Ok(Found {
+/// The tool's config mapped; a JavaScript one is read by running the tool when `run` names the
+/// scanned world and directory (`--run-tools`).
+fn detect_tool(tool: Tool, run: Option<(&World, &Path)>) -> Result<Found> {
+    match migrate(tool) {
+        Err(e) if run.is_some() => match e.downcast::<JsConfig>() {
+            Ok(config) => {
+                let (world, dir) = run.expect("checked");
+                if js_config::installed(dir, config.tool).is_none() {
+                    return Err(config.into());
+                }
+                js_config::read(&config, world, dir)
+            }
+            Err(e) => Err(e),
+        },
+        Ok((out, source)) => Ok(found(tool, out, source)),
+        Err(e) => Err(e),
+    }
+}
+
+fn found(tool: Tool, out: Out, source: String) -> Found {
+    Found {
         tool,
         name: tool_name(tool),
         source,
         out,
-    })
+    }
 }
 
 /// Creates and updates the files of the plan. A file that is new is never replaced.
@@ -395,17 +416,25 @@ fn init(args: InitArgs) -> Result<()> {
         bail!("--write-editorconfig applies to --from stylecop and --from csharpier");
     }
     let providers = providers();
+    let dir = std::env::current_dir()?;
     let mut world = World::bare(&providers);
+    // The files to resolve a JavaScript config for, only when the tools may be run.
+    let scanned = args
+        .run_tools
+        .then(|| World::load(&dir, &providers, false))
+        .transpose()?;
     for &tool in &args.from {
-        world.tools.push(detect_tool(tool)?);
+        let run = scanned.as_ref().map(|w| (w, dir.as_path()));
+        world.tools.push(detect_tool(tool, run)?);
     }
+    let all: Vec<usize> = (0..world.tools.len()).collect();
     let mut answers = Answers {
-        tools: (0..world.tools.len()).collect(),
+        tools: all.clone(),
+        lint_tools: all,
         ..Answers::default()
     };
     ask::apply_presets(&world, &args.presets, &mut answers)?;
     ask::keep_tool_styles(&world, &mut answers);
-    let dir = std::env::current_dir()?;
     let plan = plan::plan(&world, &answers, &dir, &path, &header(&args.from))?;
     write(&plan, &dir)?;
     finish(&plan, args.write_editorconfig)
@@ -458,7 +487,16 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
                             "{} is not JSON or YAML; only .prettierrc, .prettierrc.json/.yaml/.yml and package.json \"prettier\" are read",
                             p.display()
                         ),
-                        None => return Err(found("Prettier", &prettier::FILES).into()),
+                        None => match sources::find(&prettier::JS_CONFIGS) {
+                            Some(p) => {
+                                return Err(JsConfig::error(
+                                    Tool::Prettier,
+                                    &p,
+                                    "only .prettierrc, .prettierrc.json/.yaml/.yml and package.json \"prettier\" are read",
+                                ));
+                            }
+                            None => return Err(found("Prettier", &prettier::FILES).into()),
+                        },
                     },
                 },
             };
@@ -480,10 +518,13 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
                 None => match sources::package_json_key("eslintConfig")? {
                     Some(v) => (v, "package.json".to_string()),
                     None => match sources::find(&eslint::JS_CONFIGS) {
-                        Some(p) => bail!(
-                            "{} is JavaScript and cannot be read without running it; only JSON/YAML legacy configs (.eslintrc.json/.yaml/.yml, package.json \"eslintConfig\") are supported. Write the options by hand: docs/ai/parity/eslint.yaml, typescript-eslint.yaml and eslint-plugin-jsonc.yaml map each rule",
-                            p.display()
-                        ),
+                        Some(p) => {
+                            return Err(JsConfig::error(
+                                Tool::Eslint,
+                                &p,
+                                "only JSON/YAML legacy configs (.eslintrc.json/.yaml/.yml, package.json \"eslintConfig\") are supported. Write the options by hand: docs/ai/parity/eslint.yaml, typescript-eslint.yaml and eslint-plugin-jsonc.yaml map each rule",
+                            ));
+                        }
                         None => return Err(found("ESLint", &eslint::FILES).into()),
                     },
                 },
@@ -502,10 +543,13 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
                 None => match sources::package_json_key("stylelint")? {
                     Some(v) => (v, "package.json".to_string()),
                     None => match sources::find(&stylelint::JS_CONFIGS) {
-                        Some(p) => bail!(
-                            "{} is JavaScript and cannot be read without running it; only JSON/YAML configs (.stylelintrc, .stylelintrc.json/.yaml/.yml, package.json \"stylelint\") are supported. Write the rules by hand: docs/ai/parity/stylelint.yaml maps each rule",
-                            p.display()
-                        ),
+                        Some(p) => {
+                            return Err(JsConfig::error(
+                                Tool::Stylelint,
+                                &p,
+                                "only JSON/YAML configs (.stylelintrc, .stylelintrc.json/.yaml/.yml, package.json \"stylelint\") are supported. Write the rules by hand: docs/ai/parity/stylelint.yaml maps each rule",
+                            ));
+                        }
                         None => return Err(found("stylelint", &stylelint::FILES).into()),
                     },
                 },

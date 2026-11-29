@@ -1,4 +1,4 @@
-//! The MCP server entry `sudsy init` adds with the agent block: `sudsy mcp` under `mcpServers` of
+//! The MCP server entry `sudsy init` adds with the agent step: `sudsy mcp` under `mcpServers` of
 //! `.mcp.json` (Claude Code's project file), the same program as the hooks (`hooks::program`).
 //! Merged as text like the hooks: other servers stay, a Sudsy server already there is left as it
 //! is, a file that is not plain JSON is left alone with a note.

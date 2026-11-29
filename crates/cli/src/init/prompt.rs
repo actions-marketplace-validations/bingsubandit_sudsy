@@ -31,21 +31,28 @@ impl Item {
         }
     }
 
-    /// `label  hint`, cut to `width` columns (the hint goes first).
+    /// `label · hint`, the hint dimmed where the terminal has colour, cut to `width` columns (the
+    /// hint goes first). The cut is made on the plain text, so the codes never count or break.
     fn text(&self, width: usize) -> String {
-        let full = if self.hint.is_empty() {
-            self.label.clone()
-        } else {
-            format!("{}  {}", self.label, self.hint)
-        };
-        console::truncate_str(&full, width.max(12), "...").into_owned()
+        self.styled(width, console::colors_enabled_stderr())
+    }
+
+    fn styled(&self, width: usize, color: bool) -> String {
+        if self.hint.is_empty() {
+            return console::truncate_str(&self.label, width.max(12), "...").into_owned();
+        }
+        let head = format!("{} · ", self.label);
+        let plain = format!("{head}{}", self.hint);
+        let cut = console::truncate_str(&plain, width.max(12), "...");
+        match cut.strip_prefix(&head) {
+            Some(rest) => format!("{head}{}", console::style(rest).dim().force_styling(color)),
+            None => cut.into_owned(),
+        }
     }
 }
 
 pub trait Prompter {
     fn select(&mut self, question: &str, items: &[Item], default: usize) -> Result<usize>;
-    /// The indexes chosen; `checked` marks the ones chosen at the start.
-    fn multi(&mut self, question: &str, items: &[Item], checked: &[bool]) -> Result<Vec<usize>>;
     fn confirm(&mut self, question: &str, default: bool) -> Result<bool>;
     /// A line of text between the questions.
     fn say(&mut self, text: &str);
@@ -57,9 +64,6 @@ pub struct Defaults;
 impl Prompter for Defaults {
     fn select(&mut self, _: &str, _: &[Item], default: usize) -> Result<usize> {
         Ok(default)
-    }
-    fn multi(&mut self, _: &str, _: &[Item], checked: &[bool]) -> Result<Vec<usize>> {
-        Ok((0..checked.len()).filter(|&i| checked[i]).collect())
     }
     fn confirm(&mut self, _: &str, default: bool) -> Result<bool> {
         Ok(default)
@@ -141,32 +145,6 @@ impl Prompter for Terminal {
         Ok(at)
     }
 
-    fn multi(&mut self, question: &str, items: &[Item], checked: &[bool]) -> Result<Vec<usize>> {
-        let w = self.width();
-        let texts: Vec<(String, bool)> = items
-            .iter()
-            .zip(checked)
-            .map(|(i, c)| (i.text(w), *c))
-            .collect();
-        let at = done(
-            dialoguer::MultiSelect::with_theme(&self.theme)
-                .with_prompt(format!("{question} (space marks, Enter accepts)"))
-                .items_checked(texts)
-                .report(false)
-                .interact_on_opt(&self.term),
-        )?;
-        let names: Vec<&str> = at.iter().map(|&i| items[i].label.as_str()).collect();
-        self.result(
-            question,
-            &if names.is_empty() {
-                "none".into()
-            } else {
-                names.join(", ")
-            },
-        );
-        Ok(at)
-    }
-
     fn confirm(&mut self, question: &str, default: bool) -> Result<bool> {
         let yes = done(
             dialoguer::Confirm::with_theme(&self.theme)
@@ -202,11 +180,16 @@ impl<R: BufRead, W: Write> Lines<R, W> {
         Ok(line.trim().to_string())
     }
 
-    fn list(&mut self, question: &str, items: &[Item], marks: &[bool]) -> Result<()> {
+    fn list(&mut self, question: &str, items: &[Item], default: usize) -> Result<()> {
         writeln!(self.out, "{question}")?;
         for (i, item) in items.iter().enumerate() {
-            let mark = if marks[i] { "*" } else { " " };
-            writeln!(self.out, " {mark}{:>2}) {}", i + 1, item.text(70))?;
+            let mark = if i == default { "*" } else { " " };
+            writeln!(
+                self.out,
+                " {mark}{:>2}) {}",
+                i + 1,
+                item.styled(usize::MAX, console::colors_enabled_stderr())
+            )?;
         }
         Ok(())
     }
@@ -214,8 +197,7 @@ impl<R: BufRead, W: Write> Lines<R, W> {
 
 impl<R: BufRead, W: Write> Prompter for Lines<R, W> {
     fn select(&mut self, question: &str, items: &[Item], default: usize) -> Result<usize> {
-        let marks: Vec<bool> = (0..items.len()).map(|i| i == default).collect();
-        self.list(question, items, &marks)?;
+        self.list(question, items, default)?;
         loop {
             let answer = self.line(&format!("number, Enter for {}: ", default + 1))?;
             if answer.is_empty() {
@@ -225,31 +207,6 @@ impl<R: BufRead, W: Write> Prompter for Lines<R, W> {
                 Ok(n) if (1..=items.len()).contains(&n) => return Ok(n - 1),
                 _ => writeln!(self.out, "not a choice: {answer}")?,
             }
-        }
-    }
-
-    fn multi(&mut self, question: &str, items: &[Item], checked: &[bool]) -> Result<Vec<usize>> {
-        self.list(question, items, checked)?;
-        let keep: Vec<usize> = (0..items.len()).filter(|&i| checked[i]).collect();
-        loop {
-            let answer =
-                self.line("numbers separated by commas, `none`, Enter keeps the marked: ")?;
-            if answer.is_empty() {
-                return Ok(keep);
-            }
-            if answer == "none" {
-                return Ok(Vec::new());
-            }
-            let picked: Vec<usize> = answer
-                .split(',')
-                .filter_map(|n| n.trim().parse::<usize>().ok())
-                .filter(|n| (1..=items.len()).contains(n))
-                .map(|n| n - 1)
-                .collect();
-            if picked.len() == answer.split(',').count() {
-                return Ok(picked);
-            }
-            writeln!(self.out, "not a list of choices: {answer}")?;
         }
     }
 
@@ -294,23 +251,6 @@ mod tests {
     }
 
     #[test]
-    fn multi_keeps_the_marked_unless_a_list_or_none_is_given() {
-        let checked = [true, false, true];
-        assert_eq!(lines("\n").multi("q", &items(), &checked).unwrap(), [0, 2]);
-        assert_eq!(lines("2\n").multi("q", &items(), &checked).unwrap(), [1]);
-        assert!(
-            lines("none\n")
-                .multi("q", &items(), &checked)
-                .unwrap()
-                .is_empty()
-        );
-        assert_eq!(
-            lines("x\n1, 2\n").multi("q", &items(), &checked).unwrap(),
-            [0, 1]
-        );
-    }
-
-    #[test]
     fn the_end_of_the_input_cancels() {
         let err = lines("").confirm("ok?", true).unwrap_err();
         assert!(err.downcast_ref::<Cancelled>().is_some());
@@ -321,5 +261,25 @@ mod tests {
     fn long_items_are_cut_to_the_width() {
         let item = Item::new("label", "x".repeat(200));
         assert!(item.text(40).chars().count() <= 40);
+    }
+
+    #[test]
+    fn the_hint_follows_a_separator_and_is_dimmed_only_with_colour() {
+        let item = Item::new("label", "what it does");
+        assert_eq!(item.styled(80, false), "label · what it does");
+        let colored = item.styled(80, true);
+        assert!(colored.starts_with("label · \x1b[2m") && colored.ends_with("\x1b[0m"));
+        assert_eq!(console::strip_ansi_codes(&colored), "label · what it does");
+    }
+
+    #[test]
+    fn a_cut_hint_keeps_its_codes_whole_and_its_width() {
+        let item = Item::new("label", "x".repeat(200));
+        let cut = item.styled(40, true);
+        assert_eq!(console::measure_text_width(&cut), 40);
+        assert!(
+            cut.contains("\x1b[2m") && cut.ends_with("...\x1b[0m"),
+            "{cut:?}"
+        );
     }
 }

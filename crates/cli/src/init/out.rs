@@ -201,6 +201,27 @@ impl Out {
             .retain(|k, v| !v.is_object() || k == "exclude" || keep(k));
     }
 
+    /// Drops what `section` (`format` or `lint`) of each language sets, and the presets `drop`
+    /// accepts.
+    pub fn strip(&mut self, section: &str, drop: impl Fn(&str) -> bool) {
+        self.extends.retain(|p| !drop(p));
+        for sections in self.cfg.values_mut().filter_map(Value::as_object_mut) {
+            sections.remove(section);
+        }
+        self.cfg
+            .retain(|_, v| !v.as_object().is_some_and(Map::is_empty));
+    }
+
+    /// Whether it sets lint levels or extends a preset `rule_preset` accepts.
+    pub fn has_lint(&self, rule_preset: impl Fn(&str) -> bool) -> bool {
+        self.extends.iter().any(|p| rule_preset(p))
+            || self
+                .cfg
+                .values()
+                .filter_map(Value::as_object)
+                .any(|s| s.contains_key("lint"))
+    }
+
     /// True when it holds nothing to write.
     pub fn is_empty(&self) -> bool {
         self.extends.is_empty() && self.cfg.is_empty()

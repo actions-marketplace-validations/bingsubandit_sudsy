@@ -1,4 +1,4 @@
-//! The Claude Code hooks `sudsy init` adds with the agent block: `sudsy hook post-edit` after each
+//! The Claude Code hooks `sudsy init` adds with the agent step: `sudsy hook post-edit` after each
 //! Edit, Write or MultiEdit and `sudsy hook stop` at a stop, in `.claude/settings.json`. The file is
 //! merged as text (`json_edit.rs`): other settings and hooks stay, a Sudsy hook already there is left
 //! as it is, a file that is not plain JSON is left alone with a note.

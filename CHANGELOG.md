@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Init
+
+- `sudsy init` sets up every language it finds: the languages question and `--languages` are gone, one line says what was found. Style and lint are asked only when another tool's config was found (keep your tools' settings or Sudsy's defaults; Sudsy's default rule set or the rule sets of your tools); with nothing found the config holds Sudsy's defaults, and `--preset` picks a preset. "Choose per language" is gone.
+- The agent step is one question, `Set up AI agents?`, that lists what it writes: the Claude Code skill, the MCP server and the Claude Code hooks. `init` and `init --agents` no longer write a block to `AGENTS.md` or `CLAUDE.md`. The skill says that the hooks run Sudsy, and that without them `sudsy fix --unsafe` is the one command after changes.
+- JavaScript configs (`eslint.config.js`, `.eslintrc.js`, `stylelint.config.js`, `prettier.config.js`, `.prettierrc.js`) are read by running the tool installed in `node_modules`, after asking (`--run-tools` answers yes, also without a terminal; `--yes` alone runs nothing).
+- An option's description is dimmed after a ` · ` separator.
+
 ## [0.0.4] - 2026-11-27
 
 ### Packaging

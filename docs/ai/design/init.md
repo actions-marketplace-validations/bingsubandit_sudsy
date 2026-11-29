@@ -1,25 +1,27 @@
-# Plan: interactive `sudsy init`
+# Interactive `sudsy init`
 
-Today `sudsy init` writes an empty `extends` list unless the user knows the preset names; migration (`--from`), several presets and the agent block are flags to look up. In a terminal `sudsy init` asks instead.
+In a terminal `sudsy init` asks instead of writing an empty config; migration (`--from`), presets and the agent files are also flags. Detail and tests: [config/cli.md](../config/cli.md#init-questions).
 
 ## Flow
 
 Every question has a default taken from the repository, so pressing Enter through all of them gives a sensible config. Ctrl-C or Esc at any point writes nothing.
 
-1. **Languages.** Scan the working directory (the CLI's own file walk: ignore files respected, capped in time and files) and list the languages found with file counts, all selected. A deselected language is left out of the config the way the config already allows it; if it offers no way, the question only decides which presets are asked, and says so.
-2. **Style, per selected language** (one screen, a choice each, not a dialog per language when one answer fits several): keep the tool the repository uses (its config was found), a preset by name with one line of description, or Sudsy's defaults. Presets come from the schemas; only the ones of that language are offered, recommended first.
-3. **Existing tool configs** found by the migrators' own file lists (Prettier, ESLint, Biome, stylelint, yamllint, StyleCop, CSharpier, HTML tools): offer to migrate each. Several at once need a merge of the migrators' outputs: shared code in `out.rs`; where two set the same key differently, ask, never drop one silently. Sources that cannot be read (JavaScript configs) are named with what to do.
-4. **Lint level:** likely bugs only (the default), or the preset's full rule set for the languages with a preset.
-5. **AI agents:** add the block to the agent instructions: `AGENTS.md`, `CLAUDE.md`, or both, with the detected one preselected; default no when neither file exists. Either choice also merges the Claude Code hooks into `.claude/settings.json` and the MCP server into `.mcp.json` (config/cli.md, agent hooks, MCP server).
-6. **Editor and CI:** recommend the VS Code extension in `.vscode/extensions.json` and format on save for the selected languages; write a GitHub Actions job. Each off by default, shown only when the folder exists or the repository is on GitHub; an existing file is merged or left alone, never overwritten.
-7. **Summary:** the files to be written and the config text, then confirm. Afterwards the next command (`sudsy check`) and, for a migration, the report of what did not map.
+1. **Scan.** The working directory is scanned (the CLI's own file walk, capped in time and files); one line lists the languages found with file counts. Every language found is set up: no question, no flag.
+2. **Style and lint, only when another tool's config was found** (Prettier, ESLint, Biome, stylelint, yamllint, StyleCop, CSharpier, HTML tools; JavaScript configs are read by running the installed tool, with consent, step 3):
+   - Style: keep your tools' settings (default; the hint names the tools and languages) or Sudsy's defaults. Two tools standing for different styles of one language are asked about, and a value two tools set differently; nothing is dropped silently.
+   - Lint: Sudsy's default set (default), or add the rule sets (presets and rule levels) of the tools that have any. A rule set the kept style already extends is not offered again.
+   - Nothing found: neither question; the config holds Sudsy's default style and rule set. `--preset` picks a preset instead.
+3. **JavaScript configs.** A config that is JavaScript is resolved by the tool installed in the repository (`node_modules/.bin/<tool>`), after asking; `--run-tools` answers for scripts. Without a terminal and without the flag nothing is run.
+4. **AI agents:** one question, `Set up AI agents?`, whose option lists what it writes: the Claude Code skill, the MCP server and the Claude Code hooks. Default yes when `.claude/` exists. Nothing is written to `AGENTS.md` or `CLAUDE.md`.
+5. **Editor and CI:** recommend the VS Code extension in `.vscode/extensions.json` and format on save; write a GitHub Actions job. Each off by default, shown only when the folder exists or the repository is on GitHub; an existing file is merged or left alone, never overwritten.
+6. **Summary:** the files to be written and the config text, then confirm. Afterwards the next command (`sudsy check`) and, for a migration, the report of what did not map.
 
 ## Rules
 
-- **Never blocks a script.** Questions only when stdin and stderr are terminals and no CI variable is set. Without a terminal, `init` does what it does today. Every question has a flag (`--preset`, `--from` repeatable, `--agents`, new ones for the rest), `--yes` takes all defaults, and any given flag answers its question. Existing flags keep their meaning.
+- **Never blocks a script.** Questions only when stdin and stderr are terminals and no CI variable is set. Without a terminal, `init` does what it does today. Every question has a flag (`--preset`, `--from` repeatable, `--agents`, `--run-tools`, `--vscode`, `--ci`), `--yes` takes all defaults (it never runs a tool), and any given flag answers its question.
 - **One model.** Questions and flags fill the same answers struct; one function turns answers into files. The questions hold no logic of their own, so tests run on the struct, and the prompts are tested with scripted input.
 - Data decides: languages, presets, descriptions and tool config files come from the registries; no language names in the init code beyond the migrators.
-- Prompt library: measure `dialoguer`, `inquire` and `cliclack` (binary size, dependencies, Windows, maintenance, licence) against a small own prompt module, pick the smallest that gives multi-select, select and confirm with a plain fallback for dumb terminals; startup of every other command unchanged (bench).
+- An option's description is dimmed after a ` · ` separator, so it reads apart from the label with and without colour.
 - Accessible: works without colour, with `NO_COLOR`, in a narrow terminal and on Windows.
 
 ## Library measured

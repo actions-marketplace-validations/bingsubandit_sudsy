@@ -5,6 +5,8 @@ description: Sudsy tasks in this repo: fix or silence a Sudsy finding, change su
 
 # Sudsy
 
+The hooks (`.claude/settings.json`) lint each edit and fix and format when you stop: while they are installed, do not run Sudsy yourself. Without them, the one command after changes is `sudsy fix --unsafe`: it fixes what it can, formats and lists what is left.
+
 ## A finding to fix or silence
 
 - Fix it in the code first. `sudsy rules <id>` explains a rule: what it reports, why, its options, the presets that turn it on. `sudsy rules <text>` searches ids, descriptions and the ids of other tools (`sudsy rules truthy`); `--language <lang>` narrows it. Use that to find the rule behind a behaviour.

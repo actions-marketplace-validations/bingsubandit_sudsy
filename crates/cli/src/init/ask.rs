@@ -1,17 +1,16 @@
 //! The questions of `sudsy init`. Each has a default taken from the repository and is skipped
 //! when a flag already answers it; the answers are the struct of [`plan`](super::plan).
 
+use super::Tool;
 use super::plan::{Answers, config};
 use super::prompt::{Item, Prompter};
 use super::world::World;
-use super::{Tool, agents};
 use anyhow::{Result, bail};
 use std::collections::BTreeMap;
 
 /// What the command line already answers.
 #[derive(Default)]
 pub struct Flags {
-    pub languages: Option<Vec<String>>,
     pub presets: Vec<String>,
     pub from: Vec<Tool>,
     pub agents: bool,
@@ -19,56 +18,31 @@ pub struct Flags {
     pub ci: bool,
 }
 
-pub fn ask(
-    world: &World,
-    flags: &Flags,
-    dir: &std::path::Path,
-    p: &mut dyn Prompter,
-) -> Result<Answers> {
+pub fn ask(world: &World, flags: &Flags, p: &mut dyn Prompter) -> Result<Answers> {
     let mut a = Answers::default();
-    languages(world, flags, p, &mut a)?;
+    found(world, p);
     style(world, flags, p, &mut a)?;
     lint(world, flags, p, &mut a)?;
-    agents(world, flags, dir, p, &mut a)?;
+    agents(world, flags, p, &mut a)?;
     editor(world, flags, p, &mut a)?;
     Ok(a)
 }
 
-fn languages(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
-    let chosen: Vec<String> = match &flags.languages {
-        Some(names) => names.clone(),
-        None if world.langs.is_empty() => {
-            p.say("No files of a known language here; the config starts without a style.");
-            return Ok(());
-        }
-        None => {
-            if world.capped {
-                p.say("The scan stopped early; the counts are partial.");
-            }
-            let items: Vec<Item> = world
-                .langs
-                .iter()
-                .map(|l| {
-                    Item::new(
-                        &l.name,
-                        format!("{} file{}", l.files, if l.files == 1 { "" } else { "s" }),
-                    )
-                })
-                .collect();
-            let checked = vec![true; items.len()];
-            let at = p.multi("Languages to set up", &items, &checked)?;
-            at.into_iter()
-                .map(|i| world.langs[i].name.clone())
-                .collect()
-        }
-    };
-    a.deselected = world
+/// What the scan found; every language found is set up.
+fn found(world: &World, p: &mut dyn Prompter) {
+    if world.langs.is_empty() {
+        p.say("No files of a known language here; the config starts with Sudsy's defaults.");
+        return;
+    }
+    let list: Vec<String> = world
         .langs
         .iter()
-        .map(|l| l.name.clone())
-        .filter(|n| !chosen.contains(n))
+        .map(|l| format!("{} {}", l.name, l.files))
         .collect();
-    Ok(())
+    p.say(&format!("Found: {}", list.join(", ")));
+    if world.capped {
+        p.say("The scan stopped early; the counts are partial.");
+    }
 }
 
 /// The style preset a detected tool's config maps to for `language`.
@@ -110,29 +84,8 @@ pub fn apply_presets(world: &World, names: &[String], a: &mut Answers) -> Result
     Ok(())
 }
 
-type Groups<'a> = BTreeMap<Vec<&'a str>, Vec<&'a str>>;
-
-/// The languages that offer style presets, grouped by the presets they offer.
-fn groups<'a>(world: &'a World, a: &Answers) -> Groups<'a> {
-    let mut groups: Groups = BTreeMap::new();
-    for lang in world
-        .langs
-        .iter()
-        .filter(|l| !a.deselected.contains(&l.name))
-    {
-        let short: Vec<&str> = world
-            .presets_of(&lang.name, true)
-            .map(|p| p.name.split_once('/').map_or(p.name.as_str(), |(_, s)| s))
-            .collect();
-        if !short.is_empty() {
-            groups.entry(short).or_default().push(&lang.name);
-        }
-    }
-    groups
-}
-
-/// The style of every language and the tools whose settings are taken over: one question when
-/// one answer fits, a question per group of languages only when the user wants to choose.
+/// With another tool's config found: keep its settings or take Sudsy's defaults. Without one
+/// there is nothing to ask; the config holds Sudsy's defaults.
 fn style(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
     for problem in &world.problems {
         p.say(&format!("Cannot migrate: {problem}"));
@@ -145,56 +98,28 @@ fn style(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) ->
             .iter()
             .filter_map(|t| world.tools.iter().position(|f| f.tool == *t))
             .collect();
+        a.lint_tools = a.tools.clone();
         return settle(world, p, a);
     }
     let usable: Vec<usize> = (0..world.tools.len())
-        .filter(|&i| !world.covered(&world.tools[i].out, &a.deselected).is_empty())
+        .filter(|&i| !world.covered(&world.tools[i].out).is_empty())
         .collect();
-    let groups = groups(world, a);
-    if usable.is_empty() && groups.is_empty() {
+    if usable.is_empty() {
         return Ok(());
     }
-    // 0: keep the tools, 1: Sudsy's defaults, 2: choose per language.
-    let mut ways = Vec::new();
-    let mut items = Vec::new();
-    if !usable.is_empty() {
-        let hint: Vec<String> = usable
-            .iter()
-            .map(|&i| {
-                let t = &world.tools[i];
-                let (styled, plain): (Vec<String>, Vec<String>) = world
-                    .covered(&t.out, &a.deselected)
-                    .into_iter()
-                    .partition(|l| world.own_style(&t.out, l).is_some());
-                let mut parts = vec![];
-                if !styled.is_empty() {
-                    parts.push(styled.join(", "));
-                }
-                if !plain.is_empty() {
-                    parts.push(format!(
-                        "{} already in its style by default",
-                        plain.join(", ")
-                    ));
-                }
-                format!("{}: {}", t.name, parts.join("; "))
-            })
-            .collect();
-        ways.push(0);
-        items.push(Item::new("Keep the tools found", hint.join("; ")));
-    }
-    ways.push(1);
-    items.push(Item::new("Sudsy's defaults", "no preset"));
-    if !groups.is_empty() {
-        ways.push(2);
-        items.push(Item::new("Choose per language", ""));
-    }
-    match ways[p.select("Style", &items, 0)?] {
-        0 => keep(world, &usable, p, a)?,
-        2 => {
-            per_language(world, groups, p, a)?;
-            migrate_choice(world, p, a)?;
-        }
-        _ => {}
+    let hint: Vec<String> = usable
+        .iter()
+        .map(|&i| {
+            let t = &world.tools[i];
+            format!("{}: {}", t.name, world.covered(&t.out).join(", "))
+        })
+        .collect();
+    let items = [
+        Item::new("Keep your tools' settings", hint.join("; ")),
+        Item::new("Sudsy's defaults", "no preset"),
+    ];
+    if p.select("Style", &items, 0)? == 0 {
+        keep(world, &usable, p, a)?;
     }
     settle(world, p, a)
 }
@@ -206,7 +131,7 @@ fn keep(world: &World, usable: &[usize], p: &mut dyn Prompter, a: &mut Answers) 
     let mut by_lang: BTreeMap<String, Vec<(usize, String)>> = BTreeMap::new();
     for &i in usable {
         let out = &world.tools[i].out;
-        for lang in world.covered(out, &a.deselected) {
+        for lang in world.covered(out) {
             let style = world.own_style(out, &lang).map(String::from);
             if let Some(style) = style {
                 by_lang.entry(lang).or_default().push((i, style));
@@ -234,64 +159,6 @@ fn keep(world: &World, usable: &[usize], p: &mut dyn Prompter, a: &mut Answers) 
     Ok(())
 }
 
-fn per_language(
-    world: &World,
-    groups: Groups,
-    p: &mut dyn Prompter,
-    a: &mut Answers,
-) -> Result<()> {
-    for (short, langs) in groups {
-        let first = langs[0];
-        let own = tool_style(world, first);
-        let mut items: Vec<Item> = short
-            .iter()
-            .map(|s| {
-                let name = format!("{first}/{s}");
-                let info = world.preset(&name).expect("listed");
-                Item::new(*s, info.description.clone())
-            })
-            .collect();
-        items.push(Item::new("Sudsy defaults", "no preset"));
-        let default = own
-            .and_then(|o| short.iter().position(|s| o.ends_with(&format!("/{s}"))))
-            .unwrap_or(items.len() - 1);
-        let at = p.select(&format!("Style for {}", langs.join(", ")), &items, default)?;
-        if let Some(s) = short.get(at) {
-            for lang in langs {
-                a.styles.insert(lang.into(), format!("{lang}/{s}"));
-            }
-        }
-    }
-    Ok(())
-}
-
-/// With a style chosen per language: which tools' settings to take over.
-fn migrate_choice(world: &World, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
-    if world.tools.is_empty() {
-        return Ok(());
-    }
-    let items: Vec<Item> = world
-        .tools
-        .iter()
-        .map(|t| {
-            let langs = world.covered(&t.out, &a.deselected);
-            Item::new(&t.name, format!("{} ({})", t.source, langs.join(", ")))
-        })
-        .collect();
-    let checked: Vec<bool> = world
-        .tools
-        .iter()
-        .map(|t| {
-            world
-                .covered(&t.out, &a.deselected)
-                .iter()
-                .any(|l| a.styles.get(l).map(String::as_str) == world.own_style(&t.out, l))
-        })
-        .collect();
-    a.tools = p.multi("Migrate the settings of these tools", &items, &checked)?;
-    Ok(())
-}
-
 /// Two tools that set one value differently: the user decides, nothing is dropped silently.
 fn settle(world: &World, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
     let (_, conflicts, _, _) = config(world, a);
@@ -308,77 +175,50 @@ fn settle(world: &World, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
     Ok(())
 }
 
+/// With another tool's config found: Sudsy's default rule set, or the rule sets of the tools
+/// (their presets and rule levels). A preset the kept style already extends is not offered again.
 fn lint(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
-    if !flags.presets.is_empty() {
+    if !flags.presets.is_empty() || !flags.from.is_empty() {
         return Ok(());
     }
-    let mut items = Vec::new();
-    let mut checked = Vec::new();
-    for lang in world
-        .langs
+    let extended: Vec<&String> = a.styles.values().collect();
+    let rule_preset = |name: &str| {
+        !extended.iter().any(|e| *e == name) && world.preset(name).is_some_and(|i| i.rules)
+    };
+    let having: Vec<usize> = (0..world.tools.len())
+        .filter(|&i| world.tools[i].out.has_lint(rule_preset))
+        .collect();
+    if having.is_empty() {
+        return Ok(());
+    }
+    let names: Vec<&str> = having
         .iter()
-        .filter(|l| !a.deselected.contains(&l.name))
-    {
-        for (n, preset) in world.presets_of(&lang.name, false).enumerate() {
-            items.push((
-                preset.name.clone(),
-                Item::new(&preset.name, &preset.description),
-            ));
-            checked.push(n == 0);
-        }
-    }
-    if items.is_empty() {
-        return Ok(());
-    }
-    let levels = [
-        Item::new("Likely bugs only", "what Sudsy reports without a preset"),
-        Item::new(
-            "Full rule sets",
-            "the rules of the tools' presets, chosen next",
-        ),
+        .map(|&i| world.tools[i].name.as_str())
+        .collect();
+    let items = [
+        Item::new("Sudsy's default set", "what Sudsy reports without a preset"),
+        Item::new("Add the rule sets of your tools", names.join(", ")),
     ];
-    if p.select("Lint level", &levels, 0)? == 1 {
-        let shown: Vec<Item> = items
-            .iter()
-            .map(|(_, i)| Item::new(&i.label, &i.hint))
-            .collect();
-        for at in p.multi("Rule sets to add", &shown, &checked)? {
-            a.lint_presets.push(items[at].0.clone());
-        }
+    if p.select("Lint", &items, 0)? == 1 {
+        a.lint_tools = having;
     }
     Ok(())
 }
 
-fn agents(
-    world: &World,
-    flags: &Flags,
-    dir: &std::path::Path,
-    p: &mut dyn Prompter,
-    a: &mut Answers,
-) -> Result<()> {
+/// One question; what it writes is in the option.
+fn agents(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
     if flags.agents {
-        a.agents.push(agents::default_file(dir));
+        a.agents = true;
         return Ok(());
     }
-    let items: Vec<Item> = agents::FILES
-        .iter()
-        .map(|f| {
-            Item::new(
-                *f,
-                if dir.join(f).exists() {
-                    "exists"
-                } else {
-                    "new file"
-                },
-            )
-        })
-        .collect();
-    let at = p.multi(
-        "Tell AI agents how to run Sudsy in",
-        &items,
-        &world.agent_files,
-    )?;
-    a.agents = at.into_iter().map(|i| agents::FILES[i]).collect();
+    let items = [
+        Item::new(
+            "Yes",
+            "Claude Code skill (.claude/skills/sudsy/SKILL.md), MCP server (.mcp.json), Claude Code hooks (.claude/settings.json)",
+        ),
+        Item::new("No", ""),
+    ];
+    a.agents = p.select("Set up AI agents?", &items, usize::from(!world.claude_dir))? == 0;
     Ok(())
 }
 
