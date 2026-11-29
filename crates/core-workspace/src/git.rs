@@ -23,8 +23,11 @@ pub enum GitError {
 /// A working tree and its repository.
 #[derive(Clone, Debug)]
 pub struct Repo {
-    /// The top of the working tree, canonical.
+    /// The top of the working tree, canonical (compared with canonical paths).
     top: PathBuf,
+    /// The top as git prints it: the base of the paths handed out, so they share a prefix with the
+    /// current directory (a canonical path on Windows is verbatim, `\\?\D:\...`).
+    shown: PathBuf,
     /// The repository's own directory (a worktree's, for a linked worktree).
     git_dir: PathBuf,
 }
@@ -104,6 +107,7 @@ impl Repo {
         match (out.status.success(), lines.next(), lines.next()) {
             (true, Some(top), Some(git_dir)) => Ok(Repo {
                 top: std::fs::canonicalize(top).unwrap_or_else(|_| top.into()),
+                shown: top.into(),
                 git_dir: git_dir.into(),
             }),
             _ => Err(GitError::NotARepository(dir.to_path_buf())),
@@ -120,7 +124,7 @@ impl Repo {
 
     /// `rel` (as [`Repo::relative`] gives it) as a path in the working tree.
     pub fn path(&self, rel: &str) -> PathBuf {
-        self.top.join(rel)
+        self.shown.join(rel)
     }
 
     /// The files git does not track and does not ignore.
