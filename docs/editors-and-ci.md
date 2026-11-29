@@ -85,7 +85,7 @@ Or use the action of this repository (composite, installs `@sudsylint/sudsy` fro
     working-directory: . # optional
 ```
 
-`--format github` prints one annotation per finding. The step fails on any error or unformatted file. If the repo has C# files, add `actions/setup-dotnet` with `dotnet-version: 10.0.x`.
+`--format github` prints one annotation per finding. The step fails on any error or unformatted file. If the repo has C# files and the runner has no .NET 10 runtime, the action installs one.
 
 ### Code scanning (SARIF)
 

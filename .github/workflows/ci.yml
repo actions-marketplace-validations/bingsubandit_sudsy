@@ -241,13 +241,14 @@ jobs:
           node-version: 24
       - run: scripts/package-dry-run.sh
 
-  # The repo checks itself (sudsy.yaml) with a released Sudsy, as any project does; the version is
-  # moved after each release (also in scripts/gate.sh). Runs for prose-only changes too.
+  # The repo checks itself (sudsy.yaml) with a released Sudsy through the action of this commit, as
+  # any project does with `bingsubandit/sudsy@<tag>`; the version is moved after each release (also
+  # in scripts/gate.sh). Runs for prose-only changes too.
   self-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: bingsubandit/sudsy@v0.0.4
+      - uses: ./
         with:
           version: 0.0.4
 
