@@ -61,7 +61,10 @@ jobs:
       - name: ${{ matrix.cmd }}
         env:
           CMD: ${{ matrix.cmd }}
-        run: bash $CMD
+        run: |
+          # $CMD is a script and its arguments
+          # sudsy-disable-next-line quote-variable
+          bash $CMD
 
   # The corpora of the landing check, cached for the gate of every branch (a branch reads the default branch's caches).
   landing-corpus:

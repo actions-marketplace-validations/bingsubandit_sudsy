@@ -1,4 +1,5 @@
 """E12: input-token cost of file layouts (haiku, no tools). Writes e12/results.json."""
+
 import json, pathlib, re, subprocess, tempfile, shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -8,7 +9,8 @@ INSTR = "Reply with the single word ok and nothing else."
 
 
 def black(src):
-    p = tmp / "x.py"; p.write_text(src)
+    p = tmp / "x.py"
+    p.write_text(src)
     subprocess.run(["black", "-q", str(p)], check=False)
     return p.read_text()
 
@@ -18,15 +20,41 @@ def strip(src):
 
 
 def tabs(src):
-    return "\n".join(re.sub(r"^((?:    )+)", lambda m: "\t" * (len(m.group(1)) // 4), l) for l in src.splitlines()) + "\n"
+    return (
+        "\n".join(
+            re.sub(r"^((?:    )+)", lambda m: "\t" * (len(m.group(1)) // 4), l)
+            for l in src.splitlines()
+        )
+        + "\n"
+    )
 
 
 def tokens(prompt):
-    r = subprocess.run(["claude", "-p", prompt, "--model", "haiku", "--output-format", "json", "--tools", ""],
-                       cwd=tmp, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    r = subprocess.run(
+        [
+            "claude",
+            "-p",
+            prompt,
+            "--model",
+            "haiku",
+            "--output-format",
+            "json",
+            "--tools",
+            "",
+        ],
+        cwd=tmp,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+    )
     d = json.loads(r.stdout)
     u = d["usage"]
-    return u["input_tokens"] + u["cache_creation_input_tokens"] + u["cache_read_input_tokens"], d["total_cost_usd"]
+    return (
+        u["input_tokens"]
+        + u["cache_creation_input_tokens"]
+        + u["cache_read_input_tokens"],
+        d["total_cost_usd"],
+    )
 
 
 base, c0 = tokens(INSTR)

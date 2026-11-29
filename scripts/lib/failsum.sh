@@ -21,5 +21,8 @@ fail_summary() {
   printf '%s\n' "$out"
   echo "full log: ${2:-$1}"
   # CI has no log file to read: the end of it goes with the summary.
-  [ -z "${GITHUB_ACTIONS:-}" ] || { echo "-- end of the log"; tail -n 30 "$1"; }
+  [ -z "${GITHUB_ACTIONS:-}" ] || {
+    echo "-- end of the log"
+    tail -n 30 "$1"
+  }
 }

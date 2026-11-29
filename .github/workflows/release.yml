@@ -112,7 +112,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/smoke"
           printf 'class  A{}\n' > "$RUNNER_TEMP/smoke/A.cs"
-          cd "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke" || exit 1
           "$GITHUB_WORKSPACE/editors/vscode/server/${{ matrix.exe }}" format A.cs
           grep -q 'class A' A.cs
       - run: npm run package -- --target ${{ matrix.target }}
@@ -144,6 +144,8 @@ jobs:
           notes=$(awk -v v="$version" '$0 ~ "^## \\[?" v "\\]?" {on=1; next} /^## / {on=0} on' CHANGELOG.md)
           prerelease=""
           case "$version" in *-*) prerelease="--prerelease" ;; esac
+          # $prerelease is a flag or nothing
+          # sudsy-disable-next-line quote-variable
           gh release create "$GITHUB_REF_NAME" --draft $prerelease --title "Sudsy $version" \
             --notes "$notes" dist/*
 
@@ -236,6 +238,8 @@ jobs:
             if npm view "$spec" version >/dev/null 2>&1; then echo "skip $spec (published)"; continue; fi
             # npm shows an upload only after processing it (minutes); until then `npm view` misses it
             # and publishing again fails with E409, so that conflict counts as published too.
+            # $next is a flag pair or nothing
+            # sudsy-disable-next-line quote-variable
             if npm publish "$dir" --access public $next 2>publish-err.log; then cat publish-err.log >&2; continue; fi
             cat publish-err.log >&2
             grep -q "Cannot publish over previously staged version" publish-err.log || exit 1
@@ -276,7 +280,7 @@ jobs:
         run: |
           python3 scripts/package-channels.py homebrew "${TAG#v}" assets out "$TAG"
           cp -r out/homebrew/Formula tap/
-          cd tap
+          cd tap || exit 1
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/sudsy.rb
@@ -304,7 +308,7 @@ jobs:
         run: |
           python3 scripts/package-channels.py scoop "${TAG#v}" assets out "$TAG"
           cp -r out/scoop/bucket/. bucket/bucket/
-          cd bucket
+          cd bucket || exit 1
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bucket/sudsy.json
@@ -333,7 +337,7 @@ jobs:
           owner=$(gh api user -q .login)
           gh repo fork microsoft/winget-pkgs --clone=false || true
           git clone --depth 1 "https://x-access-token:$WINGET_TOKEN@github.com/$owner/winget-pkgs.git" fork
-          cd fork
+          cd fork || exit 1
           git checkout -b "sudsy-$version"
           cp -r ../out/winget/manifests .
           git config user.name "github-actions[bot]"

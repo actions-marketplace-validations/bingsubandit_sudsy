@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The job matrix of .github/workflows/nightly.yml as JSON: one entry per parity tool
 (scripts/parity_tools.json) and per crate with ignored conformance tests (not measurements)."""
+
 import json
 import re
 import sys
@@ -15,10 +16,24 @@ for mode in ("format", "lint", "stability"):  # the other sections (speed-only t
         cmd = f"scripts/parity.sh {mode + ' ' if mode != 'lint' else ''}{tool}"
         include.append({"name": f"parity-{mode}-{tool}", "cmd": cmd})
         if mode == "lint":  # the coverage run is the ratchet of the target and of the missed findings
-            include.append({"name": f"parity-coverage-{tool}", "cmd": f"scripts/parity.sh coverage {tool}"})
+            include.append(
+                {
+                    "name": f"parity-coverage-{tool}",
+                    "cmd": f"scripts/parity.sh coverage {tool}",
+                }
+            )
 for crate in sorted((root / "crates").glob("lang-*")):
     files = [*crate.glob("tests/*.rs"), *crate.glob("src/**/*.rs")]
-    if any("#[ignore" in l and not skip.search(l) for f in files for l in f.read_text().splitlines()):
-        include.append({"name": f"conformance-{crate.name}", "cmd": f"scripts/conformance.sh {crate.name}"})
+    if any(
+        "#[ignore" in l and not skip.search(l)
+        for f in files
+        for l in f.read_text().splitlines()
+    ):
+        include.append(
+            {
+                "name": f"conformance-{crate.name}",
+                "cmd": f"scripts/conformance.sh {crate.name}",
+            }
+        )
 json.dump({"include": include}, sys.stdout)
 print()

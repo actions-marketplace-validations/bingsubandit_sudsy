@@ -215,7 +215,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/smoke"
           printf 'class  A{}\n' > "$RUNNER_TEMP/smoke/A.cs"
-          cd "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke" || exit 1
           "$GITHUB_WORKSPACE/editors/vscode/server/${{ matrix.exe }}" format A.cs
           grep -q 'class A' A.cs
       - run: npm run package -- --target ${{ matrix.target }}
@@ -242,10 +242,10 @@ jobs:
       - run: scripts/package-dry-run.sh
 
   # The composite action (action.yml) from the local path, with a debug build of this commit instead
-  # of a release download (`version: local`): passes on a formatted file, fails on an unformatted one.
+  # of a release download (`version: local`): passes on a formatted file, fails on an unformatted one. It also runs
+  # the own `sudsy check` of the repo (sudsy.yaml; scripts/self-check.sh).
   action:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # Not gated on `changes`: the prose files the other gates skip (CHANGELOG, site/) are checked here.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -255,6 +255,14 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo build -p cli
       - run: echo "$GITHUB_WORKSPACE/target/debug" >> "$GITHUB_PATH"
+      # The repo checks itself (sudsy.yaml): `sudsy check` of every file, the C# ones through the worker
+      # (scripts/self-check.sh builds it), with annotations; a warning fails like an error.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - run: scripts/self-check.sh
+        env:
+          SELF_CHECK_FORMAT: github
       - uses: ./
         with:
           version: local
@@ -274,7 +282,21 @@ jobs:
   ci:
     name: CI ok
     if: always()
-    needs: [changes, dco, cost, rust, pack-mode, windows, bench, dotnet, vscode, package, packages, action]
+    needs:
+      [
+        changes,
+        dco,
+        cost,
+        rust,
+        pack-mode,
+        windows,
+        bench,
+        dotnet,
+        vscode,
+        package,
+        packages,
+        action
+      ]
     runs-on: ubuntu-latest
     steps:
       - run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = false

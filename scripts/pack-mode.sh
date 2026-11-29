@@ -25,7 +25,13 @@ printf 'a   = 1\n' >"$work/proj/a.toml"
 cd "$work/proj"
 rc=0
 "$exe" format a.toml 2>/dev/null || rc=$?
-[ "$rc" -eq 3 ] || { echo "a missing pack must exit 3, got $rc" >&2; exit 1; }
+[ "$rc" -eq 3 ] || {
+  echo "a missing pack must exit 3, got $rc" >&2
+  exit 1
+}
 "$exe" languages add toml --from "$work"
 "$exe" format a.toml
-[ "$(cat a.toml)" = "a = 1" ] || { echo "toml not formatted by the pack" >&2; exit 1; }
+[ "$(cat a.toml)" = "a = 1" ] || {
+  echo "toml not formatted by the pack" >&2
+  exit 1
+}

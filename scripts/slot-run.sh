@@ -4,7 +4,7 @@
 # slot left: every process carrying the slot's run marker (SUDSY_SLOT_RUN, inherited by all a run
 # starts) that is not this run or its ancestors, with the Windows process tree under it.
 claim_slot() {
-  case "$(uname -s)" in MINGW*|MSYS*) ;; *) return 0 ;; esac
+  case "$(uname -s)" in MINGW* | MSYS*) ;; *) return 0 ;; esac
   [ -n "${CARGO_TARGET_DIR:-}" ] && [ -z "${SUDSY_SLOT_RUN:-}" ] || return 0
   local mine=" $$ " p=$$ old= d
   while p=$(cat "/proc/$p/ppid" 2>/dev/null) && [ "$p" -gt 1 ]; do mine="$mine$p "; done
@@ -39,15 +39,21 @@ touch_changed() {
   # missing or empty one must not end the run (`read` fails at end of file, and set -e exits).
   [ ! -f "$rec" ] || read -r wt head <"$rec" || true
   if [ "$wt" != "$PWD" ]; then
-    { if [ -n "$head" ] && git cat-file -e "$head" 2>/dev/null; then git diff --name-only "$head"; else git ls-files; fi
-      [ ! -f "$rec" ] || tail -n +2 "$rec"; dirty; } | sort -u | xargs -r -d '\n' touch -c 2>/dev/null || true
+    {
+      if [ -n "$head" ] && git cat-file -e "$head" 2>/dev/null; then git diff --name-only "$head"; else git ls-files; fi
+      [ ! -f "$rec" ] || tail -n +2 "$rec"
+      dirty
+    } | sort -u | xargs -r -d '\n' touch -c 2>/dev/null || true
   elif [ -n "$head" ] && [ "$head" != "$(git rev-parse HEAD)" ] && git cat-file -e "$head" 2>/dev/null; then
     # Same worktree, HEAD moved since the last build (WIP commits, rebase, reset, checkout): the files
     # that differ between the two commits may carry an mtime older than that build (a restored or
     # copied file), so cargo would call them built. Uncommitted files of the record were built as they are.
     git diff --name-only "$head" HEAD | sort -u | xargs -r -d '\n' touch -c 2>/dev/null || true
   fi
-  { echo "$PWD $(git rev-parse HEAD)"; dirty; } >"$rec.$BASHPID" && mv -f "$rec.$BASHPID" "$rec"
+  {
+    echo "$PWD $(git rev-parse HEAD)"
+    dirty
+  } >"$rec.$BASHPID" && mv -f "$rec.$BASHPID" "$rec"
 }
 
 # cargo never deletes outputs: every dependency graph (each Cargo.lock change) and build kind leaves
@@ -59,21 +65,36 @@ touch_changed() {
 sweep_slot() {
   [ -n "${CARGO_TARGET_DIR:-}" ] && [ -d "$CARGO_TARGET_DIR" ] || return 0
   [ -n "$(find "$CARGO_TARGET_DIR/.swept" -mmin -360 2>/dev/null)" ] && return 0
-  command -v cargo-sweep >/dev/null || { echo "cargo-sweep missing: cargo install cargo-sweep --locked (also in WSL)" >&2; return 1; }
+  command -v cargo-sweep >/dev/null || {
+    echo "cargo-sweep missing: cargo install cargo-sweep --locked (also in WSL)" >&2
+    return 1
+  }
   local t=$SECONDS log=$CARGO_TARGET_DIR/sweep.log
-  local i; : >"$log"
-  for i in $(find "$CARGO_TARGET_DIR" -maxdepth 4 -type d -name incremental); do
+  local i
+  : >"$log"
+  while IFS= read -r i; do
     find "$i" -mindepth 1 -maxdepth 1 -type d -mtime +3 -exec rm -rf {} + >>"$log" 2>&1
-  done
-  cargo sweep --maxsize "${SUDSY_SLOT_MAX:-120GB}" . >>"$log" 2>&1 || { echo "cargo sweep failed: $log" >&2; return 1; }
-  case "$(uname -s)" in MINGW*|MSYS*)
-    local p drive; p=$(cygpath -m "$PWD"); drive=${p:0:1}; drive=${drive,,}
-    MSYS_NO_PATHCONV=1 wsl -d "${BENCH_WSL_DISTRO:-Ubuntu}" -e bash -c "export PATH=\$HOME/.cargo/bin:\$PATH
+  done < <(find "$CARGO_TARGET_DIR" -maxdepth 4 -type d -name incremental)
+  cargo sweep --maxsize "${SUDSY_SLOT_MAX:-120GB}" . >>"$log" 2>&1 || {
+    echo "cargo sweep failed: $log" >&2
+    return 1
+  }
+  case "$(uname -s)" in
+    MINGW* | MSYS*)
+      local p drive
+      p=$(cygpath -m "$PWD")
+      drive=${p:0:1}
+      drive=${drive,,}
+      MSYS_NO_PATHCONV=1 wsl -d "${BENCH_WSL_DISTRO:-Ubuntu}" -e bash -c "export PATH=\$HOME/.cargo/bin:\$PATH
       d=\$HOME/.cache/sudsy-bench/$(basename "$CARGO_TARGET_DIR"); [ -d \$d ] || exit 0
       command -v cargo-sweep >/dev/null || { echo 'cargo-sweep missing in WSL: cargo install cargo-sweep --locked' >&2; exit 1; }
       for i in \$(find \$d -maxdepth 4 -type d -name incremental); do find \$i -mindepth 1 -maxdepth 1 -type d -mtime +3 -exec rm -rf {} +; done
-      cd /mnt/$drive${p:2} && CARGO_TARGET_DIR=\$d cargo sweep --maxsize ${SUDSY_SLOT_WSL_MAX:-30GB} ." >>"$log" 2>&1 \
-      || { echo "cargo sweep in WSL failed: $log" >&2; return 1; } ;;
+      cd /mnt/$drive${p:2} && CARGO_TARGET_DIR=\$d cargo sweep --maxsize ${SUDSY_SLOT_WSL_MAX:-30GB} ." >>"$log" 2>&1 ||
+        {
+          echo "cargo sweep in WSL failed: $log" >&2
+          return 1
+        }
+      ;;
   esac
   touch "$CARGO_TARGET_DIR/.swept"
   echo "   (slot sweep: $((SECONDS - t))s)"

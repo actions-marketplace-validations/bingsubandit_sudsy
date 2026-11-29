@@ -14,6 +14,7 @@ Corpus: tests/conformance/corpus/helm (fetch: tests/conformance/fetch-helm-corpu
 are read (a chart's templates; Chart.yaml and values.yaml are the tools' input, not the format's). A project keeps at most
 CAP files, the first by path.
 """
+
 import bisect
 import re
 
@@ -137,15 +138,23 @@ def variants(text):
     v["final newline"].append("yes" if text.endswith("\n") else "no")
     v["line endings"].append("CRLF" if "\r\n" in text else "LF")
     nonblank = [k for k, l in enumerate(raw) if l.strip()]
-    v["blank lines at the start of a file"].append("present" if nonblank and nonblank[0] > 0 else "none")
-    v["blank lines at the end of a file"].append("present" if len(raw) > 2 and not raw[-1].strip() and not raw[-2].strip() else "none")
+    v["blank lines at the start of a file"].append(
+        "present" if nonblank and nonblank[0] > 0 else "none"
+    )
+    v["blank lines at the end of a file"].append(
+        "present"
+        if len(raw) > 2 and not raw[-1].strip() and not raw[-2].strip()
+        else "none"
+    )
     run = 0
     for k, l in enumerate(raw):
         if not l.strip():
             run += 1
             continue
         if run and k:
-            v["blank lines in a row"].append({1: "one", 2: "two"}.get(run, "three or more"))
+            v["blank lines in a row"].append(
+                {1: "one", 2: "two"}.get(run, "three or more")
+            )
         run = 0
         ind = indent_of(l)
         if ind:
@@ -180,12 +189,23 @@ def variants(text):
         ind = indent_of(raw[ln]) if own else None
         if kw in BLOCK_OPEN:
             # the content it opens: the next line that is not an action line
-            nxt = next((raw[j] for j in range(ln + 1, len(raw)) if raw[j].strip() and not raw[j].lstrip().startswith("{{")), None)
+            nxt = next(
+                (
+                    raw[j]
+                    for j in range(ln + 1, len(raw))
+                    if raw[j].strip() and not raw[j].lstrip().startswith("{{")
+                ),
+                None,
+            )
             if ind is not None and nxt is not None:
-                v["indent of a control line against the content it opens"].append(cmp_indent(ind, indent_of(nxt)))
+                v["indent of a control line against the content it opens"].append(
+                    cmp_indent(ind, indent_of(nxt))
+                )
             stack.append(ind)
         elif kw in BLOCK_END:
             opener = stack.pop() if stack else None
             if ind is not None and opener is not None:
-                v["indent of an end line against its opener"].append(cmp_indent(ind, opener))
+                v["indent of an end line against its opener"].append(
+                    cmp_indent(ind, opener)
+                )
     return v

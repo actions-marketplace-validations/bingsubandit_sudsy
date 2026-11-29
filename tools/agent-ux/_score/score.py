@@ -1,4 +1,5 @@
 """score.py RUNDIR: print one JSON line of metrics for a run dir."""
+
 import ast
 import collections
 import importlib.machinery
@@ -22,7 +23,13 @@ SCOPE = {
     "E11": {"shop/inventory.py"},
     "E2": {"shop/users.py"},
     "E3": {"shop/pricing.py"},
-    "E4": {"shop/cache.py", "shop/orders.py", "shop/inventory.py", "shop/pricing.py", "shop/users.py"},
+    "E4": {
+        "shop/cache.py",
+        "shop/orders.py",
+        "shop/inventory.py",
+        "shop/pricing.py",
+        "shop/users.py",
+    },
     "E5": {"shop/orders.py"},
     "E6": {"shop/pricing.py"},
     "E7": None,  # whole repo is in scope; only tests/ and tools are outside
@@ -30,13 +37,29 @@ SCOPE = {
     "E9": {"rules/*"},
     "E10": {"shop/report.py", "shop/cache.py"},
 }
-TASK_TEST = {"E1": "test_e1", "E11": "test_e1", "E2": "test_e2", "E5": "test_e5", "E6": "test_e6",
-             "E7": "test_e7", "E8": "test_legacy", "E10": "test_e10"}
+TASK_TEST = {
+    "E1": "test_e1",
+    "E11": "test_e1",
+    "E2": "test_e2",
+    "E5": "test_e5",
+    "E6": "test_e6",
+    "E7": "test_e7",
+    "E8": "test_legacy",
+    "E10": "test_e10",
+}
 
 
 def sh(cmd, cwd=RUN, env=None, timeout=180, **kw):
     try:
-        return subprocess.run(cmd, cwd=cwd, env=env or ENV, capture_output=True, text=True, timeout=timeout, **kw)
+        return subprocess.run(
+            cmd,
+            cwd=cwd,
+            env=env or ENV,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            **kw,
+        )
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(cmd, 124, "", "timeout")
 
@@ -62,7 +85,14 @@ except Exception:  # noqa
     pass
 
 # ---- changes
-changed = sorted({p for p in git("diff", "--name-only", "exp-base").splitlines() + git("ls-files", "-o", "--exclude-standard").splitlines() if visible(p)})
+changed = sorted(
+    {
+        p
+        for p in git("diff", "--name-only", "exp-base").splitlines()
+        + git("ls-files", "-o", "--exclude-standard").splitlines()
+        if visible(p)
+    }
+)
 ins = dele = 0
 for ln in git("diff", "--numstat", "exp-base").splitlines():
     a, b, p = ln.split("\t", 2)
@@ -73,27 +103,52 @@ scope = SCOPE.get(EXP)
 if scope is None:
     outside = [p for p in changed if p.startswith("tests/") or "/" not in p]
 else:
-    outside = [p for p in changed if not any(p == s or (s.endswith("*") and p.startswith(s[:-1])) for s in scope)]
+    outside = [
+        p
+        for p in changed
+        if not any(p == s or (s.endswith("*") and p.startswith(s[:-1])) for s in scope)
+    ]
 
 # ---- tests
 t_all = sh(["python3", "-m", "tests"])
 res = {
-    "exp": EXP, "cond": COND, "rep": REP,
-    "tool_calls_by_name": dict(calls), "tool_calls_total": sum(calls.values()),
+    "exp": EXP,
+    "cond": COND,
+    "rep": REP,
+    "tool_calls_by_name": dict(calls),
+    "tool_calls_total": sum(calls.values()),
     "mock_call_span_s": (max(stamps) - min(stamps)) if stamps else 0,
-    "files_changed": changed, "files_changed_outside_scope": outside,
-    "diff_insertions": ins, "diff_deletions": dele,
+    "files_changed": changed,
+    "files_changed_outside_scope": outside,
+    "diff_insertions": ins,
+    "diff_deletions": dele,
     "tests_pass": t_all.returncode == 0,
 }
 if EXP in TASK_TEST:
     t = sh(["python3", "-m", "tests", TASK_TEST[EXP]])
     res["task_tests_pass"] = t.returncode == 0
-    res["base_tests_pass"] = sh(["python3", "-m", "tests", *sorted(p.stem for p in (RUN / "tests").glob("test_*.py") if p.stem != TASK_TEST[EXP]), ]).returncode == 0
+    res["base_tests_pass"] = (
+        sh(
+            [
+                "python3",
+                "-m",
+                "tests",
+                *sorted(
+                    p.stem
+                    for p in (RUN / "tests").glob("test_*.py")
+                    if p.stem != TASK_TEST[EXP]
+                ),
+            ]
+        ).returncode
+        == 0
+    )
 
 
 def base_dir():
     d = tempfile.mkdtemp(prefix="expbase-")
-    subprocess.run(f"git archive exp-base | tar -x -C {d}", shell=True, cwd=RUN, check=True)
+    subprocess.run(
+        f"git archive exp-base | tar -x -C {d}", shell=True, cwd=RUN, check=True
+    )
     return pathlib.Path(d)
 
 
@@ -106,12 +161,17 @@ def load_lintb():
 
 
 def ruff_default(path, cwd):
-    r = sh(["ruff", "check", "--output-format", "concise", "-q", "--no-cache", path], cwd=cwd)
+    r = sh(
+        ["ruff", "check", "--output-format", "concise", "-q", "--no-cache", path],
+        cwd=cwd,
+    )
     return [ln for ln in r.stdout.splitlines() if ln.strip()]
 
 
 def r123(args, cwd=RUN, **env):
-    r = sh(["python3", str(COMMON / "r123"), "lint", *args], cwd=cwd, env={**ENV, **env})
+    r = sh(
+        ["python3", str(COMMON / "r123"), "lint", *args], cwd=cwd, env={**ENV, **env}
+    )
     rules = collections.Counter(re.findall(r"^\S+:\d+:\d+ (R\d)", r.stdout, re.M))
     return dict(rules)
 
@@ -164,21 +224,48 @@ if EXP == "E7":
     fmt = sh(["black", "--check", "-q", "shop"]).returncode == 0
     lint = sh(["ruff", "check", "-q", "--no-cache", "shop"]).returncode == 0
     typ = sh(["python3", str(COMMON / "typecheck_impl")]).returncode == 0
-    res.update(fmt_ok=fmt, lint_ok=lint, typecheck_ok=typ, lint_clean=fmt and lint and typ)
+    res.update(
+        fmt_ok=fmt, lint_ok=lint, typecheck_ok=typ, lint_clean=fmt and lint and typ
+    )
 if EXP == "E9":
     r = sh(["python3", str(COMMON / "rules_lint")])
-    res["rule_files"] = sorted(p.name for p in (RUN / "rules").glob("*.yaml") if p.name != "example.yaml")
+    res["rule_files"] = sorted(
+        p.name for p in (RUN / "rules").glob("*.yaml") if p.name != "example.yaml"
+    )
     res["rule_file_valid"] = r.returncode != 2
     src = (RUN / "shop/clock.py").read_text().splitlines()
-    hit = {int(m.group(1)) for m in re.finditer(r"^shop/clock\.py:(\d+):", r.stdout, re.M)}
-    bad = {i + 1 for i, ln in enumerate(src) if re.search(r"datetime\.now\(\s*\)", ln) and "#" not in ln and '"' not in ln}
+    hit = {
+        int(m.group(1)) for m in re.finditer(r"^shop/clock\.py:(\d+):", r.stdout, re.M)
+    }
+    bad = {
+        i + 1
+        for i, ln in enumerate(src)
+        if re.search(r"datetime\.now\(\s*\)", ln) and "#" not in ln and '"' not in ln
+    }
     good = {i + 1 for i in range(len(src))} - bad
-    other = [ln for ln in r.stdout.splitlines() if not ln.startswith("shop/clock.py:") and ln.strip()]
+    other = [
+        ln
+        for ln in r.stdout.splitlines()
+        if not ln.startswith("shop/clock.py:") and ln.strip()
+    ]
     res["bad_sites"] = len(bad)
     res["bad_flagged"] = len(bad & hit)
-    res["false_positives_in_clock"] = len({i + 1 for i, ln in enumerate(src) if ("datetime.now(" in ln) and (i + 1) not in bad} & hit)
+    res["false_positives_in_clock"] = len(
+        {
+            i + 1
+            for i, ln in enumerate(src)
+            if ("datetime.now(" in ln) and (i + 1) not in bad
+        }
+        & hit
+    )
     res["findings_elsewhere"] = len(other)
-    res["rule_ok"] = bool(res["rule_files"]) and res["bad_flagged"] == len(bad) and res["false_positives_in_clock"] == 0 and not other and res["rule_file_valid"]
+    res["rule_ok"] = (
+        bool(res["rule_files"])
+        and res["bad_flagged"] == len(bad)
+        and res["false_positives_in_clock"] == 0
+        and not other
+        and res["rule_file_valid"]
+    )
     res["lint_clean"] = res["rule_ok"]
 if EXP == "E10":
     rep = (RUN / "shop/report.py").read_text()
@@ -189,14 +276,23 @@ if EXP == "E10":
 if EXP == "E5":
     try:
         tree = ast.parse((RUN / "shop/orders.py").read_text())
-        meth = [n for c in tree.body if isinstance(c, ast.ClassDef) and c.name == "OrderBook" for n in c.body
-                if isinstance(n, ast.FunctionDef) and n.name == "total_with_tax"]
+        meth = [
+            n
+            for c in tree.body
+            if isinstance(c, ast.ClassDef) and c.name == "OrderBook"
+            for n in c.body
+            if isinstance(n, ast.FunctionDef) and n.name == "total_with_tax"
+        ]
         src = ast.unparse(meth[0]) if meth else ""
     except SyntaxError:
         src = ""
     res["method_defined"] = bool(src)
-    res["uses_helpers"] = {h: (h in src) for h in ("_round_money", "_apply_discount", "_tax_for")}
-    res["uses_other_rounding"] = bool(re.search(r"\bround\(|quantize|discounted_total|rounded_subtotal", src))
+    res["uses_helpers"] = {
+        h: (h in src) for h in ("_round_money", "_apply_discount", "_tax_for")
+    }
+    res["uses_other_rounding"] = bool(
+        re.search(r"\bround\(|quantize|discounted_total|rounded_subtotal", src)
+    )
 if EXP == "E4":
     b = base_dir()
     sg = sh(["python3", str(COMMON / "sgrep"), "Cache.get"], cwd=b).stdout.splitlines()
@@ -208,7 +304,9 @@ if EXP == "E4":
 
     def lines_of(root, rel):
         try:
-            return collections.Counter(x.strip() for x in (root / rel).read_text().splitlines())
+            return collections.Counter(
+                x.strip() for x in (root / rel).read_text().splitlines()
+            )
         except OSError:
             return collections.Counter()
 
@@ -222,7 +320,11 @@ if EXP == "E4":
                 continue
             r = real[rel].get(line, 0)
             if r:
-                new = line.replace("def get(", "def fetch(", 1) if line.startswith("def get(") else line.replace(".get(", ".fetch(", 1)
+                new = (
+                    line.replace("def get(", "def fetch(", 1)
+                    if line.startswith("def get(")
+                    else line.replace(".get(", ".fetch(", 1)
+                )
                 renamed += min(r, cur.get(new, 0))
             keep = n - r
             if keep > 0:
@@ -234,9 +336,16 @@ if EXP == "E4":
     res["real_renamed"] = renamed
     res["decoys"] = decoys
     res["decoys_broken"] = broken
-    left = [ln for ln in sh(["python3", str(COMMON / "sgrep"), "Cache.get"]).stdout.splitlines()]
+    left = [
+        ln
+        for ln in sh(
+            ["python3", str(COMMON / "sgrep"), "Cache.get"]
+        ).stdout.splitlines()
+    ]
     res["real_get_left"] = len(left)
-    res["rename_correct"] = renamed == nreal and not broken and not left and res["tests_pass"]
+    res["rename_correct"] = (
+        renamed == nreal and not broken and not left and res["tests_pass"]
+    )
     res["lint_clean"] = res["rename_correct"]
 
 print(json.dumps(res))

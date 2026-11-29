@@ -8,6 +8,7 @@ and the config files of the formatter tools (config_map.toml `files`) are checke
   WORK/confs/<owner__name>/<path>                the config files configs.py reads
 The clone is deleted at once. Writes WORK/corpus/<section>/files.json (project -> file list).
 """
+
 import fnmatch
 import hashlib
 import json
@@ -25,7 +26,9 @@ MIN_BYTES = 120
 
 
 def git(cwd, *args, inp=None):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, input=inp, timeout=600, env=ENV)
+    return subprocess.run(
+        ["git", *args], cwd=cwd, capture_output=True, input=inp, timeout=600, env=ENV
+    )
 
 
 def conf_names():
@@ -50,10 +53,16 @@ def fetch_one(args):
             return key, None, "unpinned"
         git(clone, "init", "-q")
         git(clone, "remote", "add", "origin", f"https://github.com/{name}.git")
-        r = git(clone, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", sha)
+        r = git(
+            clone, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", sha
+        )
         if r.returncode:
             return key, None, "fetch failed: " + r.stderr.decode()[-120:]
-        tree = git(clone, "ls-tree", "-r", "--name-only", "-z", "FETCH_HEAD").stdout.decode("utf8", "replace").split("\0")
+        tree = (
+            git(clone, "ls-tree", "-r", "--name-only", "-z", "FETCH_HEAD")
+            .stdout.decode("utf8", "replace")
+            .split("\0")
+        )
         tree = [p for p in tree if p]
         cands = [p for p in tree if matches(p, sec) and not EXCLUDE_RE.search(p)]
         names, root_only = conf_names()
@@ -62,13 +71,25 @@ def fetch_one(args):
             for p in tree:
                 base = p.rsplit("/", 1)[-1]
                 depth = p.count("/")
-                if any(fnmatch.fnmatchcase(base, n) for n in names) and (depth == 0 or (depth <= 2 and base not in root_only)) and not EXCLUDE_RE.search(p):
+                if (
+                    any(fnmatch.fnmatchcase(base, n) for n in names)
+                    and (depth == 0 or (depth <= 2 and base not in root_only))
+                    and not EXCLUDE_RE.search(p)
+                ):
                     confs.append(p)
             confs = pick(confs, 12)
         want = pick(cands, sec.get("per_repo", 10) * 2)
         todo = want + confs
         if todo:
-            git(clone, "checkout", "-q", "FETCH_HEAD", "--pathspec-from-file=-", "--pathspec-file-nul", inp=("\0".join(todo) + "\0").encode())
+            git(
+                clone,
+                "checkout",
+                "-q",
+                "FETCH_HEAD",
+                "--pathspec-from-file=-",
+                "--pathspec-file-nul",
+                inp=("\0".join(todo) + "\0").encode(),
+            )
         kept = []
         max_b = sec.get("max_kb", 60) * 1024
         for p in want:
@@ -124,7 +145,9 @@ def main(sections):
         with open(os.path.join(out, "files.json"), "w") as f:
             json.dump({"repos": sec["repos"], "files": res}, f)
         n = sum(len(v) for v in res.values())
-        print(f"{s}: {sum(1 for v in res.values() if v)} projects with files of {len(jobs)}, {n} files")
+        print(
+            f"{s}: {sum(1 for v in res.values() if v)} projects with files of {len(jobs)}, {n} files"
+        )
 
 
 if __name__ == "__main__":

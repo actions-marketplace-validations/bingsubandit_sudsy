@@ -22,8 +22,18 @@ deferred:
   - gap: "Needs the arguments of a call counted (`lookup` with two arguments)."
     ids: [terraform_deprecated_lookup]
   - gap: "Reads module sources and versions; not built."
-    ids: [terraform_module_pinned_source, terraform_module_shallow_clone, terraform_module_version]
+    ids:
+      [
+        terraform_module_pinned_source,
+        terraform_module_shallow_clone,
+        terraform_module_version
+      ]
   - gap: "The rule is about `.tf.json` files, which are JSON."
     ids: [terraform_json_syntax]
   - gap: "Needs the other files of the module or the providers it uses."
-    ids: [terraform_standard_module_structure, terraform_unused_required_providers, terraform_workspace_remote]
+    ids:
+      [
+        terraform_standard_module_structure,
+        terraform_unused_required_providers,
+        terraform_workspace_remote
+      ]

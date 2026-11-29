@@ -15,4 +15,5 @@ options:
       values: [auto, lf, crlf]
       default: lf
       doc: "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break."
-  - max_blank_lines: [1, "Largest number of blank lines kept between processes and comments."]
+  - max_blank_lines:
+      [1, "Largest number of blank lines kept between processes and comments."]

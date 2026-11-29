@@ -14,5 +14,5 @@ EOF
 corpus="$(dirname "$0")/corpus/hcl"
 find "$corpus" -type f -empty -delete
 # Nomad's older agent and volume files are HCL1 (`terraform fmt` rejects them too).
-cd "$corpus/nomad"
-rm -f command/agent/testdata/{basic,config-slices,obj-len-one}.hcl command/agent/testdata/sample1/sample2.hcl   terraform/shared/config/nomad_client.hcl e2e/devices/input/basic_device_config.hcl e2e/csi/input/ebs-volume{0,1}.hcl
+cd "$corpus/nomad" || exit 1
+rm -f command/agent/testdata/{basic,config-slices,obj-len-one}.hcl command/agent/testdata/sample1/sample2.hcl terraform/shared/config/nomad_client.hcl e2e/devices/input/basic_device_config.hcl e2e/csi/input/ebs-volume{0,1}.hcl

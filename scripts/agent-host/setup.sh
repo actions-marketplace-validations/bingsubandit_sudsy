@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 arch=$(uname -m)
-node_arch=${arch/aarch64/arm64}; node_arch=${node_arch/x86_64/x64}
+node_arch=${arch/aarch64/arm64}
+node_arch=${node_arch/x86_64/x64}
 
 if [ ! -x "$HOME/.cargo/bin/rustup" ]; then
   curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
@@ -22,7 +23,8 @@ if ! node --version 2>/dev/null | grep -q '^v24\.'; then
   curl -fsSL "https://nodejs.org/dist/latest-v24.x/$tarball" | tar -xJ -C "$HOME/.local/node" --strip-components 1
 fi
 
-nextest=linux; [ "$arch" = aarch64 ] && nextest=linux-arm
+nextest=linux
+[ "$arch" = aarch64 ] && nextest=linux-arm
 command -v cargo-nextest >/dev/null || curl -fsSL "https://get.nexte.st/latest/$nextest" | tar -xz -C "$HOME/.cargo/bin"
 command -v cargo-sweep >/dev/null || cargo install --quiet --locked cargo-sweep
 

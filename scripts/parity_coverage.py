@@ -6,6 +6,7 @@ A tool entry of parity_tools.json has a `coverage` object (docs/ai/development/p
 command; `cwd: group` runs it in the folder `group` names), `chunk` (files per command), `ok_codes` (exit codes with an empty report meaning no findings), `timeout` (seconds) and `memory_gb` (address space) per command, `env`, `jobs` (commands at once), `dirs` (folders created below `{prefix}`), `stream` (`stdout` or `stderr`: where the report is), `files` (config files
 written next to the corpus), `group_files` (config files written into the folder of each group, `{group}` and `{prefix}` replaced: a project's own config; a file whose value is a dict maps a group to its text and is written for those groups only), `parse` (how the report turns into findings) and `sudsy` (the Sudsy side's config).
 """
+
 import importlib
 import json
 import os
@@ -28,7 +29,13 @@ def corpus_files(spec, filters):
     for source in spec["corpus"]:
         if "select" in source:  # the files of an evidence module of the language (`KEEP`, `CAP`: scripts/evidence.py `files`), named `<corpus folder>/<path>`
             import evidence
-            out += [(name, p) for _, name, p in evidence.files(importlib.import_module(source["select"]))]
+
+            out += [
+                (name, p)
+                for _, name, p in evidence.files(
+                    importlib.import_module(source["select"])
+                )
+            ]
             continue
         base = ROOT / source["dir"]
         for pattern in source["glob"]:
@@ -37,13 +44,30 @@ def corpus_files(spec, filters):
                 if p.is_file() and any(s in inside for s in source.get("skip", [])):
                     filters["skip"] += 1
                 elif p.is_file():
-                    name = f"{source['as']}/{inside}" if "as" in source else p.relative_to(base.parent).as_posix()
+                    name = (
+                        f"{source['as']}/{inside}"
+                        if "as" in source
+                        else p.relative_to(base.parent).as_posix()
+                    )
                     if "suffix" in source and not name.endswith(source["suffix"]):  # the tool and Sudsy read the file by its name (`*.component.html` is Angular)
                         name = name.removesuffix(Path(name).suffix) + source["suffix"]
                     if "esm" in source:  # `[module suffix, script suffix]`: a `.js` with `import`/`export` is read as a module by both tools, the others as scripts
-                        module = re.search(r"^(?:import|export)\b", p.read_text(encoding="utf-8", errors="replace"), re.M)
-                        name = str(Path(name).with_suffix(source["esm"][0 if module else 1]))
-                    out.append((f"{source['into']}/{name.replace('/', '__')}" if "into" in source else name, p))
+                        module = re.search(
+                            r"^(?:import|export)\b",
+                            p.read_text(encoding="utf-8", errors="replace"),
+                            re.M,
+                        )
+                        name = str(
+                            Path(name).with_suffix(source["esm"][0 if module else 1])
+                        )
+                    out.append(
+                        (
+                            f"{source['into']}/{name.replace('/', '__')}"
+                            if "into" in source
+                            else name,
+                            p,
+                        )
+                    )
     return list(dict(out).items())
 
 
@@ -62,7 +86,11 @@ def walk(node, levels, chain):
         return
     key = levels[0]
     if key.endswith("*"):  # an object whose keys are the elements (a file name), put in the element as `_key`
-        items = [{**v, "_key": k} for k, v in (node.get(key[:-1]) or {}).items()] if isinstance(node.get(key[:-1]), dict) else []
+        items = (
+            [{**v, "_key": k} for k, v in (node.get(key[:-1]) or {}).items()]
+            if isinstance(node.get(key[:-1]), dict)
+            else []
+        )
     else:
         items = node if key == "" else (node.get(key) or [])
     for item in items:
@@ -77,21 +105,62 @@ def parse(output, spec, rules):
     `rule_sub` is a `[pattern, replacement]` over it, `rule_message` maps a message pattern to the id the finding is reported under, `json_line` reads the report from the last line that starts an object; a finding with no rule (a parse error) is left out."""
     found = []
     if spec["format"] == "regex":
-        found = [(m["file"], m["rule"], m.groupdict().get("message") or "", m.groupdict().get("line")) for m in (re.match(spec["pattern"], line) for line in output.splitlines()) if m]
+        found = [
+            (
+                m["file"],
+                m["rule"],
+                m.groupdict().get("message") or "",
+                m.groupdict().get("line"),
+            )
+            for m in (re.match(spec["pattern"], line) for line in output.splitlines())
+            if m
+        ]
     else:
         if spec.get("json_line"):  # a report after text the tool prints around it: the last line that starts an object
-            output = next((line for line in reversed(output.splitlines()) if line.startswith("{")), "")
+            output = next(
+                (
+                    line
+                    for line in reversed(output.splitlines())
+                    if line.startswith("{")
+                ),
+                "",
+            )
             if not output:
                 raise ValueError("no JSON object in the report")
         if not output.strip():  # no report: no findings (kube-linter prints nothing for a file with no valid object)
             return []
-        data = [json.loads(line) for line in output.splitlines() if line.startswith("{")] if spec["format"] == "jsonl" else json.loads(output)
+        data = (
+            [json.loads(line) for line in output.splitlines() if line.startswith("{")]
+            if spec["format"] == "jsonl"
+            else json.loads(output)
+        )
         for chain in walk(data, spec["levels"], []):
-            rule = rules[spec["rule_fn"]](chain[-1]) if "rule_fn" in spec else str(ref(chain, spec["rule"]))
-            line = (ref(chain, spec["place"]["kind"]), ref(chain, spec["place"]["name"])) if "place" in spec else ref(chain, spec["line"]) if "line" in spec else None
+            rule = (
+                rules[spec["rule_fn"]](chain[-1])
+                if "rule_fn" in spec
+                else str(ref(chain, spec["rule"]))
+            )
+            line = (
+                (ref(chain, spec["place"]["kind"]), ref(chain, spec["place"]["name"]))
+                if "place" in spec
+                else ref(chain, spec["line"])
+                if "line" in spec
+                else None
+            )
             if "cell" in spec:  # a notebook finding: the cell number and the row inside the cell (`placed` puts it on the notebook's line)
-                line = ("cell", ref(chain, spec["cell"]), line) if ref(chain, spec["cell"]) else None
-            found.append((str(ref(chain, spec["file"])), rule, str(ref(chain, spec["message"]) or ""), line))
+                line = (
+                    ("cell", ref(chain, spec["cell"]), line)
+                    if ref(chain, spec["cell"])
+                    else None
+                )
+            found.append(
+                (
+                    str(ref(chain, spec["file"])),
+                    rule,
+                    str(ref(chain, spec["message"]) or ""),
+                    line,
+                )
+            )
     out = []
     for file, rule, message, line in found:
         for pattern, sub in spec.get("rule_message", {}).items():  # one upstream rule reports as the sub-rule whose message it is
@@ -100,7 +169,14 @@ def parse(output, spec, rules):
         if "rule_sub" in spec:
             rule = re.sub(spec["rule_sub"][0], spec["rule_sub"][1], rule)
         if rule != "None":
-            out.append((file, spec.get("rule_prefix", "") + rule, message, line if isinstance(line, tuple) or line is None else int(line)))
+            out.append(
+                (
+                    file,
+                    spec.get("rule_prefix", "") + rule,
+                    message,
+                    line if isinstance(line, tuple) or line is None else int(line),
+                )
+            )
     return out
 
 
@@ -111,8 +187,11 @@ def placed(line, path):
     if line[0] == "cell":
         return notebook_line(path, line[1], line[2])
     import evidence_kubernetes as k8s
+
     try:
-        return k8s.place(k8s.docs(path.read_text(encoding="utf-8", errors="replace")), *line)
+        return k8s.place(
+            k8s.docs(path.read_text(encoding="utf-8", errors="replace")), *line
+        )
     except OSError:
         return 1
 
@@ -123,6 +202,7 @@ _NOTEBOOKS = {}
 def notebook_line(path, cell, row):
     """The line of the notebook file that holds row `row` of cell number `cell` (1-based, as ruff counts): the line of the `source` string that starts that row."""
     import evidence_jupyter_json as nb
+
     try:
         if path not in _NOTEBOOKS:  # one scan per notebook, not per finding
             text = path.read_text(encoding="utf-8", errors="replace")
@@ -146,13 +226,32 @@ def notebook_line(path, cell, row):
 def kubeconform_rule(record):
     """The class of a kubeconform message (`schema-missing`, `required`, ...: scripts/evidence_kubernetes.py `kc_code`); no finding for a valid object."""
     import evidence_kubernetes as k8s
-    return k8s.kc_code(record.get("msg", ""))[len("kubeconform:"):] if record.get("status") != "statusValid" else "None"
+
+    return (
+        k8s.kc_code(record.get("msg", ""))[len("kubeconform:") :]
+        if record.get("status") != "statusValid"
+        else "None"
+    )
 
 
 RULE_FNS = {"kubeconform": kubeconform_rule}
 
 
-def proof(tool, spec, prefix, work, exe, rules, sudsy, preset, layout, left_out, before, pinned=lambda f: False, named=None):
+def proof(
+    tool,
+    spec,
+    prefix,
+    work,
+    exe,
+    rules,
+    sudsy,
+    preset,
+    layout,
+    left_out,
+    before,
+    pinned=lambda f: False,
+    named=None,
+):
     """The proof run of docs/ai/design/parity-target.md (every coverage run of a tool with `formatter` entries): the corpus of `work` is copied, formatted with
     `sudsy format` under the tool's preset and checked by the tool again; returns the findings of `layout` ids (the `formatter`
     catalog entries) that remain. A finding left counts as missing in the target, unless `pinned(finding)` (a reviewed `tool-wrong` one);
@@ -164,7 +263,14 @@ def proof(tool, spec, prefix, work, exe, rules, sudsy, preset, layout, left_out,
     if spec.get("overrides"):  # per-folder settings the tool gets from its own flags (sqlfluff: `--dialect`), as in the lint run
         config["overrides"] = spec["overrides"]
     (after / "sudsy.yaml").write_text(json.dumps(config), encoding="utf-8")
-    run = subprocess.run([sudsy, "format", "."], cwd=after, capture_output=True, text=True, encoding="utf-8", check=False)
+    run = subprocess.run(
+        [sudsy, "format", "."],
+        cwd=after,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
     (after / "sudsy.yaml").unlink()
     found, _ = findings(tool, spec, prefix, after, exe, rules, copy=False)
     # A file `sudsy format` rejects stays as it was. The reference for "invalid" is the corpus's own marking (`invalid_marker`: a file of
@@ -173,19 +279,42 @@ def proof(tool, spec, prefix, work, exe, rules, sudsy, preset, layout, left_out,
     sources = dict(corpus_files(spec, Counter()))
     rejected = rejected_files(run.stderr, after, sources)
     invalid = invalid_inputs(spec, sources, rejected, found)
-    left = [f for f in found if f[1] in layout and f[0] not in left_out and f[0] not in invalid and not pinned(f)]
+    left = [
+        f
+        for f in found
+        if f[1] in layout
+        and f[0] not in left_out
+        and f[0] not in invalid
+        and not pinned(f)
+    ]
     per = Counter(f[1] for f in left)
-    print(f"proof: `sudsy format` exit {run.returncode}; formatter findings {len(before)} before, {len(left)} after in {len({f[0] for f in left})} files: "
-          + (", ".join(f"{r} {n}" for r, n in per.most_common(12)) or "none"))
-    print(f"proof: `sudsy format` rejects {len(rejected)} files: {len(invalid)} that the corpus marks or the reference parser rejects (invalid-input, left out), "
-          f"{len(rejected) - len(invalid)} that it does not (named gaps or Sudsy bugs, counted)"
-          + "".join(f"\n  {'gap ' + ','.join(named[n]) if n in (named or {}) else 'bug'}: {n}" for n in sorted(rejected - invalid)))
+    print(
+        f"proof: `sudsy format` exit {run.returncode}; formatter findings {len(before)} before, {len(left)} after in {len({f[0] for f in left})} files: "
+        + (", ".join(f"{r} {n}" for r, n in per.most_common(12)) or "none")
+    )
+    print(
+        f"proof: `sudsy format` rejects {len(rejected)} files: {len(invalid)} that the corpus marks or the reference parser rejects (invalid-input, left out), "
+        f"{len(rejected) - len(invalid)} that it does not (named gaps or Sudsy bugs, counted)"
+        + "".join(
+            f"\n  {'gap ' + ','.join(named[n]) if n in (named or {}) else 'bug'}: {n}"
+            for n in sorted(rejected - invalid)
+        )
+    )
     return left
 
 
 def rejected_files(stderr, work, sources):
     """The corpus files `sudsy format` reports (`error: FILE: LINE:COL:`, or `error: FILE: FILE is not valid UTF-8 ...` for a file it cannot read)."""
-    return {n for n in (norm(m, work) for m in re.findall(r"^error: (.+?): (?:\d+:\d+:|\1 is not valid UTF-8)", stderr, re.M)) if n in sources}
+    return {
+        n
+        for n in (
+            norm(m, work)
+            for m in re.findall(
+                r"^error: (.+?): (?:\d+:\d+:|\1 is not valid UTF-8)", stderr, re.M
+            )
+        )
+        if n in sources
+    }
 
 
 def invalid_inputs(spec, sources, rejected, found):
@@ -193,10 +322,25 @@ def invalid_inputs(spec, sources, rejected, found):
     parser (`reference_parser`), or both rejected by Sudsy and reported by the tool as unparsable (`parse_error`). A file only Sudsy rejects is a bug."""
     marker = spec.get("invalid_marker")
     invalid = {n for n in rejected if marker and (sources[n].parent / marker).exists()}
-    reference = spec.get("reference_parser")  # a command (`{file}`) that exits non-zero on a syntax error: the language's own parser
-    invalid |= {n for n in rejected - invalid if reference and subprocess.run([a.format(python=sys.executable, file=sources[n]) for a in reference], capture_output=True, check=False).returncode}
-    parse_error = spec.get("parse_error")  # the rule the tool reports for a file it cannot parse
-    return invalid | {f[0] for f in found if parse_error and f[1] == parse_error and f[0] in rejected}
+    reference = spec.get(
+        "reference_parser"
+    )  # a command (`{file}`) that exits non-zero on a syntax error: the language's own parser
+    invalid |= {
+        n
+        for n in rejected - invalid
+        if reference
+        and subprocess.run(
+            [a.format(python=sys.executable, file=sources[n]) for a in reference],
+            capture_output=True,
+            check=False,
+        ).returncode
+    }
+    parse_error = spec.get(
+        "parse_error"
+    )  # the rule the tool reports for a file it cannot parse
+    return invalid | {
+        f[0] for f in found if parse_error and f[1] == parse_error and f[0] in rejected
+    }
 
 
 def norm(path, work):
@@ -214,40 +358,81 @@ def findings(tool, spec, prefix, work, exe, rules, copy=True):
         (work / inside).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(source, work / inside)
     for name, text in spec.get("files", {}).items() if copy else []:
-        (work / name).write_text(text.replace("{prefix}", str(prefix)), encoding="utf-8")
+        (work / name).write_text(
+            text.replace("{prefix}", str(prefix)), encoding="utf-8"
+        )
     groups = {}
     for inside, _ in files:
         m = re.search(spec["group"], inside) if "group" in spec else None
         groups.setdefault(m.group(1) if m else "", []).append(inside)
     for group in groups if copy else []:
         for name, text in spec.get("group_files", {}).items():
-            text = text.get(group) if isinstance(text, dict) else text  # a dict: the text of each group, none for the others
+            text = (
+                text.get(group) if isinstance(text, dict) else text
+            )  # a dict: the text of each group, none for the others
             if text is None:
                 continue
-            (work / group / name).write_text(text.replace("{prefix}", str(prefix)).replace("{group}", group), encoding="utf-8")
-    limit = (lambda: resource.setrlimit(resource.RLIMIT_AS, (spec["memory_gb"] << 30,) * 2)) if "memory_gb" in spec else None
+            (work / group / name).write_text(
+                text.replace("{prefix}", str(prefix)).replace("{group}", group),
+                encoding="utf-8",
+            )
+    limit = (
+        (lambda: resource.setrlimit(resource.RLIMIT_AS, (spec["memory_gb"] << 30,) * 2))
+        if "memory_gb" in spec
+        else None
+    )
     for name in spec.get("dirs", []) if copy else []:  # folders the tool needs (a schema cache)
         Path(name.format(prefix=prefix)).mkdir(parents=True, exist_ok=True)
     rules = {**RULE_FNS, **rules}
     found, skipped = [], []
     size = spec.get("chunk", 200)
-    jobs = [(group, names, i) for group, names in groups.items() for i in (range(0, len(names), size) if "{files}" in spec["command"] else [0])]  # a command without `{files}` runs once over the folder
+    jobs = [
+        (group, names, i)
+        for group, names in groups.items()
+        for i in (range(0, len(names), size) if "{files}" in spec["command"] else [0])
+    ]  # a command without `{files}` runs once over the folder
 
     def one(job):
         """`(findings, skipped files)` of one command."""
         group, names, i = job
-        folder = group if spec.get("cwd") == "group" else ""  # a group that is a project of its own (buf: one module)
-        mine = names[i:i + size] if "{files}" in spec["command"] else names
+        folder = (
+            group if spec.get("cwd") == "group" else ""
+        )  # a group that is a project of its own (buf: one module)
+        mine = names[i : i + size] if "{files}" in spec["command"] else names
         command = []
         for arg in spec["command"]:
             if arg == "{files}":
-                command += [n[len(folder) + 1:] if folder else n for n in mine]
+                command += [n[len(folder) + 1 :] if folder else n for n in mine]
             else:
-                command.append(arg.format(exe=exe, prefix=prefix, group=group, python=sys.executable, work=work, root=ROOT))
-        env = {**os.environ, **{k: v.format(prefix=prefix) for k, v in spec.get("env", {}).items()}}
-        with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out, tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as err:
+                command.append(
+                    arg.format(
+                        exe=exe,
+                        prefix=prefix,
+                        group=group,
+                        python=sys.executable,
+                        work=work,
+                        root=ROOT,
+                    )
+                )
+        env = {
+            **os.environ,
+            **{k: v.format(prefix=prefix) for k, v in spec.get("env", {}).items()},
+        }
+        with (
+            tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out,
+            tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as err,
+        ):
             try:  # files, not pipes: a Node tool that exits after a write to a pipe cuts its report at 64 KiB
-                run = subprocess.run(command, cwd=work / folder, env=env, stdout=out, stderr=err, check=False, timeout=spec.get("timeout", 900), preexec_fn=limit)
+                run = subprocess.run(
+                    command,
+                    cwd=work / folder,
+                    env=env,
+                    stdout=out,
+                    stderr=err,
+                    check=False,
+                    timeout=spec.get("timeout", 900),
+                    preexec_fn=limit,
+                )
             except subprocess.TimeoutExpired:  # a tool that does not finish (shellcheck on nvm.sh) leaves its files out, and they are listed
                 return [], mine
             out.seek(0)
@@ -255,20 +440,39 @@ def findings(tool, spec, prefix, work, exe, rules, copy=True):
             stdout, stderr = out.read(), err.read()
         report = stderr if spec.get("stream") == "stderr" else stdout
         if not report.strip() and run.returncode:
-            print(f"{tool}: no report from {group or 'the corpus'} (exit {run.returncode}): {stderr.strip()[:300]}", file=sys.stderr)
+            print(
+                f"{tool}: no report from {group or 'the corpus'} (exit {run.returncode}): {stderr.strip()[:300]}",
+                file=sys.stderr,
+            )
         if not report.strip() and run.returncode not in spec.get("ok_codes", [0, 1]):  # killed (out of memory) or failed: no report
             return [], mine
         try:
-            paths = [(norm(f if os.path.isabs(f) or not folder else f"{folder}/{f}", work), r, m, n) for f, r, m, n in parse(report, spec["parse"], rules)]
+            paths = [
+                (
+                    norm(
+                        f if os.path.isabs(f) or not folder else f"{folder}/{f}", work
+                    ),
+                    r,
+                    m,
+                    n,
+                )
+                for f, r, m, n in parse(report, spec["parse"], rules)
+            ]
         except (json.JSONDecodeError, KeyError, ValueError) as error:
-            raise SystemExit(f"{tool}: no usable report ({error}):\n{report[:500]}\n{stderr[:500]}")
+            raise SystemExit(
+                f"{tool}: no usable report ({error}):\n{report[:500]}\n{stderr[:500]}"
+            )
         return [(f, r, m, placed(n, work / f)) for f, r, m, n in paths], []
 
     with ThreadPoolExecutor(spec.get("jobs", 1)) as pool:  # `jobs`: commands at once (a tool that runs one process per project or file)
         for part, left in pool.map(one, jobs):
             found += part
             skipped += left
-    print(f"input filters: skip {filters['skip']}, the tool did not finish (time or memory limit, or a crash) {len(skipped)}")
+    print(
+        f"input filters: skip {filters['skip']}, the tool did not finish (time or memory limit, or a crash) {len(skipped)}"
+    )
     if skipped:
-        print(f"the tool did not finish (time or memory limit, or a crash) on {len(skipped)} file(s), which are left out: {', '.join(skipped)}")
+        print(
+            f"the tool did not finish (time or memory limit, or a crash) on {len(skipped)} file(s), which are left out: {', '.join(skipped)}"
+        )
     return found, len(files) - len(skipped)

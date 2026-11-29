@@ -6,6 +6,7 @@ Usage: python3 -I scripts/evidence_rust_lints.py
 Not here: the clippy findings themselves. A clippy run needs each project's dependencies and types (cargo), and the corpus
 is single files for the most part; that checklist is not run (docs/ai/design/rust.md, Not verified).
 """
+
 import re
 import sys
 from collections import Counter, defaultdict
@@ -18,7 +19,9 @@ import evidence_rust as mod
 ATTR = re.compile(r"#!?\[\s*(allow|warn|deny|forbid|expect|expect)\s*\(([^\]]*)\)\s*\]")
 LINT = re.compile(r"clippy::([a-z_]+)")
 LINTS_TABLE = re.compile(r"^\[(workspace\.)?lints\.clippy\]\s*$")
-LEVEL_KEY = re.compile(r'^\s*([a-z_]+)\s*=\s*(?:"(allow|warn|deny|forbid)"|\{\s*level\s*=\s*"(allow|warn|deny|forbid)")')
+LEVEL_KEY = re.compile(
+    r'^\s*([a-z_]+)\s*=\s*(?:"(allow|warn|deny|forbid)"|\{\s*level\s*=\s*"(allow|warn|deny|forbid)")'
+)
 CLIPPY_TOML_KEY = re.compile(r"^\s*([a-z_]+)\s*=", re.M)
 
 
@@ -32,7 +35,11 @@ def manifests():
     """Cargo.toml and clippy.toml files of the corpus (the evidence module lists only .rs files), test data left out."""
     root = evidence.CORPUS / "rust"
     for f in sorted(root.rglob("*")):
-        if f.is_file() and f.name in ("Cargo.toml", "clippy.toml", ".clippy.toml") and not mod.SKIP.search(str(f)):
+        if (
+            f.is_file()
+            and f.name in ("Cargo.toml", "clippy.toml", ".clippy.toml")
+            and not mod.SKIP.search(str(f))
+        ):
             yield f.relative_to(root).parts[0], f
 
 
@@ -54,7 +61,9 @@ def main():
                     r[0] += 1
                     r[1].add(str(f))
                     r[2].add(proj)
-                for group in re.findall(r"clippy::(all|pedantic|nursery|cargo|restriction)\b", body):
+                for group in re.findall(
+                    r"clippy::(all|pedantic|nursery|cargo|restriction)\b", body
+                ):
                     r = attr[level]["group:" + group]
                     r[0] += 1
                     r[1].add(str(f))
@@ -78,13 +87,22 @@ def main():
             seen_projects.add(proj)
             for k in CLIPPY_TOML_KEY.findall(text):
                 clippy_toml[k] += 1
-    print(f"{len(corpus)} files, {len({p for p, _ in corpus})} projects (corpus after the test-data cut)\n")
-    print("Attribute lints (`#[level(clippy::NAME)]` in a .rs file): level, lint, occurrences, files, projects")
-    rows = sorted(((lv, lint, *r) for lv, d in attr.items() for lint, r in d.items()), key=lambda x: -x[2])
+    print(
+        f"{len(corpus)} files, {len({p for p, _ in corpus})} projects (corpus after the test-data cut)\n"
+    )
+    print(
+        "Attribute lints (`#[level(clippy::NAME)]` in a .rs file): level, lint, occurrences, files, projects"
+    )
+    rows = sorted(
+        ((lv, lint, *r) for lv, d in attr.items() for lint, r in d.items()),
+        key=lambda x: -x[2],
+    )
     print("| level | lint | occurrences | files | projects |\n|---|---|---|---|---|")
     for lv, lint, n, fs, ps in rows:
         print(f"| {lv} | {lint} | {n} | {len(fs)} | {len(ps)} |")
-    print("\n[lints.clippy] tables in Cargo.toml: level, lint, occurrences, files, projects")
+    print(
+        "\n[lints.clippy] tables in Cargo.toml: level, lint, occurrences, files, projects"
+    )
     print("| level | lint | occurrences | files | projects |\n|---|---|---|---|---|")
     for lv, d in sorted(table_levels.items()):
         for lint, (n, fs, ps) in sorted(d.items(), key=lambda x: -x[1][0]):

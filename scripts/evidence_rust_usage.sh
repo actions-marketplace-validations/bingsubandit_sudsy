@@ -17,8 +17,7 @@ for q in \
   'filename:rustfmt.toml style_edition' \
   'filename:rustfmt.toml imports_granularity' \
   'filename:rustfmt.toml group_imports' \
-  'filename:rustfmt.toml newline_style' \
-  ; do
+  'filename:rustfmt.toml newline_style'; do
   printf '%s\t%s\n' "$(count "$q")" "$q"
 done
 echo "--- clippy levels and tools in workflows and pre-commit (code search total)"
@@ -32,8 +31,7 @@ for q in \
   'path:.github/workflows cargo clippy' \
   'path:.github/workflows cargo fmt' \
   'filename:.pre-commit-config.yaml rustfmt' \
-  'filename:.pre-commit-config.yaml clippy' \
-  ; do
+  'filename:.pre-commit-config.yaml clippy'; do
   printf '%s\t%s\n' "$(count "$q")" "$q"
 done
 echo "--- parser candidates: crates.io (max stable version, last update, downloads, recent downloads, repository)"

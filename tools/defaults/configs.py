@@ -2,6 +2,7 @@
 """configs.py SECTION...|all: counts the explicit values of the formatter tools' config files (fetch.py leaves them in
 WORK/confs/<project>/) that map to a Sudsy option of the section, per project. The mapping is data: config_map.toml.
 The result goes to data/<section>.json under "configs"."""
+
 import configparser
 import fnmatch
 import json
@@ -23,7 +24,7 @@ def strip_json_comments(s):
         if in_str:
             out.append(c)
             if c == "\\":
-                out.append(s[i + 1:i + 2])
+                out.append(s[i + 1 : i + 2])
                 i += 1
             elif c == '"':
                 in_str = False
@@ -51,7 +52,9 @@ def parse_json(text):
 
 
 def parse_ini(text):
-    cp = configparser.RawConfigParser(strict=False, allow_no_value=True, interpolation=None)
+    cp = configparser.RawConfigParser(
+        strict=False, allow_no_value=True, interpolation=None
+    )
     cp.optionxform = str
     cp.read_string(text)
     return {s: dict(cp.items(s)) for s in cp.sections()}
@@ -59,9 +62,24 @@ def parse_ini(text):
 
 def parse_file(path, fmt):
     text = open(path, encoding="utf8", errors="replace").read()
-    ext = path.rsplit(".", 1)[-1].lower() if "." in os.path.basename(path).lstrip(".") else ""
+    ext = (
+        path.rsplit(".", 1)[-1].lower()
+        if "." in os.path.basename(path).lstrip(".")
+        else ""
+    )
     if fmt == "auto":
-        fmt = {"json": "json", "jsonc": "json", "json5": "json", "yaml": "yaml", "yml": "yaml", "toml": "toml", "js": "js", "cjs": "js", "mjs": "js", "ts": "js"}.get(ext, "")
+        fmt = {
+            "json": "json",
+            "jsonc": "json",
+            "json5": "json",
+            "yaml": "yaml",
+            "yml": "yaml",
+            "toml": "toml",
+            "js": "js",
+            "cjs": "js",
+            "mjs": "js",
+            "ts": "js",
+        }.get(ext, "")
     if fmt == "json":
         return parse_json(text)
     if fmt == "yaml":
@@ -106,12 +124,17 @@ def norm(v):
 def regex_value(text, key, php):
     k = re.escape(key.rsplit("/", 1)[-1])
     if php:
-        m = re.search(r"""['"]%s['"]\s*=>\s*(true|false|\[|array\(|'[^']*'|"[^"]*")""" % k, text)
+        m = re.search(
+            r"""['"]%s['"]\s*=>\s*(true|false|\[|array\(|'[^']*'|"[^"]*")""" % k, text
+        )
         if not m:
             return None
         v = m.group(1)
         return "array" if v in ("[", "array(") else v.strip("'\"").lower()
-    m = re.search(r"""(?<![\w.])['"]?%s['"]?\s*[:=]\s*(true|false|-?\d+|'[^']*'|"[^"]*")""" % k, text)
+    m = re.search(
+        r"""(?<![\w.])['"]?%s['"]?\s*[:=]\s*(true|false|-?\d+|'[^']*'|"[^"]*")""" % k,
+        text,
+    )
     return m.group(1).strip("'\"").lower() if m else None
 
 
@@ -154,14 +177,18 @@ def glob_re(g):
             if j < 0:
                 out += re.escape(c)
             else:
-                out += "(?:" + "|".join(re.escape(p) for p in g[i + 1:j].split(",")) + ")"
+                out += (
+                    "(?:"
+                    + "|".join(re.escape(p) for p in g[i + 1 : j].split(","))
+                    + ")"
+                )
                 i = j
         elif c == "[":
             j = g.find("]", i)
             if j < 0:
                 out += re.escape(c)
             else:
-                out += "[" + g[i + 1:j].replace("!", "^", 1) + "]"
+                out += "[" + g[i + 1 : j].replace("!", "^", 1) + "]"
                 i = j
         else:
             out += re.escape(c)
@@ -201,7 +228,13 @@ def editorconfig_hits(text, rep_names):
         for rn in rep_names:
             target = rn if "/" in pat else rn.rsplit("/", 1)[-1]
             if rx.match(target):
-                hits.append((header in ("*", "**", "**/*"), m.group(1).lower(), m.group(2).strip().lower().split(" #")[0].split(" ;")[0]))
+                hits.append(
+                    (
+                        header in ("*", "**", "**/*"),
+                        m.group(1).lower(),
+                        m.group(2).strip().lower().split(" #")[0].split(" ;")[0],
+                    )
+                )
                 break
     return hits
 
@@ -210,7 +243,9 @@ def scan_section(section, cfg, tools, opts):
     sec = cfg[section]
     keys = [split_pin(r)[0].replace("/", "__") for r in sec["repos"]]
     keys = [k for k in keys if os.path.isdir(os.path.join(WORK, "confs", k))]
-    counts = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))  # option -> value -> tool -> projects
+    counts = defaultdict(
+        lambda: defaultdict(lambda: defaultdict(set))
+    )  # option -> value -> tool -> projects
     unmapped = defaultdict(lambda: defaultdict(set))
     tool_files = defaultdict(set)
     any_conf = set()
@@ -227,16 +262,21 @@ def scan_section(section, cfg, tools, opts):
                     if tsecs != "*" and section not in tsecs:
                         continue
                     try:
-                        data = parse_file(path, tool["fmt"] if tool["fmt"] != "editorconfig" else "none")
+                        data = parse_file(
+                            path,
+                            tool["fmt"] if tool["fmt"] != "editorconfig" else "none",
+                        )
                     except Exception:
                         continue
-                    rel = path[len(base) + 1:]
+                    rel = path[len(base) + 1 :]
                     prefix = tool.get("prefixes", {}).get(fn, "")
                     found = False
                     pairs = []  # (tool label, key, raw value)
                     if tool["fmt"] == "editorconfig":
                         for generic, k, v in editorconfig_hits(data, rep_names):
-                            pairs.append((tool["name"] + ("[*]" if generic else ""), k, v))
+                            pairs.append(
+                                (tool["name"] + ("[*]" if generic else ""), k, v)
+                            )
                     else:
                         for k in tool["keys"]:
                             full = (prefix + "/" + k) if prefix else k
@@ -244,9 +284,17 @@ def scan_section(section, cfg, tools, opts):
                                 raw = regex_value(data, full, tool["fmt"] == "php")
                             elif tool["fmt"] == "ini":
                                 sect, _, kk = full.rpartition("/")
-                                raw = norm(data.get(sect, {}).get(kk)) if isinstance(data, dict) else None
+                                raw = (
+                                    norm(data.get(sect, {}).get(kk))
+                                    if isinstance(data, dict)
+                                    else None
+                                )
                             else:
-                                raw = norm(lookup(data, full.split("/"))) if isinstance(data, (dict, list)) else None
+                                raw = (
+                                    norm(lookup(data, full.split("/")))
+                                    if isinstance(data, (dict, list))
+                                    else None
+                                )
                             if raw is not None:
                                 pairs.append((tool["name"], k, raw))
                     for label, k, raw in pairs:
@@ -260,7 +308,11 @@ def scan_section(section, cfg, tools, opts):
                             if opt not in opts:
                                 continue
                             found = True
-                            mapping = {a.lower(): b for a, b in spec["map"].items()} if "map" in spec else None
+                            mapping = (
+                                {a.lower(): b for a, b in spec["map"].items()}
+                                if "map" in spec
+                                else None
+                            )
                             val = to_option(raw, mapping, opts[opt])
                             if val is None:
                                 unmapped[opt][raw].add(key)
@@ -269,11 +321,25 @@ def scan_section(section, cfg, tools, opts):
                     if found:
                         tool_files[tool["name"]].add(key)
                         any_conf.add(key)
-    out = {"projects": len(keys), "projects_with_config": len(any_conf), "tool_projects": {t: len(s) for t, s in sorted(tool_files.items())}, "options": {}, "unmapped": {}}
+    out = {
+        "projects": len(keys),
+        "projects_with_config": len(any_conf),
+        "tool_projects": {t: len(s) for t, s in sorted(tool_files.items())},
+        "options": {},
+        "unmapped": {},
+    }
     for opt, vals in counts.items():
-        out["options"][opt] = {v: {"projects": len(set().union(*t.values())), "tools": {k: len(s) for k, s in sorted(t.items())}} for v, t in sorted(vals.items())}
+        out["options"][opt] = {
+            v: {
+                "projects": len(set().union(*t.values())),
+                "tools": {k: len(s) for k, s in sorted(t.items())},
+            }
+            for v, t in sorted(vals.items())
+        }
     for opt, vals in unmapped.items():
-        out["unmapped"][opt] = {v: len(s) for v, s in sorted(vals.items(), key=lambda kv: -len(kv[1]))[:8]}
+        out["unmapped"][opt] = {
+            v: len(s) for v, s in sorted(vals.items(), key=lambda kv: -len(kv[1]))[:8]
+        }
     return out
 
 
@@ -285,9 +351,17 @@ def main(argv):
     for t in tools:
         for k, specs in t["keys"].items():
             for spec in specs if isinstance(specs, list) else [specs]:
-                for s in (spec.get("sections") or (schema.keys() if t["sections"] == "*" else t["sections"])):
-                    if s in schema and spec["option"] not in schema[s] and spec.get("sections"):
-                        sys.exit(f"config_map.toml: {t['name']} {k}: section {s} has no option {spec['option']}")
+                for s in spec.get("sections") or (
+                    schema.keys() if t["sections"] == "*" else t["sections"]
+                ):
+                    if (
+                        s in schema
+                        and spec["option"] not in schema[s]
+                        and spec.get("sections")
+                    ):
+                        sys.exit(
+                            f"config_map.toml: {t['name']} {k}: section {s} has no option {spec['option']}"
+                        )
     secs = list(cfg) if argv == ["all"] else argv
     os.makedirs(DATA, exist_ok=True)
     for s in secs:
@@ -297,7 +371,9 @@ def main(argv):
         data["configs"] = res
         with open(p, "w", newline="\n") as f:
             json.dump(data, f, indent=1, sort_keys=True)
-        print(f"{s}: {res['projects']} projects, {res['projects_with_config']} with a mapped config, {sum(len(v) for v in res['options'].values())} option values")
+        print(
+            f"{s}: {res['projects']} projects, {res['projects_with_config']} with a mapped config, {sum(len(v) for v in res['options'].values())} option values"
+        )
 
 
 if __name__ == "__main__":

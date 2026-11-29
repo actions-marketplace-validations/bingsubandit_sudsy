@@ -47,6 +47,7 @@ Formatter + linter for C#, JSON and YAML. `docs/ai/` holds the internal docs, wh
 Run scripts in `scripts/` instead of retyping commands; reuse one before writing a new one.
 On Windows run the scripts from Git Bash; `bash` in PowerShell resolves to WSL, which is not supported.
 - `scripts/gate.sh [--rust-only] [--affected] [-p <crate>]...`: fmt, clippy, test, `cargo xtask codegen --check`, worker and extension checks; `--affected`: only what `cargo xtask affected` selects. Must pass before committing.
+- `scripts/self-check.sh [fix]`: the repo checks itself (`sudsy check` with `sudsy.yaml`, a step of `gate.sh` and CI); `fix` applies `sudsy fix`; an exclusion in `sudsy.yaml` needs its reason: [testing.md](docs/ai/development/testing.md#the-repo-checks-itself).
 - `scripts/finish.sh [--all] [bench args] | --stop`: gate and bench in CI on what the change affects, in parallel, cancelled when a gate job fails; the check before committing a finished change. `--all`: everything (the lead, on main after a batch of merges). `-p <crate>` / `--lang <bench folder>` (repeatable) replace the gate's / bench's selection when you know it is too wide or misses something; name the override in the commit message.
 - `scripts/land.sh MESSAGE-FILE`: lands a passing finish: [agent-brief.md](docs/ai/development/agent-brief.md#landing).
 - `scripts/ship.sh`: push the branch, watch CI for HEAD (refuses with staged changes).

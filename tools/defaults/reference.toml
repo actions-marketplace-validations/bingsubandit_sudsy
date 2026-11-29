@@ -155,7 +155,7 @@ indent_style = { tool = "space", angular = "space" }
 
 [jupyter]
 tool_name = "nbformat (writes JSON with indent 1)"
-guides = { }
+guides = {}
 [jupyter.options]
 indent_size = { tool = 1 }
 final_newline = { tool = true }
@@ -373,19 +373,19 @@ line_width = { google = 80 }
 
 [editorconfig]
 tool_name = "EditorConfig spec"
-guides = { }
+guides = {}
 [editorconfig.options]
 final_newline = { tool = true }
 end_of_line = { tool = "no rule" }
 
 [gitignore]
 tool_name = "gitignore docs"
-guides = { }
+guides = {}
 [gitignore.options]
 final_newline = { tool = true }
 
 [ini]
 tool_name = "none (EditorConfig / .gitconfig style)"
-guides = { }
+guides = {}
 [ini.options]
 space_around_equals = { tool = "no rule (git config writes `key = value`)" }

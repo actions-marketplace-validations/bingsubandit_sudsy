@@ -6,7 +6,13 @@
 #   scripts/clean-slots.sh --all [slot dir...]: whole debug/ dirs
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mode=default; case "${1:-}" in --all) mode=all; shift ;; esac
+mode=default
+case "${1:-}" in
+  --all)
+    mode=all
+    shift
+    ;;
+esac
 slots=("$@")
 if [ ${#slots[@]} -eq 0 ]; then
   slots=(target)
@@ -16,20 +22,25 @@ fi
 for t in "${slots[@]}"; do
   [ -d "$t" ] || continue
   # Nested target dirs too: the sample plugin's (sample-host/) and bench's (bench/<side>/).
-  name=$([ $mode = all ] && echo debug || echo incremental)
+  name=$([ "$mode" = all ] && echo debug || echo incremental)
   # Only Cargo profile directories (they hold `.fingerprint`), not another `debug` (the npm package of a parity install).
-  for d in $(find "$t" -maxdepth 4 -type d -name "$name"); do
+  while IFS= read -r d; do
     [ -d "$d/.fingerprint" ] || [ -d "$(dirname "$d")/.fingerprint" ] || continue
-    echo "removing $d"; rm -rf "$d"
-  done
+    echo "removing $d"
+    rm -rf "$d"
+  done < <(find "$t" -maxdepth 4 -type d -name "$name")
 done
 df -h "${slots[0]}" | tail -1
 
 # bench.sh builds each slot's instruction-count side in WSL (~/.cache/sudsy-bench/<slot name>).
-case "$(uname -s)" in MINGW*|MSYS*)
-  if [ $mode != all ] && command -v wsl >/dev/null; then
-    keys=; for t in "${slots[@]}"; do keys+=" \$HOME/.cache/sudsy-bench/$(basename "$t")"; done
-    p=$(cygpath -m "$PWD"); drive=${p:0:1}
-    MSYS_NO_PATHCONV=1 wsl -d "${BENCH_WSL_DISTRO:-Ubuntu}" -e bash -c "cd /mnt/${drive,,}${p:2} && bash scripts/clean-slots.sh$keys" || true
-  fi ;;
+case "$(uname -s)" in
+  MINGW* | MSYS*)
+    if [ "$mode" != all ] && command -v wsl >/dev/null; then
+      keys=
+      for t in "${slots[@]}"; do keys+=" \$HOME/.cache/sudsy-bench/$(basename "$t")"; done
+      p=$(cygpath -m "$PWD")
+      drive=${p:0:1}
+      MSYS_NO_PATHCONV=1 wsl -d "${BENCH_WSL_DISTRO:-Ubuntu}" -e bash -c "cd /mnt/${drive,,}${p:2} && bash scripts/clean-slots.sh$keys" || true
+    fi
+    ;;
 esac

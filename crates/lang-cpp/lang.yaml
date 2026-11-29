@@ -5,7 +5,8 @@ options:
   - indent_style
   - final_newline: true
   - end_of_line
-  - max_blank_lines: [1, "Largest number of blank lines kept between statements and comments."]
+  - max_blank_lines:
+      [1, "Largest number of blank lines kept between statements and comments."]
   - comment_keep_unicode_blanks: [true]
   - wrap_lines:
       default: true
@@ -59,7 +60,19 @@ options:
         tight_after: [Ellipsis]
         tight_behind: [Star, Amp, AmpAmp]
         pointer: [Star, Amp, AmpAmp]
-        pointer_in: [Parameter, FunctionDeclaration, SimpleDeclaration, TemplateArguments, Line, Directive, DeclaratorGroup, Condition, Lambda, QualifiedName]
+        pointer_in:
+          [
+            Parameter,
+            FunctionDeclaration,
+            SimpleDeclaration,
+            TemplateArguments,
+            Line,
+            Directive,
+            DeclaratorGroup,
+            Condition,
+            Lambda,
+            QualifiedName
+          ]
         pointer_in_under: [Cast]
         pointer_in_loose: [ForStatement, CatchClause, Parameter]
         pointer_ref: [Amp, AmpAmp]
@@ -72,7 +85,18 @@ options:
         pointer_end: [Greater, GreaterGreater, Comma, Rpar, Ellipsis, Lsqb]
         pointer_shaped: [ParenGroup]
         binary_node: [Binary]
-        binary_clear: [Assignment, ReturnStatement, Binary, Ternary, Index, Unary, Arguments, Parenthesized, Condition]
+        binary_clear:
+          [
+            Assignment,
+            ReturnStatement,
+            Binary,
+            Ternary,
+            Index,
+            Unary,
+            Arguments,
+            Parenthesized,
+            Condition
+          ]
         binary_cast: [Rpar]
         binary_spaced: [Amp]
         binary_operand: [MemberAccess]
@@ -123,7 +147,16 @@ options:
       default: false
       doc: "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`)."
       kinds:
-        split_in: [IfStatement, ForStatement, WhileStatement, DoStatement, TryStatement, CatchClause, Block]
+        split_in:
+          [
+            IfStatement,
+            ForStatement,
+            WhileStatement,
+            DoStatement,
+            TryStatement,
+            CatchClause,
+            Block
+          ]
   - braced_list_padding:
       default: false
       doc: "A blank inside the braces of an initializer list (`{ 1, 2 }` against `{1, 2}`); an empty list is `{}`."
@@ -138,7 +171,15 @@ options:
       kinds:
         attach:
           function: [FunctionDeclaration]
-          control: [IfStatement, ForStatement, WhileStatement, SwitchStatement, DoStatement, TryStatement]
+          control:
+            [
+              IfStatement,
+              ForStatement,
+              WhileStatement,
+              SwitchStatement,
+              DoStatement,
+              TryStatement
+            ]
           class: [ClassSpecifier]
           struct: [ClassSpecifier]
           union: [ClassSpecifier]
@@ -235,7 +276,8 @@ options:
       default: 4
       doc: "Columns a constructor initializer list is indented more than its constructor."
   - break_after_return_type:
-      values: ["none", "top_level", "all", "top_level_definitions", "all_definitions"]
+      values:
+        ["none", "top_level", "all", "top_level_definitions", "all_definitions"]
       default: "none"
       doc: "The function name goes on a new line after its return type: never, for declarations and definitions outside classes (`top_level`), for all, or for definitions only (`top_level_definitions`, `all_definitions`)."
   - short_enums:

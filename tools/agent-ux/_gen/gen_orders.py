@@ -1,8 +1,21 @@
 """Generate base/shop/orders.py (run once; output committed in base/)."""
+
 import sys
 
-WORDS = ["warehouse", "carrier", "channel", "promo", "customer", "gift",
-         "region", "supplier", "batch", "return", "pickup", "bundle"]
+WORDS = [
+    "warehouse",
+    "carrier",
+    "channel",
+    "promo",
+    "customer",
+    "gift",
+    "region",
+    "supplier",
+    "batch",
+    "return",
+    "pickup",
+    "bundle",
+]
 
 
 def tmpl_funcs(w: str) -> str:

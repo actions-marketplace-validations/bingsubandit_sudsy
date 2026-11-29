@@ -7,6 +7,7 @@ check passes (lossless, meaning preserved), a second format changes nothing and 
 (`N copied through` in the summary line). The run prints the files that are not, and fails below `ratchet` (the least stable files) or when `target-files`
 (the files of the corpus: the denominator of the README table) is stale.
 """
+
 import re
 import shutil
 import subprocess
@@ -25,14 +26,36 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def unstable(sudsy, file):
     """Why `file` (alone in its folder) is not stable, or None."""
-    run = subprocess.run([sudsy, "format", file.name], cwd=file.parent, capture_output=True, text=True, encoding="utf-8", check=False)
+    run = subprocess.run(
+        [sudsy, "format", file.name],
+        cwd=file.parent,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
     if run.returncode:
-        return "refused by the safety check" if "internal error" in run.stderr else "does not parse or format"
+        return (
+            "refused by the safety check"
+            if "internal error" in run.stderr
+            else "does not parse or format"
+        )
     if re.search(r", [1-9]\d* copied through", run.stderr):
         return "copied through"
     once = file.read_bytes()
-    again = subprocess.run([sudsy, "format", file.name], cwd=file.parent, capture_output=True, text=True, encoding="utf-8", check=False)
-    return None if again.returncode == 0 and file.read_bytes() == once else "changes on a second format"
+    again = subprocess.run(
+        [sudsy, "format", file.name],
+        cwd=file.parent,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    return (
+        None
+        if again.returncode == 0 and file.read_bytes() == once
+        else "changes on a second format"
+    )
 
 
 def main():
@@ -56,18 +79,41 @@ def main():
     for (name, _), why in zip(copies, reasons):
         if why:
             print(f"{name}: {why}")
-    known = yaml.safe_load((ROOT / "tests/parity/stability/differences.yaml").read_text(encoding="utf-8")) or {}
+    known = (
+        yaml.safe_load(
+            (ROOT / "tests/parity/stability/differences.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+        or {}
+    )
     stable, total = sum(why is None for why in reasons), len(files)
-    floor, recorded = (known.get("ratchet") or {}).get(group, 0), (known.get("target-files") or {}).get(group)
+    floor, recorded = (known.get("ratchet") or {}).get(group, 0), (
+        known.get("target-files") or {}
+    ).get(group)
     bad = 0
-    note = "BELOW the minimum" if stable < floor else f"raise the minimum in differences.yaml to {stable}" if stable > floor else "at the minimum"
-    print(f"ratchet {group}: {stable} stable of {total} files ({note}: {floor}); {round(100 * stable / total, 1) if total else 100.0}%")
+    note = (
+        "BELOW the minimum"
+        if stable < floor
+        else f"raise the minimum in differences.yaml to {stable}"
+        if stable > floor
+        else "at the minimum"
+    )
+    print(
+        f"ratchet {group}: {stable} stable of {total} files ({note}: {floor}); {round(100 * stable / total, 1) if total else 100.0}%"
+    )
     bad += stable < floor
-    note = "at the recorded value" if recorded == total else f"STALE: set target-files {group} in differences.yaml to {total}"
+    note = (
+        "at the recorded value"
+        if recorded == total
+        else f"STALE: set target-files {group} in differences.yaml to {total}"
+    )
     print(f"target-files {group}: {total} files ({note}: {recorded})")
     bad += recorded != total
     print("input filters: " + ", ".join(f"{k} {filters[k]}" for k in ("skip",)))
-    print(f"{total} files, {total - stable} not stable, {bad} mismatch(es) (stability {group})")
+    print(
+        f"{total} files, {total - stable} not stable, {bad} mismatch(es) (stability {group})"
+    )
     return 1 if bad else 0
 
 

@@ -16,8 +16,7 @@ for line in \
   'sqlalchemy/alembic a10b6da895bcde34afbe4c31a14c39b8daac01ca $P' \
   'Pylons/pyramid e9fd014fef30dc6c0059c8fbb0bd214d622e836c $P' \
   'Pylons/pyramid_debugtoolbar 7211efebd6b0ffe163840a142259f2d3e275aed8 $P' \
-  'galaxyproject/galaxy ce63095e7a8a9b948594ff7ea69ce9ecf2e4240d $P' \
-  ; do
+  'galaxyproject/galaxy ce63095e7a8a9b948594ff7ea69ce9ecf2e4240d $P'; do
   fetch_tarballs mako <<<"${line//\$P/$P}" || echo "no Mako file: ${line%% *}"
 done
 
@@ -29,6 +28,9 @@ while IFS=$'\t' read -r repo path sha; do
   out="$DEST/${repo%%/*}__${repo#*/}/$path"
   [ -f "$out" ] && continue
   mkdir -p "$(dirname "$out")"
-  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || { rm -f "$out"; echo "no blob: $repo $path"; }
+  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || {
+    rm -f "$out"
+    echo "no blob: $repo $path"
+  }
 done <"$(dirname "$0")/mako-search.tsv"
 echo "batch 2 ready: $DEST"

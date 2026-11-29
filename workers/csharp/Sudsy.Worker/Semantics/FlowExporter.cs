@@ -33,7 +33,11 @@ internal static class FlowExporter
                 {
                     if (model.GetOperation(node) is { } op && Create(op) is { } cfg)
                     {
-                        new Builder(model, document, graphs).Export(cfg, MethodBody, node, DocId(model.GetDeclaredSymbol(node)));
+                        new Builder(model, document, graphs).Export(
+                            cfg,
+                            MethodBody,
+                            node,
+                            DocId(model.GetDeclaredSymbol(node)));
                     }
                 }
                 catch (Exception e) when (e is InvalidOperationException or ArgumentException)
@@ -60,7 +64,8 @@ internal static class FlowExporter
         _ => null,
     };
 
-    private static string DocId(ISymbol? symbol) => symbol is null ? "" : DocumentationCommentId.CreateDeclarationId(symbol) ?? "";
+    private static string DocId(ISymbol? symbol) =>
+        symbol is null ? "" : DocumentationCommentId.CreateDeclarationId(symbol) ?? "";
 
     private sealed class Builder(SemanticModel model, Document document, List<BodyGraph> output)
     {
@@ -129,15 +134,16 @@ internal static class FlowExporter
                 }
             }
 
-            output.Add(new BodyGraph
-            {
-                Kind = kind,
-                Start = document.Offsets.At(owner.Span.Start),
-                Len = document.Offsets.Width(owner.Span),
-                Symbol = symbol,
-                Locals = locals.Select((l, i) => Describe(l, flags[i])).ToArray(),
-                Blocks = blocks,
-            });
+            output.Add(
+                new BodyGraph
+                {
+                    Kind = kind,
+                    Start = document.Offsets.At(owner.Span.Start),
+                    Len = document.Offsets.Width(owner.Span),
+                    Symbol = symbol,
+                    Locals = locals.Select((l, i) => Describe(l, flags[i])).ToArray(),
+                    Blocks = blocks,
+                });
             return outer;
         }
 
@@ -148,9 +154,14 @@ internal static class FlowExporter
             var kind = syntax switch
             {
                 CatchDeclarationSyntax => CatchVariable,
-                VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Parent: LocalDeclarationStatementSyntax { UsingKeyword.RawKind: 0, AwaitKeyword.RawKind: 0 } } }
-                    when !local.IsConst => Declaration,
-                VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Parent: ForStatementSyntax } } => Declaration,
+                VariableDeclaratorSyntax {
+                    Parent: VariableDeclarationSyntax {
+                        Parent: LocalDeclarationStatementSyntax { UsingKeyword.RawKind: 0, AwaitKeyword.RawKind: 0 }
+                    }
+                } when !local.IsConst => Declaration,
+                VariableDeclaratorSyntax {
+                    Parent: VariableDeclarationSyntax { Parent: ForStatementSyntax }
+                } => Declaration,
                 _ => OtherLocal,
             };
             return new FlowLocal
@@ -194,15 +205,20 @@ internal static class FlowExporter
         /// <summary>Every block of a try may throw into the start of each of its handlers.</summary>
         private static void AddHandlerEdges(ControlFlowRegion region, FlowBlock[] blocks)
         {
-            if (region.Kind is ControlFlowRegionKind.TryAndCatch or ControlFlowRegionKind.TryAndFinally
-                && region.NestedRegions.Length > 1)
+            if (
+                region.Kind is ControlFlowRegionKind.TryAndCatch or ControlFlowRegionKind.TryAndFinally
+                && region.NestedRegions.Length > 1
+            )
             {
                 var tryRegion = region.NestedRegions[0];
                 foreach (var handler in region.NestedRegions.Skip(1))
                 {
                     for (var b = tryRegion.FirstBlockOrdinal; b <= tryRegion.LastBlockOrdinal; b++)
                     {
-                        blocks[b].Succ = [.. blocks[b].Succ, new FlowEdge { To = (uint)handler.FirstBlockOrdinal, Kind = Handler }];
+                        blocks[b].Succ = [
+                            .. blocks[b].Succ,
+                            new FlowEdge { To = (uint)handler.FirstBlockOrdinal, Kind = Handler },
+                        ];
                     }
                 }
             }
@@ -236,7 +252,10 @@ internal static class FlowExporter
                             Mark(a.Value, AddressTaken);
                         }
 
-                        if (a.Syntax is CatchDeclarationSyntax or ForEachStatementSyntax or ForEachVariableStatementSyntax)
+                        if (
+                            a.Syntax
+                            is CatchDeclarationSyntax or ForEachStatementSyntax or ForEachVariableStatementSyntax
+                        )
                         {
                             Assign(a.Target, Declare, false, a.Syntax);
                         }
@@ -354,7 +373,10 @@ internal static class FlowExporter
 
             private FlowOp MakeOp(byte kind, int local, byte opFlags, string callee, SyntaxNode syntax)
             {
-                var statement = syntax.AncestorsAndSelf().OfType<StatementSyntax>().FirstOrDefault(s => s is not BlockSyntax);
+                var statement = syntax
+                    .AncestorsAndSelf()
+                    .OfType<StatementSyntax>()
+                    .FirstOrDefault(s => s is not BlockSyntax);
                 var offsets = owner.Document.Offsets;
                 return new FlowOp
                 {

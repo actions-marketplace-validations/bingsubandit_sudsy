@@ -57,7 +57,6 @@ for line in \
   'almond-sh/almond a5f1005197431342c6d0e1451da42d287db0afed $P' \
   'gopherdata/gophernotes 900c58c5edf8e30c5a0aa4946b13aa914215d36c $P' \
   'takluyver/bash_kernel 8c58c7b4bd42fd290042f8922f657c1dd2ab5385 $P' \
-  'nteract/nteract f2ed965f2bfac2e2b7cf9add2c654da1c821fd09 $P' \
-  ; do
+  'nteract/nteract f2ed965f2bfac2e2b7cf9add2c654da1c821fd09 $P'; do
   fetch_tarballs jupyter <<<"${line//\$P/$P}" || echo "no notebook: ${line%% *}"
 done

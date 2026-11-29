@@ -7,7 +7,10 @@ cd "$(dirname "$0")/.."
 pin=0.25.10
 lang=${1:?usage: scripts/grammar-regen.sh <lang>}
 dir=grammars/tree-sitter-$lang
-[ -f "$dir/grammar.js" ] || { echo "grammar-regen.sh: no fork in $dir" >&2; exit 2; }
+[ -f "$dir/grammar.js" ] || {
+  echo "grammar-regen.sh: no fork in $dir" >&2
+  exit 2
+}
 if [ "$(tree-sitter --version 2>/dev/null | awk '{print $2}')" != "$pin" ]; then
   cargo install tree-sitter-cli --locked --version "$pin"
 fi

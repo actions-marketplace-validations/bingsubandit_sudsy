@@ -17,7 +17,7 @@ rm -rf "$dir"
 mkdir -p "$dir"
 printf 'lint:\n  rules:\n    ambiguous-booleans: warn\n' >"$dir/sudsy.yaml"
 write() {
-    python3 - "$dir" "$files" "$lines" "$1" <<'EOF'
+  python3 - "$dir" "$files" "$lines" "$1" <<'EOF'
 import sys
 d, files, lines, edited = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 body = "".join(f"k{i:05}: yes\n" for i in range(lines))
@@ -32,20 +32,20 @@ git init -q
 git add -A
 git -c user.name=bench -c user.email=bench@localhost -c commit.gpgsign=false commit -qm base
 run() {
-    local best=
-    for _ in 1 2 3 4 5; do
-        local s e t
-        s=$(date +%s%N)
-        "$bin" lint --format concise "$@" . >/dev/null 2>&1 || true
-        e=$(date +%s%N)
-        t=$(((e - s) / 1000000))
-        if [ -z "$best" ] || [ "$t" -lt "$best" ]; then best=$t; fi
-    done
-    echo "$best"
+  local best=
+  for _ in 1 2 3 4 5; do
+    local s e t
+    s=$(date +%s%N)
+    "$bin" lint --format concise "$@" . >/dev/null 2>&1 || true
+    e=$(date +%s%N)
+    t=$(((e - s) / 1000000))
+    if [ -z "$best" ] || [ "$t" -lt "$best" ]; then best=$t; fi
+  done
+  echo "$best"
 }
 echo "files=$files lines=$lines findings=$((files * lines))"
 for edited in 0 "$changed" "$files"; do
-    write "$edited"
-    printf 'changed %5s: lint %6s ms, lint --new %6s ms (%s new)\n' "$edited" "$(run)" "$(run --new)" \
-        "$("$bin" lint --format concise --new . 2>/dev/null | wc -l)"
+  write "$edited"
+  printf 'changed %5s: lint %6s ms, lint --new %6s ms (%s new)\n' "$edited" "$(run)" "$(run --new)" \
+    "$("$bin" lint --format concise --new . 2>/dev/null | wc -l)"
 done

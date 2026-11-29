@@ -24,18 +24,18 @@ hook_stop = ["sudsy hook stop"]
 # the sudsy arms start from `sudsy init -y` plus the repo's `sudsy_init`: the presets closest to its
 # native rule set (Sudsy does not import ruff or flat ESLint configs yet)
 exts = [
-  ".py",
-  ".ts",
-  ".js",
-  ".mjs",
-  ".json",
-  ".yaml",
-  ".yml",
-  ".md",
-  ".toml",
-  ".go",
-  ".sh",
-  "Dockerfile",
+    ".py",
+    ".ts",
+    ".js",
+    ".mjs",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".md",
+    ".toml",
+    ".go",
+    ".sh",
+    "Dockerfile",
 ]
 
 [repo.click]
@@ -77,14 +77,14 @@ pin = "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f"
 language = "python"
 # werkzeug's uv.lock
 python = [
-  "ruff==0.17.4",
-  "markupsafe==3.0.4",
-  "pytest==9.2.0",
-  "pytest-timeout==2.4.0",
-  "ephemeral-port-reserve==1.1.4",
-  "watchdog==7.1.0",
-  "cryptography==50.0.2",
-  "cffi==2.1.1",
+    "ruff==0.17.4",
+    "markupsafe==3.0.4",
+    "pytest==9.2.0",
+    "pytest-timeout==2.4.0",
+    "ephemeral-port-reserve==1.1.4",
+    "watchdog==7.1.0",
+    "cryptography==50.0.2",
+    "cffi==2.1.1",
 ]
 env = { PYTHONPATH = "src" }
 # the dev-server and debugger tests hang or fail without a network and a terminal
@@ -139,9 +139,9 @@ language = "go"
 test = "go test ./..."
 sudsy_init = "--preset go/revive"
 sudsy_config = { overrides = [
-  { files = [
-    "**/*_test.go",
-  ], go = { lint = { rules = { unused-parameter = "off" } } } },
+    { files = [
+        "**/*_test.go",
+    ], go = { lint = { rules = { unused-parameter = "off" } } } },
 ] }
 [repo.chi.native]
 check = ["go vet ./...", "gofmt -l ."]
@@ -178,21 +178,21 @@ url = "https://github.com/mher/flower"
 pin = "15d22672a3a71415fffc868d0f1befb936baed6d"
 language = "python"
 python = [
-  "celery==5.7.0",
-  "tornado==6.6.1",
-  "prometheus-client==0.26.0",
-  "humanize==4.17.0",
-  "pytz==2026.6",
-  "redis==8.2.0",
-  "pylint==4.1.4",
+    "celery==5.7.0",
+    "tornado==6.6.1",
+    "prometheus-client==0.26.0",
+    "humanize==4.17.0",
+    "pytz==2026.6",
+    "redis==8.2.0",
+    "pylint==4.1.4",
 ]
 test = "python -m unittest"
 sudsy_init = "--preset python/ruff --preset dockerfile/hadolint --preset github-actions/actionlint"
 # Tornado templates and the bundled static files are not HTML or JS for a formatter to touch
 sudsy_config = { exclude = [
-  "flower/templates/**",
-  "flower/static/**",
-  "docs/**",
+    "flower/templates/**",
+    "flower/static/**",
+    "docs/**",
 ] }
 [repo.flower.native]
 check = ["pylint flower --rcfile .pylintrc"]

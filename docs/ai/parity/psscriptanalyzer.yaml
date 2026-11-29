@@ -38,18 +38,73 @@ entries:
   PSUseProcessBlockForPipelineCommand: rule process-block-for-pipeline | A `process` block anywhere in the function text counts, a nested one too.
 deferred:
   - gap: "Needs the parameter metadata of the called command (PowerShell's command tables), which Sudsy does not have."
-    ids: [PSAvoidUsingPositionalParameters, PSShouldProcess, PSAvoidOverwritingBuiltInCmdlets]
+    ids:
+      [
+        PSAvoidUsingPositionalParameters,
+        PSShouldProcess,
+        PSAvoidOverwritingBuiltInCmdlets
+      ]
   - gap: "Needs the compatibility profiles of PowerShell versions and platforms (command, type and syntax tables)."
-    ids: [PSUseCompatibleCmdlets, PSUseCompatibleCommands, PSUseCompatibleTypes, PSUseCompatibleSyntax]
+    ids:
+      [
+        PSUseCompatibleCmdlets,
+        PSUseCompatibleCommands,
+        PSUseCompatibleTypes,
+        PSUseCompatibleSyntax
+      ]
   - gap: "Needs type inference of the output of the commands in the function."
     ids: [PSUseOutputTypeCorrectly]
   - gap: "Needs the semantics of a module manifest (Test-ModuleManifest, the module's exports) or the bytes and layout of the files of a module."
-    ids: [PSMissingModuleManifestField, PSUseToExportFieldsInManifest, PSAvoidUsingDeprecatedManifestFields, PSUseBOMForUnicodeEncodedFile, PSUseUTF8EncodingForHelpFile, PSDSCDscExamplesPresent, PSDSCDscTestsPresent]
+    ids:
+      [
+        PSMissingModuleManifestField,
+        PSUseToExportFieldsInManifest,
+        PSAvoidUsingDeprecatedManifestFields,
+        PSUseBOMForUnicodeEncodedFile,
+        PSUseUTF8EncodingForHelpFile,
+        PSDSCDscExamplesPresent,
+        PSDSCDscTestsPresent
+      ]
   - gap: "Needs the DSC resource model (resource classes and the standard Get/Set/Test functions across a module)."
-    ids: [PSDSCReturnCorrectTypesForDSCFunctions, PSDSCStandardDSCFunctionsInResource, PSDSCUseIdenticalMandatoryParametersForDSC, PSDSCUseIdenticalParametersForDSC, PSDSCUseVerboseMessageInDSCResource]
+    ids:
+      [
+        PSDSCReturnCorrectTypesForDSCFunctions,
+        PSDSCStandardDSCFunctionsInResource,
+        PSDSCUseIdenticalMandatoryParametersForDSC,
+        PSDSCUseIdenticalParametersForDSC,
+        PSDSCUseVerboseMessageInDSCResource
+      ]
   - gap: "Needs a scope pass over variables (assignments, reads, nested script blocks, dot-sourcing)."
     ids: [PSUseUsingScopeModifierInNewRunspaces]
   - gap: "Needs the language mode analysis of the constrained language mode (the allowed types and commands)."
     ids: [PSUseConstrainedLanguageMode]
   - gap: "Syntax only; not built yet."
-    ids: [PSAvoidUsingDoubleQuotesForConstantString, PSAvoidSemicolonsAsLineTerminators, PSAvoidExclaimOperator, PSAvoidMultipleTypeAttributes, PSAvoidNullOrEmptyHelpMessageAttribute, PSAvoidReservedWordsAsFunctionNames, PSUseSingleValueFromPipelineParameter, PSAvoidGlobalAliases, PSAvoidGlobalFunctions, PSAvoidInvokingEmptyMembers, PSAvoidShouldContinueWithoutForce, PSAvoidUsingUsernameAndPasswordParams, PSAvoidUsingComputerNameHardcoded, PSAvoidUsingBrokenHashAlgorithms, PSAvoidUsingAllowUnencryptedAuthentication, PSAvoidDefaultValueForMandatoryParameter, PSPossibleIncorrectUsageOfAssignmentOperator, PSPossibleIncorrectUsageOfRedirectionOperator, PSReservedCmdletChar, PSReservedParams, PSUseLiteralInitializerForHashtable, PSUseConsistentParametersKind, PSUseConsistentParameterSetName, PSProvideCommentHelp, PSUsePSCredentialType, PSUseSupportsShouldProcess]
+    ids:
+      [
+        PSAvoidUsingDoubleQuotesForConstantString,
+        PSAvoidSemicolonsAsLineTerminators,
+        PSAvoidExclaimOperator,
+        PSAvoidMultipleTypeAttributes,
+        PSAvoidNullOrEmptyHelpMessageAttribute,
+        PSAvoidReservedWordsAsFunctionNames,
+        PSUseSingleValueFromPipelineParameter,
+        PSAvoidGlobalAliases,
+        PSAvoidGlobalFunctions,
+        PSAvoidInvokingEmptyMembers,
+        PSAvoidShouldContinueWithoutForce,
+        PSAvoidUsingUsernameAndPasswordParams,
+        PSAvoidUsingComputerNameHardcoded,
+        PSAvoidUsingBrokenHashAlgorithms,
+        PSAvoidUsingAllowUnencryptedAuthentication,
+        PSAvoidDefaultValueForMandatoryParameter,
+        PSPossibleIncorrectUsageOfAssignmentOperator,
+        PSPossibleIncorrectUsageOfRedirectionOperator,
+        PSReservedCmdletChar,
+        PSReservedParams,
+        PSUseLiteralInitializerForHashtable,
+        PSUseConsistentParametersKind,
+        PSUseConsistentParameterSetName,
+        PSProvideCommentHelp,
+        PSUsePSCredentialType,
+        PSUseSupportsShouldProcess
+      ]

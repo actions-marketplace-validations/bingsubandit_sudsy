@@ -7,6 +7,7 @@ Where they live: the `description` and `why` keys of a pattern or family rule fi
 A rule id that several languages implement with one reason (regex and variable rules) has its `why` once, as a section `== <id>` of `crates/core-rules/texts/why.txt`. A language rule without its own `why` takes it; a language writes its own only where its facts differ. The `description` stays per language (API names differ). `cargo xtask codegen` refuses the same `why` under one id in two providers with different descriptions. Texts cost nothing while linting: a `>-` block of a rule file is not folded at load; `RuleMeta::source` holds the file text and `description_text()`, `own_why()`, `why_text()` fold it when a page, `sudsy rules` or `rules.json` asks.
 
 ## Writing
+
 - **Facts come from the code.** Read the rule's YAML or Rust, its options and its fixtures, then what the upstream tool documents for the rule (read only, our own words, no ids of other tools in the text; the upstream table lists them). Run the CLI on a small input for every claim about what is and is not reported, and keep the inputs in `.cargo/tmp/`. Where the text and the rule disagree the rule is checked: a wrong rule is fixed with a test, or listed in [../bugs.md](../bugs.md) with the input; the text never goes vague to hide it.
 - **`description`**: the first sentence says what is reported ("Reports a ..."), by itself. Then what is not reported, the forms the rule accepts, and the options that change it, in plain words: complete enough to decide a case without reading the code.
 - **`why`**: one to four sentences, specific to this rule: what breaks, when, for whom. A text that would fit another rule is rejected ("improves readability", "can cause problems"). A style rule names the convention and what it buys; it does not invent a danger. State a trade-off when there is one.
@@ -14,6 +15,7 @@ A rule id that several languages implement with one reason (regex and variable r
 - **Verify what you cannot run.** A claim about another tool's behaviour (an error message, a default) comes from its documentation or is left out; name it in the report as unverified.
 
 ## Three examples
+
 A rule that prevents a harm (`delete-apt-lists`):
 
 > **description.** Reports a `RUN` that updates the apt package lists and does not delete them. It runs `apt-get update` or `apt update` and has no `rm` of `/var/lib/apt/lists` after it in the same `RUN`. `apt-get clean` does not count, it empties another directory. A `RUN` with a `--mount` of type `cache` or `tmpfs` on `/var/lib/apt/lists` is not reported.
@@ -43,5 +45,6 @@ A rule with exceptions and a trap (`pipefail-shell`):
 The harm is a concrete case (a download piped to `tar`), and the surprising edge (`set -o pipefail` in the script is not seen) is in `description`, where a reader who hit it looks first.
 
 ## Checks
+
 - `cargo xtask codegen --check` fails for a rule without `why` that `undescribed.txt` does not list.
 - A second agent reads a sample of a batch against the code (15 rules); more than one false statement sends the batch back.

@@ -7,5 +7,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${1:-$(cat "$ROOT/.cargo/tmp/SLOT")/gradle-eval}"
 export JAVA_HOME="$WORK/jdk" PATH="$WORK/jdk/bin:$PATH" GRADLE_USER_HOME="$WORK/gradle-home"
 cd "$WORK/spotless"
-rm -rf corpus; cp -r "$WORK/corpus" corpus
-( time "$WORK/gradle/bin/gradle" --no-daemon --console=plain spotlessApply ) > "$WORK/out/spotless.log" 2>&1; tail -5 "$WORK/out/spotless.log"; echo "files the step could not format: $(grep -c "^Step .eclipse" "$WORK/out/spotless.log")"
+rm -rf corpus
+cp -r "$WORK/corpus" corpus
+(time "$WORK/gradle/bin/gradle" --no-daemon --console=plain spotlessApply) >"$WORK/out/spotless.log" 2>&1
+tail -5 "$WORK/out/spotless.log"
+echo "files the step could not format: $(grep -c "^Step .eclipse" "$WORK/out/spotless.log")"

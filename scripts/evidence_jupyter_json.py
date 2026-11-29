@@ -3,6 +3,7 @@
 
 Usage: evidence_jupyter_json.py <work-dir>   (after `evidence_jupyter_baseline.py format`: reads <work-dir>/orig and <work-dir>/rfmt)
 """
+
 import json
 import re
 import sys
@@ -129,7 +130,12 @@ def features(orig, canon):
     if not m or m.group(1) != " ":
         f.append("indent is not one space")
     nb = json.loads(orig)
-    if list(nb) != sorted(nb) or any(isinstance(c, dict) and list(c) != sorted(c) for c in nb["cells"]) or re.sub(r"\s", "", orig) != re.sub(r"\s", "", json.dumps(nb, sort_keys=True, ensure_ascii=False)):
+    if (
+        list(nb) != sorted(nb)
+        or any(isinstance(c, dict) and list(c) != sorted(c) for c in nb["cells"])
+        or re.sub(r"\s", "", orig)
+        != re.sub(r"\s", "", json.dumps(nb, sort_keys=True, ensure_ascii=False))
+    ):
         f.append("keys not sorted or escapes differ")
     if "\\u" in orig and re.search(r"\\u[0-9a-fA-F]{4}", orig):
         f.append("\\uXXXX escapes (ruff writes the character)")
@@ -154,7 +160,13 @@ def main(work):
         n_changed += 1
         rn = json.loads(r)
         t0 = time.perf_counter()
-        model = splice(o, [("".join(c["source"]) if isinstance(c["source"], list) else c["source"]) for c in rn["cells"]])
+        model = splice(
+            o,
+            [
+                ("".join(c["source"]) if isinstance(c["source"], list) else c["source"])
+                for c in rn["cells"]
+            ],
+        )
         t_splice += time.perf_counter() - t0
         if model == r:
             cls["ruff changes cells; the splice is byte-identical to ruff's file"] += 1
@@ -162,12 +174,20 @@ def main(work):
         feats = features(o, r)
         if "ids" in " ".join(feats) and len(feats) == 1:
             pass
-        key = "ruff changes cells and the layout: " + (" + ".join(feats) if feats else "other")
+        key = "ruff changes cells and the layout: " + (
+            " + ".join(feats) if feats else "other"
+        )
         cls[key] += 1
         files.setdefault(key, []).append(rp.name)
         # the content that ruff changed besides sources and ids
         on, mn = json.loads(o), json.loads(model)
-        strip = lambda nb: ([{k: v for k, v in c.items() if k not in ("source", "id")} for c in nb["cells"]], {k: v for k, v in nb.items() if k != "cells"})
+        strip = lambda nb: (
+            [
+                {k: v for k, v in c.items() if k not in ("source", "id")}
+                for c in nb["cells"]
+            ],
+            {k: v for k, v in nb.items() if k != "cells"},
+        )
         if strip(on) != strip(rn):
             cls["  of which ruff changed values other than source and id"] += 1
             files.setdefault("values", []).append(rp.name)

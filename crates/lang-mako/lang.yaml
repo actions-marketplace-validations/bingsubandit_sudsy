@@ -3,13 +3,20 @@ extensions: [mako]
 formatter: FORMAT
 format-hosts: [html, htm, xhtml, xml, svg]
 embedded-rules:
-  python: {no-wildcard-imports: error}
+  python: { no-wildcard-imports: error }
 parse: parser::parse_file
 rules: "&[]"
 families: "&[core_rules::blank_lines::FAMILY, core_rules::unique::FAMILY]"
 format-rows:
   source-indent: true
-  option-blanks: [[Percent, ControlOpen, space_after_percent], [Percent, ControlArm, space_after_percent], [Percent, ControlClose, space_after_percent], [Percent, ControlWord, space_after_percent], [HashHash, CommentText, space_after_hashes]]
+  option-blanks:
+    [
+      [Percent, ControlOpen, space_after_percent],
+      [Percent, ControlArm, space_after_percent],
+      [Percent, ControlClose, space_after_percent],
+      [Percent, ControlWord, space_after_percent],
+      [HashHash, CommentText, space_after_hashes]
+    ]
 options:
   - indent_size: 4
   - final_newline: true

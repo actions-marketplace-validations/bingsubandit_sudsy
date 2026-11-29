@@ -9,6 +9,7 @@ rustfmt.toml or .rustfmt.toml above it (none: rustfmt defaults). rustfmt reads t
 of a file are not formatted with it (each file is its own run). Outcome: unchanged (output equals input), changed, or
 parse error (rustfmt exits non-zero: the file is not Rust for this edition).
 """
+
 import os
 import re
 import subprocess
@@ -60,7 +61,15 @@ def run(rustfmt, work, edition, config, text):
         args += ["--config-path", str(config)]
     # the work dir has no rust-toolchain file: the toolchain is the repository's pin (rust-toolchain.toml)
     env = dict(os.environ, RUSTUP_TOOLCHAIN=TOOLCHAIN)
-    r = subprocess.run(args, cwd=work, env=env, input=text.encode("utf-8"), capture_output=True, check=False, timeout=120)
+    r = subprocess.run(
+        args,
+        cwd=work,
+        env=env,
+        input=text.encode("utf-8"),
+        capture_output=True,
+        check=False,
+        timeout=120,
+    )
     if r.returncode:
         err = r.stderr.decode("utf-8", "replace").strip().splitlines()
         return "parse error", (err[0] if err else "")
@@ -77,7 +86,9 @@ def main():
         t = evidence.read(f, True)
         if t is not None:
             texts[f] = t
-    jobs = [(f, edition_of(f), above(f, CONFIG_NAMES)) for _, _, f in corpus if f in texts]
+    jobs = [
+        (f, edition_of(f), above(f, CONFIG_NAMES)) for _, _, f in corpus if f in texts
+    ]
     rustfmt = "rustfmt"
     with ThreadPoolExecutor(8) as ex:
         res = list(ex.map(lambda j: run(rustfmt, work, j[1], j[2], texts[j[0]]), jobs))
@@ -97,12 +108,19 @@ def main():
     print("by edition (from the nearest Cargo.toml; 2021 when none):")
     for ed in sorted(by_ed):
         c = by_ed[ed]
-        print(f"  {ed}: " + ", ".join(f"{k} {c[k]}" for k in ("unchanged", "changed", "parse error")))
+        print(
+            f"  {ed}: "
+            + ", ".join(f"{k} {c[k]}" for k in ("unchanged", "changed", "parse error"))
+        )
     # the files that fail: does edition 2024 parse them (a file of a newer crate than its Cargo.toml of 2021 shows, or a
     # single file whose edition is the assumed 2021)?
-    fails = [(f, ed, cfg) for (f, ed, cfg), (o, _) in zip(jobs, res) if o == "parse error"]
+    fails = [
+        (f, ed, cfg) for (f, ed, cfg), (o, _) in zip(jobs, res) if o == "parse error"
+    ]
     with ThreadPoolExecutor(8) as ex:
-        again = list(ex.map(lambda j: run(rustfmt, work, "2024", j[2], texts[j[0]])[0], fails))
+        again = list(
+            ex.map(lambda j: run(rustfmt, work, "2024", j[2], texts[j[0]])[0], fails)
+        )
     print(f"parse errors re-run as edition 2024: {Counter(again)}")
     print("parse errors (file, rustfmt's first message):")
     for (f, ed, _), (outcome, msg) in zip(jobs, res):
@@ -112,12 +130,25 @@ def main():
     print(f"\nrustfmt configuration files in the corpus: {len(cfgs)}")
     opts = Counter()
     for c in cfgs:
-        opts.update(set(OPTION.findall(c.read_text(encoding="utf-8", errors="replace"))))
-        print(f"  {c.relative_to(evidence.CORPUS)}: {c.read_text(encoding='utf-8', errors='replace').strip().replace(chr(10), '; ')[:300]}")
+        opts.update(
+            set(OPTION.findall(c.read_text(encoding="utf-8", errors="replace")))
+        )
+        print(
+            f"  {c.relative_to(evidence.CORPUS)}: {c.read_text(encoding='utf-8', errors='replace').strip().replace(chr(10), '; ')[:300]}"
+        )
     print("options set (files):", dict(opts))
     manifests = {c for c in (above(f, ("Cargo.toml",)) for _, _, f in corpus) if c}
-    eds = Counter(m.group(1) for m in (EDITION.search(c.read_text(encoding="utf-8", errors="replace")) for c in manifests) if m)
-    print(f"Cargo.toml files above corpus files: {len(manifests)}; editions:", dict(eds))
+    eds = Counter(
+        m.group(1)
+        for m in (
+            EDITION.search(c.read_text(encoding="utf-8", errors="replace"))
+            for c in manifests
+        )
+        if m
+    )
+    print(
+        f"Cargo.toml files above corpus files: {len(manifests)}; editions:", dict(eds)
+    )
 
 
 if __name__ == "__main__":

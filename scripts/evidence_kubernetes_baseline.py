@@ -4,6 +4,7 @@ Usage: evidence_kubernetes_baseline.py <lint.json of evidence_lint.py> <sudsy li
 The Sudsy run is `sudsy lint --format json` over copies of the corpus (`<project>/<path>`) with `extends: [preset:yaml/kubernetes]`. The target is the keep and
 taste findings of kubeconform and kube-linter (evidence_kubernetes_rules.py); the numbers are raw per tool and pooled, for the deciding and the held-out projects.
 """
+
 import json
 import sys
 from collections import Counter, defaultdict
@@ -32,7 +33,9 @@ for r in res:
     half = "deciding" if r["project"] in deciding else "held"
     for f in r["findings"]:
         tool = f["code"].split(":")[0]
-        if tool not in ("kubeconform", "kube-linter") or mod.RULE.get(f["code"], ("", "unjudged", ""))[1] not in ("keep", "taste"):
+        if tool not in ("kubeconform", "kube-linter") or mod.RULE.get(
+            f["code"], ("", "unjudged", "")
+        )[1] not in ("keep", "taste"):
             continue
         hit = f["code"] in MAP and f["line"] in sud[(path, MAP[f["code"]])]
         for key in (f["code"], tool, "pooled"):
@@ -45,7 +48,9 @@ def line(name, key):
     t = lambda h: tot[key, h]  # noqa: E731
     c = lambda h: cov[key, h]  # noqa: E731
     pct = lambda h: f"{100 * c(h) / max(t(h), 1):.1f}%"  # noqa: E731
-    print(f"{name}\ttarget {t('all')}\tcovered {c('all')} ({pct('all')})\tdeciding {pct('deciding')}\theld out {c('held')} of {t('held')} ({pct('held')})")
+    print(
+        f"{name}\ttarget {t('all')}\tcovered {c('all')} ({pct('all')})\tdeciding {pct('deciding')}\theld out {c('held')} of {t('held')} ({pct('held')})"
+    )
 
 
 for tool in ("kubeconform", "kube-linter", "pooled"):

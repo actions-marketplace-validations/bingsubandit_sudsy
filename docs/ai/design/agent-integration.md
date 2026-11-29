@@ -25,25 +25,27 @@ tasks in real repositories, with intervals that repeat within a few percent. Bui
 `docs/ai/performance/agent-numbers.md` (latest values only), which that run creates.
 
 ### What is compared
+
 - **Feature pairs, the main numbers** (`pairs.toml`, the pilot's experiments of
   [agent-workflows.md](agent-workflows.md) on real code). Both arms use Sudsy and differ in one feature;
   each pair runs on the tasks where that feature matters and is reported as its own ratio:
 
-  | Pair | On | Off | Tasks |
-  |---|---|---|---|
-  | E1 | `sudsy hook post-edit` after each edit and `sudsy hook stop` at the end (`sudsy-hooks`, registered as `init --agents` does) | the agent runs `sudsy check` | 53 ordinary coding tasks |
-  | E7 | `sudsy check` | `sudsy format --check` and `sudsy lint` as separate commands | 79: every task where the agent checks its change (ordinary, lint-debt with formatting damage, fix-id, long-report) |
-  | E3 | the human report: source line and fix text under each finding | `--format concise`, one line per finding (the real flag) | the 6 lint-debt and 7 fix-id tasks |
-  | E2 | `sudsy check --new`: only the findings the change added (`sudsy-new`) | every finding | 39 ordinary tasks whose files carry 3 or more old findings (click, flower, pathe, jinja) |
-  | E8 | the report collapsed by rule above 100 findings | the full list (`sudsy-full`: the real `--rule` with every rule present) | 13 tasks in click, jinja and werkzeug, each repository with more than 300 findings |
-  | E3C | fix ids and `sudsy fix --apply ID` | ids removed and `--apply` refused (`sudsy-noids-provisional`) | 7 tasks whose findings carry suggestion fixes |
-  | E10 | the project policy enforced by a pre-written pattern rule | the policy stated in `CLAUDE.md` only (`sudsy-norule`) | 39 ordinary changes that invite the violation (8 policies, 3 to 12 tasks each) |
+  | Pair | On                                                                                                                          | Off                                                                     | Tasks                                                                                                              |
+  | ---- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+  | E1   | `sudsy hook post-edit` after each edit and `sudsy hook stop` at the end (`sudsy-hooks`, registered as `init --agents` does) | the agent runs `sudsy check`                                            | 53 ordinary coding tasks                                                                                           |
+  | E7   | `sudsy check`                                                                                                               | `sudsy format --check` and `sudsy lint` as separate commands            | 79: every task where the agent checks its change (ordinary, lint-debt with formatting damage, fix-id, long-report) |
+  | E3   | the human report: source line and fix text under each finding                                                               | `--format concise`, one line per finding (the real flag)                | the 6 lint-debt and 7 fix-id tasks                                                                                 |
+  | E2   | `sudsy check --new`: only the findings the change added (`sudsy-new`)                                                       | every finding                                                           | 39 ordinary tasks whose files carry 3 or more old findings (click, flower, pathe, jinja)                           |
+  | E8   | the report collapsed by rule above 100 findings                                                                             | the full list (`sudsy-full`: the real `--rule` with every rule present) | 13 tasks in click, jinja and werkzeug, each repository with more than 300 findings                                 |
+  | E3C  | fix ids and `sudsy fix --apply ID`                                                                                          | ids removed and `--apply` refused (`sudsy-noids-provisional`)           | 7 tasks whose findings carry suggestion fixes                                                                      |
+  | E10  | the project policy enforced by a pre-written pattern rule                                                                   | the policy stated in `CLAUDE.md` only (`sudsy-norule`)                  | 39 ordinary changes that invite the violation (8 policies, 3 to 12 tasks each)                                     |
 
   Both arms use real Sudsy commands, flags or config where they exist (`--format concise`, `--rule`,
   `--new`, `sudsy hook`); turning off a feature that has no flag is a thin shim (`wrap.py`) in front of the
   binary, and the arm's name ends in `-provisional` (E3C's off arm, the only one). The native hook arm
   (`native-hooks`, in B-hooks) runs `hook.py`: the repository's lint after an edit, its fix commands at
   stop.
+
 - **Size.** From the spread of the first smoke batch (4 tasks per pair, 2 reps, Haiku; `stats.py` prints
   the estimate), the ±5% bar on turns and cost needs about 50 tasks at 5 reps for E1, 15 for E3 and B,
   30-60 for E7, E2 and E10, 15-30 for E3C and E8. With the set as it is (counts in the table) E3, B and E7
@@ -70,6 +72,7 @@ tasks in real repositories, with intervals that repeat within a few percent. Bui
   one-time cost and is not in any ratio.
 
 ### Repositories and tasks
+
 - **Repositories** (`repos.toml`), each pinned at a commit and cloned blobless by `fetch.py`: click,
   jinja, werkzeug and humanize (Python: ruff + ruff format, ruff + black), ufo and pathe (TypeScript: ESLint + Prettier,
   oxlint + oxfmt), chi (Go: `go vet` + `gofmt`), flower (the mixed repository: Python, Dockerfile,
@@ -96,6 +99,7 @@ tasks in real repositories, with intervals that repeat within a few percent. Bui
   untouched tree and the reference (the commit, `solution.patch` or `solution_edits`) passes. All 118 pass.
 
 ### Runs
+
 - One instruction template (`instructions.md`) fills in the arm's commands, the tests, the allowed
   commands and, for the hook arms, one sentence on the hooks. `claude -p` with `--output-format
   stream-json --verbose` (the transcript stays in the batch's work directory), `--permission-mode
@@ -118,6 +122,7 @@ tasks in real repositories, with intervals that repeat within a few percent. Bui
   the transcripts of a published batch go out as a release asset.
 
 ### Statistics (`stats.py`)
+
 - Per pair and metric (turns, output tokens, uncached, cache-read and cache-creation input tokens, cost,
   time): the ratio on/off of geometric means over the pair's tasks of the per-task means, with a 95%
   bootstrap interval (2,000 resamples of tasks, and of reps within each task). A ratio with at least 5
@@ -152,6 +157,7 @@ Built except the message rewording (still open). How it works: [../config/cli.md
 Built; how it works: [../config/cli.md](../config/cli.md#fix-ids). Two ids can collide (6 base-32 characters: about 1 in 2,000 with 1,000 ids in one report); `--apply` then applies both.
 
 The E3 fix-by-id condition paid one call per fix; applying several in one call removes that.
+
 - Every unsafe and suggestion fix printed gets a short id (a hash of path, rule, the text of the
   finding's line and the fix's index), stable across runs while the line is unchanged. No state is
   stored: `fix` relints and finds the fix by its id.
@@ -168,7 +174,9 @@ The E3 fix-by-id condition paid one call per fix; applying several in one call r
 Built; how it works: [../config/cli.md](../config/cli.md#only-new-findings) and [../editor/lsp.md](../editor/lsp.md). Open: project and directory findings of a changed file always count as new (only the file's own findings are linted at REV).
 
 ### How other tools do it
+
 From documentation known to us at writing time; recheck each before citing it publicly.
+
 - **Baseline files in the repository:** PHPStan (`phpstan-baseline.neon`: message, path and count),
   Psalm (`psalm-baseline.xml`), detekt and ktlint (XML baselines), SwiftLint (`--baseline`), ESLint's
   bulk suppressions (`eslint-suppressions.json`: counts per file and rule). State is a committed file
@@ -179,6 +187,7 @@ From documentation known to us at writing time; recheck each before citing it pu
   lint-staged lints the staged files whole.
 
 ### Design
+
 - `--new[=REV]` on `lint`, `check` and `fix` (default `HEAD`): a finding is new unless the same
   finding exists in the file at REV. No state file: for each changed file Sudsy reads its text at REV
   from git, lints it in memory with the current config, and compares fingerprints (rule, the
@@ -203,6 +212,7 @@ checked against code.claude.com/docs/en/hooks on 2026-11-28 (fields, exit codes,
 `stop_hook_active` loop guard, `systemMessage` for the note; MultiEdit is no longer listed among the
 tools there and stays in the matcher for older versions). Behaviour and latency:
 [config/cli.md](../config/cli.md#agent-hooks).
+
 - `sudsy hook post-edit` (PostToolUse, matcher `Edit|Write|MultiEdit`): lints the edited file with
   `--new`, never formats (formatting under the agent makes its next edit miss the text it holds).
   Clean: exit 0 with a one-line `hookSpecificOutput.additionalContext` (the file was checked, skip
@@ -235,6 +245,7 @@ per call instead of one long-lived database (a call costs the check minus proces
 40 ms on one file; numbers.md), the commands moved from `cli` into a `commands` crate both front
 ends call. `search` and `test_rule` are tools only (no `sudsy search` yet). Behaviour:
 [config/cli.md](../config/cli.md#mcp-server).
+
 - `sudsy mcp`: an MCP server on stdio over one long-lived database, like the LSP, so repeated calls
   are incremental. A subcommand of the one `sudsy` binary, its code in a crate `crates/mcp` linked
   into the CLI the way `lsp` is (no second binary or release). SDK: measure the `rmcp` crate against a
@@ -263,6 +274,7 @@ ends call. `search` and `test_rule` are tools only (no `sudsy search` yet). Beha
   the case grep and patterns cannot decide) follows when the index covers the language.
 
 ## Measurement gates
+
 - Step 1's first full run on the current release is the baseline: every feature pair, and the stack
   comparison.
 - After each later step: a smoke run of the pairs it changes; the step lands when its own pair improves or stays inside its interval, and

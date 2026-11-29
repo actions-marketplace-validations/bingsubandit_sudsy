@@ -30,8 +30,9 @@ internal sealed class Workspace
 {
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest);
 
-    private static readonly CSharpCompilationOptions CompilationOptions =
-        new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true);
+    private static readonly CSharpCompilationOptions CompilationOptions = new(
+        OutputKind.DynamicallyLinkedLibrary,
+        allowUnsafe: true);
 
     private static readonly Lazy<MetadataReference[]> Framework = new(LoadFramework);
 
@@ -107,17 +108,17 @@ internal sealed class Workspace
         return (document, document.Model);
     }
 
-    public IReadOnlyList<Diagnostic> Diagnostics(Document document, SemanticModel model) =>
-        document.Diagnostics ??= model.GetDiagnostics();
+    public IReadOnlyList<Diagnostic> Diagnostics(
+        Document document,
+        SemanticModel model) => document.Diagnostics ??= model.GetDiagnostics();
 
     public IEnumerable<Document> Documents => _documents.Values;
 
-    private CSharpCompilation Compilation() =>
-        _compilation ??= CSharpCompilation.Create(
-            "sudsy",
-            _documents.Values.Select(d => d.Tree),
-            Framework.Value,
-            CompilationOptions);
+    private CSharpCompilation Compilation() => _compilation ??= CSharpCompilation.Create(
+        "sudsy",
+        _documents.Values.Select(d => d.Tree),
+        Framework.Value,
+        CompilationOptions);
 
     private void EnsureLoaded()
     {
@@ -144,7 +145,11 @@ internal sealed class Workspace
                     text = text[1..];
                 }
 
-                loaded[i] = new Document(files[i], 0, text, CSharpSyntaxTree.ParseText(text, ParseOptions, path: files[i]));
+                loaded[i] = new Document(
+                    files[i],
+                    0,
+                    text,
+                    CSharpSyntaxTree.ParseText(text, ParseOptions, path: files[i]));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or DecoderFallbackException)
             {
@@ -188,9 +193,13 @@ internal sealed class Workspace
             if (extension is ".sln" or ".slnx")
             {
                 var text = new FileInfo(root).Length > MaxFileBytes ? "" : File.ReadAllText(root);
-                var projects = System.Text.RegularExpressions.Regex
+                var projects = System.Text
+                    .RegularExpressions
+                    .Regex
                     .Matches(text, "[\"'](?<p>[^\"']+?\\.csproj)[\"']")
-                    .Select(m => Path.GetFullPath(Path.Combine(dir, m.Groups["p"].Value.Replace('\\', Path.DirectorySeparatorChar))))
+                    .Select(
+                        m => Path.GetFullPath(
+                            Path.Combine(dir, m.Groups["p"].Value.Replace('\\', Path.DirectorySeparatorChar))))
                     .Where(p => IsUnder(Path.GetFullPath(dir), p));
                 return projects.SelectMany(p => Sources(p));
             }
@@ -204,7 +213,10 @@ internal sealed class Workspace
     /// <summary>Does <paramref name="path"/> lie inside <paramref name="root"/>? A solution may not
     /// pull in projects outside its own directory.</summary>
     internal static bool IsUnder(string root, string path) =>
-        Path.GetRelativePath(root, path) is var r && r != ".." && !r.StartsWith(".." + Path.DirectorySeparatorChar) && !Path.IsPathRooted(r);
+        Path.GetRelativePath(root, path) is var r
+        && r != ".."
+        && !r.StartsWith(".." + Path.DirectorySeparatorChar)
+        && !Path.IsPathRooted(r);
 
     private static IEnumerable<string> Walk(string dir)
     {
@@ -231,7 +243,11 @@ internal sealed class Workspace
     private static MetadataReference[] LoadFramework()
     {
         var references = new List<MetadataReference>();
-        foreach (var file in Directory.EnumerateFiles(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "*.dll"))
+        foreach (
+            var file in Directory.EnumerateFiles(
+                System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(),
+                "*.dll")
+        )
         {
             try
             {

@@ -2,17 +2,27 @@ vscode-languages: [ignore]
 grammar-crate: konomanoasa-tree-sitter-gitignore
 grammar-version: "0.7"
 extensions: [gitignore, dockerignore]
-file-names: [.gitignore, .dockerignore, .npmignore, .prettierignore, .eslintignore, .sudsyignore, .git/info/exclude]
+file-names:
+  [
+    .gitignore,
+    .dockerignore,
+    .npmignore,
+    .prettierignore,
+    .eslintignore,
+    .sudsyignore,
+    .git/info/exclude
+  ]
 formatter: GitignoreFormatter
 dev-deps: [insta]
 families: "&[core_rules::unique::FAMILY]"
 options:
   - final_newline: true
   - end_of_line
-  - max_blank_lines: [1, "Largest number of blank lines kept between patterns and comments."]
+  - max_blank_lines:
+      [1, "Largest number of blank lines kept between patterns and comments."]
 mapping:
-  same: 'document comment'
+  same: "document comment"
   Entry: pattern
   Whitespace: blank_line trailing_space trailing_carriage_return
   Newline: line_ending
-  Pattern: 'negation glob_literal wildcard single_character recursive_wildcard path_separator escape set_open set_close set_negation set_text class_name range_character range_operator [ ] :'
+  Pattern: "negation glob_literal wildcard single_character recursive_wildcard path_separator escape set_open set_close set_negation set_text class_name range_character range_operator [ ] :"

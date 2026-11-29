@@ -7,9 +7,13 @@ dev-deps: [insta]
 options:
   - final_newline: true
   - end_of_line
-  - max_blank_lines: [1, "Largest number of blank lines kept between entries, sections and comments."]
+  - max_blank_lines:
+      [
+        1,
+        "Largest number of blank lines kept between entries, sections and comments."
+      ]
 mapping:
-  same: 'document section section_header pair comment key value'
+  same: "document section section_header pair comment key value"
   Newline: line_ending
   LBracket: section_open
   RBracket: section_close

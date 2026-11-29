@@ -4,6 +4,6 @@
 # tests/conformance/rust-search.tsv (committed, pins the corpus). Vendored and generated code is not filtered here: the
 # corpus fetch and the evidence module do that.
 for page in 1 2 3 4 5 6 7 8 9 10; do
-  gh api -X GET search/code -f q='extension:rs' -f per_page=100 -f page=$page --jq '.items[] | [.repository.full_name, .path, .sha] | @tsv'
+  gh api -X GET search/code -f q='extension:rs' -f per_page=100 -f page="$page" --jq '.items[] | [.repository.full_name, .path, .sha] | @tsv'
   sleep 8
 done

@@ -19,7 +19,7 @@ options:
   - quote_props:
       values: ["as_needed", "consistent", "preserve"]
       default: "as_needed"
-      doc: "Quotes around property names of objects and destructuring patterns: `as_needed` removes quotes that are not required (`\"a\": 1` becomes `a: 1`), `consistent` quotes every name of an object when one of its names requires quotes and removes them otherwise, `preserve` keeps what the source has. Numeric names are left as written."
+      doc: 'Quotes around property names of objects and destructuring patterns: `as_needed` removes quotes that are not required (`"a": 1` becomes `a: 1`), `consistent` quotes every name of an object when one of its names requires quotes and removes them otherwise, `preserve` keeps what the source has. Numeric names are left as written.'
   - trailing_commas:
       values: ["all", "es5", "none"]
       default: "all"
@@ -40,8 +40,10 @@ options:
   - assignment_op_token_skip_kinds: [["AssignmentExpression"]]
   - assignment_destructure_kinds: [["ObjectPattern", "ObjectAssignmentTarget"]]
   - assignment_generic_closure_kinds: [["VariableDeclarator"]]
-  - rewrite_parenthesize_pairs: [["TSIntersectionType", "TSUnionType", "TSTypeQuery", "TSArrayType"]]
-  - type_argument_complex_kinds: [["TSUnionType", "TSIntersectionType", "TSTypeLiteral"]]
+  - rewrite_parenthesize_pairs:
+      [["TSIntersectionType", "TSUnionType", "TSTypeQuery", "TSArrayType"]]
+  - type_argument_complex_kinds:
+      [["TSUnionType", "TSIntersectionType", "TSTypeLiteral"]]
   - conditional_indent: [1]
   - conditional_layout: ["chained"]
   - bracket_spacing: true
@@ -55,4 +57,11 @@ options:
   - jsx_single_quote:
       default: false
       doc: "Single quotes for JSX attribute strings (a string with more of the preferred quote than of the other keeps the other one)."
-presets: [eslint-recommended, typescript-eslint-recommended, biome, biome-recommended, oxlint]
+presets:
+  [
+    eslint-recommended,
+    typescript-eslint-recommended,
+    biome,
+    biome-recommended,
+    oxlint
+  ]

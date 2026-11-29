@@ -29,13 +29,24 @@ export function measuredPage(put) {
   let text = links(readFileSync(doc, 'utf8')).replace(/^# .*\n+/, '');
   for (const l of languages) {
     const heading = `\n## ${l.section}\n`;
-    if (!text.includes(heading)) throw new Error(`docs/languages.md has no section "${l.section}" for the language ${l.slug}`);
-    text = text.replace(heading, `\n<div id="lang-${l.slug}"></div>\n\n## ${l.section}\n`);
+    if (!text.includes(heading))
+      throw new Error(
+        `docs/languages.md has no section "${l.section}" for the language ${l.slug}`,
+      );
+    text = text.replace(
+      heading,
+      `\n<div id="lang-${l.slug}"></div>\n\n## ${l.section}\n`,
+    );
   }
-  put('measured.md', {
-    title: 'How languages are measured',
-    slug: SLUG,
-    description: 'The reference tool, corpus, tool version, options and differences behind the numbers of every language.',
-  }, text.trim());
+  put(
+    'measured.md',
+    {
+      title: 'How languages are measured',
+      slug: SLUG,
+      description:
+        'The reference tool, corpus, tool version, options and differences behind the numbers of every language.',
+    },
+    text.trim(),
+  );
   return languages.map((l) => l.slug);
 }

@@ -6,7 +6,14 @@ updates:
     schedule: { interval: monthly }
     groups: { cargo: { patterns: ["*"] } }
     # oxc and ruff break their ASTs about weekly: bumped by hand (kind table + adapter + conformance run), never automatically.
-    ignore: [{ dependency-name: "oxc_*" }, { dependency-name: "ruff_*" }, { dependency-name: "ktrs-*" }, { dependency-name: "mago-*" }, { dependency-name: "ruby-prism-*" }]
+    ignore:
+      [
+        { dependency-name: "oxc_*" },
+        { dependency-name: "ruff_*" },
+        { dependency-name: "ktrs-*" },
+        { dependency-name: "mago-*" },
+        { dependency-name: "ruby-prism-*" }
+      ]
   - package-ecosystem: npm
     directory: /editors/vscode
     schedule: { interval: monthly }
@@ -14,7 +21,10 @@ updates:
     # typescript-eslint peers cap typescript below 7; drop this once it accepts 7.
     # @types/vscode must not exceed engines.vscode (vsce refuses to package): bump both by hand.
     ignore:
-      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
+      - {
+          dependency-name: typescript,
+          update-types: ["version-update:semver-major"]
+        }
       - { dependency-name: "@types/vscode" }
   - package-ecosystem: nuget
     directory: /workers/csharp

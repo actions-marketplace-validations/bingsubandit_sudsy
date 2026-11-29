@@ -4,7 +4,8 @@
 batch:
   lint:
     rules:
-      max-line-length: {level: warn, options: {max: 100, allow_non_breakable_words: false}}
+      max-line-length:
+        { level: warn, options: { max: 100, allow_non_breakable_words: false } }
       no-trailing-whitespace: warn
       cmd-extension: warn
       no-late-at-sign: warn
@@ -21,19 +22,100 @@ batch:
       for-f-options: warn
       no-shift-in-block: warn
       no-long-one-liner: warn
-      unchecked-command: {level: warn, options: {kinds: [Name, Program], commands: [reg, erase, xcopy, robocopy, sc, net, powershell, wmic, 'del:2', 'copy:2', 'move:2', 'mkdir:2', 'rmdir:2'], window: 3, checks: [errorlevel]}}
-      argument-prefix: {level: warn, options: {kinds: [Name, Program], commands: [goto], prefix: ':', except: [eof]}}
-      missing-terminator: {level: warn, options: {terminators: [exit, 'goto :eof'], skip: [')', ':*', endlocal, '@endlocal'], lines: 5}}
-      commented-block: {level: warn, options: {block: [Block], parents: [IfCommand], lines: 5, indented: true}}
-      feature-not-enabled: {level: warn, options: {kinds: [DelayedVar, Text], use: '![^!\s%]+!', on: [enabledelayedexpansion, '/v:on'], off: [disabledelayedexpansion, '/v:off']}}
+      unchecked-command:
+        {
+          level: warn,
+          options: {
+            kinds: [Name, Program],
+            commands: [
+              reg,
+              erase,
+              xcopy,
+              robocopy,
+              sc,
+              net,
+              powershell,
+              wmic,
+              "del:2",
+              "copy:2",
+              "move:2",
+              "mkdir:2",
+              "rmdir:2"
+            ],
+            window: 3,
+            checks: [errorlevel]
+          }
+        }
+      argument-prefix:
+        {
+          level: warn,
+          options: {
+            kinds: [Name, Program],
+            commands: [goto],
+            prefix: ":",
+            except: [eof]
+          }
+        }
+      missing-terminator:
+        {
+          level: warn,
+          options: {
+            terminators: [exit, "goto :eof"],
+            skip: [")", ":*", endlocal, "@endlocal"],
+            lines: 5
+          }
+        }
+      commented-block:
+        {
+          level: warn,
+          options: {
+            block: [Block],
+            parents: [IfCommand],
+            lines: 5,
+            indented: true
+          }
+        }
+      feature-not-enabled:
+        {
+          level: warn,
+          options: {
+            kinds: [DelayedVar, Text],
+            use: '![^!\s%]+!',
+            on: [enabledelayedexpansion, "/v:on"],
+            off: [disabledelayedexpansion, "/v:off"]
+          }
+        }
       delayed-expansion-in-loop: warn
       stderr-redirect-last: warn
       parse-time-variable-in-block: warn
       if-compare-wildcard: warn
-      documented-subroutine: {level: warn, options: {labels: [Label], kinds: [Name, Program], commands: [call]}}
+      documented-subroutine:
+        {
+          level: warn,
+          options: { labels: [Label], kinds: [Name, Program], commands: [call] }
+        }
       quote-cd-variable: warn
       no-execution-policy-bypass: warn
       no-if-not-errorlevel-zero: warn
       no-non-ascii: warn
-      repeated-command: {level: warn, options: {kinds: [Name, Program], commands: [setlocal, 'echo off:1'], nth: 2, first-exempt: true}}
-      unused-opener: {level: warn, options: {kinds: [Name, Program], open: [setlocal], args: [enabledelayedexpansion], use-kinds: [DelayedVar, Text], use: '![^!\s%]+!'}}
+      repeated-command:
+        {
+          level: warn,
+          options: {
+            kinds: [Name, Program],
+            commands: [setlocal, "echo off:1"],
+            nth: 2,
+            first-exempt: true
+          }
+        }
+      unused-opener:
+        {
+          level: warn,
+          options: {
+            kinds: [Name, Program],
+            open: [setlocal],
+            args: [enabledelayedexpansion],
+            use-kinds: [DelayedVar, Text],
+            use: '![^!\s%]+!'
+          }
+        }

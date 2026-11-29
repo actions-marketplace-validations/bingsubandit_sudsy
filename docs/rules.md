@@ -2,11 +2,11 @@
 
 Sudsy has three kinds of lint rules. All three report into the same diagnostics and fixes, and all three are configured under `lint.rules`.
 
-| Kind | Written in | Needs a build | Use it for |
-|---|---|---|---|
-| [Built-in rules](#built-in-rules) | Rust and YAML, shipped in the binary | no | The rules that come with Sudsy. |
-| [Pattern rules](#pattern-rules) | YAML | no | Team rules that match code shapes, with fixes. |
-| [Wasm plugins](#wasm-plugins) | Rust compiled to Wasm | yes | Rules that need real logic. |
+| Kind                              | Written in                           | Needs a build | Use it for                                     |
+| --------------------------------- | ------------------------------------ | ------------- | ---------------------------------------------- |
+| [Built-in rules](#built-in-rules) | Rust and YAML, shipped in the binary | no            | The rules that come with Sudsy.                |
+| [Pattern rules](#pattern-rules)   | YAML                                 | no            | Team rules that match code shapes, with fixes. |
+| [Wasm plugins](#wasm-plugins)     | Rust compiled to Wasm                | yes           | Rules that need real logic.                    |
 
 ## Built-in rules
 
@@ -52,11 +52,11 @@ Style, naming, ordering, layout owned by the formatter, opinions and noisy rules
 
 ### Fixes
 
-| Kind | What it does | How to apply |
-|---|---|---|
-| Safe | Keeps behavior. | `sudsy fix` |
-| Unsafe | Can change behavior or needs a newer language version. | `sudsy fix --unsafe`, `sudsy fix --apply <id>`, or the editor quick fix titled "(unsafe)" |
-| Suggestion | One of several possible changes. | Editor quick fix, or `sudsy fix --apply <id>` |
+| Kind       | What it does                                           | How to apply                                                                              |
+| ---------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Safe       | Keeps behavior.                                        | `sudsy fix`                                                                               |
+| Unsafe     | Can change behavior or needs a newer language version. | `sudsy fix --unsafe`, `sudsy fix --apply <id>`, or the editor quick fix titled "(unsafe)" |
+| Suggestion | One of several possible changes.                       | Editor quick fix, or `sudsy fix --apply <id>`                                             |
 
 `sudsy fix` applies fixes in rounds, at most 10. After each round it parses the file again. If the file no longer parses, it undoes that round and names the rules in a warning. Then it formats the file. Fixes that overlap wait for the next round.
 
@@ -77,21 +77,22 @@ Enable the files in `sudsy.yaml`:
 
 ```yaml
 plugins:
-  patterns: ["rules/*.yaml"]    # globs relative to this file
+  patterns:
+    ["rules/*.yaml"] # globs relative to this file
 ```
 
 A complete rule, `rules/no-print.yaml`:
 
 ```yaml
-id: team/no-print                  # plain id, or team/<name>
+id: team/no-print # plain id, or team/<name>
 language: python
 message: Use logging, not print($$$ARGS)
-severity: warn                     # off | warn | error: the level when config is silent
-category: suspicious               # correctness | suspicious | style | cleanup | performance
+severity: warn # off | warn | error: the level when config is silent
+category: suspicious # correctness | suspicious | style | cleanup | performance
 rule:
   pattern: print($$$ARGS)
 fix: logging.info($$$ARGS)
-fix-kind: unsafe                   # safe | unsafe (default) | suggestion
+fix-kind: unsafe # safe | unsafe (default) | suggestion
 ```
 
 Run `sudsy lint a.py`. The rule reports on every `print(...)` call. `sudsy fix --unsafe` rewrites the call to `logging.info(...)`.
@@ -100,15 +101,15 @@ Pattern rules show up in `sudsy rules`, take levels under `lint.rules`, honor su
 
 ### Main keys
 
-| Key | Meaning |
-|---|---|
-| `id`, `language`, `message` | Required. `language` is the grammar name, for example `python`, `csharp`, `json`, `yaml`. |
-| `rule` | What to match. See below. |
-| `constraints` | Conditions on captured names: `regex`, `not-regex`, `kind`. |
-| `fix`, `fix-kind`, `fix-title` | Replacement text, its safety, its menu title. `fix: ""` deletes. |
-| `report-on` | Where the diagnostic points: `$NAME`, `first-token`, `start`. Default: the matched node. |
-| `options` | Typed user options: `bool`, `int`, `string`, `list`, `regex`. Set under `lint.rules`. |
-| `description`, `why`, `example` | Shown by `sudsy rules <id>`: what the rule reports, why it matters, an example. |
+| Key                             | Meaning                                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `id`, `language`, `message`     | Required. `language` is the grammar name, for example `python`, `csharp`, `json`, `yaml`. |
+| `rule`                          | What to match. See below.                                                                 |
+| `constraints`                   | Conditions on captured names: `regex`, `not-regex`, `kind`.                               |
+| `fix`, `fix-kind`, `fix-title`  | Replacement text, its safety, its menu title. `fix: ""` deletes.                          |
+| `report-on`                     | Where the diagnostic points: `$NAME`, `first-token`, `start`. Default: the matched node.  |
+| `options`                       | Typed user options: `bool`, `int`, `string`, `list`, `regex`. Set under `lint.rules`.     |
+| `description`, `why`, `example` | Shown by `sudsy rules <id>`: what the rule reports, why it matters, an example.           |
 
 Unknown keys are errors.
 

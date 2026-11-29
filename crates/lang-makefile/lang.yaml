@@ -20,7 +20,8 @@ options:
   - space_before_colon:
       default: false
       doc: "Write `target : prerequisite` rather than `target: prerequisite`."
-  - max_blank_lines: [2, "Largest number of blank lines kept between statements and comments."]
+  - max_blank_lines:
+      [2, "Largest number of blank lines kept between statements and comments."]
   - keep_comment_gap:
       default: false
       doc: "A comment after code keeps the blanks the source has before it when they are more than one."
@@ -36,10 +37,26 @@ options:
       values: ["keep", "indent", "first"]
       default: "keep"
       doc: "The lines after the first of a rule, directive, variable value or recipe command written over several lines: `keep` leaves their indentation as written; `indent` indents the lines of a rule or directive one level; `first` gives every line the indentation of the second (a recipe command that has a shell block keyword, and a line that starts inside quotes, keep theirs)."
-  - continued_block_words: [["if", "then", "else", "elif", "fi", "for", "do", "done", "while", "until", "case", "esac"]]
+  - continued_block_words:
+      [
+        [
+          "if",
+          "then",
+          "else",
+          "elif",
+          "fi",
+          "for",
+          "do",
+          "done",
+          "while",
+          "until",
+          "case",
+          "esac"
+        ]
+      ]
 presets: [checkmake, mbake]
 mapping:
-  same: 'comment rule targets recipe recipe_line shell_text conditional word'
+  same: "comment rule targets recipe recipe_line shell_text conditional word"
   Document: makefile
   Prereqs: prerequisites pattern_list
   Assign: variable_assignment shell_assignment RECIPEPREFIX_assignment VPATH_assignment
@@ -47,13 +64,13 @@ mapping:
   Call: function_call shell_function
   Directive: include_directive export_directive unexport_directive override_directive private_directive undefine_directive vpath_directive ifdef_directive ifndef_directive ifeq_directive ifneq_directive
   Else: else_directive elsif_directive
-  Word: 'string concatenation archive .RECIPEPREFIX VPATH'
+  Word: "string concatenation archive .RECIPEPREFIX VPATH"
   MakeRef: variable_reference automatic_variable substitution_reference
   MakeEscape: escape
   Value: text shell_command
   Raw: raw_text
   Tab: ["\t"]
-  Colon: ': :: &:'
-  Prefix: '@ - +'
-  Op: '= := ::= ?= += !='
-  Keyword: 'include -include sinclude export unexport override private define endef undefine vpath ifdef ifndef ifeq ifneq else endif'
+  Colon: ": :: &:"
+  Prefix: "@ - +"
+  Op: "= := ::= ?= += !="
+  Keyword: "include -include sinclude export unexport override private define endef undefine vpath ifdef ifndef ifeq ifneq else endif"

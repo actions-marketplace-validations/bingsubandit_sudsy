@@ -7,10 +7,11 @@ Import-Module (Get-ChildItem "$Prefix/PSScriptAnalyzer/*/PSScriptAnalyzer.psd1")
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 if ($Mode -eq 'rules') {
     Get-ScriptAnalyzerRule | Sort-Object RuleName | ForEach-Object { '{0} {1}' -f $_.RuleName, $_.Severity }
-} else {
+}
+else {
     $include = if ($Rules -eq '*') { @{} } else { @{ IncludeRule = ($Rules -split ',') } }
     $found = Invoke-ScriptAnalyzer -Path $Folder -Recurse @include -ErrorAction SilentlyContinue
     ConvertTo-Json -InputObject @($found | ForEach-Object {
-        [pscustomobject]@{ file = $_.ScriptPath; rule = $_.RuleName; line = $_.Line; column = $_.Column; severity = "$($_.Severity)"; message = $_.Message }
-    }) -Compress
+            [pscustomobject]@{ file = $_.ScriptPath; rule = $_.RuleName; line = $_.Line; column = $_.Column; severity = "$($_.Severity)"; message = $_.Message }
+        }) -Compress
 }

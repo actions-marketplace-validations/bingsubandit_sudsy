@@ -3,12 +3,15 @@
 A language whose tree-sitter grammar exists and is good enough costs a grammar file, a small formatter and a `lang.yaml` with a node-name table (the table, the provider glue and `Cargo.toml` are generated from it); `core-treesitter` gives the parser, error recovery and lossless tree. `lang-toml` is the worked example (`lang-xml` adds a layout of its own and well-formedness checks): a grammar of 50 lines and a `lang.yaml` of 50, against about 880 for the hand-written JSON parser and formatter. Hand-written parsers stay the choice where speed, error messages or recovery matter (C#, JSON, YAML, HTML and its dialects); one can replace a tree-sitter parser later without touching anything outside the language crate, because the core sees only our tree. A parser that is a Rust crate with its own AST and tokens (`lang-js`: oxc, `lang-python`: ruff) gets the same generated provider from a `parse: adapter::parse_file` key in `lang.yaml` (`parse_file(&SourceFile) -> ParseResult`; `extensions`, `formatter`, `hooks`, `rules` and `families` as below; its `Cargo.toml` stays by hand) and an adapter to our tree, see below; a hand-written parser with no dialects (`lang-yaml`) uses the same key. A language whose providers differ by dialect builds `ParserProvider::new(ParserSpec { .. }, parse)` by hand in `lib.rs`: `.with_matchers(..)` for matchers that select a dialect or a directory (`lang-json`: JSON and JSONC), `.with_dialect(name, base)` for a dialect with its own provider and config section on a base's (`lang-css`: SCSS and Less on CSS; `lang-html`: Vue and Svelte on HTML, Angular on the same tree through oxc-htmlish-parser and `adapter::replay`; the matcher `*.component.html` is a file-name suffix).
 
 ## What an adapter to an external parser does (`provider_api::adapter`)
+
 An upstream library is used for parsing only: layout and fixes are Sudsy's own code on its own tree (a library's formatter or fixer adds its whole rule set and dialects to the binary and cannot be changed by us).
 The parser gives tokens (every token of the file, with its span) and an AST. The adapter walks the AST once to collect node spans in pre-order and our kind for each (`KindNames`: the parser's kind name looked up in the grammar on first use, so a node kind is a row in `grammars/<lang>.grammar` named like the parser's kind), maps the tokens to our token kinds, and calls `replay_grammar(src, grammar, tokens, nodes, retag)` (`replay` with explicit `Kinds` and a `scan` function is for hand-written parsers), which builds the tree: a node opens before the first token that starts in it and closes after its last, the text between two tokens is split into whitespace, newlines and what `scan` recognizes (the grammar's `trivia` rows: comments, line continuations), attached by the shared rule, and text that is none of these is an `Unknown` token with a parse error. A parser that recurses runs under `guarded` (the `limits:` map of `lang.yaml`, generated as `LIMITS`: thread stack, file size, nesting; a panic is a refusal) and one that wants `\n` is given `Lf` (offsets map back); `KindNames` looks the parser's kind names up in the grammar (`core_syntax::codegen::from_screaming` turns `VALUE_PARAMETER_LIST` into `ValueParameterList`). `retag` changes a token's kind from the innermost open node (JS: `|` in a union type). `ParseError::syntax` makes the parser's diagnostics. Parser crates (dependencies of `lang-*` crates named `oxc*`, `ruff*`, `ktrs*`, `mago*`, `tree-sitter*`) are named only in `adapter.rs`, an `adapter/` folder or a generated file; `cargo xtask codegen --check` fails on any other file that names one, unless `xtask/parser-imports.txt` lists it (the existing offenders: `lang-js` 5 files, `lang-python` 9, `lang-html` 3, `lang-markdown` 1), and fails on a listed file that no longer does, so the list only shrinks. The adapter files are what is left: kind tables, parenthesis nodes (Python), JSX whitespace (JS), the leaves-as-trivia lookup (SQL).
 Test helpers: `format_testing::assert_parses` (round trip, attachment, no errors, no `#error` token, fixed token text), `assert_lossless` (the same for a file with errors), `bench_input_files`, `check_corpus`.
 
 ## What the adapter does (`core-treesitter`)
+
 `Engine::new(language, grammar, mapping)` parses with a linked-in tree-sitter `Language` (native C, no Wasm: the Wasm host would link a second wasmtime) and converts the result:
+
 - Every tree-sitter node named in `Mapping::kinds` becomes the kind of our grammar it maps to: a node kind becomes a node, a token kind a leaf (its tree-sitter children are swallowed, so a string with escape sequences is one token; an `ERROR` inside it is reported only if the mapping lists the token in `checked`), a trivia kind (comments) trivia. An unmapped node with children is transparent; an unmapped leaf is an `Unknown` error token. A `from` is the node's name; when a grammar has a rule and a keyword of the same name (protobuf's `message`), write the keyword's entry quoted as in tree-sitter queries (`"\"message\""` matches only the anonymous node, `message` only the named one; with no quoted entry the name matches both).
 - Tree-sitter's tree has no whitespace or newlines: the bytes between tokens are rebuilt as `Whitespace` and `Newline` tokens and attached by `provider_api::adapter::Attach`, the loop the external-parser adapters' `replay` runs too (a token takes the trivia before it and after it up to the end of its line), so the tree prints back to the input byte for byte. Text that is neither is an `Unknown` token.
 - `ERROR` nodes become `SyntaxKind::ERROR` and a parse error, `MISSING` nodes a parse error. Messages are "syntax error" and "missing X", with no codes or hints.
@@ -16,28 +19,31 @@ Test helpers: `format_testing::assert_parses` (round trip, attachment, no errors
 - A zero-width `Eof` token ends the root; it owns the comments at the end of the file.
 
 ## Parser comparison (before step 1)
+
 Which language is next comes from the new-language rows of [../parity/queue.md](../parity/queue.md) (data: `xtask/full/languages.yaml`; a row with estimates is picked only to measure it, and a measured language replaces its estimates there). The first step of a language measures the candidate parsers and stops with a recommendation (CLAUDE.md); the user decides. One table, one column per candidate, on one named machine (CPU, cores, rustc, release with LTO): whole files parsed from memory, warm, best of 5, no adapter, on a pinned corpus of real files (commit SHAs) plus hand-written probes of the newest syntax. Rows, all measured unless marked:
 
-| Row | What it says |
-|---|---|
-| Kind | Rust or C; hand-written or generated; typed AST or untyped tree; where trivia lives |
-| Corpus files with a parse error | count over the whole corpus (the error-free files are the valid set when no reference compiler is installed) |
-| Probes failing | newest-version syntax and known awkward constructs (keywords as names, heredocs, alternative syntax) |
-| Parse speed | MB/s per corpus |
-| Stripped binary added | MB over an empty `main` |
-| Tokens with trivia tile the source | yes or no, on every corpus file: whitespace and comments come as tokens and the spans leave no gap or overlap (an adapter needs this; if no, it must rebuild trivia) |
-| Mutants: damage by one deleted bracket | share of the file lost to the error (median / p75 / p90) on files with one `)`, `}` or `{` removed |
-| Deep nesting | graceful error or stack overflow, and from what depth |
-| Dependencies | crate count and build time, and what they pull in |
-| Upstream | licence, releases per year, contributors, toolchain (`rust-version` against ours) |
-| Maintainers and funding | who maintains it (one person, a team, a company), whether the work is paid or sponsored, how releases and fixes went in the past year |
+| Row                                    | What it says                                                                                                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kind                                   | Rust or C; hand-written or generated; typed AST or untyped tree; where trivia lives                                                                                  |
+| Corpus files with a parse error        | count over the whole corpus (the error-free files are the valid set when no reference compiler is installed)                                                         |
+| Probes failing                         | newest-version syntax and known awkward constructs (keywords as names, heredocs, alternative syntax)                                                                 |
+| Parse speed                            | MB/s per corpus                                                                                                                                                      |
+| Stripped binary added                  | MB over an empty `main`                                                                                                                                              |
+| Tokens with trivia tile the source     | yes or no, on every corpus file: whitespace and comments come as tokens and the spans leave no gap or overlap (an adapter needs this; if no, it must rebuild trivia) |
+| Mutants: damage by one deleted bracket | share of the file lost to the error (median / p75 / p90) on files with one `)`, `}` or `{` removed                                                                   |
+| Deep nesting                           | graceful error or stack overflow, and from what depth                                                                                                                |
+| Dependencies                           | crate count and build time, and what they pull in                                                                                                                    |
+| Upstream                               | licence, releases per year, contributors, toolchain (`rust-version` against ours)                                                                                    |
+| Maintainers and funding                | who maintains it (one person, a team, a company), whether the work is paid or sponsored, how releases and fixes went in the past year                                |
 
 Name what was not measured ("adapter itself", "memory"). The note ends with the recommendation, its exact pin and the costs accepted; it is deleted when the language's step 1 lands, the decision going into the language's formatting doc. Example: the PHP comparison, `git show e93070f:docs/ai/design/php.md`.
 
 ## First deliverable of a language step: the mapping table
+
 A leg with no reference tool is planned by [../development/no-reference-tool.md](../development/no-reference-tool.md): its decision table and checklist take the place of the tool's rows here.
 
 Before code, write a table (in the step's notes) with one row per reference-tool rule or style option and its entry in [../kit/index.md](../kit/index.md) (generated, one row per concept; search it by tool name and by behavior words):
+
 - **index entry** `<id>`: the behavior exists; the language reads its data or uses its module.
 - **adopt** `<id>`: the entry is SINGLE-USE or LOCAL (`docs/ai/design/single-use.txt`). The step moves both languages onto the shared form and proves the first language byte-identical (corpus before/after), so the entry leaves the list.
 - **deferred** `<row>`: the behavior's shared form is a deferred row of [../design/unification.md](../design/unification.md) (F9 JS layout, F10 CSS layout, P7b parser checkpoint and token-generic lexer). That row runs as its own step first, so the new language uses the shared form and is never the second copy.
@@ -46,6 +52,7 @@ Before code, write a table (in the step's notes) with one row per reference-tool
 Every module of a shared or `lang-*` crate starts with `//! concept: <id>[, <id>...]` (a language module may also say `none (<reason>)`); shared modules add `what:`, `tools:` and `reads:` (data the mechanism reads: `rules:<section>[.<key>]`, `grammar:<line>`, `tag:<name>`, `option:<name>`, `rule:<id>`, `family:<name>`, `path:<rust path>`). `cargo xtask codegen` writes the index and shrinks the single-use list; `cargo xtask codegen --check` (gate and CI) fails on a missing header, a stale index, an unknown concept id, a new single-use or LOCAL entry, an invalid or shadowed `format.rules` row. `cargo xtask dupes --check` fails on a new or grown duplicate between crates (`docs/ai/design/dupes-baseline.txt`; `cargo xtask dupes --baseline` shrinks it). `land.sh` reviews each growing language crate against the kit index (`scripts/review-hard-rule.md`).
 
 ## Steps
+
 1. **Grammar file** `grammars/<lang>.grammar` (format: [syntax-tree.md](syntax-tree.md)). Take a free language id (`language <name> <id> "<Display name>"`, 1 to 31; codegen refuses a duplicate). Declare the trivia tokens (`Whitespace`, `Newline`, the comment kinds), `Eof` and `Unknown #error`, one token per tree-sitter token you keep, and the nodes with the tags the shared code reads: `#delimited-list`, `#block`, `#key-value`, `#separator`, `#mapping`, `#sequence`. Read the grammar's `node-types.json` first: hidden rules (`_name`) are not nodes in the tree, so their children are tokens in the parent.
 2. **Crate** `crates/lang-<name>` (a workspace member by the `crates/*` glob). Cargo needs a manifest before `cargo xtask codegen` can write the real one: create `src/lib.rs` (empty) and a `Cargo.toml` of `[package]` and `name = "lang-<name>"`. Then write `lang.yaml` and run `cargo xtask codegen`; it generates `Cargo.toml` (the shared dependencies, `build = "../../build/lang-crate.rs"` which embeds `rules/*.yaml` and writes `generated`, the `static-grammars` feature) and `src/provider.generated.rs` (`pub fn provider() -> ParserProvider` filling a `core_treesitter::Spec`). Keys of `lang.yaml`:
 
@@ -56,6 +63,7 @@ Every module of a shared or `lang-*` crate starts with `//! concept: <id>[, <id>
    By hand: `src/format.rs` (`include!("schema.generated.rs");` for the option schema and its name consts, and a `NodeFormatter` for the nodes whose tag default is not right), `src/rules.rs` (`RULES`, the Rust rules; empty to start), optionally `src/hooks.rs` (`RuleHooks`: keys and scalars for the shared rules), and `src/lib.rs`: the doc comment, the `mod` lines, `pub use format::{..., option_schema};` and `include!("provider.generated.rs");` (which also holds the typed wrappers `generated`, written by the build script from the grammar).
    `options` is the formatter's option schema, in order, and `presets` the names of `presets/<name>.yaml` files (`<language>/<name>`); codegen writes `src/schema.generated.rs` (one const per option, an `OptId` (below), a typed getter per option declared in full: an enum with a `fn <name>(&ResolvedOptions)` for a choice whose values are plain words, `bool` or `usize` otherwise, never panicking, an absent option reads as its default; and `option_schema()` with the presets), which the crate includes where its formatter lives. An entry is `indent_style` or `end_of_line` (shared, no argument), `line_width: 80` (a shared option with its default; `max_blank_lines: [1, "doc"]`), or `name: {values: [...] | range: [min, max] | kind: words | kind: word-sets, default: ..., doc: ...}` (a choice, an integer, a word list, a list of word lists; with none of these a boolean). Hand-written languages (JSON, YAML, C#) have a `lang.yaml` of these two keys only. Options are read by id: `cargo xtask codegen` gives every option name an `OptId` (`core_config::opt::NAME`, `crates/core-config/src/opt_ids.generated.rs`) from the `options` of all `lang.yaml` files plus `crates/core-config/options.txt`, and `ResolvedOptions` is a vector indexed by id, so a read is an array access and a list value is borrowed (`strings(id)` iterates, nothing is copied). There is no read by name; where data names an option (a `format.rules` row's `option:NAME`, an `option_kinds` row) the name is turned into an id once at row parse (`core_config::opt::must`). **Shared code that reads an option no language lists in its `lang.yaml` (or that a hand-written schema builds, or code sets with `ResolvedOptions::set`) adds one line to `crates/core-config/options.txt`**; an `OptionDef` whose name is in neither list panics when its schema is built. `ResolvedOptions` has the shared readers for what the getters do not cover (`text`, `is`, `uint`, `flag`, `has`, `strings`, and `brace_on_new_line(element)` over the shared `brace_newline` and `brace_same_line` options of `core_config::shared`): code does not match on `OptionValue`. The policies of the shared shapes (`BinaryPolicy`, `ChainPolicy`, `AssignPolicy`, `ConditionalPolicy`) are built once per file: use `cx.binary_policy()`, `cx.chain_policy()`, `cx.assign_policy()`, `cx.conditional_policy()`, never `Policy::of(cx.options)` per node; per-file data a language derives from options goes through `FormatCtx::cached`. Validation beyond the declared kind is not expressed here: the schema has none today.
    `mapping` is a map from a grammar kind to the tree-sitter node names it takes (a list, or one string split on blanks; a keyword that shares its name with a rule is quoted, `'"message"'`): `Keyword: 'if then fi'`. `wrap: {Token: Node}` is `Mapping::wrap`; `checked: 'Token ...'` lists the tokens whose swallowed children are still checked for errors (XML); `same: 'table pair'` lists names whose kind is the same name in Pascal case (`table` is `Table`). Every grammar token with fixed text also takes the anonymous tree-sitter token of that text with no entry (`token LBracket "["`); an entry for the same name wins. Codegen writes the `Mapping` (and the `Composite` of a `composite` map) into `provider.generated.rs`. A table with logic (`lang-markdown`: injected grammars with closures) stays Rust in `src/mapping.rs`, named by string.
+
 3. **Register**: nothing by hand. `cargo xtask codegen` fills the `generated:` regions (`# generated:NAME` ... `# /generated`) of the root `Cargo.toml` (grammar and language dependencies), `crates/languages` (dependencies, `static-grammars`, `providers()`), `crates/pack` (dependencies, features, `exports!`) and `scripts/pack.sh`, from every `lang.yaml` (see [language-packs.md](language-packs.md)) in two stages: `xtask` writes this glue (the regions, `Cargo.toml`, `provider.generated.rs`, `schema.generated.rs`, the node tables, the worker constants) from `lang.yaml` and the grammar files without compiling any language, so stale or missing glue never blocks it; then `xtask-full` (`xtask/full`, which depends on `languages`) writes what derives from the compiled providers (schema, docs tables, editor lists) and serves `cargo xtask affected`; `--check` runs both, stage 1 first, and fails until the regions are current. Nothing else names the language: the grammar registry (`core_syntax::grammars`) and the crate's `generated` module (kind constants, AST wrappers, the grammar hash) come from the build scripts, and the config schema, the docs' rule and option tables, the language lists of the README, the overview and the editor docs (`<!-- generated:languages -->`), and the VS Code activation events, document selector, keywords and description (`editors/vscode/package.json`, `editors/vscode/src/selector.generated.ts`, from the `vscode-languages` list of each `lang.yaml`, which holds real VS Code language ids checked against `xtask/full/data/vscode-language-ids.txt`, and the providers' file matchers) from `cargo xtask codegen`. Add `docs/ai/formatting/<name>.md` with a `<!-- generated:options -->` block. Shared comment rules and `max-line-length` work through the grammar tags with no code. `cargo xtask new-rule <name> <id>` needs the language's `starter.<Kind>.<ext>` ([../development/testing.md](../development/testing.md)).
 4. **Pattern rules**: `crates/lang-<name>/rules/*.yaml` (no `language:` key) are built-in rules with no further code ([../rules/patterns.md](../rules/patterns.md)).
 5. **Tests**: `tests/main.rs` lists the files as modules (`mod <name>; mod rule_fixtures;`; the generated `Cargo.toml` declares it as the `integration` test); `tests/<name>.rs` is a `fmt` helper over `provider_api::format_testing` (`assert_formats(provider, "a.ext", input)`: round trip, meaning, idempotency, comments kept; `Formatting` for a subject with options), `assert_file_names` for the file matchers, `check_corpus(provider, "a.ext", "<name>", &["ext"])` for the ignored conformance test, and one test per layout rule; `tests/rule_fixtures.rs` is the six-line copy of any other language's. The corpus fetch script in `tests/conformance/` (pinned commits, gitignored corpus) is `source tarball-corpus.sh` and a `fetch_tarballs <name>` list of `repo sha tar-pattern...` lines (copy `fetch-shell-corpus.sh`).
@@ -63,52 +71,57 @@ Every module of a shared or `lang-*` crate starts with `//! concept: <id>[, <id>
 7. **Docs**: [overview.md](overview.md) (the parser row), the presets list, the roadmap. **Parity** with an upstream formatter: an entry in `scripts/parity_tools.json` ([../development/parity.md](../development/parity.md)). The format and lint legs are measured on a real-world group: 300 or more files of real projects, picked by project before any result is seen, never the tool's own test suite (that is ratcheted beside it); `groups` in `xtask/full/support.yaml` names it, and only that number counts for Ready. Both legs write their landing samples in the same step (`PARITY_WRITE=1 scripts/parity.sh format <tool>` for `landing.txt`), so the gate guards the language from its first landing on.
 
 ## After a language lands: the generalization step
+
 Each new language should cost less code than the last. When a language's step 1 is on main (the crate, the parser or adapter, registration, harness), the lead gives one agent a step to shrink what the next language will have to write:
+
 - Measure: `scripts/cost.sh <first>^..<last>` over the language's commits, per category, next to its nearest peers (same parser kind: tree-sitter, or an external parser behind an adapter such as oxc, ruff).
 - Find code of the same shape across `lang-*` crates (adapters, provider glue, hooks, option schemas, test helpers, parity modes, corpus and bench scripts) and hand-written files that follow a template; move them into a core crate, into codegen from `lang.yaml`, or into a script, and delete the copies.
 - Find the sinks: which kind of code grew most per language (formatter, rule fixtures, docs, generated data) and what would make it cheaper.
 - Record the per-language numbers in the list below and land the extraction as one step (gate, finish, bench flat).
 
 ### Generalization of CMake
+
 CMake's step put its layout into shared code from the start: `lang-cmake` holds 336 hand-written lines (lexer 140, parser 146, block table 19, glue 31), the block table, the 343-row signature table (generated from CMake's help) and `lang.yaml` values. What each shared piece costs a second user:
+
 - `core_syntax::signature::Signature` (concept `command-signature`): two users, PowerShell's `missing-arguments` and CMake's layout. A third (a command table of another language) adds only rows.
 - `shapes::keyword_call` (concept `keyword-sections`): one caller, CMake; it reads a plain `Signature` and the option `leading_argument_commands`, so it stays shared Rust with no rows. Candidates for a second caller are the languages whose call is a name with keyword sections after it: Dockerfile instructions (`HEALTHCHECK --interval=30s CMD x`, `COPY --from=x`), PowerShell cmdlet parameters (its table is the same `Signature` type, `-Name value` is a `Values::One` keyword) and shell command lines. None of them is laid out by keyword today, so none moves in this step; the first one that needs it adds rows, not code.
 - `shapes::command_list` (concept `flat-command-list`): reads the block table and the signature table, so a second flat-command language (Makefile directives, `ifeq`/`endif`) adds a `Block` table.
 - `core_syntax::block_pair` (concept `keyword-block-pairing`): single-use (`design/single-use.txt`); a candidate second user is Makefile conditionals (`ifdef`/`ifeq`/`else`/`endif`, `define`/`endef`); not built until the Makefile needs it.
-In `lang-cmake` nothing is left that is a mechanism: the lexer and parser are the language's grammar facts (words, quoted and bracket arguments, `#[[ ]]` comments), the rest is data.
+  In `lang-cmake` nothing is left that is a mechanism: the lexer and parser are the language's grammar facts (words, quoted and bracket arguments, `#[[ ]]` comments), the rest is data.
 
 ## Hand-written lines per language
+
 Hand-written Rust in `crates/lang-*/src` by kind, per grammar node (`node` lines of `grammars/<lang>.grammar`), generated files left out (`scripts/cost.sh --languages [REV]`, classes by path in `scripts/cost-kinds.txt`; unmatched files are "other": parser, adapter, lexer, glue). `github-actions` has no grammar; the C# worker (.NET) is not counted. Refresh the table when a language lands.
 
-| Language | Grammar nodes | Formatter | Rules | Other | Total | Per node |
-|---|---|---|---|---|---|---|
-| js | 191 | 8567 | 3599 | 304 | 12470 | 65 |
-| csharp | 321 | 3671 | 4310 | 157 | 8138 | 25 |
-| python | 92 | 3747 | 3390 | 247 | 7384 | 80 |
-| html | 17 | 3506 | 325 | 1935 | 5766 | 339 |
-| css | 12 | 2259 | 2255 | 954 | 5468 | 456 |
-| yaml | 13 | 1451 | 582 | 2681 | 4714 | 363 |
-| sql | 44 | 1825 | 190 | 383 | 2398 | 54 |
-| java | 149 | 1694 | 359 | 204 | 2257 | 15 |
-| markdown | 17 | 1253 | 92 | 124 | 1469 | 86 |
-| shell | 26 | 1271 | 126 | 9 | 1406 | 54 |
-| kotlin | 120 | 1058 | 6 | 302 | 1366 | 11 |
-| cpp | 8 | 20 | 0 | 1060 | 1080 | 135 |
-| github-actions | - | 0 | 0 | 995 | 995 | - |
-| json | 5 | 57 | 89 | 847 | 993 | 199 |
-| toml | 8 | 241 | 686 | 12 | 939 | 117 |
-| dockerfile | 2 | 202 | 616 | 85 | 903 | 452 |
-| graphql | 37 | 572 | 229 | 10 | 811 | 22 |
-| powershell | 13 | 528 | 146 | 11 | 685 | 53 |
-| hcl | 20 | 403 | 262 | 9 | 674 | 34 |
-| makefile | 13 | 376 | 218 | 47 | 641 | 49 |
-| protobuf | 37 | 536 | 5 | 10 | 551 | 15 |
-| xml | 7 | 268 | 220 | 10 | 498 | 71 |
-| editorconfig | 4 | 74 | 253 | 10 | 337 | 84 |
-| cmake | 5 | 10 | 0 | 311 | 321 | 64 |
-| php | 169 | 39 | 6 | 257 | 302 | 2 |
-| gitignore | 2 | 50 | 157 | 9 | 216 | 108 |
-| ini | 4 | 118 | 5 | 9 | 132 | 33 |
+| Language       | Grammar nodes | Formatter | Rules | Other | Total | Per node |
+| -------------- | ------------- | --------- | ----- | ----- | ----- | -------- |
+| js             | 191           | 8567      | 3599  | 304   | 12470 | 65       |
+| csharp         | 321           | 3671      | 4310  | 157   | 8138  | 25       |
+| python         | 92            | 3747      | 3390  | 247   | 7384  | 80       |
+| html           | 17            | 3506      | 325   | 1935  | 5766  | 339      |
+| css            | 12            | 2259      | 2255  | 954   | 5468  | 456      |
+| yaml           | 13            | 1451      | 582   | 2681  | 4714  | 363      |
+| sql            | 44            | 1825      | 190   | 383   | 2398  | 54       |
+| java           | 149           | 1694      | 359   | 204   | 2257  | 15       |
+| markdown       | 17            | 1253      | 92    | 124   | 1469  | 86       |
+| shell          | 26            | 1271      | 126   | 9     | 1406  | 54       |
+| kotlin         | 120           | 1058      | 6     | 302   | 1366  | 11       |
+| cpp            | 8             | 20        | 0     | 1060  | 1080  | 135      |
+| github-actions | -             | 0         | 0     | 995   | 995   | -        |
+| json           | 5             | 57        | 89    | 847   | 993   | 199      |
+| toml           | 8             | 241       | 686   | 12    | 939   | 117      |
+| dockerfile     | 2             | 202       | 616   | 85    | 903   | 452      |
+| graphql        | 37            | 572       | 229   | 10    | 811   | 22       |
+| powershell     | 13            | 528       | 146   | 11    | 685   | 53       |
+| hcl            | 20            | 403       | 262   | 9     | 674   | 34       |
+| makefile       | 13            | 376       | 218   | 47    | 641   | 49       |
+| protobuf       | 37            | 536       | 5     | 10    | 551   | 15       |
+| xml            | 7             | 268       | 220   | 10    | 498   | 71       |
+| editorconfig   | 4             | 74        | 253   | 10    | 337   | 84       |
+| cmake          | 5             | 10        | 0     | 311   | 321   | 64       |
+| php            | 169           | 39        | 6     | 257   | 302   | 2        |
+| gitignore      | 2             | 50        | 157   | 9     | 216   | 108      |
+| ini            | 4             | 118       | 5     | 9     | 132   | 33       |
 
 Shared crates (`core-*`, `provider-api`, `languages`): 76087, lang-* crates 67622, shared share 52.9% (budget 3000 lines per language)
 
@@ -122,18 +135,19 @@ Cost-exception: lang-kotlin: <reason>
 naming the case (the crate name for a budget, `shared-share` for the share) with a reason. A new language that lowers the share names it.
 
 ## Per-language cost and limits
+
 Cost of step 1 (`scripts/cost.sh <first>^..<last>`), added lines; test data is the bench inputs (150 KB per language at most):
 
-| Language | Parser | Rust src | Rust tests | Test data | Generated | Scripts |
-|---|---|---|---|---|---|---|
-| JS/TS | oxc adapter | 473 | 139 | 4576 | 631 | 259 |
-| Python | ruff adapter | 497 | 199 | 3540 | 716 | 277 |
-| SQL | sqruff adapter | 469 | 244 | 2091 | 332 | 80 |
-| HCL | tree-sitter | 787 | 77 | 3180 | 577 | 167 |
-| GraphQL | tree-sitter | 1007 | 105 | 5070 | 727 | 104 |
-| Makefile | tree-sitter | 786 | 136 | 1539 | 560 | 106 |
-| INI | tree-sitter | 230 | 50 | 1906 | 239 | 52 |
-| Java | hand-written | 255 | 98 | 3600 | 258 | 215 |
+| Language | Parser         | Rust src | Rust tests | Test data | Generated | Scripts |
+| -------- | -------------- | -------- | ---------- | --------- | --------- | ------- |
+| JS/TS    | oxc adapter    | 473      | 139        | 4576      | 631       | 259     |
+| Python   | ruff adapter   | 497      | 199        | 3540      | 716       | 277     |
+| SQL      | sqruff adapter | 469      | 244        | 2091      | 332       | 80      |
+| HCL      | tree-sitter    | 787      | 77         | 3180      | 577       | 167     |
+| GraphQL  | tree-sitter    | 1007     | 105        | 5070      | 727       | 104     |
+| Makefile | tree-sitter    | 786      | 136        | 1539      | 560       | 106     |
+| INI      | tree-sitter    | 230      | 50         | 1906      | 239       | 52      |
+| Java     | hand-written   | 255      | 98         | 3600      | 258       | 215     |
 
 The adapters' step 1 is mostly the grammar file (one row per AST node kind, 200 to 250 lines), the adapter and the bench inputs; the formatter is the next sink. A new adapter language writes the kind table, the token mapping, the AST walk and a `parse_file`; the provider (about 100 lines each in JS, Python, SQL and YAML before), the tree replay (about 130 lines per adapter), the error constructor and the parse tests are shared.
 
@@ -146,14 +160,18 @@ The adapters' step 1 is mostly the grammar file (one row per AST node kind, 200 
 - Not covered by the adapter: incremental reparse, a depth limit (the walk is iterative; the formatter recurses), dialects.
 
 ## Composite languages
+
 A language made of several tree-sitter grammars (`lang-markdown`: the block grammar, and the inline grammar inside its `inline` and `pipe_table_cell` nodes) passes a `core_treesitter::Composite` to `core_treesitter::provider_of_composite`; the grammar file and the formatter stay one per language.
+
 - `Injected { host, language, mapping }`: when the converter enters a node named `host`, it parses the node's text with the second grammar (`set_included_ranges`: the host range minus the host's own named children, which are the block continuations of quotes and lists) and scans the result with the second mapping in place of the host's children. The carved-out children are emitted as trivia where they fall. One parser pool per injected grammar; the second tree is dropped after the walk, so the cost is one extra parse per host node and a second mapping table.
 - `text`: the kind of the token for text no mapped node covers, one token per line with its blanks trimmed; an unmapped leaf is then text, not an error. `continuation`: a `\` that ends a line (alone or after a blank) is whitespace trivia, not text (shell line continuations; `lang-shell` is a composite with no injected grammar). The converter tracks the end of what it has emitted and fills the gaps before each node and at each exit. `tolerant`: tree-sitter node names whose descendants' syntax errors are not reported (the text stays in the tree), for a language that turned tokens, which swallowed such errors, into nodes.
 - `refine`: a mapped token whose text starts with a prefix is another kind (`<!--` makes an HTML block or tag an `HtmlComment`, a `#comment` token, so suppression comments and `no-empty-comment` work).
 - Pattern rules match nodes only: wrap a token a rule needs in a node with `Mapping::wrap`.
 
 ## Embedded languages
+
 Code of one language inside a file of another (shell in a Dockerfile `RUN`, the code of a Markdown fence) is parsed with that language's own provider and checked by its own rules; the host never re-reads it by hand. The host only says where the code is.
+
 - A host declares regions with `embed <Kind> language "<name>" attribute...` rows in its grammar (`core_syntax::embed_rows`, the attributes are listed in that module's header): the node or token that holds the code (`in` its parent, `lead` words of the parent's first token, `named`, `root`, `dialect`, `when` text), the region (whole, `content`, `body` of a heredoc, `fence` lines of a fenced block, `after` a token kind, `trim`, `join` of several matches), the language (fixed, `info` word with `alias`, `attr` value) and the host's own parts inside it (`carve-lines`, `carve-end` with a file `directive`, `carve-line-start`, `carve-kind`, `carve-first`); `container <Node> marker <Token> [prefix "s"]` rows name the nodes whose content lines carry a prefix (`core_syntax::containers`, which the Markdown formatter reads too). `ParserProvider::embedded` runs the finder; any other provider implements `LanguageProvider::embedded`. An `Embedded` holds the language (a language name or a file extension, resolved by `provider_api::embedded::resolve` among the providers), the range in the host file, `carved`, `format` (whether the host lets the language's formatter rewrite the code), `strip` and `lint` (default true; `no-lint` when the host reads the tree itself and the language's own rules would be wrong for it (only the rules the host's `embedded-rules` names run there): a Vue `<script>` region, where the `script` rule family binds the tree with `lang_js::bind_embedded` and the components' own checks run on that scope model). Examples: the `embed` rows of `grammars/dockerfile.grammar`, `makefile.grammar`, `markdown.grammar` and `html.grammar`.
 - A host whose code sits at key paths of a data file (a workflow's `run:`) lists them in a `core_rules::embed_keys::KeyEmbeds` spec (paths with `*`, the keys that name the language with `$N` for what a `*` matched, a guess, the word-to-language table, the carved regex) and returns `embed_keys::find` from `LanguageProvider::embedded`; the regions of the file read last are kept, so the rules that read the host's own text do not search again; a region whose code no parser reads has the language `""`. Two users (GitHub Actions, Jupyter), kept as Rust statics. A row may also set `settings` (option values of the region's language: a notebook cell's `dialect`, `keep_final_semicolon`) and `unless` (a path whose presence means no region); the spec has `escaped` (the value is a JSON string or array of strings read as `core_syntax::escaped::Escaped`, virtual text with an offset map), `format` and `foreign` (a regex of cells to leave alone, with the exceptions that stay).
 - A data file whose structure is checked by key path (a workflow's keys, event names, permission scopes) lists `core_rules::shape::Row`s in a `Shape` (path with `*` and `a|b` alternatives, kind, allowed and required keys, names, a text format such as a cron line, `when` a key is or is not present, non-empty, unique keys) and gives each rule a `shape::check(&SHAPE, id, file, ctx)` body; the walk runs once per file for all the rules of the shape. One user so far, so it is a Rust table and no grammar row.

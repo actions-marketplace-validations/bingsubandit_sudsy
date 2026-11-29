@@ -22,4 +22,4 @@ cd "$repo"
 dotnet tool restore >/dev/null
 start=$(date +%s)
 dotnet csharpier format "$dir/out" --no-cache
-echo "csharpier format: $(( $(date +%s) - start )) s; output in $dir/out"
+echo "csharpier format: $(($(date +%s) - start)) s; output in $dir/out"

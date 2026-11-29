@@ -5,8 +5,14 @@
 # Usage: scripts/package-cli.sh <platform> <path of sudsy[.exe]> <published worker dir> <output dir>
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ $# -eq 4 ] || { echo "usage: package-cli.sh <platform> <sudsy executable> <worker dir> <output dir>" >&2; exit 2; }
-platform=$1; exe=$2; worker=$3; out=$4
+[ $# -eq 4 ] || {
+  echo "usage: package-cli.sh <platform> <sudsy executable> <worker dir> <output dir>" >&2
+  exit 2
+}
+platform=$1
+exe=$2
+worker=$3
+out=$4
 version=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
 name="sudsy-$version-$platform"
 stage=$(mktemp -d)/"$name"

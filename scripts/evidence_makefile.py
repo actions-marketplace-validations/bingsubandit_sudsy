@@ -1,4 +1,5 @@
 """Facts of the Makefile format evidence (docs/ai/design/makefile.md) for scripts/evidence.py: corpus, the rows of the decision table, the causes of difference to mbake."""
+
 import re
 from difflib import SequenceMatcher
 
@@ -35,7 +36,9 @@ COND_ELSE = re.compile(r"[ ]*else\b")
 COND_END = re.compile(r"[ ]*endif\b")
 DEFINE = re.compile(r"[ ]*(?:(?:export|override|private)\s+)*define\b")
 ENDEF = re.compile(r"[ ]*endef\b")
-DIRECTIVE = re.compile(r"[ ]*(?:-?include|sinclude|export|unexport|override|private|vpath|undefine)\b")
+DIRECTIVE = re.compile(
+    r"[ ]*(?:-?include|sinclude|export|unexport|override|private|vpath|undefine)\b"
+)
 ASSIGN_OPS = {"=", ":=", "::=", ":::=", "+=", "?=", "!="}
 
 
@@ -86,7 +89,11 @@ def split_statements(text):
             i += 1
             continue
         phys = [l]
-        while phys[-1].endswith("\\") and (len(phys[-1]) - len(phys[-1].rstrip("\\"))) % 2 and i + len(phys) < len(lines):
+        while (
+            phys[-1].endswith("\\")
+            and (len(phys[-1]) - len(phys[-1].rstrip("\\"))) % 2
+            and i + len(phys) < len(lines)
+        ):
             phys.append(lines[i + len(phys)])
         i += len(phys)
         s = code(l)
@@ -105,7 +112,15 @@ def split_statements(text):
         elif DEFINE.match(l):
             kind, define = "define", 1
         else:
-            kind = "assign" if assignment(s) else "directive" if DIRECTIVE.match(l) else "rule" if ":" in s else "other"
+            kind = (
+                "assign"
+                if assignment(s)
+                else "directive"
+                if DIRECTIVE.match(l)
+                else "rule"
+                if ":" in s
+                else "other"
+            )
         out.append((kind, phys, in_rule))
         if kind in ("rule", "recipe"):
             in_rule = True
@@ -126,10 +141,19 @@ def assignment(s):
         j += 1
     head = s[:j]
     name = head.strip()
-    if not name or name.split()[0] in ("ifeq", "ifneq", "ifdef", "ifndef", "else") or "=" in name:
+    if (
+        not name
+        or name.split()[0] in ("ifeq", "ifneq", "ifdef", "ifndef", "else")
+        or "=" in name
+    ):
         return None
     rest = s[i + 1 :]
-    return j, head[len(head.rstrip(" \t")) :], s[j : i + 1], rest[: len(rest) - len(rest.lstrip(" \t"))] if rest.strip() else None
+    return (
+        j,
+        head[len(head.rstrip(" \t")) :],
+        s[j : i + 1],
+        rest[: len(rest) - len(rest.lstrip(" \t"))] if rest.strip() else None,
+    )
 
 
 def op_variant(pre, post):
@@ -163,7 +187,11 @@ def variants(text):
     def flush():
         if len(group) >= 2:
             padded = any(len(pre) > 1 or "\t" in pre for _, pre in group)
-            rows["alignment of assignments"].append("aligned" if len({c for c, _ in group}) == 1 and padded else "not aligned")
+            rows["alignment of assignments"].append(
+                "aligned"
+                if len({c for c, _ in group}) == 1 and padded
+                else "not aligned"
+            )
         group.clear()
 
     for kind, phys, was_in_rule in split_statements(text):
@@ -172,7 +200,9 @@ def variants(text):
             flush()
             continue
         if run:
-            rows["blank lines"].append("one" if run == 1 else "two" if run == 2 else "three or more")
+            rows["blank lines"].append(
+                "one" if run == 1 else "two" if run == 2 else "three or more"
+            )
             run = 0
         first = phys[0]
         trail = trail or any(p != p.rstrip(" \t") for p in phys)
@@ -180,19 +210,38 @@ def variants(text):
             flush()
         if kind == "cond-open":
             stack.append(was_in_rule or bool(stack and stack[-1]))
-        if kind in ("cond-open", "cond-else", "cond-end", "assign", "rule", "directive", "define", "other") and stack:
+        if (
+            kind
+            in (
+                "cond-open",
+                "cond-else",
+                "cond-end",
+                "assign",
+                "rule",
+                "directive",
+                "define",
+                "other",
+            )
+            and stack
+        ):
             if stack[-1]:
-                rows["conditional in a recipe: lines"].append("column 0" if not first.startswith((" ", "\t")) else "indented")
+                rows["conditional in a recipe: lines"].append(
+                    "column 0" if not first.startswith((" ", "\t")) else "indented"
+                )
             else:
                 depth = len(stack) - (kind in ("cond-open", "cond-else", "cond-end"))
                 if depth >= 1:
-                    rows["conditional body indent (outside a recipe)"].append(level(first, depth))
+                    rows["conditional body indent (outside a recipe)"].append(
+                        level(first, depth)
+                    )
         if kind == "cond-end" and stack:
             stack.pop()
         if kind == "comment":
             m = re.match(r"\s*#(\s|[^\s#!=\-*~_/+.<>|])", first)
             if m:
-                rows["comment: blank after `#`"].append("one blank" if m.group(1).isspace() else "none")
+                rows["comment: blank after `#`"].append(
+                    "one blank" if m.group(1).isspace() else "none"
+                )
         if kind == "assign":
             col, pre, op, post = assignment(code(first))
             rows["blanks around an assignment operator"].append(op_variant(pre, post))
@@ -201,8 +250,16 @@ def variants(text):
             rule_rows(rows, first)
         if kind == "recipe":
             rest = first[1:]
-            rows["recipe line indent"].append("tab plus blanks" if rest[:1] in (" ", "\t") else "one tab")
-        if len(phys) > 1 and kind in ("rule", "directive", "assign", "cond-open", "define"):
+            rows["recipe line indent"].append(
+                "tab plus blanks" if rest[:1] in (" ", "\t") else "one tab"
+            )
+        if len(phys) > 1 and kind in (
+            "rule",
+            "directive",
+            "assign",
+            "cond-open",
+            "define",
+        ):
             cont_rows(rows, kind, phys)
     flush()
     rows["trailing blanks in the file"].append("has" if trail else "none")
@@ -227,16 +284,24 @@ def rule_rows(rows, first):
         return
     head, tail = s[: m.start()], s[m.end() :]
     if head.strip():
-        rows["blank before the colon of a rule"].append(blanks(head[len(head.rstrip(" \t")) :]))
+        rows["blank before the colon of a rule"].append(
+            blanks(head[len(head.rstrip(" \t")) :])
+        )
     semi = tail.find(";")
     if semi >= 0:
         tail = tail[:semi]
     if tail.strip() and not tail.strip().startswith("|"):
-        rows["blank after the colon of a rule"].append(blanks(tail[: len(tail) - len(tail.lstrip(" \t"))]))
+        rows["blank after the colon of a rule"].append(
+            blanks(tail[: len(tail) - len(tail.lstrip(" \t"))])
+        )
     words = (head.strip() + " " + tail.strip()).split()
     if len(words) >= 2:
-        gaps = re.findall(r"(?<=\S)([ \t]+)(?=\S)", head.strip()) + re.findall(r"(?<=\S)([ \t]+)(?=\S)", tail.strip())
-        rows["blanks between the words of a rule line"].append(SEVERAL if any(g != " " for g in gaps) else ONE)
+        gaps = re.findall(r"(?<=\S)([ \t]+)(?=\S)", head.strip()) + re.findall(
+            r"(?<=\S)([ \t]+)(?=\S)", tail.strip()
+        )
+        rows["blanks between the words of a rule line"].append(
+            SEVERAL if any(g != " " for g in gaps) else ONE
+        )
 
 
 def cont_rows(rows, kind, phys):
@@ -245,9 +310,13 @@ def cont_rows(rows, kind, phys):
     for k, p in enumerate(phys):
         if k + 1 < len(phys) and p.strip() != "\\":
             body = p[:-1]
-            rows[f"{pre} continuation: blank before the backslash"].append(blanks(body[len(body.rstrip(" \t")) :]))
+            rows[f"{pre} continuation: blank before the backslash"].append(
+                blanks(body[len(body.rstrip(" \t")) :])
+            )
         if k:
-            rows[f"{pre} continuation: indent"].append(indent_name(p[: len(p) - len(p.lstrip(" \t"))]))
+            rows[f"{pre} continuation: indent"].append(
+                indent_name(p[: len(p) - len(p.lstrip(" \t"))])
+            )
 
 
 def key(l):
@@ -264,17 +333,29 @@ def causes(a, b):
         EXAMPLES.setdefault(cause, []).append(ex)
         out.append((cause, cls))
 
-    for tag, i1, i2, j1, j2 in SequenceMatcher(None, [key(l) for l in x], [key(l) for l in y], autojunk=False).get_opcodes():
+    for tag, i1, i2, j1, j2 in SequenceMatcher(
+        None, [key(l) for l in x], [key(l) for l in y], autojunk=False
+    ).get_opcodes():
         if tag == "equal":
             for k in range(i2 - i1):
                 u, v = x[i1 + k], y[j1 + k]
                 if u != v:
-                    for cause, cls in line_causes(u, v, k and x[i1 + k - 1].endswith("\\")):
+                    for cause, cls in line_causes(
+                        u, v, k and x[i1 + k - 1].endswith("\\")
+                    ):
                         add(cause, cls, (u, v))
         elif all(not l.strip() for l in x[i1:i2] + y[j1:j2]):
-            add("blank lines added or removed", "blank", ("\n".join(x[i1:i2]), "\n".join(y[j1:j2])))
+            add(
+                "blank lines added or removed",
+                "blank",
+                ("\n".join(x[i1:i2]), "\n".join(y[j1:j2])),
+            )
         else:
-            add("lines added, removed or rewritten", "", ("\n".join(x[i1:i2]), "\n".join(y[j1:j2])))
+            add(
+                "lines added, removed or rewritten",
+                "",
+                ("\n".join(x[i1:i2]), "\n".join(y[j1:j2])),
+            )
     return out
 
 
@@ -287,7 +368,11 @@ def line_causes(u, v, continued):
             out.append(("trailing blanks", "blank"))
         elif assignment(code(u)) and assignment(code(v)):
             out.append(("blanks around an assignment operator", "blank"))
-        elif ru.endswith("\\") and rv.endswith("\\") and ru[:-1].rstrip() == rv[:-1].rstrip():
+        elif (
+            ru.endswith("\\")
+            and rv.endswith("\\")
+            and ru[:-1].rstrip() == rv[:-1].rstrip()
+        ):
             out.append(("blank before the backslash", "blank"))
         else:
             out.append(("blanks inside a line", "blank"))
@@ -298,7 +383,9 @@ def line_causes(u, v, continued):
         elif lv.startswith("\t") and not lu.startswith("\t"):
             out.append(("indent of a recipe line (tab)", "indent"))
         elif lu.startswith(" ") and lv == "":
-            out.append(("indent of a conditional body or a comment (Sudsy indents)", "indent"))
+            out.append(
+                ("indent of a conditional body or a comment (Sudsy indents)", "indent")
+            )
         elif lu == "" and lv:
             out.append(("indent (mbake indents, Sudsy does not)", "indent"))
         else:
@@ -318,13 +405,26 @@ def meaning(src, out):
     if "".join(src.split()) != "".join(out.split()):
         return [(0, "non-blank text differs")]
     found = []
-    for tag, i1, i2, j1, j2 in SequenceMatcher(None, [key(l) for l in x], [key(l) for l in y], autojunk=False).get_opcodes():
+    for tag, i1, i2, j1, j2 in SequenceMatcher(
+        None, [key(l) for l in x], [key(l) for l in y], autojunk=False
+    ).get_opcodes():
         if tag != "equal":
             continue
         for k in range(i2 - i1):
             u, v = x[i1 + k], y[j1 + k]
-            if u.rstrip(" \t") != u and v == v.rstrip(" \t") and u.strip() and not u.lstrip().startswith("#"):
-                kind = "a recipe command" if u.startswith("\t") else "an assignment value" if assignment(code(u)) else "another line"
+            if (
+                u.rstrip(" \t") != u
+                and v == v.rstrip(" \t")
+                and u.strip()
+                and not u.lstrip().startswith("#")
+            ):
+                kind = (
+                    "a recipe command"
+                    if u.startswith("\t")
+                    else "an assignment value"
+                    if assignment(code(u))
+                    else "another line"
+                )
                 found.append((i1 + k + 1, f"trailing blanks of {kind} removed"))
     return found
 

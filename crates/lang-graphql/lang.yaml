@@ -14,7 +14,7 @@ options:
   - final_newline: true
   - end_of_line
 mapping:
-  same: 'comment description fragment_name type_condition default_value selection_set field alias inline_fragment fragment_spread arguments argument list_value object_value object_field directive name variable'
+  same: "comment description fragment_name type_condition default_value selection_set field alias inline_fragment fragment_spread arguments argument list_value object_value object_field directive name variable"
   Document: source_file
   Whitespace: comma
   Operation: operation_definition
@@ -46,4 +46,4 @@ mapping:
   Bool: boolean_value
   "Null": null_value
   Location: executable_directive_location type_system_directive_location
-  Punct: '( ) [ ] : = ! @ ...'
+  Punct: "( ) [ ] : = ! @ ..."

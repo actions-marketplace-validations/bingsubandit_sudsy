@@ -5,6 +5,6 @@
 # leaves out other `{{ }}` templates (cookiecutter, Ansible); `path:templates` is the folder of a chart's templates.
 # Usage: bash scripts/evidence_helm_search.sh > tests/conformance/helm-search.tsv
 for page in 1 2 3 4 5 6 7 8 9 10; do
-  gh api -X GET search/code -f q='"{{ .Values" path:templates' -f per_page=100 -f page=$page --jq '.items[] | [.repository.full_name, .path, .sha] | @tsv'
+  gh api -X GET search/code -f q='"{{ .Values" path:templates' -f per_page=100 -f page="$page" --jq '.items[] | [.repository.full_name, .path, .sha] | @tsv'
   sleep 8
 done

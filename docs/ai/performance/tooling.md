@@ -5,6 +5,7 @@
 Run `scripts/bench.sh` after every feature change; tier 1 runs in CI on ubuntu-latest (the `bench` job of `finish.yml`): `finish.sh` dispatches it for a snapshot of the working tree, `ci.yml` runs it with `--all` on Dependabot PRs. A run's title is `finish <token>`; its artifact `bench-result` holds the output and the history line (host is the runner's name plus `Linux`; instruction counts depend only on the code, so lines compare across hosts); a regression fails the job. Record method, machine and numbers for any hot path you change in [numbers.md](numbers.md) (latest values only).
 
 ## `scripts/bench.sh [--base REV] [--all | --lang FOLDER...] [--time] [--rounds N] [--no-instr] [--no-record] | --stop`
+
 - Agents run it through `scripts/finish.sh`, which runs it in CI beside the gate jobs; a gate failure cancels it. Run by hand (`BENCH_HEAD`/`BENCH_DIRTY` set the commit and dirty flag the history line records, as `finish.yml` does) for `--time`, which needs a quiet machine.
 - What it measures: the `bench` rows of `cargo xtask affected --base <baseline>` ([dev-loop.md](../development/dev-loop.md#affected-checks)): the languages whose crate the change affects or whose inputs it changes; `--all`: every language. Nothing affected: nothing is built or measured, `BENCH OK`. `--stop` ends the slot's running bench: the bench shell (pid file `<slot>/bench/pid`), every `bench-measure.sh` naming `--target <slot>/bench/` with its children, and the slot's WSL process groups (no Windows signal reaches WSL, and under Git Bash the Windows process tree does not follow the shells).
 - Timings: each side prints its build and measure seconds; `<out>.secs` holds the seconds per phase, which the next run uses to start the longest phases first. Measurements run as a pool of `nproc` jobs.
@@ -21,6 +22,7 @@ Run `scripts/bench.sh` after every feature change; tier 1 runs in CI on ubuntu-l
 - Setup: `scripts/bench-setup-wsl.sh` once (apt needs sudo). Tier-1 instruction counts have not been run on the dev machine yet.
 
 ## `tools/perf-bench` (`cargo run --release -p perf-bench -- ...`)
+
 - `json|yaml|json-flat|all [--phases-only]`: generated inputs (40k pretty JSON objects 11.1 MB; 60k YAML items 5.0 MB; one-line JSON 1.1 MB), per-phase timing, whole `format_file` at 1x/4x/16x. `--features count` adds allocations per phase, `--sites` samples allocation sites, `--features mimalloc` swaps the allocator. `--write DIR` writes the inputs.
 - `csharp DIR [PASSES]`: warm worker pool, same files repeatedly; `PERF_BENCH_CSHARP_FORMAT="derive_symbol_sets: false; ..."` adds C# format options to the preset.
 - `semantic DIR [LIMIT]`: cost per analysis depth, and the compiler-agreement run.
@@ -29,4 +31,5 @@ Run `scripts/bench.sh` after every feature change; tier 1 runs in CI on ubuntu-l
 - No sampling profiler is available on the dev machine (`samply` needs Administrator): work is found from phase timings, allocation counts and sampled allocation backtraces.
 
 ## Scripts under `tests/conformance/`
+
 `scripts/speed.sh` (every tool with a `speed` key in `scripts/parity_tools.json`; wall time and peak memory against Sudsy's mirroring preset; writes `bench/speed.json`, run by `.github/workflows/speed.yml`), `speed-extensions.sh [tree] [limit]` (pattern/plugin cost). `workers/csharp/Sudsy.Bench` and `tools/wire-bench` measure the C# parse/mapping/serialize/decode path.

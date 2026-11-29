@@ -14,7 +14,10 @@ dest="$root/commonmark"
 mkdir -p "$dest"
 if [ "$(sha256sum "$dest/spec.json" 2>/dev/null | cut -d' ' -f1)" != "$SPEC_SHA256" ]; then
   curl -sSL https://spec.commonmark.org/0.31.2/spec.json -o "$dest/spec.json"
-  [ "$(sha256sum "$dest/spec.json" | cut -d' ' -f1)" = "$SPEC_SHA256" ] || { echo "spec.json does not match the pinned hash" >&2; exit 1; }
+  [ "$(sha256sum "$dest/spec.json" | cut -d' ' -f1)" = "$SPEC_SHA256" ] || {
+    echo "spec.json does not match the pinned hash" >&2
+    exit 1
+  }
 fi
 echo "commonmark ready: $dest/spec.json"
 

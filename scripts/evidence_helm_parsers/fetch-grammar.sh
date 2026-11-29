@@ -5,7 +5,8 @@
 # not export (docs/ai/design/helm.md), so the harness builds the parser itself.
 set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)/gotmpl"
-rm -rf "$D"; mkdir -p "$D"
-curl -sSfL https://codeload.github.com/ngalaiko/tree-sitter-go-template/tar.gz/06b2fd2ac32a7be71cdcf925eeeb868a68e2acde \
-  | tar -xz -C "$D" --strip-components=1 --wildcards '*/src/parser.c' '*/src/tree_sitter/*'
+rm -rf "$D"
+mkdir -p "$D"
+curl -sSfL https://codeload.github.com/ngalaiko/tree-sitter-go-template/tar.gz/06b2fd2ac32a7be71cdcf925eeeb868a68e2acde |
+  tar -xz -C "$D" --strip-components=1 --wildcards '*/src/parser.c' '*/src/tree_sitter/*'
 echo "grammar ready: $D/src"

@@ -3,6 +3,7 @@
 cmake-lint stops at the first file it cannot parse and loses the rest of the list; here a crash on one file
 is one finding `E9999` (the file is left out of both sides). The package is on PYTHONPATH (parity_tools.json: `install`).
 """
+
 import sys
 
 from cmakelang.lint import __main__ as lint

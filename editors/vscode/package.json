@@ -14,10 +14,7 @@
   "engines": {
     "vscode": "^1.90.0"
   },
-  "categories": [
-    "Formatters",
-    "Linters"
-  ],
+  "categories": ["Formatters", "Linters"],
   "keywords": [
     "JSON",
     "CSS",
@@ -106,10 +103,7 @@
   "contributes": {
     "yamlValidation": [
       {
-        "fileMatch": [
-          "sudsy.yaml",
-          "sudsy.yml"
-        ],
+        "fileMatch": ["sudsy.yaml", "sudsy.yml"],
         "url": "./schemas/sudsy.schema.json"
       }
     ],
@@ -138,10 +132,7 @@
         },
         "sudsy.importStrategy": {
           "type": "string",
-          "enum": [
-            "fromEnvironment",
-            "useBundled"
-          ],
+          "enum": ["fromEnvironment", "useBundled"],
           "enumDescriptions": [
             "Use `sudsy.serverPath` if set, else the first `sudsy` on PATH, else the bundled executable.",
             "Always use the executable bundled with the extension."
@@ -151,10 +142,7 @@
         },
         "sudsy.diagnostics.scope": {
           "type": "string",
-          "enum": [
-            "all",
-            "new"
-          ],
+          "enum": ["all", "new"],
           "enumDescriptions": [
             "Show every finding of the file.",
             "Show only the findings the file's text at git `HEAD` does not have (like `sudsy lint --new`)."
@@ -164,11 +152,7 @@
         },
         "sudsy.trace.server": {
           "type": "string",
-          "enum": [
-            "off",
-            "messages",
-            "verbose"
-          ],
+          "enum": ["off", "messages", "verbose"],
           "default": "off",
           "description": "Traces the messages between VS Code and the server in the Sudsy output channel."
         }

@@ -15,11 +15,17 @@
 #  4. print `git show --stat HEAD` and `git diff origin/main --stat`, push `HEAD:main`. A rejected
 #     push repeats 2-4 with a new fetch, at most 3 rounds.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 . scripts/lib/slot.sh
 msg=${1:-}
-[ -f "$msg" ] || { echo "LAND FAILED: usage: scripts/land.sh MESSAGE-FILE"; exit 1; }
-die() { echo "LAND FAILED: $*"; exit 1; }
+[ -f "$msg" ] || {
+  echo "LAND FAILED: usage: scripts/land.sh MESSAGE-FILE"
+  exit 1
+}
+die() {
+  echo "LAND FAILED: $*"
+  exit 1
+}
 [ -z "$(git ls-files -u)" ] || die "unmerged files: resolve them, git add, git rebase --continue, run again"
 [ ! -d "$(git rev-parse --git-path rebase-merge)" ] || die "a rebase is in progress: git rebase --continue (or --abort), run again"
 
@@ -38,18 +44,28 @@ fi
 
 # --- 2. rebase, resolving the known conflicts -------------------------------------------------------
 resolve() { # after a conflicting rebase step: 0 when all conflicts are resolved and staged
-  local f other= gen=
+  local f other= gen=()
   for f in $(git diff --name-only --diff-filter=U); do
     case "$f" in
-      bench/history.jsonl) sed -i -e '/^<<<<<<< /d' -e '/^=======$/d' -e '/^>>>>>>> /d' "$f"; git add -- "$f" ;;
-      docs/ai/kit/index.md|docs/ai/design/single-use.txt) gen="$gen $f" ;;
+      bench/history.jsonl)
+        sed -i -e '/^<<<<<<< /d' -e '/^=======$/d' -e '/^>>>>>>> /d' "$f"
+        git add -- "$f"
+        ;;
+      docs/ai/kit/index.md | docs/ai/design/single-use.txt) gen+=("$f") ;;
       *) other="$other $f" ;;
     esac
   done
-  [ -z "$other" ] || { echo "LAND STOPPED: hand merge needed:$other"; echo "resolve, git add, git rebase --continue, then run scripts/land.sh again"; return 1; }
+  [ -z "$other" ] || {
+    echo "LAND STOPPED: hand merge needed:$other"
+    echo "resolve, git add, git rebase --continue, then run scripts/land.sh again"
+    return 1
+  }
   if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
-    cargo xtask codegen || { echo "LAND STOPPED: cargo xtask codegen failed"; return 1; }
-    git add -- $gen
+    cargo xtask codegen || {
+      echo "LAND STOPPED: cargo xtask codegen failed"
+      return 1
+    }
+    git add -- "${gen[@]}"
   fi
   [ -z "$(git diff --name-only --diff-filter=U)" ]
 }
@@ -58,7 +74,8 @@ rebase() {
   local rounds=0
   git rebase origin/main >/dev/null 2>&1 && return 0
   while [ -d "$(git rev-parse --git-path rebase-merge)" ]; do
-    rounds=$((rounds + 1)); [ $rounds -le 20 ] || die "rebase does not finish"
+    rounds=$((rounds + 1))
+    [ "$rounds" -le 20 ] || die "rebase does not finish"
     resolve || exit 1
     GIT_EDITOR=true git rebase --continue >/dev/null 2>&1
   done
@@ -75,19 +92,40 @@ review() {
   local d out key log verdicts prev
   d=$(git diff origin/main HEAD -- 'crates/lang-*')
   grep -q '^+[^+]' <<<"$d" || return 0
-  key=$({ git log -1 --format=%B HEAD; grep -v -e '^@@' -e '^index ' <<<"$d"; } | sha256sum | cut -c1-16)
+  key=$({
+    git log -1 --format=%B HEAD
+    grep -v -e '^@@' -e '^index ' <<<"$d"
+  } | sha256sum | cut -c1-16)
   log="$(git rev-parse --git-common-dir)/hard-rule-reviews.log"
   verdicts="$(git rev-parse --git-common-dir)/hard-rule-verdicts"
   prev=$(grep "^$key " "$verdicts" 2>/dev/null | tail -1 | cut -d' ' -f2)
   [ "$prev" = PASS ] && return 0
-  [ "$prev" = FAIL ] && { echo "LAND FAILED: HARD RULE review already failed this exact change (.cargo/tmp/review.txt); change the code, or escalate to the lead"; return 1; }
-  out=$({ git log -1 --format=%B HEAD; echo; echo '--- diff'; echo "$d"; } |
+  [ "$prev" = FAIL ] && {
+    echo "LAND FAILED: HARD RULE review already failed this exact change (.cargo/tmp/review.txt); change the code, or escalate to the lead"
+    return 1
+  }
+  out=$({
+    git log -1 --format=%B HEAD
+    echo
+    echo '--- diff'
+    echo "$d"
+  } |
     timeout 600 claude -p --model haiku --allowedTools Read Grep Glob \
       --append-system-prompt "$(cat scripts/review-hard-rule.md)" "Review the change on stdin." 2>&1)
-  mkdir -p .cargo/tmp; echo "$out" >.cargo/tmp/review.txt
-  { echo "== $(date -u +%FT%TZ) $(git rev-parse --abbrev-ref HEAD) $(git log -1 --format=%s HEAD)"; echo "$out"; } >>"$log"
-  if grep -q '^VERDICT: PASS' <<<"$out"; then echo "$key PASS" >>"$verdicts"; return 0; fi
-  grep -q '^VERDICT: FAIL' <<<"$out" || { echo "LAND FAILED: HARD RULE review gave no verdict (.cargo/tmp/review.txt)"; return 1; }
+  mkdir -p .cargo/tmp
+  echo "$out" >.cargo/tmp/review.txt
+  {
+    echo "== $(date -u +%FT%TZ) $(git rev-parse --abbrev-ref HEAD) $(git log -1 --format=%s HEAD)"
+    echo "$out"
+  } >>"$log"
+  if grep -q '^VERDICT: PASS' <<<"$out"; then
+    echo "$key PASS" >>"$verdicts"
+    return 0
+  fi
+  grep -q '^VERDICT: FAIL' <<<"$out" || {
+    echo "LAND FAILED: HARD RULE review gave no verdict (.cargo/tmp/review.txt)"
+    return 1
+  }
   echo "$key FAIL" >>"$verdicts"
   echo "$out" | grep '| MECHANISM |'
   echo "LAND FAILED: HARD RULE review: move each MECHANISM above into a shared crate (or name a real fact in a Language-only: line), amend, run again; a finding you hold to be wrong goes to the lead"
@@ -95,7 +133,7 @@ review() {
 }
 
 attempt=0
-while [ $attempt -lt 3 ]; do
+while [ "$attempt" -lt 3 ]; do
   attempt=$((attempt + 1))
   rebase
   # --- 3. markers and checks ------------------------------------------------------------------------
@@ -118,7 +156,10 @@ $presets"
   # --- 4. look and push -----------------------------------------------------------------------------
   git show --stat HEAD
   git diff origin/main --stat
-  if git push -q origin HEAD:main; then echo "LAND OK: $(git rev-parse --short HEAD) on origin/main"; exit 0; fi
+  if git push -q origin HEAD:main; then
+    echo "LAND OK: $(git rev-parse --short HEAD) on origin/main"
+    exit 0
+  fi
   echo "land: push rejected (attempt $attempt of 3); fetching again"
 done
 die "push rejected 3 times"

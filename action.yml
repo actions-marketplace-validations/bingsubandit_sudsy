@@ -29,4 +29,6 @@ runs:
       env:
         ARGS: ${{ inputs.args }}
       # ARGS is split on whitespace on purpose: it is the caller's own argument list.
-      run: sudsy check --format github $ARGS
+      run: |
+        # sudsy-disable-next-line quote-variable
+        sudsy check --format github $ARGS

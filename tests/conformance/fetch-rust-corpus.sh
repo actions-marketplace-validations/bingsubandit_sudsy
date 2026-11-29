@@ -23,8 +23,7 @@ for line in \
   'alacritty/alacritty 791efff6d74c66bee390c259e322626ca93aadb6 $P' \
   'starship/starship 9110d4b7bed9e2ab37e045b2340a1927ec86b6a7 $P' \
   'rust-lang/mdBook bd27e1236eafc6a779ea7e936e4c2fd7615806a3 $P' \
-  'rust-lang/rust-analyzer 9c74e78e01d7cd31663f4ecf71e65b1cc4b9ccb8 $P' \
-  ; do
+  'rust-lang/rust-analyzer 9c74e78e01d7cd31663f4ecf71e65b1cc4b9ccb8 $P'; do
   fetch_tarballs rust <<<"${line//\$P/$P}" || echo "no Rust file: ${line%% *}"
 done
 
@@ -37,6 +36,9 @@ while IFS=$'\t' read -r repo path sha; do
   out="$DEST/${repo%%/*}__${repo#*/}/$path"
   [ -f "$out" ] && continue
   mkdir -p "$(dirname "$out")"
-  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || { rm -f "$out"; echo "no blob: $repo $path"; }
+  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || {
+    rm -f "$out"
+    echo "no blob: $repo $path"
+  }
 done <"$(dirname "$0")/rust-search.tsv"
 echo "batch 2 ready: $DEST"

@@ -3,12 +3,18 @@
 A change is marked `clear` when |mean_X - mean_A| > sd_X + sd_A (a crude separation rule for n=3),
 `~` otherwise. Usage: python3 deltas.py data/haiku.jsonl [more.jsonl ...]
 """
+
 import collections
 import json
 import statistics as st
 import sys
 
-METRICS = [("num_turns", "turns"), ("output_tokens", "out"), ("input_plus_cache_tokens", "in"), ("total_cost_usd", "cost")]
+METRICS = [
+    ("num_turns", "turns"),
+    ("output_tokens", "out"),
+    ("input_plus_cache_tokens", "in"),
+    ("total_cost_usd", "cost"),
+]
 
 
 def ms(xs):

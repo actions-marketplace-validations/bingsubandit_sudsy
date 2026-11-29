@@ -8,6 +8,7 @@ Mako has four syntaxes of its own (docs/ai/design/mako.md, Mako's syntax.rst): `
 and `<%tag>` pairs. The tokenizer here is line-level and approximate, written from mako/lexer.py (the control-line regex);
 the Mako compiler is the validity reference (scripts/evidence_mako_checks.py).
 """
+
 import re
 
 SEED = 20261204
@@ -91,7 +92,12 @@ def expressions(text):
     """[(gap after `${`, gap before `}`)] of each expression."""
     out = []
     for body in bodies(text):
-        out.append((gap(body[: len(body) - len(body.lstrip())]), gap(body[len(body.rstrip()) :])))
+        out.append(
+            (
+                gap(body[: len(body) - len(body.lstrip())]),
+                gap(body[len(body.rstrip()) :]),
+            )
+        )
     return out
 
 
@@ -100,8 +106,14 @@ def variants(text):
     raw = [l.rstrip("\r") for l in text.split("\n")]
     v["final newline"].append("yes" if text.endswith("\n") else "no")
     v["line endings"].append("CRLF" if "\r\n" in text else "LF")
-    v["blank lines at the start of a file"].append("present" if raw and not raw[0].strip() else "none")
-    v["blank lines at the end of a file"].append("present" if len(raw) > 1 and not raw[-1].strip() and not raw[-2].strip() else "none")
+    v["blank lines at the start of a file"].append(
+        "present" if raw and not raw[0].strip() else "none"
+    )
+    v["blank lines at the end of a file"].append(
+        "present"
+        if len(raw) > 1 and not raw[-1].strip() and not raw[-2].strip()
+        else "none"
+    )
     for lo, hi in expressions(text):
         v["space after `${`"].append(lo)
         v["space before `}` of `${`"].append(hi)
@@ -114,7 +126,9 @@ def variants(text):
             run += 1
             continue
         if run and started:
-            v["blank lines in a row"].append({1: "one", 2: "two"}.get(run, "three or more"))
+            v["blank lines in a row"].append(
+                {1: "one", 2: "two"}.get(run, "three or more")
+            )
         run = 0
         started = True
         if l != l.rstrip():
@@ -138,17 +152,25 @@ def variants(text):
             k = KEYWORD.match(rest)
             if k and k.group(1):  # `% end...` closes the innermost block
                 if stack:
-                    v["indent of a `%` line nested in a block"].append(cmp_indent(ind, stack[-1]))
+                    v["indent of a `%` line nested in a block"].append(
+                        cmp_indent(ind, stack[-1])
+                    )
                     stack.pop()
                 continue
             if stack:
-                v["indent of a `%` line nested in a block"].append(cmp_indent(ind, stack[-1]))
+                v["indent of a `%` line nested in a block"].append(
+                    cmp_indent(ind, stack[-1])
+                )
             if k and k.group(2) in MIDDLE:
                 continue
             if rest.rstrip().endswith(":"):
                 stack.append(ind)
             continue
-        if stack and not l.lstrip().startswith("<%") and not l.lstrip().startswith("</%"):
+        if (
+            stack
+            and not l.lstrip().startswith("<%")
+            and not l.lstrip().startswith("</%")
+        ):
             v["indent of a text line in a `%` block"].append(cmp_indent(ind, stack[-1]))
     return v
 

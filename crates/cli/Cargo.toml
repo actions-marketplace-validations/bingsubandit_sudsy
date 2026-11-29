@@ -37,8 +37,18 @@ tempfile.workspace = true
 
 [features]
 default = ["static-grammars"]
-static-grammars = ["languages/static-grammars", "lsp/static-grammars", "commands/static-grammars", "mcp/static-grammars"]
-pack-mode = ["languages/pack-mode", "lsp/pack-mode", "commands/pack-mode", "mcp/pack-mode"]
+static-grammars = [
+    "languages/static-grammars",
+    "lsp/static-grammars",
+    "commands/static-grammars",
+    "mcp/static-grammars",
+]
+pack-mode = [
+    "languages/pack-mode",
+    "lsp/pack-mode",
+    "commands/pack-mode",
+    "mcp/pack-mode",
+]
 
 [dev-dependencies]
 insta.workspace = true

@@ -13,8 +13,8 @@ fetch() {
   local name=$1 repo=$2 sha=$3
   shift 3
   local dest="$root/$name"
-  if [ -d "$dest/.git" ] && [ "$(git -C "$dest" rev-parse HEAD 2>/dev/null)" = "$sha" ] \
-    && [ "$(git -C "$dest" config sudsy.dirs 2>/dev/null)" = "$*" ]; then
+  if [ -d "$dest/.git" ] && [ "$(git -C "$dest" rev-parse HEAD 2>/dev/null)" = "$sha" ] &&
+    [ "$(git -C "$dest" config sudsy.dirs 2>/dev/null)" = "$*" ]; then
     echo "$name already at $sha"
     return
   fi

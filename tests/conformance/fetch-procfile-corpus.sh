@@ -56,18 +56,20 @@ for line in \
   'trailblazer/trailblazer 33f180432ed63c998820b550d2b632d3d694676e $P' \
   'rails/rails-observers 389b577322d8b17336730b2dc4e179060a23c8e7 $P' \
   'elastic/elasticsearch-rails 41f4291407f4cd1b9f2c2b574e05853920086955 $P' \
-  'Shopify/liquid 15a2e32d186f713643fe86202da8da44a7bb058b $P' \
-  ; do
+  'Shopify/liquid 15a2e32d186f713643fe86202da8da44a7bb058b $P'; do
   fetch_tarballs procfile <<<"${line//\$P/$P}" || echo "no Procfile: ${line%% *}"
 done
 
 # Batch 2: one blob per line of procfile-search.tsv whose file name is a process file (the search also returns documentation).
 DEST="$(cd "$(dirname "$0")" && pwd)/corpus/procfile"
 while IFS=$'\t' read -r repo path sha; do
-  case "$(basename "$path")" in Procfile|Procfile.dev|Procfile.local) ;; *) continue ;; esac
+  case "$(basename "$path")" in Procfile | Procfile.dev | Procfile.local) ;; *) continue ;; esac
   out="$DEST/${repo%%/*}__${repo#*/}/$path"
   [ -f "$out" ] && continue
   mkdir -p "$(dirname "$out")"
-  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || { rm -f "$out"; echo "no blob: $repo $path"; }
+  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || {
+    rm -f "$out"
+    echo "no blob: $repo $path"
+  }
 done <"$(dirname "$0")/procfile-search.tsv"
 echo "batch 2 ready: $DEST"

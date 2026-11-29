@@ -16,8 +16,7 @@ for q in \
   'filename:.pre-commit-config.yaml procfile' \
   'filename:Procfile.dev overmind' \
   'filename:Procfile jzeuzs' \
-  'filename:Procfile "paketo"' \
-  ; do
+  'filename:Procfile "paketo"'; do
   printf '%s\t%s\n' "$(count "$q")" "$q"
 done
 for pkg in procfile-util procfile-lint procfile-parser procfile; do

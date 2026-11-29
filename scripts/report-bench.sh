@@ -25,19 +25,19 @@ for f in range(files):
 EOF
 cd "$dir"
 run() {
-    local best=
-    for _ in 1 2 3 4 5; do
-        local s e t
-        s=$(date +%s%N)
-        "$bin" lint "$@" . >/dev/null 2>&1 || true
-        e=$(date +%s%N)
-        t=$(((e - s) / 1000000))
-        if [ -z "$best" ] || [ "$t" -lt "$best" ]; then best=$t; fi
-    done
-    echo "$best"
+  local best=
+  for _ in 1 2 3 4 5; do
+    local s e t
+    s=$(date +%s%N)
+    "$bin" lint "$@" . >/dev/null 2>&1 || true
+    e=$(date +%s%N)
+    t=$(((e - s) / 1000000))
+    if [ -z "$best" ] || [ "$t" -lt "$best" ]; then best=$t; fi
+  done
+  echo "$best"
 }
 echo "findings=$((files * lines))"
 for args in "--format github" "--format concise" "--format human" "--format human --rule ambiguous-booleans" "--format json"; do
-    # shellcheck disable=SC2086
-    printf '%-45s %6s ms  %s bytes\n' "$args" "$(run $args)" "$("$bin" lint $args . 2>/dev/null | wc -c)"
+  # sudsy-disable-next-line quote-variable
+  printf '%-45s %6s ms  %s bytes\n' "$args" "$(run $args)" "$("$bin" lint $args . 2>/dev/null | wc -c)"
 done

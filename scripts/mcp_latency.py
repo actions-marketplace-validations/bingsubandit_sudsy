@@ -60,7 +60,9 @@ def stop(proc):
 
 def show(label, seconds):
     ms = sorted(s * 1000 for s in seconds)
-    print(f"{label}: median {statistics.median(ms):.1f} ms, min {ms[0]:.1f} ms ({len(ms)} runs)")
+    print(
+        f"{label}: median {statistics.median(ms):.1f} ms, min {ms[0]:.1f} ms ({len(ms)} runs)"
+    )
 
 
 def main():
@@ -80,7 +82,9 @@ def main():
         return
     proc = start(args.command, cwd)
     ask(proc, INIT)
-    proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
+    proc.stdin.write(
+        json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n"
+    )
     name = os.path.basename(args.check)
     calls = []
     for i in range(args.runs):

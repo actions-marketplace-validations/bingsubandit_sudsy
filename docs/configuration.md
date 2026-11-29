@@ -13,10 +13,13 @@ sudsy config print src/app.py     # show every resolved value and its source
 ```yaml
 # sudsy.yaml
 extends: [preset:js/eslint-recommended, preset:python/ruff, ./base.yaml]
-include: ["src/**"]               # globs relative to this file; empty means everything
-exclude: ["**/generated/**"]      # in addition to .gitignore
-analysis: standard                # fast | standard (default) | deep
-format: { line_width: 100 }       # shared by every language
+include:
+  ["src/**"] # globs relative to this file; empty means everything
+exclude:
+  ["**/generated/**"] # in addition to .gitignore
+analysis: standard # fast | standard (default) | deep
+format:
+  { line_width: 100 } # shared by every language
 languages: { toml: required, markdown: ignored }
 plugins: { patterns: ["rules/*.yaml"], wasm: ["rules/team.wasm"] }
 python:
@@ -41,31 +44,31 @@ A preset is an ordinary config file built into the binary. Write its values by h
 
 `extends: [preset:<language>/<name>]`. Presets are built into the binary.
 
-| Language | Presets |
-|---|---|
-| C# | `csharp/csharpier-compat`, `csharp/dotnet-runtime`, `csharp/google`, `csharp/stylecop`, `csharp/unity` |
-| CSS, SCSS, Less | `css/stylelint-recommended`, `css/stylelint-standard` |
-| Dockerfile | `dockerfile/hadolint` (add `shell/shellcheck`: hadolint runs ShellCheck on every `RUN`) |
-| GitHub Actions | `github-actions/actionlint` |
-| GraphQL | `graphql/graphql-eslint-recommended` |
-| HCL (Terraform) | `hcl/tflint-recommended` |
-| HTML, Vue, Svelte | `html/html-validate-recommended`, `html/html-validate-standard`, `html/htmlhint`, `html/html-eslint-recommended`, `html/eslint-plugin-vue-recommended`, `html/eslint-plugin-svelte-recommended` |
-| Java | `java/google` |
-| JavaScript, TypeScript | `js/eslint-recommended`, `js/typescript-eslint-recommended`, `js/biome`, `js/biome-recommended`, `js/oxlint` |
-| JSON | `json/prettier-compat`, `json/biome`, `json/dprint`, `json/eslint-plugin-jsonc-recommended` |
-| Kotlin | `kotlin/ktlint` |
-| Makefile | `makefile/checkmake` |
-| Markdown | `markdown/prettier-compat`, `markdown/markdownlint` |
-| PHP | `php/phpstan` |
-| PowerShell | `powershell/psscriptanalyzer` |
-| Protobuf | `protobuf/buf-standard` |
-| Python | `python/ruff` |
-| Ruby | `ruby/rubocop` |
-| Shell | `shell/shellcheck` |
-| SQL | `sql/sqlfluff` |
-| TOML | `toml/taplo-compat` |
-| XML | `xml/csharpier-compat` |
-| YAML | `yaml/prettier-compat`, `yaml/yamllint` |
+| Language               | Presets                                                                                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C#                     | `csharp/csharpier-compat`, `csharp/dotnet-runtime`, `csharp/google`, `csharp/stylecop`, `csharp/unity`                                                                                          |
+| CSS, SCSS, Less        | `css/stylelint-recommended`, `css/stylelint-standard`                                                                                                                                           |
+| Dockerfile             | `dockerfile/hadolint` (add `shell/shellcheck`: hadolint runs ShellCheck on every `RUN`)                                                                                                         |
+| GitHub Actions         | `github-actions/actionlint`                                                                                                                                                                     |
+| GraphQL                | `graphql/graphql-eslint-recommended`                                                                                                                                                            |
+| HCL (Terraform)        | `hcl/tflint-recommended`                                                                                                                                                                        |
+| HTML, Vue, Svelte      | `html/html-validate-recommended`, `html/html-validate-standard`, `html/htmlhint`, `html/html-eslint-recommended`, `html/eslint-plugin-vue-recommended`, `html/eslint-plugin-svelte-recommended` |
+| Java                   | `java/google`                                                                                                                                                                                   |
+| JavaScript, TypeScript | `js/eslint-recommended`, `js/typescript-eslint-recommended`, `js/biome`, `js/biome-recommended`, `js/oxlint`                                                                                    |
+| JSON                   | `json/prettier-compat`, `json/biome`, `json/dprint`, `json/eslint-plugin-jsonc-recommended`                                                                                                     |
+| Kotlin                 | `kotlin/ktlint`                                                                                                                                                                                 |
+| Makefile               | `makefile/checkmake`                                                                                                                                                                            |
+| Markdown               | `markdown/prettier-compat`, `markdown/markdownlint`                                                                                                                                             |
+| PHP                    | `php/phpstan`                                                                                                                                                                                   |
+| PowerShell             | `powershell/psscriptanalyzer`                                                                                                                                                                   |
+| Protobuf               | `protobuf/buf-standard`                                                                                                                                                                         |
+| Python                 | `python/ruff`                                                                                                                                                                                   |
+| Ruby                   | `ruby/rubocop`                                                                                                                                                                                  |
+| Shell                  | `shell/shellcheck`                                                                                                                                                                              |
+| SQL                    | `sql/sqlfluff`                                                                                                                                                                                  |
+| TOML                   | `toml/taplo-compat`                                                                                                                                                                             |
+| XML                    | `xml/csharpier-compat`                                                                                                                                                                          |
+| YAML                   | `yaml/prettier-compat`, `yaml/yamllint`                                                                                                                                                         |
 
 Without `extends`, each language uses Sudsy's defaults. For C# the default is Microsoft's layout.
 
@@ -75,11 +78,11 @@ What each preset matches, and how closely: [languages](languages.md).
 
 Every parity number in [languages](languages.md) compares against the reference tool with its **default** config. If your project sets other options, copy them into `sudsy.yaml`. Then check the result on your code: the percentages do not apply to custom configs.
 
-| You use | Do this | Carries over | Does not carry over |
-|---|---|---|---|
-| Prettier, Biome, ESLint, stylelint | `sudsy init --from <tool>` | The preset (for example `json/prettier-compat`), width, tabs, quotes and other mapped options, rule levels and options that have a Sudsy rule, ignore files as `exclude`. | Plugins, shared configs and rules Sudsy lacks. The command prints each one as `not migrated`. A JavaScript config file (`eslint.config.*`) is refused. |
-| ruff | `extends: [preset:python/ruff]`, then set options by hand: `line_width`, `quote_style`, `magic_trailing_comma`, `target_version` | The formatter style and ruff's default lint set. | `pyproject.toml` is not read. Rules you selected beyond ruff's defaults are not mapped. No `init --from ruff`. |
-| Black | `extends: [preset:python/ruff]` | Black style, through ruff format. Set `line_width` if you changed Black's 88. | `pyproject.toml` is not read. The comparison runs ruff format, not Black itself. |
+| You use                            | Do this                                                                                                                          | Carries over                                                                                                                                                              | Does not carry over                                                                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Prettier, Biome, ESLint, stylelint | `sudsy init --from <tool>`                                                                                                       | The preset (for example `json/prettier-compat`), width, tabs, quotes and other mapped options, rule levels and options that have a Sudsy rule, ignore files as `exclude`. | Plugins, shared configs and rules Sudsy lacks. The command prints each one as `not migrated`. A JavaScript config file (`eslint.config.*`) is refused. |
+| ruff                               | `extends: [preset:python/ruff]`, then set options by hand: `line_width`, `quote_style`, `magic_trailing_comma`, `target_version` | The formatter style and ruff's default lint set.                                                                                                                          | `pyproject.toml` is not read. Rules you selected beyond ruff's defaults are not mapped. No `init --from ruff`.                                         |
+| Black                              | `extends: [preset:python/ruff]`                                                                                                  | Black style, through ruff format. Set `line_width` if you changed Black's 88.                                                                                             | `pyproject.toml` is not read. The comparison runs ruff format, not Black itself.                                                                       |
 
 `sudsy init` in a terminal asks: the languages found (those left out go into `exclude`), one style question (keep the tools found and take over their settings, Sudsy's defaults, or choose per language; two tools that set one value differently are asked about), the lint level (likely bugs only, or full rule sets), the agent instructions, and, when `.vscode/` or a GitHub remote exists, the VS Code extension with format on save and a GitHub Actions job. Every answer has a default, so Enter through all of them is sensible. Esc or Ctrl-C writes nothing. Nothing is asked without a terminal, with a CI variable set or with `--yes`. No file is overwritten: an existing `sudsy.yaml` stops the run, a JSON file is merged, anything else is left alone.
 
@@ -113,7 +116,7 @@ Set them under `format:` at the top level (all languages) or in a language secti
 python:
   lint:
     rules:
-      no-print: warn                                  # off | warn | error
+      no-print: warn # off | warn | error
       max-line-length: { level: warn, options: { max: 100 } }
 ```
 
@@ -126,11 +129,11 @@ python:
 
 `analysis` sets how deep lint looks. The CLI flag `--analysis` overrides it.
 
-| Level | What runs |
-|---|---|
-| `fast` | Syntax-only rules. |
+| Level                | What runs                                                      |
+| -------------------- | -------------------------------------------------------------- |
+| `fast`               | Syntax-only rules.                                             |
 | `standard` (default) | Adds rules that need semantic analysis of one file or project. |
-| `deep` | Adds project-wide rules. |
+| `deep`               | Adds project-wide rules.                                       |
 
 A rule that cannot run at the chosen level is skipped, not failed.
 
@@ -148,12 +151,12 @@ overrides:
 
 Use the language's own comment syntax. Rule names are optional: with none, every rule is silenced.
 
-| Comment | Effect |
-|---|---|
-| `sudsy-disable-next-line [rules]` | The next line. |
-| `sudsy-disable-line [rules]` | The line the comment ends on. |
+| Comment                                            | Effect                                             |
+| -------------------------------------------------- | -------------------------------------------------- |
+| `sudsy-disable-next-line [rules]`                  | The next line.                                     |
+| `sudsy-disable-line [rules]`                       | The line the comment ends on.                      |
 | `sudsy-disable [rules]` ... `sudsy-enable [rules]` | A block. Without `enable`, to the end of the file. |
-| `sudsy-disable-file [rules]` | The whole file. |
+| `sudsy-disable-file [rules]`                       | The whole file.                                    |
 
 ```python
 # sudsy-disable-next-line unused-import
@@ -166,13 +169,13 @@ Plain JSON has no comments. Use `overrides` with `"off"` there.
 
 `.editorconfig` is a fallback below your `extends` chain. Sudsy walks up from the file until a file says `root = true`.
 
-| `.editorconfig` key | Sudsy option |
-|---|---|
-| `indent_style` | `indent_style` |
-| `indent_size`, `tab_width` | `indent_size` |
-| `max_line_length` | `line_width` |
-| `insert_final_newline` | `final_newline` |
-| `end_of_line` (`lf`, `crlf`) | `end_of_line` |
+| `.editorconfig` key                                                                                                                    | Sudsy option                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `indent_style`                                                                                                                         | `indent_style`                                        |
+| `indent_size`, `tab_width`                                                                                                             | `indent_size`                                         |
+| `max_line_length`                                                                                                                      | `line_width`                                          |
+| `insert_final_newline`                                                                                                                 | `final_newline`                                       |
+| `end_of_line` (`lf`, `crlf`)                                                                                                           | `end_of_line`                                         |
 | `csharp_new_line_before_*`, `csharp_indent_labels`, `csharp_preserve_single_line_*`, `dotnet_sort_system_directives_first` and related | C# options (see [details](ai/config/editorconfig.md)) |
 
 - Invalid values are ignored, not errors.
@@ -181,18 +184,18 @@ Plain JSON has no comments. Use `overrides` with `"off"` there.
 
 ## Commands
 
-| Command | What it does | Exit code |
-|---|---|---|
-| `sudsy format [--check] [paths]` | Format files. `--check` writes nothing. | 1 if `--check` finds changes |
-| `sudsy lint [paths]` | Report diagnostics. | 1 on any error |
-| `sudsy fix [--unsafe] [paths]` | Apply fixes, then format. | 1 if errors remain |
-| `sudsy check [paths]` | `format --check` plus `lint`. For CI. | 1 on any error or unformatted file |
-| `sudsy rules [term] [--language <lang>]` | List rules, explain one by id, or search. | 2 if nothing matches |
-| `sudsy config print [file]` | Show resolved config and sources. | 0 |
-| `sudsy init [--preset <name>] [--from <tool>] [--force]` | In a terminal: ask (below), then write `sudsy.yaml`. Otherwise write a starter, or the migration of the `--from` tools. | 0 |
-| `sudsy init --yes [--languages a,b] [--vscode] [--ci] [--agents]` | The same questions with their defaults, also without a terminal; each flag answers its question. | 0 |
-| `sudsy init --agents` | Add a block that says how to run `sudsy check` and `sudsy fix` to `AGENTS.md` (`CLAUDE.md` when only that exists), the Claude Code hooks, the MCP server (`.mcp.json`) and a Claude Code skill (`.claude/skills/sudsy/SKILL.md`: `sudsy.yaml`, suppressions, writing rules). Never written without the flag; a second run changes nothing. | 0 |
-| `sudsy lsp` | Language server on stdio. | |
+| Command                                                           | What it does                                                                                                                                                                                                                                                                                                                               | Exit code                          |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| `sudsy format [--check] [paths]`                                  | Format files. `--check` writes nothing.                                                                                                                                                                                                                                                                                                    | 1 if `--check` finds changes       |
+| `sudsy lint [paths]`                                              | Report diagnostics.                                                                                                                                                                                                                                                                                                                        | 1 on any error                     |
+| `sudsy fix [--unsafe] [paths]`                                    | Apply fixes, then format.                                                                                                                                                                                                                                                                                                                  | 1 if errors remain                 |
+| `sudsy check [paths]`                                             | `format --check` plus `lint`. For CI.                                                                                                                                                                                                                                                                                                      | 1 on any error or unformatted file |
+| `sudsy rules [term] [--language <lang>]`                          | List rules, explain one by id, or search.                                                                                                                                                                                                                                                                                                  | 2 if nothing matches               |
+| `sudsy config print [file]`                                       | Show resolved config and sources.                                                                                                                                                                                                                                                                                                          | 0                                  |
+| `sudsy init [--preset <name>] [--from <tool>] [--force]`          | In a terminal: ask (below), then write `sudsy.yaml`. Otherwise write a starter, or the migration of the `--from` tools.                                                                                                                                                                                                                    | 0                                  |
+| `sudsy init --yes [--languages a,b] [--vscode] [--ci] [--agents]` | The same questions with their defaults, also without a terminal; each flag answers its question.                                                                                                                                                                                                                                           | 0                                  |
+| `sudsy init --agents`                                             | Add a block that says how to run `sudsy check` and `sudsy fix` to `AGENTS.md` (`CLAUDE.md` when only that exists), the Claude Code hooks, the MCP server (`.mcp.json`) and a Claude Code skill (`.claude/skills/sudsy/SKILL.md`: `sudsy.yaml`, suppressions, writing rules). Never written without the flag; a second run changes nothing. | 0                                  |
+| `sudsy lsp`                                                       | Language server on stdio.                                                                                                                                                                                                                                                                                                                  |                                    |
 
 Paths default to the current directory. `.gitignore` is honored, also outside a git checkout.
 
@@ -204,12 +207,12 @@ Exit codes for `format`, `lint`, `fix` and `check`:
 
 `lint`, `fix` and `check` take `--format human|json|sarif|github` and `--analysis fast|standard|deep`.
 
-| Format | Use |
-|---|---|
-| `human` (default) | Terminal. `path:line:col: severity[rule]: message`. |
-| `json` | Scripts. Object with `version`, `summary`, `diagnostics`. Has byte offsets and fix edits. |
-| `sarif` | GitHub code scanning. SARIF 2.1.0, without fixes. |
-| `github` | Annotations in GitHub Actions. |
+| Format            | Use                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `human` (default) | Terminal. `path:line:col: severity[rule]: message`.                                       |
+| `json`            | Scripts. Object with `version`, `summary`, `diagnostics`. Has byte offsets and fix edits. |
+| `sarif`           | GitHub code scanning. SARIF 2.1.0, without fixes.                                         |
+| `github`          | Annotations in GitHub Actions.                                                            |
 
 `format` and `fix` write atomically, keep file permissions and keep a UTF-8 BOM.
 

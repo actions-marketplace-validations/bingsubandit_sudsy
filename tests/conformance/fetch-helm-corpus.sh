@@ -30,8 +30,7 @@ for line in \
   'apache/airflow ff2575a056ed084a1aa74207f51f10bbdbf61095 $P' \
   'temporalio/helm-charts d214e1f3d555eab46752f640b4eda3359463c166 $P' \
   'zalando/postgres-operator 469ee913e5e0af91d68ca4bc4ba592c789f25931 $P' \
-  'cilium/cilium 1cb4c852277a17a5c4861e9bec1b09b46886f3a7 $P' \
-  ; do
+  'cilium/cilium 1cb4c852277a17a5c4861e9bec1b09b46886f3a7 $P'; do
   fetch_tarballs helm <<<"${line//\$P/$P}" || echo "no Helm template: ${line%% *}"
 done
 
@@ -43,6 +42,9 @@ while IFS=$'\t' read -r repo path sha; do
   out="$DEST/${repo%%/*}__${repo#*/}/$path"
   [ -f "$out" ] && continue
   mkdir -p "$(dirname "$out")"
-  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || { rm -f "$out"; echo "no blob: $repo $path"; }
+  gh api "repos/$repo/git/blobs/$sha" --jq .content | base64 -d >"$out" || {
+    rm -f "$out"
+    echo "no blob: $repo $path"
+  }
 done <"$(dirname "$0")/helm-search.tsv"
 echo "batch 2 ready: $DEST"

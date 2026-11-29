@@ -139,7 +139,11 @@ def python_repo(repo, sudsy, tree, env, probe, include, exclude, test_ignores=()
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sudsy", required=True)
-    ap.add_argument("repos", nargs="*", default=["click", "humanize", "jinja", "werkzeug", "ufo", "pathe"])
+    ap.add_argument(
+        "repos",
+        nargs="*",
+        default=["click", "humanize", "jinja", "werkzeug", "ufo", "pathe"],
+    )
     a = ap.parse_args()
     for repo in a.repos:
         cfg = {**repos()["repo"][repo], "name": repo}

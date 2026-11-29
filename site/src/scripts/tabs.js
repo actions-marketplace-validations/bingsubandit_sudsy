@@ -15,7 +15,12 @@ for (const root of document.querySelectorAll('[data-tabs]')) {
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab));
     tab.addEventListener('keydown', (e) => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      const to = {
+        ArrowRight: i + 1,
+        ArrowLeft: i - 1,
+        Home: 0,
+        End: tabs.length - 1,
+      }[e.key];
       if (to === undefined) return;
       e.preventDefault();
       select(tabs[(to + tabs.length) % tabs.length], true);

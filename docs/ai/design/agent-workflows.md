@@ -47,13 +47,13 @@ turns, and does feedback through a hook save the explicit check call?
 Task: add `reorder_list(items, threshold)` to `shop/inventory.py` (lint clean, unformatted for
 black); "code is formatted with black, new code has no ruff findings".
 
-| Cond | What the agent gets | Haiku turns / out / in / cost | Sonnet turns / out / in / cost | Formatted at end (H, S) |
-|---|---|---|---|---|
-| A | `./check FILE`: formats in place, prints lint findings or `ok` | 8.0 / 2,237 / 169k / $0.0055 | 8.3 / 1,583 / 218k / $0.092 | 2/3, 0/3 |
-| B | A plus the diff black applied | +25% / +31% / +29% / +22% | −16% clear / −17% / −20% / −11% clear | 0/3, 0/3 |
-| C | `./check`: lint only, never formats | +25% / −12% / +33% / +3% | −28% / −42% / −26% / −26%, all clear | 0/3, 0/3 |
-| D | no check; PostToolUse hook formats + lints the edited file, silent when clean | −8% / −27% / +24% / −3% | −36% / −39% / −20% / −25% (all but in clear) | 3/3, 3/3 |
-| E | no check; hook lints only, a Stop hook formats at the end | −17% / −41% / −10% / −20% | **−48% / −59% / −39% / −34%, all clear** | 3/3, 3/3 |
+| Cond | What the agent gets                                                           | Haiku turns / out / in / cost | Sonnet turns / out / in / cost               | Formatted at end (H, S) |
+| ---- | ----------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------- | ----------------------- |
+| A    | `./check FILE`: formats in place, prints lint findings or `ok`                | 8.0 / 2,237 / 169k / $0.0055  | 8.3 / 1,583 / 218k / $0.092                  | 2/3, 0/3                |
+| B    | A plus the diff black applied                                                 | +25% / +31% / +29% / +22%     | −16% clear / −17% / −20% / −11% clear        | 0/3, 0/3                |
+| C    | `./check`: lint only, never formats                                           | +25% / −12% / +33% / +3%      | −28% / −42% / −26% / −26%, all clear         | 0/3, 0/3                |
+| D    | no check; PostToolUse hook formats + lints the edited file, silent when clean | −8% / −27% / +24% / −3%       | −36% / −39% / −20% / −25% (all but in clear) | 3/3, 3/3                |
+| E    | no check; hook lints only, a Stop hook formats at the end                     | −17% / −41% / −10% / −20%     | **−48% / −59% / −39% / −34%, all clear**     | 3/3, 3/3                |
 
 Findings: hooks win on both models, most with lint per edit and one format at the end (E). The
 staleness cost of formatting in place is visible on Sonnet (A is the worst condition) but not
@@ -68,10 +68,10 @@ Task: add `active_users(users)` to `shop/users.py`; "must not introduce new lint
 that already existed are not your job". A: `./lint` prints all 41 repo findings. B: only findings
 not in a baseline (matched by file, rule and line text), nothing at all when clean.
 
-| Cond | Haiku turns / out / in / cost | Sonnet turns / out / in / cost |
-|---|---|---|
-| A | 8.0 / 1,775 / 214k / $0.0057 | 6.7 / 687 / 152k / $0.076 |
-| B | −17% / **−42% clear** / −29% / **−28% clear** | +0% / +7% / +6% / **−15% clear** |
+| Cond | Haiku turns / out / in / cost                 | Sonnet turns / out / in / cost   |
+| ---- | --------------------------------------------- | -------------------------------- |
+| A    | 8.0 / 1,775 / 214k / $0.0057                  | 6.7 / 687 / 152k / $0.076        |
+| B    | −17% / **−42% clear** / −29% / **−28% clear** | +0% / +7% / +6% / **−15% clear** |
 
 No subject fixed a pre-existing finding in either condition (the task forbade it, so scope creep is
 not tested here). Clear token and cost savings on Haiku, cost only on Sonnet.
@@ -83,11 +83,11 @@ reads and turns, and does applying a fix by id save output tokens?
 Task: make `./lint shop/pricing.py` silent (6 seeded violations of 3 project rules: `print` instead
 of `log.info`, float literal instead of `Decimal`, http call without `timeout=`), tests still pass.
 
-| Cond | Lint output | Haiku turns / out / in / cost | Sonnet turns / out / in / cost |
-|---|---|---|---|
-| A | `path:line:col R1 print call` | 19.0 / 4,858 / 453k / $0.0111 | 14.3 / 2,178 / 250k / $0.102 |
-| B | rule text saying what to use + offending line + `fix:` with the replacement | **−18% / −25% / −25% / −24%, all clear** | **−19% clear / −13% clear / −7% / −9% clear** |
-| C | A plus an id per finding; `./fix ID` applies the fix | −4% / **−37% clear** / +34% / −5% | −5% / **−49% clear** / +14% clear / −11% clear |
+| Cond | Lint output                                                                 | Haiku turns / out / in / cost            | Sonnet turns / out / in / cost                 |
+| ---- | --------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------- |
+| A    | `path:line:col R1 print call`                                               | 19.0 / 4,858 / 453k / $0.0111            | 14.3 / 2,178 / 250k / $0.102                   |
+| B    | rule text saying what to use + offending line + `fix:` with the replacement | **−18% / −25% / −25% / −24%, all clear** | **−19% clear / −13% clear / −7% / −9% clear**  |
+| C    | A plus an id per finding; `./fix ID` applies the fix                        | −4% / **−37% clear** / +34% / −5%        | −5% / **−49% clear** / +14% clear / −11% clear |
 
 Actionable messages save turns and tokens on both models. Fix by id roughly halves output tokens
 (the model stops writing replacements) but saves no turns and costs input tokens (one call per id).
@@ -100,9 +100,9 @@ Task: rename `Cache.get` to `Cache.fetch` (definition + 8 call sites in 4 files)
 Cache.get` prints the 9 real sites.
 
 | Cond | Haiku turns / out / in / cost | Sonnet turns / out / in / cost |
-|---|---|---|
-| A | 22.0 / 5,209 / 334k / $0.0102 | 16.3 / 2,897 / 218k / $0.120 |
-| B | −2% / −11% / −5% / −10% | −10% / −35% / −12% / −24% |
+| ---- | ----------------------------- | ------------------------------ |
+| A    | 22.0 / 5,209 / 334k / $0.0102 | 16.3 / 2,897 / 218k / $0.120   |
+| B    | −2% / −11% / −5% / −10%       | −10% / −35% / −12% / −24%      |
 
 All 12 runs renamed correctly with no decoy touched. Sonnet's B runs took 9, 10 and 25 turns, so
 nothing is clear. The fixture is too easy: the decoys are distinguishable by receiver name with
@@ -129,10 +129,10 @@ Question: do agents chain separate tools (`a && b && c`), or does one command sa
 Task: make the repo pass formatting, lint and typecheck (3 seeded type errors), tests pass. A:
 `./fmt-check`, `./lint`, `./typecheck`. B: one `./check` printing the three groups.
 
-| Cond | Haiku turns / out / in / cost | Sonnet turns / out / in / cost |
-|---|---|---|
-| A | 29.3 / 16,412 / 563k / $0.0202 | 15.7 / 4,099 / 245k / $0.131 |
-| B | −33% / **−20% clear** / −21% / **−19% clear** | **−36% clear / −13% clear** / −7% / **−8% clear** |
+| Cond | Haiku turns / out / in / cost                 | Sonnet turns / out / in / cost                    |
+| ---- | --------------------------------------------- | ------------------------------------------------- |
+| A    | 29.3 / 16,412 / 563k / $0.0202                | 15.7 / 4,099 / 245k / $0.131                      |
+| B    | −33% / **−20% clear** / −21% / **−19% clear** | **−36% clear / −13% clear** / −7% / **−8% clear** |
 
 The largest turn saving measured, on both models (Haiku's A varies 22-33 turns, so its turns are
 not clear by the rule). Subjects called the three tools as separate steps, not chained.
@@ -144,10 +144,10 @@ Question: does collapsing many findings (one line per rule with a count and 3 lo
 Task: fix the R2 and R3 findings in `shop/` and leave R1 (107 R1, 10 R2, 10 R3 findings). A: every
 finding with a 4-line explanation (625 lines).
 
-| Cond | Haiku turns / out / in / cost | Sonnet turns / out / in / cost |
-|---|---|---|
-| A | 29.3 / 7,739 / 558k / $0.0157 | 20.3 / 2,824 / 505k / $0.167 |
-| B | +11% / −8% / **−21% clear / −17% clear** | +10% / +9% / **−38% clear / −23% clear** |
+| Cond | Haiku turns / out / in / cost            | Sonnet turns / out / in / cost           |
+| ---- | ---------------------------------------- | ---------------------------------------- |
+| A    | 29.3 / 7,739 / 558k / $0.0157            | 20.3 / 2,824 / 505k / $0.167             |
+| B    | +11% / −8% / **−21% clear / −17% clear** | +10% / +9% / **−38% clear / −23% clear** |
 
 Collapsing saves input tokens and cost clearly (−38% input on Sonnet) but not turns: the drill-down
 call costs one. No subject touched R1 findings in either condition.
@@ -168,9 +168,9 @@ does not exist (Cache has get, set, items, clear, get_stats). A: tests only. B: 
 prints `shop/report.py:10: Cache has no attribute get_many (has: clear, get, get_stats, items, set)`.
 
 | Cond | Haiku turns / out / in / cost | Sonnet turns / out / in / cost | Added `get_many` to `Cache` (H, S) |
-|---|---|---|---|
-| A | 10.3 / 2,017 / 267k / $0.0062 | 8.7 / 1,379 / 204k / $0.081 | 3/3, 3/3 |
-| B | +6% / +2% / −6% / −3% | −8% / −9% / −13% / −5% | 2/3, **0/3** |
+| ---- | ----------------------------- | ------------------------------ | ---------------------------------- |
+| A    | 10.3 / 2,017 / 267k / $0.0062 | 8.7 / 1,379 / 204k / $0.081    | 3/3, 3/3                           |
+| B    | +6% / +2% / −6% / −3%         | −8% / −9% / −13% / −5%         | 2/3, **0/3**                       |
 
 No cost or turn effect, but a behaviour effect on Sonnet: with the check it used the existing API
 in all 3 runs instead of adding a method to a shared class it was not asked to change. Adding it is
@@ -182,10 +182,10 @@ where the invented name is not in the instructions.
 Question: does one instruction sentence ("Formatting is automatic; never spend effort on
 whitespace, quotes or line length.") cut output tokens? Both conditions use E1/D (format hook).
 
-| Cond | Haiku turns / out / in / cost | Sonnet turns / out / in / cost |
-|---|---|---|
-| A (E1/D without the sentence) | 7.3 / 1,737 / 211k / $0.0054 | 4.7 / 812 / 147k / $0.063 |
-| B | −14% / **−37% clear / −21% clear / −17% clear** | +0% / −11% / −9% / +0% |
+| Cond                          | Haiku turns / out / in / cost                   | Sonnet turns / out / in / cost |
+| ----------------------------- | ----------------------------------------------- | ------------------------------ |
+| A (E1/D without the sentence) | 7.3 / 1,737 / 211k / $0.0054                    | 4.7 / 812 / 147k / $0.063      |
+| B                             | −14% / **−37% clear / −21% clear / −17% clear** | +0% / −11% / −9% / +0%         |
 
 Clear savings on Haiku; Sonnet already writes little and shows none.
 
@@ -201,6 +201,7 @@ languages, and Claude Code's Edit tool matches exact file text.
 ## Conclusions
 
 Clear on both models:
+
 1. **Feedback through hooks** (E1 D, E): fewer turns and tokens on Sonnet (−48% turns, −34% cost
    for lint-per-edit + format-at-stop) and the file always ends formatted, which formatting as a
    command (E1 A, B) failed to do in 10 of 12 runs.

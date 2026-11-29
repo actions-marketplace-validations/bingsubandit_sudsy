@@ -11,7 +11,11 @@ options:
   - indent_style
   - final_newline: true
   - end_of_line
-  - max_blank_lines: [1, "Largest number of blank lines kept between instructions and comments."]
+  - max_blank_lines:
+      [
+        1,
+        "Largest number of blank lines kept between instructions and comments."
+      ]
   - binary_operator_line: ["start"]
   - space_redirects:
       default: true
@@ -30,11 +34,11 @@ options:
       doc: "`ENV` and `LABEL` in the legacy form `key value` as `key=value` (a value with blanks in double quotes), where both read as the same value: the value has no quote and no backslash, or is one word (a backslash stays as written), or is one quoted string."
   - json_copy_as_words:
       default: false
-      doc: "The JSON array of `COPY` and `ADD` as plain arguments (`COPY [\"a\", \"b\"]` as `COPY a b`) where every element is a plain path word (letters, digits and `_./:@%+,=~*?^-`, not starting with `-`) and the array is on one line."
+      doc: 'The JSON array of `COPY` and `ADD` as plain arguments (`COPY ["a", "b"]` as `COPY a b`) where every element is a plain path word (letters, digits and `_./:@%+,=~*?^-`, not starting with `-`) and the array is on one line.'
 presets: [hadolint, dockerfmt]
 mapping:
-  wrap: {Raw: Instruction}
-  same: 'comment line_continuation shell_command json_string'
+  wrap: { Raw: Instruction }
+  same: "comment line_continuation shell_command json_string"
   Document: source_file
   Instruction: from_instruction run_instruction cmd_instruction label_instruction expose_instruction env_instruction add_instruction copy_instruction entrypoint_instruction volume_instruction user_instruction workdir_instruction arg_instruction onbuild_instruction healthcheck_instruction shell_instruction
   Keyword: FROM AS RUN CMD LABEL EXPOSE ENV ADD COPY ENTRYPOINT VOLUME USER WORKDIR ARG ONBUILD HEALTHCHECK SHELL

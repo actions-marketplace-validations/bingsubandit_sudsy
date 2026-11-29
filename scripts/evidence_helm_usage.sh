@@ -22,8 +22,7 @@ for q in \
   'filename:.pre-commit-config.yaml prettier' \
   'filename:.pre-commit-config.yaml yamllint' \
   'filename:.helmignore' \
-  'filename:Chart.yaml "apiVersion: v2"' \
-  ; do
+  'filename:Chart.yaml "apiVersion: v2"'; do
   printf '%s\t%s\n' "$(count "$q")" "$q"
 done
 echo "--- registry lookups (PyPI and npm): template formatters and linters for Helm templates"

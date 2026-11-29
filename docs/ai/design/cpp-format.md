@@ -9,11 +9,11 @@ The plan has two contents: differences the comparison should not count (A), and 
 
 ## Classes
 
-| Class | Meaning | Files with it | Sole-class files |
-|-------|---------|--------------:|-----------------:|
-| a | real: spacing, pointer side, token changes, blank lines, comment places, a wrap-independent indent, an option not implemented | 1,500 | 903 |
-| b | a line's indent, a comment line's indent or a brace gap that follows a wrap point which has a newline in one output only | 704 | 171 |
-| c | column padding: a same-line gap of a tab or two or more blanks (trailing comments, tables, `\` of macros) | 454 | 88 |
+| Class | Meaning                                                                                                                       | Files with it | Sole-class files |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- | ------------: | ---------------: |
+| a     | real: spacing, pointer side, token changes, blank lines, comment places, a wrap-independent indent, an option not implemented |         1,500 |              903 |
+| b     | a line's indent, a comment line's indent or a brace gap that follows a wrap point which has a newline in one output only      |           704 |              171 |
+| c     | column padding: a same-line gap of a tab or two or more blanks (trailing comments, tables, `\` of macros)                     |           454 |               88 |
 
 Mixed sets: a+b 284, a+b+c 196, a+c 117, b+c 53. Reachable with only class a fixed and the comparison as it is: 5,730
 (86.3%); with a fixed and class b not counted: 6,185 (93.2%); a fixed and class c not counted: 5,935 (89.4%); all three

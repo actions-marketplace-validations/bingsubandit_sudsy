@@ -24,13 +24,13 @@ Enable format on save per language, and fix on save:
 
 The extension sets no defaults.
 
-| Setting | Meaning |
-|---|---|
-| `sudsy.importStrategy` | `fromEnvironment` (default): use `sudsy.serverPath`, else `sudsy` on PATH, else the bundled binary. `useBundled`: always the bundled binary. |
-| `sudsy.serverPath` | Path to a `sudsy` binary. User settings only. |
-| `sudsy.csharpWorkerPath` | Path to the C# worker. Default: beside the executable. User settings only. |
-| `sudsy.trace.server` | Protocol trace in the Sudsy output channel. |
-| `sudsy.diagnostics.scope` | `all` (default): every finding. `new`: only findings the file at git `HEAD` does not have. |
+| Setting                   | Meaning                                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sudsy.importStrategy`    | `fromEnvironment` (default): use `sudsy.serverPath`, else `sudsy` on PATH, else the bundled binary. `useBundled`: always the bundled binary. |
+| `sudsy.serverPath`        | Path to a `sudsy` binary. User settings only.                                                                                                |
+| `sudsy.csharpWorkerPath`  | Path to the C# worker. Default: beside the executable. User settings only.                                                                   |
+| `sudsy.trace.server`      | Protocol trace in the Sudsy output channel.                                                                                                  |
+| `sudsy.diagnostics.scope` | `all` (default): every finding. `new`: only findings the file at git `HEAD` does not have.                                                   |
 
 - A project can provide its own binary with `npm i -D @sudsylint/sudsy`. For a `sudsy` in a terminal, install the CLI separately.
 - The two path settings cannot be set in a workspace `.vscode/settings.json`. This stops a repository from choosing which program runs.
@@ -77,12 +77,12 @@ jobs:
 Or use the action of this repository (composite, installs `@sudsylint/sudsy` from npm, which the runner's Node provides):
 
 ```yaml
-      - uses: actions/checkout@v4
-      - uses: bingsubandit/sudsy@v0
-        with:
-          version: latest        # or a release such as 0.1.0; `local` uses the sudsy already on PATH
-          args: src              # optional, after `sudsy check --format github`
-          working-directory: .   # optional
+- uses: actions/checkout@v4
+- uses: bingsubandit/sudsy@v0
+  with:
+    version: latest # or a release such as 0.1.0; `local` uses the sudsy already on PATH
+    args: src # optional, after `sudsy check --format github`
+    working-directory: . # optional
 ```
 
 `--format github` prints one annotation per finding. The step fails on any error or unformatted file. If the repo has C# files, add `actions/setup-dotnet` with `dotnet-version: 10.0.x`.
@@ -90,21 +90,21 @@ Or use the action of this repository (composite, installs `@sudsylint/sudsy` fro
 ### Code scanning (SARIF)
 
 ```yaml
-      - run: npx @sudsylint/sudsy check --format sarif > sudsy.sarif
-        continue-on-error: true
-      - uses: github/codeql-action/upload-sarif@v3
-        with: { sarif_file: sudsy.sarif }
+- run: npx @sudsylint/sudsy check --format sarif > sudsy.sarif
+  continue-on-error: true
+- uses: github/codeql-action/upload-sarif@v3
+  with: { sarif_file: sudsy.sarif }
 ```
 
 SARIF is version 2.1.0. It lists results and the rule table. It does not carry fixes.
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | Success. |
-| 1 | An unformatted file or a lint error. |
-| 2 | A file could not be processed, or the config is invalid. |
+| Code | Meaning                                                  |
+| ---- | -------------------------------------------------------- |
+| 0    | Success.                                                 |
+| 1    | An unformatted file or a lint error.                     |
+| 2    | A file could not be processed, or the config is invalid. |
 
 ## Other output
 
@@ -126,7 +126,7 @@ The repository provides the hooks `sudsy-check` (`sudsy check`) and `sudsy-fix` 
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/bingsubandit/sudsy
-    rev: v0.1.0   # a release tag
+    rev: v0.1.0 # a release tag
     hooks:
       - id: sudsy-check
 ```

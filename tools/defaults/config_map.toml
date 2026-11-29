@@ -9,10 +9,37 @@
 
 [files]
 names = [
-".editorconfig", ".prettierrc", ".prettierrc.*", "prettier.config.*", "package.json", "pyproject.toml", "ruff.toml", ".ruff.toml",
-"setup.cfg", "tox.ini", ".flake8", ".clang-format", "_clang-format", ".rubocop.yml", ".php-cs-fixer.php", ".php-cs-fixer.dist.php",
-".php_cs", ".php_cs.dist", ".csharpierrc", ".csharpierrc.*", ".yamllint", ".yamllint.y*ml", ".markdownlint.*", ".markdownlint-cli2.*",
-".sqlfluff", "taplo.toml", ".taplo.toml", "biome.json", "biome.jsonc", "deno.json", "deno.jsonc",
+    ".editorconfig",
+    ".prettierrc",
+    ".prettierrc.*",
+    "prettier.config.*",
+    "package.json",
+    "pyproject.toml",
+    "ruff.toml",
+    ".ruff.toml",
+    "setup.cfg",
+    "tox.ini",
+    ".flake8",
+    ".clang-format",
+    "_clang-format",
+    ".rubocop.yml",
+    ".php-cs-fixer.php",
+    ".php-cs-fixer.dist.php",
+    ".php_cs",
+    ".php_cs.dist",
+    ".csharpierrc",
+    ".csharpierrc.*",
+    ".yamllint",
+    ".yamllint.y*ml",
+    ".markdownlint.*",
+    ".markdownlint-cli2.*",
+    ".sqlfluff",
+    "taplo.toml",
+    ".taplo.toml",
+    "biome.json",
+    "biome.jsonc",
+    "deno.json",
+    "deno.jsonc",
 ]
 root_only = ["package.json", "pyproject.toml", "setup.cfg", "tox.ini"]
 
@@ -27,59 +54,149 @@ indent_size = { option = "indent_size" }
 max_line_length = { option = "line_width" }
 insert_final_newline = { option = "final_newline" }
 end_of_line = { option = "end_of_line" }
-binary_next_line = { option = "binary_operator_line", sections = ["shell"], map = { "true" = "start", "false" = "end" } }
+binary_next_line = { option = "binary_operator_line", sections = [
+    "shell",
+], map = { "true" = "start", "false" = "end" } }
 switch_case_indent = { option = "indent_case_arms", sections = ["shell"] }
 space_redirects = { option = "space_redirects", sections = ["shell"] }
-ij_kotlin_allow_trailing_comma = { option = "trailing_commas", sections = ["kotlin"], map = { "true" = "multiline", "false" = "never" } }
-ij_kotlin_allow_trailing_comma_on_call_site = { option = "trailing_commas", sections = ["kotlin"], map = { "true" = "multiline", "false" = "never" } }
-csharp_new_line_before_open_brace = { option = "brace_newline", sections = ["csharp"], map = { "all" = "all", "none" = "none" } }
-csharp_new_line_before_else = { option = "else_line", sections = ["csharp"], map = { "true" = "new_line", "false" = "same_line" } }
-csharp_new_line_before_catch = { option = "catch_line", sections = ["csharp"], map = { "true" = "new_line", "false" = "same_line" } }
-csharp_new_line_before_finally = { option = "finally_line", sections = ["csharp"], map = { "true" = "new_line", "false" = "same_line" } }
-dotnet_sort_system_directives_first = { option = "sort_usings_system_first", sections = ["csharp"] }
-dotnet_separate_import_directive_groups = { option = "separate_using_groups", sections = ["csharp"] }
-csharp_space_after_cast = { option = "space_after_cast", sections = ["c", "cpp"] }
-csharp_indent_switch_labels = { option = "indent_switch_section_block", sections = ["csharp"] }
-csharp_preserve_single_line_blocks = { option = "preserve_single_line_blocks", sections = ["csharp"] }
-csharp_preserve_single_line_statements = { option = "preserve_single_line_statements", sections = ["csharp"] }
-quote_type = { option = "quote_style", sections = ["js", "python"], map = { "single" = "single", "double" = "double" } }
-ij_typescript_use_double_quotes = { option = "quote_style", sections = ["js"], map = { "true" = "double", "false" = "single" } }
-ij_javascript_use_double_quotes = { option = "quote_style", sections = ["js"], map = { "true" = "double", "false" = "single" } }
-ij_typescript_use_semicolon_after_statement = { option = "semi", sections = ["js"] }
-ij_javascript_use_semicolon_after_statement = { option = "semi", sections = ["js"] }
-ij_typescript_spaces_within_object_literal_braces = { option = "bracket_spacing", sections = ["js"] }
-ij_javascript_spaces_within_object_literal_braces = { option = "bracket_spacing", sections = ["js"] }
-ij_yaml_spaces_within_braces = { option = "bracket_spacing", sections = ["yaml"] }
-ij_yaml_spaces_within_brackets = { option = "array_bracket_spacing", sections = ["yaml"] }
-ij_yaml_indent_sequence_value = { option = "sequence_indent", sections = ["yaml"], map = { "true" = "indented", "false" = "flush" } }
-ij_json_spaces_within_braces = { option = "bracket_spacing", sections = ["json"] }
-ij_json_spaces_within_brackets = { option = "array_bracket_spacing", sections = ["json"] }
+ij_kotlin_allow_trailing_comma = { option = "trailing_commas", sections = [
+    "kotlin",
+], map = { "true" = "multiline", "false" = "never" } }
+ij_kotlin_allow_trailing_comma_on_call_site = { option = "trailing_commas", sections = [
+    "kotlin",
+], map = { "true" = "multiline", "false" = "never" } }
+csharp_new_line_before_open_brace = { option = "brace_newline", sections = [
+    "csharp",
+], map = { "all" = "all", "none" = "none" } }
+csharp_new_line_before_else = { option = "else_line", sections = [
+    "csharp",
+], map = { "true" = "new_line", "false" = "same_line" } }
+csharp_new_line_before_catch = { option = "catch_line", sections = [
+    "csharp",
+], map = { "true" = "new_line", "false" = "same_line" } }
+csharp_new_line_before_finally = { option = "finally_line", sections = [
+    "csharp",
+], map = { "true" = "new_line", "false" = "same_line" } }
+dotnet_sort_system_directives_first = { option = "sort_usings_system_first", sections = [
+    "csharp",
+] }
+dotnet_separate_import_directive_groups = { option = "separate_using_groups", sections = [
+    "csharp",
+] }
+csharp_space_after_cast = { option = "space_after_cast", sections = [
+    "c",
+    "cpp",
+] }
+csharp_indent_switch_labels = { option = "indent_switch_section_block", sections = [
+    "csharp",
+] }
+csharp_preserve_single_line_blocks = { option = "preserve_single_line_blocks", sections = [
+    "csharp",
+] }
+csharp_preserve_single_line_statements = { option = "preserve_single_line_statements", sections = [
+    "csharp",
+] }
+quote_type = { option = "quote_style", sections = [
+    "js",
+    "python",
+], map = { "single" = "single", "double" = "double" } }
+ij_typescript_use_double_quotes = { option = "quote_style", sections = [
+    "js",
+], map = { "true" = "double", "false" = "single" } }
+ij_javascript_use_double_quotes = { option = "quote_style", sections = [
+    "js",
+], map = { "true" = "double", "false" = "single" } }
+ij_typescript_use_semicolon_after_statement = { option = "semi", sections = [
+    "js",
+] }
+ij_javascript_use_semicolon_after_statement = { option = "semi", sections = [
+    "js",
+] }
+ij_typescript_spaces_within_object_literal_braces = { option = "bracket_spacing", sections = [
+    "js",
+] }
+ij_javascript_spaces_within_object_literal_braces = { option = "bracket_spacing", sections = [
+    "js",
+] }
+ij_yaml_spaces_within_braces = { option = "bracket_spacing", sections = [
+    "yaml",
+] }
+ij_yaml_spaces_within_brackets = { option = "array_bracket_spacing", sections = [
+    "yaml",
+] }
+ij_yaml_indent_sequence_value = { option = "sequence_indent", sections = [
+    "yaml",
+], map = { "true" = "indented", "false" = "flush" } }
+ij_json_spaces_within_braces = { option = "bracket_spacing", sections = [
+    "json",
+] }
+ij_json_spaces_within_brackets = { option = "array_bracket_spacing", sections = [
+    "json",
+] }
 
 [[tool]]
 name = "prettier"
-files = [".prettierrc", ".prettierrc.json", ".prettierrc.json5", ".prettierrc.yaml", ".prettierrc.yml", ".prettierrc.toml", ".prettierrc.js", ".prettierrc.cjs", ".prettierrc.mjs", "prettier.config.js", "prettier.config.cjs", "prettier.config.mjs", "prettier.config.ts", "package.json"]
+files = [
+    ".prettierrc",
+    ".prettierrc.json",
+    ".prettierrc.json5",
+    ".prettierrc.yaml",
+    ".prettierrc.yml",
+    ".prettierrc.toml",
+    ".prettierrc.js",
+    ".prettierrc.cjs",
+    ".prettierrc.mjs",
+    "prettier.config.js",
+    "prettier.config.cjs",
+    "prettier.config.mjs",
+    "prettier.config.ts",
+    "package.json",
+]
 fmt = "auto"
 prefixes = { "package.json" = "prettier" }
-sections = ["js", "css", "scss", "less", "json", "yaml", "markdown", "html", "vue", "svelte", "graphql", "angular"]
+sections = [
+    "js",
+    "css",
+    "scss",
+    "less",
+    "json",
+    "yaml",
+    "markdown",
+    "html",
+    "vue",
+    "svelte",
+    "graphql",
+    "angular",
+]
 [tool.keys]
 printWidth = { option = "line_width" }
 tabWidth = { option = "indent_size" }
 useTabs = { option = "indent_style", map = { "true" = "tab", "false" = "space" } }
 semi = { option = "semi", sections = ["js"] }
 singleQuote = [
-  { option = "quote_style", sections = ["js"], map = { "true" = "single", "false" = "double" } },
-  { option = "single_quote", sections = ["css", "scss", "less"] },
-  { option = "quote_style", sections = ["yaml"], map = { "true" = "single", "false" = "double" } },
+    { option = "quote_style", sections = [
+        "js",
+    ], map = { "true" = "single", "false" = "double" } },
+    { option = "single_quote", sections = ["css", "scss", "less"] },
+    { option = "quote_style", sections = [
+        "yaml",
+    ], map = { "true" = "single", "false" = "double" } },
 ]
 jsxSingleQuote = { option = "jsx_single_quote", sections = ["js"] }
-trailingComma = { option = "trailing_commas", sections = ["js"], map = { "all" = "all", "es5" = "es5", "none" = "none" } }
+trailingComma = { option = "trailing_commas", sections = [
+    "js",
+], map = { "all" = "all", "es5" = "es5", "none" = "none" } }
 bracketSpacing = { option = "bracket_spacing" }
 bracketSameLine = { option = "bracket_same_line" }
 arrowParens = { option = "arrow_parens", sections = ["js"] }
 quoteProps = { option = "quote_props", sections = ["js"] }
 endOfLine = { option = "end_of_line" }
-htmlWhitespaceSensitivity = { option = "whitespace_sensitivity", sections = ["html"] }
-singleAttributePerLine = { option = "single_attribute_per_line", sections = ["html"] }
+htmlWhitespaceSensitivity = { option = "whitespace_sensitivity", sections = [
+    "html",
+] }
+singleAttributePerLine = { option = "single_attribute_per_line", sections = [
+    "html",
+] }
 
 [[tool]]
 name = "biome"
@@ -90,11 +207,21 @@ sections = ["js", "json", "css"]
 "formatter/indentStyle" = { option = "indent_style" }
 "formatter/indentWidth" = { option = "indent_size" }
 "formatter/lineWidth" = { option = "line_width" }
-"javascript/formatter/quoteStyle" = { option = "quote_style", sections = ["js"] }
-"javascript/formatter/semicolons" = { option = "semi", sections = ["js"], map = { "always" = "true", "asneeded" = "false" } }
-"javascript/formatter/trailingCommas" = { option = "trailing_commas", sections = ["js"] }
-"javascript/formatter/arrowParentheses" = { option = "arrow_parens", sections = ["js"], map = { "always" = "always", "asneeded" = "avoid" } }
-"javascript/formatter/bracketSpacing" = { option = "bracket_spacing", sections = ["js"] }
+"javascript/formatter/quoteStyle" = { option = "quote_style", sections = [
+    "js",
+] }
+"javascript/formatter/semicolons" = { option = "semi", sections = [
+    "js",
+], map = { "always" = "true", "asneeded" = "false" } }
+"javascript/formatter/trailingCommas" = { option = "trailing_commas", sections = [
+    "js",
+] }
+"javascript/formatter/arrowParentheses" = { option = "arrow_parens", sections = [
+    "js",
+], map = { "always" = "always", "asneeded" = "avoid" } }
+"javascript/formatter/bracketSpacing" = { option = "bracket_spacing", sections = [
+    "js",
+] }
 
 [[tool]]
 name = "deno"
@@ -106,8 +233,10 @@ sections = ["js", "json", "css", "markdown", "yaml"]
 "fmt/indentWidth" = { option = "indent_size" }
 "fmt/useTabs" = { option = "indent_style", map = { "true" = "tab", "false" = "space" } }
 "fmt/singleQuote" = [
-  { option = "quote_style", sections = ["js"], map = { "true" = "single", "false" = "double" } },
-  { option = "single_quote", sections = ["css"] },
+    { option = "quote_style", sections = [
+        "js",
+    ], map = { "true" = "single", "false" = "double" } },
+    { option = "single_quote", sections = ["css"] },
 ]
 "fmt/semiColons" = { option = "semi", sections = ["js"] }
 
@@ -194,7 +323,12 @@ sections = ["ruby"]
 
 [[tool]]
 name = "php-cs-fixer"
-files = [".php-cs-fixer.php", ".php-cs-fixer.dist.php", ".php_cs", ".php_cs.dist"]
+files = [
+    ".php-cs-fixer.php",
+    ".php-cs-fixer.dist.php",
+    ".php_cs",
+    ".php_cs.dist",
+]
 fmt = "php"
 sections = ["php"]
 [tool.keys]
@@ -203,7 +337,12 @@ braces_position = { option = "declaration_brace", map = { "array" = "same_line" 
 
 [[tool]]
 name = "csharpier"
-files = [".csharpierrc", ".csharpierrc.json", ".csharpierrc.yaml", ".csharpierrc.yml"]
+files = [
+    ".csharpierrc",
+    ".csharpierrc.json",
+    ".csharpierrc.yaml",
+    ".csharpierrc.yml",
+]
 fmt = "auto"
 sections = ["csharp"]
 [tool.keys]
@@ -230,7 +369,12 @@ sections = ["yaml"]
 
 [[tool]]
 name = "markdownlint"
-files = [".markdownlint.json", ".markdownlint.jsonc", ".markdownlint.yaml", ".markdownlint.yml"]
+files = [
+    ".markdownlint.json",
+    ".markdownlint.jsonc",
+    ".markdownlint.yaml",
+    ".markdownlint.yml",
+]
 fmt = "auto"
 sections = ["markdown"]
 [tool.keys]
@@ -261,8 +405,8 @@ sections = ["toml"]
 [tool.keys]
 "formatting/column_width" = { option = "line_width" }
 "formatting/indent_string" = [
-  { option = "indent_size", map = { "  " = "2", "    " = "4", "        " = "8" } },
-  { option = "indent_style", map = { "\t" = "tab", "  " = "space", "    " = "space" } },
+    { option = "indent_size", map = { "  " = "2", "    " = "4", "        " = "8" } },
+    { option = "indent_style", map = { "\t" = "tab", "  " = "space", "    " = "space" } },
 ]
 "formatting/align_comments" = { option = "align_comments" }
 "formatting/array_trailing_comma" = { option = "trailing_commas", map = { "true" = "multiline", "false" = "never" } }

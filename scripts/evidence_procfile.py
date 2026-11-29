@@ -5,6 +5,7 @@ held-out agreement of the form each row names in SUDSY.
 
 A process file is `name: command` per line (Heroku, foreman, honcho, overmind, hivemind, dokku, herokuish); a line that is
 not one starts with `#` (comment) or is blank."""
+
 import re
 
 SEED = 20261204
@@ -45,8 +46,14 @@ def variants(text):
     raw = text.split("\n")
     v["final newline"].append("yes" if text.endswith("\n") else "no")
     v["line endings"].append("CRLF" if "\r\n" in text else "LF")
-    v["blank lines at the start of a file"].append("present" if raw and not raw[0].strip() else "none")
-    v["blank lines at the end of a file"].append("present" if len(raw) > 1 and not raw[-1].strip() and not raw[-2].strip() else "none")
+    v["blank lines at the start of a file"].append(
+        "present" if raw and not raw[0].strip() else "none"
+    )
+    v["blank lines at the end of a file"].append(
+        "present"
+        if len(raw) > 1 and not raw[-1].strip() and not raw[-2].strip()
+        else "none"
+    )
     run = 0
     for k, l in enumerate(raw):
         l = l.rstrip("\r")
@@ -54,7 +61,9 @@ def variants(text):
             run += 1
             continue
         if run and k:
-            v["blank lines in a row"].append({1: "one", 2: "two"}.get(run, "three or more"))
+            v["blank lines in a row"].append(
+                {1: "one", 2: "two"}.get(run, "three or more")
+            )
         run = 0
         if l != l.rstrip():
             v["trailing blanks of a line"].append("present")

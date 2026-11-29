@@ -16,18 +16,34 @@ case "${1:-build}" in
   build) npm ci && npm run build ;;
   dev) npm ci && npm run dev ;;
   preview) npm ci && npm run build && npm run preview ;;
-  check-links) shift; node scripts/check-urls.mjs "$@" ;;
+  check-links)
+    shift
+    node scripts/check-urls.mjs "$@"
+    ;;
   list-bench)
     port=${2:-4396}
-    npx astro preview --port "$port" >/dev/null; sleep 2
-    node scripts/list-bench.mjs "$port" || { npx astro preview stop >/dev/null; exit 1; }
-    npx astro preview stop >/dev/null ;;
+    npx astro preview --port "$port" >/dev/null
+    sleep 2
+    node scripts/list-bench.mjs "$port" || {
+      npx astro preview stop >/dev/null
+      exit 1
+    }
+    npx astro preview stop >/dev/null
+    ;;
   landing-bench)
     port=${2:-4397}
-    npx astro preview --port "$port" >/dev/null; sleep 2
-    node scripts/landing-bench.mjs "$port" || { npx astro preview stop >/dev/null; exit 1; }
-    npx astro preview stop >/dev/null ;;
-  sessions) shift; node scripts/sessions.mjs "$@" ;;
+    npx astro preview --port "$port" >/dev/null
+    sleep 2
+    node scripts/landing-bench.mjs "$port" || {
+      npx astro preview stop >/dev/null
+      exit 1
+    }
+    npx astro preview stop >/dev/null
+    ;;
+  sessions)
+    shift
+    node scripts/sessions.mjs "$@"
+    ;;
   test) npm ci && node scripts/sessions.mjs --check && npm run build && node --test test/smoke.mjs ;;
   scale-test)
     n=${2:-10000}
@@ -47,12 +63,18 @@ case "${1:-build}" in
     npm ci
     export SUDSY_RULES_JSON=$(cd "$dir" && pwd)/rules.json SITE_OUT=$(cd "$dir" && pwd)/dist
     start=$(date +%s)
-    npm run build >"$dir/build.log" 2>&1 || { tail -30 "$dir/build.log"; exit 1; }
+    npm run build >"$dir/build.log" 2>&1 || {
+      tail -30 "$dir/build.log"
+      exit 1
+    }
     end=$(date +%s)
     echo "rules: $n  build: $((end - start)) s"
     echo "pages: $(find "$SITE_OUT" -name index.html | wc -l)"
     echo "output: $(du -sk --apparent-size "$SITE_OUT" | cut -f1) KB, search index: $(du -sk --apparent-size "$SITE_OUT/pagefind" | cut -f1) KB"
     env -u SUDSY_RULES_JSON npm run generate >/dev/null  # leave the real pages in place
     ;;
-  *) echo "usage: scripts/site.sh build | dev | preview | test | scale-test [N] | check-links [tool...] | list-bench [PORT]" >&2; exit 2 ;;
+  *)
+    echo "usage: scripts/site.sh build | dev | preview | test | scale-test [N] | check-links [tool...] | list-bench [PORT]" >&2
+    exit 2
+    ;;
 esac

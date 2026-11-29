@@ -23,7 +23,12 @@ lang-json = { workspace = true, optional = true }
 lang-yaml = { workspace = true, optional = true }
 
 [features]
-testing = ["dep:provider-api", "dep:lang-csharp", "dep:lang-json", "dep:lang-yaml"]
+testing = [
+    "dep:provider-api",
+    "dep:lang-csharp",
+    "dep:lang-json",
+    "dep:lang-yaml",
+]
 
 # wit-bindgen's generated glue is unsafe; everything else in the crate is not.
 [lints.rust]

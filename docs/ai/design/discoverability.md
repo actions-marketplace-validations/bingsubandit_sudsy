@@ -11,16 +11,16 @@ Goal: people and coding agents who search for a formatter or linter, or for a sp
 
 ## Current state (origin/main 69ad8611)
 
-| Surface | State | Problem |
-|---|---|---|
-| Website | Astro site on GitHub Pages: getting-started, index, and one rules page (`site/src/content/docs/rules/index.mdx`, all rules from `docs/ai/rules/rules.json`) | One page for every rule, so a search for a rule name lands nowhere specific. No per-language pages and no comparison pages. |
-| npm / PyPI / Scoop / winget metadata | `scripts/package-channels.py`: DESC "One formatter and linter for JS/TS, Python, Protobuf, Terraform and more", no `keywords`, no PyPI classifiers | Registry search ranks on keywords and description, and Sudsy has none of the searched words: prettier, eslint, ruff, linter, formatter, hadolint. |
-| Package READMEs | `packaging/README.md`, hand-written | **Inaccurate:** it says "Ready for JavaScript/TypeScript, Python, Protobuf, Terraform, GraphQL and TOML", while the generated table shows JS/TS, Python and Terraform In progress. npmjs.com and pypi.org show this text. |
-| Names | VS Code publisher `Coox`, winget `Coox.Sudsy` | Old organisation name. |
-| VS Code | On the Marketplace and Open VSX as `sudsy.sudsy`; the `.vsix` is also in releases; publishing is a manual job (`release.yml` `marketplace`, `openvsx`) | None. |
-| CI integration | No `action.yml`, no `.pre-commit-hooks.yaml` | The GitHub Marketplace and pre-commit are where people browse for linters. |
-| Config schema | `schemas/sudsy.schema.json` | Not in SchemaStore. |
-| Agents | No `llms.txt`, no Markdown twin of the docs, nothing in `sudsy init` for agent instructions | Agents read docs as text and follow the repo's `AGENTS.md`/`CLAUDE.md`. |
+| Surface                              | State                                                                                                                                                       | Problem                                                                                                                                                                                                                   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Website                              | Astro site on GitHub Pages: getting-started, index, and one rules page (`site/src/content/docs/rules/index.mdx`, all rules from `docs/ai/rules/rules.json`) | One page for every rule, so a search for a rule name lands nowhere specific. No per-language pages and no comparison pages.                                                                                               |
+| npm / PyPI / Scoop / winget metadata | `scripts/package-channels.py`: DESC "One formatter and linter for JS/TS, Python, Protobuf, Terraform and more", no `keywords`, no PyPI classifiers          | Registry search ranks on keywords and description, and Sudsy has none of the searched words: prettier, eslint, ruff, linter, formatter, hadolint.                                                                         |
+| Package READMEs                      | `packaging/README.md`, hand-written                                                                                                                         | **Inaccurate:** it says "Ready for JavaScript/TypeScript, Python, Protobuf, Terraform, GraphQL and TOML", while the generated table shows JS/TS, Python and Terraform In progress. npmjs.com and pypi.org show this text. |
+| Names                                | VS Code publisher `Coox`, winget `Coox.Sudsy`                                                                                                               | Old organisation name.                                                                                                                                                                                                    |
+| VS Code                              | On the Marketplace and Open VSX as `sudsy.sudsy`; the `.vsix` is also in releases; publishing is a manual job (`release.yml` `marketplace`, `openvsx`)      | None.                                                                                                                                                                                                                     |
+| CI integration                       | No `action.yml`, no `.pre-commit-hooks.yaml`                                                                                                                | The GitHub Marketplace and pre-commit are where people browse for linters.                                                                                                                                                |
+| Config schema                        | `schemas/sudsy.schema.json`                                                                                                                                 | Not in SchemaStore.                                                                                                                                                                                                       |
+| Agents                               | No `llms.txt`, no Markdown twin of the docs, nothing in `sudsy init` for agent instructions                                                                 | Agents read docs as text and follow the repo's `AGENTS.md`/`CLAUDE.md`.                                                                                                                                                   |
 
 ## How tools like this get found
 
@@ -76,7 +76,7 @@ None of these is done by an agent.
 }
 ```
 
-   The schema must be draft-07 (it is) and every URL must stay reachable. Once a release exists, a tag URL (`.../v0.1.0/schemas/sudsy.schema.json`) is more stable than `main`; SchemaStore accepts either.
+The schema must be draft-07 (it is) and every URL must stay reachable. Once a release exists, a tag URL (`.../v0.1.0/schemas/sudsy.schema.json`) is more stable than `main`; SchemaStore accepts either.
 
 ## Phase 4: outreach (user, timed)
 
@@ -85,6 +85,7 @@ Repo description and topics, "awesome" list entries, a launch post, and a write-
 ## Measure
 
 Baseline before phase 1:
+
 - 20 fixed search queries, kept in the repo, recording whether and where Sudsy appears;
 - npm and PyPI weekly downloads;
 - GitHub traffic (repo admin, user).

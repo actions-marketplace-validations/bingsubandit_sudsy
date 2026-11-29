@@ -1,4 +1,4 @@
 {
-    "name": "wordpress/wordpress",
-    "require": {}
+  "name": "wordpress/wordpress",
+  "require": {}
 }

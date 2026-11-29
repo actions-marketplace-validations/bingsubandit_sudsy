@@ -19,7 +19,7 @@ best() {
   echo "$b"
 }
 rm -f "$work/sudsy.yaml"
-echo "files: $(find "$work" -type f | wc -l), bytes: $(cat $(find "$work" -type f) | wc -c)"
+echo "files: $(find "$work" -type f | wc -l), bytes: $(find "$work" -type f -exec cat {} + | wc -c)"
 echo "default rules: $(best) ms"
 printf 'extends:\n  - preset:%s\n' "$preset" >"$work/sudsy.yaml"
 echo "preset $preset: $(best) ms"
