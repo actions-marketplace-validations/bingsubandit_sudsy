@@ -128,6 +128,23 @@ fn shell_form_cmd_and_backtick_continuations_are_shell() {
 }
 
 #[test]
+fn whole_file_rules_do_not_run_on_a_fragment() {
+    // A fence is a snippet: no FROM needed, `await` and `yield` need no function around them.
+    let fence = |lang: &str, code: &str| format!("# T\n\n```{lang}\n{code}\n```\n");
+    let db = db("");
+    for (lang, code) in [
+        ("dockerfile", "RUN true"),
+        ("python", "x = await print()\nyield x\nreturn x"),
+    ] {
+        let linted = found(&db, "a.md", &fence(lang, code));
+        assert!(linted.is_empty(), "{lang}: {linted:?}");
+    }
+    // The same code as a file of its own is wrong.
+    assert_eq!(found(&db, "Dockerfile", "RUN true\n").len(), 1);
+    assert!(!found(&db, "a.py", "yield 1\n").is_empty());
+}
+
+#[test]
 fn fences_are_linted_with_their_language() {
     let db = db("");
     let text = "# T\n\n- item\n\n  ```json\n  {\"a\": 1, \"a\": 2}\n  ```\n\n```text\n{\"a\": 1, \"a\": 2}\n```\n";

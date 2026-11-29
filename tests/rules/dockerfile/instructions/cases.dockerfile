@@ -48,5 +48,6 @@ ENV A=1 NPM_TOKEN=y
 ARG GITHUB_TOKEN
 ^^^^^^^^^^^^^^^^ no-secret-in-env
 ARG VERSION=1
+ARG USERNAME=vscode
 ENV AWS_ACCESS_KEY_ID=x
 ^^^^^^^^^^^^^^^^^^^^^^^ no-secret-in-env

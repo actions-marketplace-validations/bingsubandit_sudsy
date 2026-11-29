@@ -52,7 +52,7 @@ token Unknown #error
 node Document #document = items:#block-item* Eof
 node Heading #block-item #heading = Inline
 // The code of a fenced block: the first word of the info string names the language (a name or a file extension), the container prefix of each line is the host's part.
-embed FencedCode language "" when "```" "~~~" info Info alias "javascript" "js" "typescript" "ts" fence Fence format strip
+embed FencedCode language "" when "```" "~~~" info Info alias "javascript" "js" "typescript" "ts" fence Fence format strip fragment
 container BlockQuote marker QuoteMarker prefix ">"
 container ListItem marker ListMarker
 node BlockQuote #block-item = QuoteMarker items:#block-item*

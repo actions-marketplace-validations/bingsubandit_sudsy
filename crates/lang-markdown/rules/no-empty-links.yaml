@@ -1,7 +1,7 @@
 id: no-empty-links
 message: the link has no destination
 description: >-
-  Reports a link whose destination is empty or only `#` (`[docs]()`, `[docs](#)`).
+  Reports a link whose destination is empty or only `#` (`[docs]()`, `[docs](#)`). Not reported in a `SUMMARY.md`, where mdBook writes a draft chapter as `[Draft]()`.
 why: >-
   A link with no target does nothing or reloads the page, and it usually marks a link that was never
   filled in or lost its URL while editing.
@@ -13,3 +13,4 @@ category: correctness
 rule:
   kind: Link
   regex: '\]\((?:|#|<>)\)$'
+  not: { path: '(^|/)SUMMARY\.md$' }

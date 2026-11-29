@@ -22,7 +22,7 @@
 //!   file's leading `# name=c` directive names it), `carve-line-start "s"` (`s` after a break),
 //!   `carve-kind <Kind>...` (every node or token of the kind), `carve-first <Kind>...` (the first
 //!   character of each);
-//! - `format`, `strip`, `no-lint`: the [`Embedded`] flags.
+//! - `format`, `strip`, `no-lint`, `fragment`: the [`Embedded`] flags.
 //!
 //! concept: embed-rows
 //! what: Which node holds code of another language and how it is carved out of the host text.
@@ -62,6 +62,7 @@ pub struct EmbedRow {
     pub format: bool,
     pub strip: bool,
     pub no_lint: bool,
+    pub fragment: bool,
 }
 
 /// The code the rows of `grammar` find in `root` (`dialect`: the provider's dialect name), in one
@@ -143,6 +144,7 @@ fn flags(row: &EmbedRow, region: &mut Embedded) {
     region.format = row.format;
     region.strip = row.strip;
     region.lint = !row.no_lint;
+    region.fragment = row.fragment;
 }
 
 fn embedded(

@@ -234,7 +234,7 @@ id: no-secret-in-env
 message: 'potentially sensitive data should not be set with ARG or ENV'
 description: >-
   Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`,
-  `password`, `private`, `secret`, `token` or `username` (any case), or is one of a list of
+  `password`, `private`, `secret` or `token` (any case), or is one of a list of
   well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so
   `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at.
 why: >-
@@ -250,6 +250,6 @@ category: suspicious
 rule:
   kind: Instruction
   any:
-    - regex: '(?is)^arg[ \t\r\n]+[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token|username)[A-Za-z0-9_]*(?:[= \t\r\n]|$)'
-    - regex: '(?is)^env[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token|username)[A-Za-z0-9_]*[= \t\r\n]'
+    - regex: '(?is)^arg[ \t\r\n]+[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token)[A-Za-z0-9_]*(?:[= \t\r\n]|$)'
+    - regex: '(?is)^env[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token)[A-Za-z0-9_]*[= \t\r\n]'
     - regex: '(?s)^(?i:arg|env)[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*(?:APPLICATION_KEY|AWS_ACCESS_KEY_ID|CI_DEPLOY_USER|DOCKER_EMAIL|FACEBOOK_APP_ID|HEROKU_API_USER|OKTA_AUTHN_GROUPID|OKTA_CLIENT_ORGURL|OKTA_OAUTH2_CLIENTID|STRIPE_DEVICE_NAME|TRAVIS_OS_NAME|TRAVIS_SECURE_ENV_VARS|TRAVIS_SUDO)(?:[= \t\r\n]|$)'

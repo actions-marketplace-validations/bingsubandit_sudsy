@@ -414,6 +414,13 @@ pub trait Rule: Send + Sync {
         false
     }
 
+    /// Whether the rule judges a whole file (it must start with `FROM`, statements outside a
+    /// function are errors): it does not run on a fragment, a snippet embedded in a document
+    /// (`Embedded::fragment`).
+    fn whole_file(&self) -> bool {
+        false
+    }
+
     /// Whether the rule reads the symbol index ([`Rule::check_index`]): only then does a run build
     /// one.
     fn reads_index(&self) -> bool {

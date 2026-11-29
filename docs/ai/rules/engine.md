@@ -16,7 +16,7 @@ Three rule sources (built-in Rust, pattern files, Wasm plugins) report into one 
 
 - The active rule set of a file is the query `active_rules` (core-incremental `rules.rs`): lint, layers and the project phase share one activation, which re-runs only when the file's rule settings or the extension set change.
 - A rule costs a file nothing at nodes whose kinds it does not declare (`kinds()`, `tags()`), nor at body nodes when `bodies()` is false.
-- Embedded code (`FileContext::embedded`) is parsed only when a host rule says it reads the trees (`Rule::reads_embedded`: html script rules, dockerfile `run_command`) or a rule of the embedded language is on; the rules of each embedded language are activated once per file.
+- Embedded code (`FileContext::embedded`) is parsed only when a host rule says it reads the trees (`Rule::reads_embedded`: html script rules, dockerfile `run_command`) or a rule of the embedded language is on; the rules of each embedded language are activated once per file. A region with `fragment` (a Markdown fence, a Makefile recipe line: a snippet, not a file) runs without the rules that judge a whole file (`Rule::whole_file`: Dockerfile `from-first`, Python `invalid-syntax` and the `jump-outside` checks, set by `whole_file: true` in `rule!` or the family param `whole-file: true`).
 
 ## Scopes
 

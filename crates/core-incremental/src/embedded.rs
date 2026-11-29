@@ -33,8 +33,8 @@ type Rules = Rc<Vec<ActiveRule<'static>>>;
 /// unless the language's config sets one.
 pub(crate) struct EmbeddedRules<'h> {
     host: &'h dyn LanguageProvider,
-    /// `(language, lint flag of the region, its rules)`.
-    by_language: RefCell<Vec<(String, bool, Rules)>>,
+    /// `(language, lint flag of the region, fragment flag, its rules)`.
+    by_language: RefCell<Vec<(String, bool, bool, Rules)>>,
 }
 
 impl<'h> EmbeddedRules<'h> {
@@ -51,10 +51,11 @@ impl<'h> EmbeddedRules<'h> {
         file: File,
         provider: &dyn LanguageProvider,
         lint: bool,
+        fragment: bool,
     ) -> Result<Rc<Vec<ActiveRule<'static>>>, Failure> {
         let language = provider.language();
-        if let Some((.., rules)) =
-            (self.by_language.borrow().iter()).find(|(l, on, _)| l == language && *on == lint)
+        if let Some((.., rules)) = (self.by_language.borrow().iter())
+            .find(|(l, on, f, _)| l == language && *on == lint && *f == fragment)
         {
             return Ok(rules.clone());
         }
@@ -65,7 +66,7 @@ impl<'h> EmbeddedRules<'h> {
         };
         if !lint && named.is_empty() {
             let none = Rc::new(Vec::new());
-            let entry = (language.to_string(), lint, none.clone());
+            let entry = (language.to_string(), lint, fragment, none.clone());
             self.by_language.borrow_mut().push(entry);
             return Ok(none);
         }
@@ -90,21 +91,21 @@ impl<'h> EmbeddedRules<'h> {
             |_| false,
         )
         .map_err(|e| Failure::new(Stage::Config, &e))?;
-        rules.retain(|a| a.rule.layout_role().reports());
+        rules.retain(|a| a.rule.layout_role().reports() && !(fragment && a.rule.whole_file()));
         if !lint {
             rules.retain(|a| named.iter().any(|(id, _)| *id == a.rule.meta().id));
         }
         let rules = Rc::new(rules);
         self.by_language
             .borrow_mut()
-            .push((language.to_string(), lint, rules.clone()));
+            .push((language.to_string(), lint, fragment, rules.clone()));
         Ok(rules)
     }
 
     fn any(&self, db: &dyn Db, file: File, provider: &dyn LanguageProvider) -> bool {
-        [true, false]
-            .iter()
-            .any(|&lint| !matches!(self.get(db, file, provider, lint), Ok(r) if r.is_empty()))
+        [true, false].iter().any(
+            |&lint| !matches!(self.get(db, file, provider, lint, false), Ok(r) if r.is_empty()),
+        )
     }
 }
 
@@ -135,7 +136,7 @@ pub(crate) fn lint_embedded(
 ) -> Result<Vec<Diagnostic>, Failure> {
     let mut out = Vec::new();
     for e in parses {
-        let rules = rules.get(db, file, e.provider, e.region.lint)?;
+        let rules = rules.get(db, file, e.provider, e.region.lint, e.region.fragment)?;
         if rules.is_empty() {
             continue;
         }
@@ -635,6 +636,7 @@ mod tests {
             escaped: None,
             settings: Vec::new(),
             joined: false,
+            fragment: false,
         };
         let edit = |a: u32, b: u32, t: &str| {
             Edit::replace(core_syntax::TextRange::new(a.into(), b.into()), t)

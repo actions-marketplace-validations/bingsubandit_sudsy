@@ -91,6 +91,7 @@ struct Simplify {
     message: String,
     check: Check,
     tags: Vec<&'static str>,
+    whole_file: bool,
 }
 
 fn words(p: &mut Params, key: &str) -> Vec<String> {
@@ -193,6 +194,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         message: p.text("message")?,
         check,
         tags,
+        whole_file: p.flag("whole-file")?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -205,6 +207,10 @@ impl Rule for Simplify {
 
     fn bodies(&self) -> bool {
         false
+    }
+
+    fn whole_file(&self) -> bool {
+        self.whole_file
     }
 
     fn tags(&self) -> &[&'static str] {

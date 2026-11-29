@@ -25,6 +25,7 @@ pub struct NodeCheck {
     pub message: String,
     kinds: &'static [SyntaxKind],
     run: Run,
+    whole_file: bool,
 }
 
 /// The `build` of a `check` family over `table`; the rule's remaining param is `message`.
@@ -42,6 +43,7 @@ pub fn build(
         message: p.text("message")?,
         kinds,
         run: *run,
+        whole_file: p.flag("whole-file")?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -54,6 +56,10 @@ impl Rule for NodeCheck {
 
     fn bodies(&self) -> bool {
         false
+    }
+
+    fn whole_file(&self) -> bool {
+        self.whole_file
     }
 
     fn kinds(&self) -> &[SyntaxKind] {

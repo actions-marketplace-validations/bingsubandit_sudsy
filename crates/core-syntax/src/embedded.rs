@@ -41,6 +41,9 @@ pub struct Embedded {
     /// The regions of the file that have it are one program run piece by piece (the cells of a
     /// notebook): their code is parsed and linted as one module, in order.
     pub joined: bool,
+    /// The code is a piece of a program (a snippet in a document), not a whole file: rules that
+    /// judge a whole file (`Rule::whole_file`) do not run on it.
+    pub fragment: bool,
 }
 
 impl Embedded {
@@ -72,6 +75,7 @@ impl Embedded {
             escaped: None,
             settings: Vec::new(),
             joined: false,
+            fragment: false,
         }
     }
 

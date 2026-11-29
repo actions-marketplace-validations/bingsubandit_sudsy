@@ -201,7 +201,7 @@ category: correctness
 ---
 id: break-outside-loop
 family: simplify
-params: { check: jump-outside, jump: break }
+params: { check: jump-outside, jump: break, whole-file: true }
 message: "`break` outside loop"
 description: >-
   Reports a `break` that no loop of its function or class contains.
@@ -216,7 +216,7 @@ category: correctness
 ---
 id: continue-outside-loop
 family: simplify
-params: { check: jump-outside, jump: continue }
+params: { check: jump-outside, jump: continue, whole-file: true }
 message: "`continue` not properly in loop"
 description: >-
   Reports a `continue` that no loop of its function or class contains.
@@ -231,7 +231,7 @@ category: correctness
 ---
 id: yield-outside-function
 family: simplify
-params: { check: jump-outside, jump: "yield await" }
+params: { check: jump-outside, jump: "yield await", whole-file: true }
 message: "`yield` or `await` outside of a function"
 description: >-
   Reports a `yield`, `yield from` or `await` outside a function.
@@ -246,7 +246,7 @@ category: correctness
 ---
 id: return-outside-function
 family: simplify
-params: { check: jump-outside, jump: return }
+params: { check: jump-outside, jump: return, whole-file: true }
 message: "`return` outside of a function"
 description: >-
   Reports a `return` that is not inside a function.
@@ -308,7 +308,7 @@ category: suspicious
 ---
 id: invalid-syntax
 family: check
-params: { check: invalid-syntax }
+params: { check: invalid-syntax, whole-file: true }
 message: "{name}"
 description: >-
   Reports code that Python rejects when it compiles the file although the grammar allows it, such as

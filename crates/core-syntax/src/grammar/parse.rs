@@ -691,6 +691,7 @@ fn embed_row(grammar: &Grammar, c: &mut Cursor<'_>) -> Result<EmbedRow, GrammarE
             "format" => row.format = true,
             "strip" => row.strip = true,
             "no-lint" => row.no_lint = true,
+            "fragment" => row.fragment = true,
             other => return err(line, format!("unknown embed attribute `{other}`")),
         }
     }

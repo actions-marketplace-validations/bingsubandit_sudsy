@@ -99,11 +99,11 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 ### Lint, false positives (sampled)
 
-15. **false positive** · Dockerfile · `copy-from-unknown-stage` (warning). Input: `FROM alpine` / `COPY --from=gloursdocker/docker / /`. Docker accepts an image name in `--from`. Expected: no finding. Hits: 26 findings (docker-awesome-compose), 10 of 10 sampled are false positives.
+15. **false positive** · Dockerfile · `copy-from-unknown-stage` (warning). Input: `FROM alpine` / `COPY --from=gloursdocker/docker / /`. Docker accepts an image name in `--from`. Expected: no finding. Hits: 26 findings (docker-awesome-compose), 10 of 10 sampled are false positives. **Fixed.**
 
-16. **false positive** · Markdown · `from-first` (error). Input: a `dockerfile` fence in a `.md` file whose first line is `RUN true`. The fence is checked as a whole file. Expected: fence snippets are fragments (or not checked). Hits: 87 findings (nvm, fastapi docs in ten languages, vercel-next.js), 10 of 10 sampled are false positives.
+16. **false positive** · Markdown · `from-first` (error). Input: a `dockerfile` fence in a `.md` file whose first line is `RUN true`. The fence is checked as a whole file. Expected: fence snippets are fragments (or not checked). Hits: 87 findings (nvm, fastapi docs in ten languages, vercel-next.js), 10 of 10 sampled are false positives. **Fixed.**
 
-17. **false positive** · Markdown · `yield-outside-function` (warning) and `invalid-syntax` (error). Input: a `python` fence with `burgers = await get_burgers(2)`. Fences are checked as whole files. Hits: 75 and 70 findings (fastapi docs fences; black docs). Sampled false positives: 5 of 10 and 6 of 10.
+17. **false positive** · Markdown · `yield-outside-function` (warning) and `invalid-syntax` (error). Input: a `python` fence with `burgers = await get_burgers(2)`. Fences are checked as whole files. Hits: 75 and 70 findings (fastapi docs fences; black docs). Sampled false positives: 5 of 10 and 6 of 10. **Fixed.**
 
 18. **false positive** · CSS, Sass, Less, Markdown · `at-rule-no-unknown` (warning). Input: `@use "a" as *;` in a `.css` file. Also `@value` (CSS Modules), and Sass or Less in Markdown fences. Expected: a dialect per file or fence. Hits: 53 findings; 10 of 10 sampled are false positives.
 
@@ -111,9 +111,9 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 20. **false positive** · SCSS · `no-invalid-position-at-import-rule` (error). Input: `a { b: c; }` / `@import "x";` in a `.scss` file. Sass accepts `@import` anywhere. Hits: 17 findings (jekyll, petclinic, docker, vercel-next.js); 10 of 10 sampled are false positives.
 
-21. **false positive** · Markdown · `no-missing-space-atx` (warning). Input: `# T`, blank line, `- #20 item`. The line is a list item, not a heading. Hits: 22 findings (react `rust-port-orchestrator-log.md`, Polly CHANGELOG, fastapi test data); 10 of 10 sampled are false positives.
+21. **false positive** · Markdown · `no-missing-space-atx` (warning). Input: `# T`, blank line, `- #20 item`. The line is a list item, not a heading. Hits: 22 findings (react `rust-port-orchestrator-log.md`, Polly CHANGELOG, fastapi test data); 10 of 10 sampled are false positives. **Fixed.**
 
-22. **false positive** · Markdown · `no-empty-links` (warning). Input: `- [Draft]()`. An empty destination is mdBook's draft chapter syntax in `SUMMARY.md`. Hits: 23 findings; 3 of 10 sampled are false positives (the others are real empty links).
+22. **false positive** · Markdown · `no-empty-links` (warning). Input: `- [Draft]()`. An empty destination is mdBook's draft chapter syntax in `SUMMARY.md`. Hits: 23 findings; 3 of 10 sampled are false positives (the others are real empty links). **Fixed.**
 
 23. **false positive, check the decision** · Python · flake8 `# noqa` comments are not honoured. Inputs: `def f(x=[]):  # noqa: B006` (`mutable-argument-default`), `import os  # noqa: F811` / `import os` (`redeclared-variable`), `getattr(x, "__call__", None)  # noqa: B004` (`hasattr-call`). Hits: fastapi (7 hasattr-call, 1 mutable default), requests (1 redeclared). Decide first whether Sudsy should honour `noqa` (its suppression syntax is in `docs/ai/rules/engine.md`).
 
@@ -125,7 +125,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 27. **false positive** · C# · `no-self-assign` (warning). Input: `var p = new B { T = T };`. The left side is a member of the new object, not a self assignment. Hits: 34 findings in the sweep; 1 of 10 sampled (App-vNext/Polly). Reproduced on a standalone `.cs` file.
 
-28. **false positive** · Dockerfile · `no-secret-in-env` (warning). Input: `ARG USERNAME=vscode`. A user name is not a secret. Hits: 1 (jekyll `.devcontainer/Dockerfile`).
+28. **false positive** · Dockerfile · `no-secret-in-env` (warning). Input: `ARG USERNAME=vscode`. A user name is not a secret. Hits: 1 (jekyll `.devcontainer/Dockerfile`). **Fixed.**
 
 29. **false positive** · Python · `undefined-variable` (warning). Input: `x = frozendict()`. `frozendict` is a built-in from Python 3.15 (PEP 814); the default target does not know it. Hits: 2 of 10 sampled (django). The rule has 9,495 findings in the sweep, most of them correct.
 
