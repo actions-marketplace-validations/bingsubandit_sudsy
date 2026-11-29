@@ -79,3 +79,4 @@ Current state only; history is in git. Update the doc of the area you change in 
 | [development/ci-release.md](development/ci-release.md) | CI jobs, release process, placeholders |
 | [roadmap.md](roadmap.md) | Deliberately not built or deferred |
 | [bugs.md](bugs.md) | Known open bugs: symptom, cause, suggested fix |
+| [first-use.md](first-use.md) | First-use sweep of 29 well-known repos with default settings: crashes, unstable and refused files, lint false positives, minimal inputs |
