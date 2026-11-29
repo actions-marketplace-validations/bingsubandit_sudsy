@@ -1268,6 +1268,63 @@ pub fn break_after(g: &Grammar, tok: &SyntaxToken) -> bool {
     .unwrap_or(false)
 }
 
+/// `) // c` then `{` on the next line becomes `) { // c`: the line comments between the header
+/// of `node` and its `{` go inside the block (block comments in front of the first line comment
+/// stay in front of the `{`). A block that starts with its `{` and stands in a statement list has
+/// no header. Edits `(from, to, text)`; none when the node has no such comments.
+pub fn header_comment_into_block(
+    g: &Grammar,
+    node: &SyntaxNode,
+) -> Vec<(usize, usize, &'static str)> {
+    let Some(open) = node
+        .children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .find(|t| t.text() == "{")
+    else {
+        return Vec::new();
+    };
+    if (first_significant(g, node).as_ref() == Some(&open)
+        && core_syntax::roles::in_statement_list(node))
+        || !trailing_comments(g, &open).is_empty()
+    {
+        return Vec::new();
+    }
+    let (run, prev) = run_before(g, &open);
+    let Some(prev) = prev else {
+        return Vec::new();
+    };
+    let kinds: Vec<_> = run.iter().map(|e| kind_of(g, e)).collect();
+    let Some(first_line) = kinds.iter().position(|k| *k == Some(CommentKind::Line)) else {
+        return Vec::new();
+    };
+    if kinds[first_line..].contains(&Some(CommentKind::Block)) {
+        return Vec::new();
+    }
+    let at = kinds[..first_line]
+        .iter()
+        .rposition(|k| *k == Some(CommentKind::Block))
+        .map_or(prev.text_range().end(), |i| run[i].text_range().end());
+    let (start, end) = (
+        usize::from(open.text_range().start()),
+        usize::from(open.text_range().end()),
+    );
+    let mut edits = vec![(usize::from(at), usize::from(at), " {"), (start, end, "")];
+    // The line break after the old `{` goes too, or a blank line would follow.
+    if let Some(next) = open.next_token().filter(|t| g.has_tag(t.kind(), "newline")) {
+        let from = usize::from(next.text_range().start());
+        edits.push((
+            from,
+            from + if next.text().starts_with("\r\n") {
+                2
+            } else {
+                1
+            },
+            "",
+        ));
+    }
+    edits
+}
+
 /// The value of the parser directive `<marker> name=value` that stands among the comments before
 /// the first token of `root`'s text (names compare ignoring case, blanks around the value go).
 pub fn parser_directive(g: &Grammar, root: &SyntaxNode, name: &str) -> Option<String> {

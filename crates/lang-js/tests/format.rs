@@ -84,6 +84,12 @@ fn comment_between_case_label_and_block_is_kept_once() {
 }
 
 #[test]
+fn comment_before_a_block_statement_does_not_move_into_it() {
+    let out = fmt("a(1)//\n{}\n");
+    assert_eq!(out, "a(1); //\n{\n}\n");
+}
+
+#[test]
 fn comments_stay_with_their_tokens() {
     assert_eq!(
         fmt(

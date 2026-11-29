@@ -312,7 +312,8 @@ fn next_end(grammar: &Grammar, t: &SyntaxToken) -> Option<usize> {
 
 /// The `;` between and after statements, but not in a node of the kinds of `semicolon_keep_parents`:
 /// one at the end of a line, in front of a `}`, an `else` or a comment is dropped, one between
-/// two statements of a line becomes a line break. Edits `(from, to, text)`.
+/// two statements of a line becomes a line break; a `;` right after an empty node (the body of `while (a());`) stays. Edits
+/// `(from, to, text)`.
 pub fn redundant_semicolons(
     grammar: &Grammar,
     tree: &SyntaxNode,
@@ -331,6 +332,13 @@ pub fn redundant_semicolons(
     {
         if t.parent()
             .is_none_or(|p| keep.contains(&grammar.name(p.kind())))
+        {
+            continue;
+        }
+        // Right after an empty node (the missing body of `while (a());`): the `;` is that body.
+        if t.prev_sibling_or_token()
+            .and_then(|p| p.into_node())
+            .is_some_and(|p| p.text_range().is_empty())
         {
             continue;
         }

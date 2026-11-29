@@ -253,6 +253,15 @@ fn ktlint_class_header_raw_string_and_enum_semicolon() {
     );
 }
 
+/// The `;` that is the empty body of a loop stays.
+#[test]
+fn the_semicolon_of_an_empty_loop_body_stays() {
+    assert_eq!(
+        fmt("fun f() {\n    while (a());\n    for (i in b);\n}\n"),
+        "fun f() {\n    while (a());\n    for (i in b);\n}\n"
+    );
+}
+
 /// Supertypes one per line after a `constructor` keyword put the body one level further in; a
 /// constructor below the name keeps a single supertype on the line of its `)`.
 #[test]

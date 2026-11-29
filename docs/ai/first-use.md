@@ -1,6 +1,6 @@
 # First-use sweep
 
-Latest results of `scripts/first-use.sh`: Sudsy with default settings (no `sudsy.yaml`) on 29 well-known repositories, each cloned shallow at the commit in the table. The script deletes each clone after its run; its outputs stay in `$CARGO_TARGET_DIR/firstuse/` (per repo: `NAME.summary.json`, `NAME.samples.json`, `NAME.check.json`, and `evidence/NAME/`, the original file of each crash, unstable and refused file). The findings below are the input for the fixes; nothing here is fixed.
+Latest results of `scripts/first-use.sh`: Sudsy with default settings (no `sudsy.yaml`) on 29 well-known repositories, each cloned shallow at the commit in the table. The script deletes each clone after its run; its outputs stay in `$CARGO_TARGET_DIR/firstuse/` (per repo: `NAME.summary.json`, `NAME.samples.json`, `NAME.check.json`, and `evidence/NAME/`, the original file of each crash, unstable and refused file). The findings below are the input for the fixes; fixed findings are marked.
 
 Build: `cargo build --release -p cli` and the C# worker in Release. Linux agent host. Time is wall clock per step; memory is the peak RSS of the step's process (the host has no `/usr/bin/time`).
 
@@ -53,7 +53,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 ### Formatter
 
-1. **refused** · TypeScript/JavaScript · formatter safety check. Input:
+1. **fixed** (a comment before a block statement moved into it) · TypeScript/JavaScript · formatter safety check. Input:
    ```text
    (c=>{((2),{s:{}})
    if((s().h)){}g=():g=>{if(n=''){}}
@@ -62,7 +62,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
    ```
    `sudsy format --check input.ts`. Actual: `internal error, file not changed: the rewritten source does not parse: Expected a semicolon or an implicit semicolon after a statement`. Expected: formatted output that parses. Hits: 18 files (vercel-next.js 17, actions-checkout `dist/index.js`, which is 1.1 MB and not reduced).
 
-2. **refused** · Kotlin · formatter safety check. Reduced to one line (125 bytes; it is not valid Kotlin, the reducer kept only the message): `class t(){private fun():k fun(){({d(){}}).b}private fun(){((e)){}}fun(){({fun():e{(l){while((a));}}}).i}fun(){({}).b}class s}`. Actual: `Expecting an expression`. Hits: 1 (square-okhttp `HttpOverHttp2Test.kt`).
+2. **fixed** (the `;` of an empty loop body was dropped; the reduced one-liner is not valid Kotlin) · Kotlin · formatter safety check. Reduced to one line (125 bytes; it is not valid Kotlin, the reducer kept only the message): `class t(){private fun():k fun(){({d(){}}).b}private fun(){((e)){}}fun(){({fun():e{(l){while((a));}}}).i}fun(){({}).b}class s}`. Actual: `Expecting an expression`. Hits: 1 (square-okhttp `HttpOverHttp2Test.kt`).
 
 3. **refused** · JavaScript (minified) · formatter safety check. Actual: `Invalid Character Ⓐ`. Hits: 1 (django `select2.full.min.js`, 79 KB on one line, reduced to 38 KB and not further). The character alone formats fine (`var x = "Ⓐ"`).
 
