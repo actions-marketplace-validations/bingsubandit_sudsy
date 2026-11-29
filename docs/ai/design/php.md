@@ -1,6 +1,6 @@
 # Design: PHP
 
-Goal: formatter and linter for `.php` (and `.phtml`, `.inc`) files, PHP 8.0 to 8.4 syntax and the 8.5 syntax the parser already knows. The parser approach is the user's decision (CLAUDE.md); this note measures the candidates and recommends one. The parser, the formatter ([../formatting/php.md](../formatting/php.md)) and the first lint rules are built.
+Goal: formatter and linter for `.php` (and `.phtml`, `.inc`) files, PHP 8.0 to 8.4 syntax and the 8.5 syntax the parser already knows. The parser approach is the user's decision (AGENTS.md); this note measures the candidates and recommends one. The parser, the formatter ([../formatting/php.md](../formatting/php.md)) and the first lint rules are built.
 
 ## 1. Parser comparison (measured, not committed)
 

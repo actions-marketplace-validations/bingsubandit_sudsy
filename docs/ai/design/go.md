@@ -1,6 +1,6 @@
 # Go: implementation plan (lint first)
 
-Decided by the user: parser tree-sitter-go, primary lint tool revive (default rules). Formatting is not built now: gofmt ships with Go, and the format leg keeps its own scored row. Done when revive's default set is at 85% on the real-world group (hugo, prometheus, kubernetes, Go standard library; 47,459 findings) and the language meets the usability bar of CLAUDE.md for lint.
+Decided by the user: parser tree-sitter-go, primary lint tool revive (default rules). Formatting is not built now: gofmt ships with Go, and the format leg keeps its own scored row. Done when revive's default set is at 85% on the real-world group (hugo, prometheus, kubernetes, Go standard library; 47,459 findings) and the language meets the usability bar of AGENTS.md for lint.
 
 Each phase ends with one finish run and a landing; a checkpoint (C) stops for the lead.
 

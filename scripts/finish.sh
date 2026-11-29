@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The check of a finished change (CLAUDE.md), run on GitHub Actions (finish.yml): the gate on Linux
+# The check of a finished change (AGENTS.md), run on GitHub Actions (finish.yml): the gate on Linux
 # and the bench, as parallel jobs, all on what the change affects (`cargo xtask
 # affected`; --all: everything). Nothing builds locally. The working tree (untracked files
 # included) is pushed as a snapshot commit to bench/<slot>, checked there against the merge-base

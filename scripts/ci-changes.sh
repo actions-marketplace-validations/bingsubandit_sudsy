@@ -12,5 +12,5 @@ all() {
 case "$base" in "" | 0000000*) all ;; esac
 files=$(git diff --name-only "$base" "$head" 2>/dev/null) || all
 # Generated docs live under docs/, so only root prose files, the license, bench history and the site are skipped.
-if printf '%s\n' "$files" | grep -qvE '^(README|CONTRIBUTING|CHANGELOG|SECURITY|THIRD-PARTY-NOTICES)\.md$|^LICENSE$|^bench/history\.jsonl$|^site/'; then echo "code=true"; else echo "code=false"; fi
+if printf '%s\n' "$files" | grep -qvE '^(README|CONTRIBUTING|CHANGELOG|SECURITY|AGENTS|CLAUDE|THIRD-PARTY-NOTICES)\.md$|^LICENSE$|^bench/history\.jsonl$|^site/'; then echo "code=true"; else echo "code=false"; fi
 if printf '%s\n' "$files" | grep -qE '^(editors/vscode/|workers/csharp/|crates/lang-csharp/src/|packaging/|scripts/package-|\.github/workflows/)'; then echo "package=true"; else echo "package=false"; fi

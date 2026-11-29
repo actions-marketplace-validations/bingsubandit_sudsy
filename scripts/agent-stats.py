@@ -3,7 +3,7 @@
 Usage: agent-stats.py [<subagents dir>] [N newest agents, default 10]
 Default dir: the newest session with subagents under ~/.claude/projects/<this repo>.
 Per agent: model vs tool minutes, gate/bench/parity launches, watchers, errors, and the commit whose
-CLAUDE.md the agent was given ("?" when it matches none). Then minutes and errors per command kind,
+AGENTS.md the agent was given ("?" when it matches none). Then minutes and errors per command kind,
 the slowest calls, and recurring error lines (the worktree guard's refusals grouped by reason).
 """
 
@@ -61,9 +61,9 @@ def kind(name, inp):
 
 
 def claude_md_commits():
-    """Blob hash of CLAUDE.md -> the first commit that has it."""
+    """Blob hash of AGENTS.md -> the first commit that has it."""
     log = subprocess.run(
-        ["git", "log", "--reverse", "--format=%h", "--", "CLAUDE.md"],
+        ["git", "log", "--reverse", "--format=%h", "--", "AGENTS.md"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -71,7 +71,7 @@ def claude_md_commits():
     blobs = {}
     for c in log:
         blob = subprocess.run(
-            ["git", "rev-parse", f"{c}:CLAUDE.md"],
+            ["git", "rev-parse", f"{c}:AGENTS.md"],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -88,7 +88,7 @@ def blob_of(md):
 def analyze(path, blobs):
     recs = [json.loads(l) for l in path.open(encoding="utf-8")]
     md_commit = "-"
-    for r in recs:  # the CLAUDE.md the agent got rides in its first system-reminder
+    for r in recs:  # the AGENTS.md the agent got rides in its first system-reminder
         m = re.search(
             r"Sudsy\\CLAUDE\.md \(project instructions[^\n]*\n\n(.*?)\n*(?=\n\nContents of |</system-reminder>)",
             text(r.get("message", {}).get("content")),
@@ -200,7 +200,7 @@ def main():
     files = sorted(folder.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)[-n:]
     blobs = claude_md_commits()
     print(
-        f"{folder}\n\nagent     CLAUDE.md  model  tool | gate full bench parity | watch errors"
+        f"{folder}\n\nagent     AGENTS.md  model  tool | gate full bench parity | watch errors"
     )
     by_kind = collections.defaultdict(lambda: [0, 0.0, 0])
     errors, slow = collections.Counter(), []

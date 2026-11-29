@@ -100,7 +100,7 @@ The API is unstable (user decision): renamed and merged ids simply change. No co
 
 Decisions (lead and user): formatter steps get no ratchet allowance (the ratchet rule of section 5 holds as written); the unused cluster is three ids, `unused-variable`, `unused-parameter`, `unused-import`, the old `no-unused-vars` gone; empty catch bodies move from `no-empty-block` to `no-empty-catch`, the same findings under another id.
 
-Rules (user): a mechanism needed by a second language is built in the shared core in that step, never copied; a language being older than the kit is never a reason it stays off it. A language crate holds only facts of that language (grammar, tags, data tables, `lang.yaml` values); every mechanism lives in a shared crate even with one consumer, and a missing shared capability is built there in the same step or the gap stays open. CI checks it (`Language-only:` trailer, CLAUDE.md).
+Rules (user): a mechanism needed by a second language is built in the shared core in that step, never copied; a language being older than the kit is never a reason it stays off it. A language crate holds only facts of that language (grammar, tags, data tables, `lang.yaml` values); every mechanism lives in a shared crate even with one consumer, and a missing shared capability is built there in the same step or the gap stays open. CI checks it (`Language-only:` trailer, AGENTS.md).
 
 ## 5. Mechanisms in language crates
 
@@ -108,7 +108,7 @@ Method: every module of every `lang-*` crate, `scripts/` and `xtask` was read fo
 
 ### Formatter rules
 
-Rules from [shared-core.md](shared-core.md) hold: a ratchet (`tests/parity/*/differences.yaml`: files identical, second-format, refused) may only improve during a step; decision 1's 2-point allowance was for the pilot and is **not** assumed here (the lead may grant it per step). Presets and policy: a difference between tools is a named option in `lang.yaml` (declared once in `core_config::shared` when two languages have it), never a branch on a language or preset. Bench: a language's format up to +5%, every other language and metric +1% (CLAUDE.md); L1-L2 showed role-driven layout costs 2-6% where `Grammar::slot` is read, so JS and Java steps carry that risk.
+Rules from [shared-core.md](shared-core.md) hold: a ratchet (`tests/parity/*/differences.yaml`: files identical, second-format, refused) may only improve during a step; decision 1's 2-point allowance was for the pilot and is **not** assumed here (the lead may grant it per step). Presets and policy: a difference between tools is a named option in `lang.yaml` (declared once in `core_config::shared` when two languages have it), never a branch on a language or preset. Bench: a language's format up to +5%, every other language and metric +1% (AGENTS.md); L1-L2 showed role-driven layout costs 2-6% where `Grammar::slot` is read, so JS and Java steps carry that risk.
 
 ### Formatter mechanisms
 
@@ -165,7 +165,7 @@ Rules from [shared-core.md](shared-core.md) hold: a ratchet (`tests/parity/*/dif
 
 ## 6. Steps
 
-Rule for every step: a mechanism that can be generic is built in the shared core in that step, whether one language or five use it, and the language keeps only data; that a language is older than the kit, has its own family, or that its tool's algorithm is special is never a reason it stays. A hard case is not an exit: when a language's construct does not fit the shared shape, the step adds the missing option, row key, tag or shape variant and moves the language. An item stays open only with a measured prototype that changes output (file count and an example diff) or a change outside the step's scope (parser, grammar), plus the exact missing capability; each open item becomes a follow-up step in this table. Review of a step: `scripts/cost.sh --languages` before and after, in the commit message; every ratchet holds; the docs of the area are updated. Bench budget of a step while this plan is open: every metric up to +5% (CLAUDE.md); speed work on what the plan added comes after it; rules turned on by default keep their +40% lint budget, and `bench/budgets.txt` caps still apply.
+Rule for every step: a mechanism that can be generic is built in the shared core in that step, whether one language or five use it, and the language keeps only data; that a language is older than the kit, has its own family, or that its tool's algorithm is special is never a reason it stays. A hard case is not an exit: when a language's construct does not fit the shared shape, the step adds the missing option, row key, tag or shape variant and moves the language. An item stays open only with a measured prototype that changes output (file count and an example diff) or a change outside the step's scope (parser, grammar), plus the exact missing capability; each open item becomes a follow-up step in this table. Review of a step: `scripts/cost.sh --languages` before and after, in the commit message; every ratchet holds; the docs of the area are updated. Bench budget of a step while this plan is open: every metric up to +5% (AGENTS.md); speed work on what the plan added comes after it; rules turned on by default keep their +40% lint budget, and `bench/budgets.txt` caps still apply.
 
 One step is one commit and one finish run, in one area. Order: what unblocks the others first, then lines per effort. Three tracks run in parallel: formatter (F), rules and scopes (L, W), parsers and infrastructure (A, P, E, C, X). Steps with `After` empty can start now.
 
@@ -221,7 +221,7 @@ Running elsewhere now (this plan folds them in, does not redo them): **L1** (ren
 
 Estimated totals: formatter steps about -12,500 / +4,700, the rest about -13,500 / +7,100 (L1 and F1 included), in all about -26,000 / +11,800. By lines per effort the first targets are P7, F2, F8, F12, L9, F13, L3b; A1, F1b and F2 come first because everything after uses them. A step that finds a second copy of what it moves in a crate it does not target adds a line to this plan, not code to that crate.
 
-Not planned, and why: nothing is "not planned" for a language's formatter or lint any more; SQL and shell move on the kit (F12, F13). Not done by this plan: a rename without a code merge behind it; the oxc, ruff, Roslyn, mago, ruby-prism and tree-sitter parsers themselves (an upstream library is used for parsing only, CLAUDE.md).
+Not planned, and why: nothing is "not planned" for a language's formatter or lint any more; SQL and shell move on the kit (F12, F13). Not done by this plan: a rename without a code merge behind it; the oxc, ruff, Roslyn, mago, ruby-prism and tree-sitter parsers themselves (an upstream library is used for parsing only, AGENTS.md).
 
 ## 6b. Ranking of the open rows (from the kit index)
 

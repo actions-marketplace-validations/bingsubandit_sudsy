@@ -60,6 +60,7 @@ const NO_CHECK: &[&str] = &[
     "README.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "AGENTS.md",
     "CLAUDE.md",
     "THIRD-PARTY-NOTICES.md",
     "LICENSE",

@@ -11,7 +11,7 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-/// The CLAUDE.md usability bar, in percent.
+/// The AGENTS.md usability bar, in percent.
 const BAR: f64 = 85.0;
 
 /// The folder of `tests/parity` that holds the stability ratchets.

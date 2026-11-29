@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lands a finished step on origin/main after a passing `finish.sh` (CLAUDE.md "Getting onto
+# Lands a finished step on origin/main after a passing `finish.sh` (AGENTS.md "Getting onto
 # origin/main"): scripts/land.sh MESSAGE-FILE
 #  1. squash: when origin/main is still the merge-base (no fetch moved it since the branch was cut),
 #     `git reset --soft <merge-base>`, add everything (the `bench/history.jsonl` line included) and
@@ -146,7 +146,7 @@ while [ "$attempt" -lt 3 ]; do
     cargo xtask codegen --check || die "codegen --check"
     cargo xtask dupes --check || die "dupes --check"
     scripts/cost.sh --languages --check origin/main HEAD || die "cost.sh --languages --check (add a Language-only: or Cost-exception: line to the commit message and git commit --amend)"
-    # Presets are pure config (CLAUDE.md): formatter and rule code never compares a preset name.
+    # Presets are pure config (AGENTS.md): formatter and rule code never compares a preset name.
     presets=$(git diff origin/main HEAD -- 'crates/core-*/src' 'crates/lang-*/src' ':!crates/core-config' |
       grep -E '^\+[^+]' | grep -vE '^\+\s*//' | grep -i 'preset' | grep -E '==|!=|matches!|starts_with|contains\(|match ')
     [ -z "$presets" ] || die "code compares a preset name (presets are pure config; make the difference a named option):

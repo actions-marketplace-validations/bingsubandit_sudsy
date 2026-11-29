@@ -108,7 +108,7 @@ tasks in real repositories, with intervals that repeat within a few percent. Bui
   `--setting-sources project`, `--strict-mcp-config`, `--no-session-persistence`, a per-run budget cap and
   timeout (`bench.lock.toml`). Denials are recorded per run.
 - Run directories live in the build slot (`AGENT_BENCH_WORK` overrides), outside every checkout, so a
-  subject never reads Sudsy's own `CLAUDE.md`; a verified run's tree is deleted (`--keep-runs` keeps it),
+  subject never reads Sudsy's own `AGENTS.md`; a verified run's tree is deleted (`--keep-runs` keeps it),
   its transcript and META files stay.
 - Each record has the Claude Code version (checked against `bench.lock.toml`; the installed `claude` is
   used), the requested model and the exact model ids, the Sudsy binary, version, commit and `crates/` tree

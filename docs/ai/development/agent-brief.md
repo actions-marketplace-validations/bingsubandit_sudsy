@@ -1,6 +1,6 @@
 # Agent brief
 
-The standard brief of a build agent; a task prompt links it and adds only the task. [CLAUDE.md](../../../CLAUDE.md) holds the rules; this page is the routine.
+The standard brief of a build agent; a task prompt links it and adds only the task. [AGENTS.md](../../../AGENTS.md) holds the rules; this page is the routine.
 
 ## Working files
 
@@ -8,15 +8,15 @@ The standard brief of a build agent; a task prompt links it and adds only the ta
 - Write the slot to `.cargo/tmp/SLOT` (`/scratch/slots/sudsy/<n>`); the scripts read it before `CARGO_TARGET_DIR` (the inherited one names the lead's slot; [dev-loop.md](dev-loop.md#parallel-agents)). Plain `cargo` still needs the variable.
 - Commit WIP often (`WIP: <what>`); `land.sh` squashes before the push.
 - Multi-step commands (loops, heredocs, several git calls) go in `.cargo/tmp/*.sh`, written with Write, run with `bash`.
-- PATH is set for agents: no PATH prefixes. No wait loops, `sleep`, `pgrep` or Monitor: `scripts/long.sh` and the finish rule in CLAUDE.md; never let a wait pass 5 minutes.
+- PATH is set for agents: no PATH prefixes. No wait loops, `sleep`, `pgrep` or Monitor: `scripts/long.sh` and the finish rule in AGENTS.md; never let a wait pass 5 minutes.
 - Every turn rereads the whole context, so a turn with one `grep` is the most expensive way to learn one thing. Before each turn list what you need next and send all of it: several tool calls, or one Bash call with one read command per line (`grep` here, `sed -n` there, `git show` next to them). Read by line range, not whole files. Go alone only when the next command depends on this result. Merge these, each a turn saved every time: Write a script and run it; edit and run its check (`cargo check`, the fixture); grep with context (`grep -n -C8`) instead of a grep and then a `sed -n` of the hit; the `TASK.md` note and the next command; `git rebase` and `git status`.
 - Write files with Write, not `cat > file <<EOF` (the worktree guard refuses many heredocs).
 - Refused forms, each a wasted call: git inside `$(...)`, loops, heredocs or a long mixed command (plain git commands may be chained; the rest goes in a script file); `cargo` without `CARGO_TARGET_DIR=<slot>` in front, also in a command that only mentions cargo; `finish.sh --wait` piped.
 
 ## Rules in one line each
 
-- HARD RULE: nothing is done in a language that can be generic ([CLAUDE.md](../../../CLAUDE.md)).
-- Two-language rule: rows, row keys, tags and `format.rules` sections need two languages; rows hold facts, decisions stay in shared Rust ([CLAUDE.md](../../../CLAUDE.md)).
+- HARD RULE: nothing is done in a language that can be generic ([AGENTS.md](../../../AGENTS.md)).
+- Two-language rule: rows, row keys, tags and `format.rules` sections need two languages; rows hold facts, decisions stay in shared Rust ([AGENTS.md](../../../AGENTS.md)).
 - Hard case: measure once (a prototype, an ablation), record numbers and the missing capability in [hard-cases.md](../design/hard-cases.md), move on. No unmeasured skips.
 - No byte-compare of formatter output against a base build; an escaped regression becomes a test.
 - A shared concept is turned on by the data in its row of [the kit index](../kit/index.md) (column `turned on by`: an option, a tag, a kind set, a rules section): set that data in the language, never write a switch or a second implementation.
@@ -29,7 +29,7 @@ The standard brief of a build agent; a task prompt links it and adds only the ta
 - Parity step: start with the tool's section of [the queue](../parity/queue.md), classify before fixing (`name:N` in `files`, `fixes:` notes), keep unclassified under 15% of the differing files, take items from the top, commit the regenerated queue with each landing ([the queue](parity.md#the-queue)).
 - Formatters: lossless, idempotent, meaning-preserving; parity ratchets only go down; `second-format` 0.
 - Then `scripts/gate.sh --affected` once, then one finish: `scripts/finish.sh --start` (foreground, `timeout: 600000`; it dispatches and waits), then `--wait` (same timeout) while it prints `FINISH RUNNING`. No edits while it runs.
-- Budgets: a unification step +5% on every metric while the plan is open; everything else as in CLAUDE.md. Above budget: keep the bench line, stop, report the numbers.
+- Budgets: a unification step +5% on every metric while the plan is open; everything else as in AGENTS.md. Above budget: keep the bench line, stop, report the numbers.
 
 ## Landing
 

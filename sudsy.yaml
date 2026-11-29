@@ -28,7 +28,6 @@ exclude:
   # Written by tools or checked byte for byte elsewhere.
   - "**/package-lock.json" # npm rewrites it
   - assets/**
-  - CLAUDE.md # edited by the user only, never reformatted by an agent
   - packaging/** # templates with @VERSION@ placeholders, filled by scripts/package-channels.py
   - site/demo/** # demo inputs of the site with findings on purpose
   - site/public/** # the search console verification file must match its token exactly
