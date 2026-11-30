@@ -7,6 +7,9 @@ use crate::generated::kind as k;
 use crate::lexer::T;
 use core_format::deep;
 
+/// The name of a closing token in "expected ...".
+const CLOSERS: [(T, &str); 3] = [(T::RParen, "`)`"), (T::RBrace, "`}`"), (T::RBracket, "`]`")];
+
 impl P<'_> {
     /// `a.b.C` as nested `ScopedIdentifier`s (a name that is not an expression: packages,
     /// imports, annotations).
@@ -79,30 +82,9 @@ impl P<'_> {
 
     /// The items of a list up to its closing token (consumed), separated by commas; a trailing
     /// comma is fine.
-    pub(super) fn list(&mut self, close: T, mut item: impl FnMut(&mut Self)) {
-        while !self.at(close) && !self.at_eof() {
-            let before = self.pos;
-            item(self);
-            if self.at(T::Comma) {
-                self.bump();
-            } else if !self.at(close) {
-                if self.pos == before {
-                    self.bump_error("unexpected token");
-                } else {
-                    // Something else follows an item: report and let the next item try.
-                    self.error("expected `,`");
-                    if matches!(self.cur(), T::Semi | T::RBrace | T::LBrace) {
-                        break;
-                    }
-                }
-            }
-        }
-        let name = match close {
-            T::RParen => "`)`",
-            T::RBrace => "`}`",
-            T::RBracket => "`]`",
-            _ => "a closing token",
-        };
+    pub(super) fn list(&mut self, close: T, item: impl FnMut(&mut Self)) {
+        core_syntax::parse::comma_list(self, close, item);
+        let name = core_syntax::parse::closer_message(&CLOSERS, close).unwrap_or("a closing token");
         self.expect(close, name);
     }
 

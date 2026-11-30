@@ -263,3 +263,31 @@ impl<'a> P<'a> {
         self.b.finish_node();
     }
 }
+
+impl core_syntax::parse::CommaList for P<'_> {
+    type Close = T;
+
+    fn list_pos(&self) -> usize {
+        self.pos
+    }
+
+    fn list_end(&self, close: T) -> bool {
+        self.at(close) || self.at_eof()
+    }
+
+    fn list_comma(&mut self) -> bool {
+        self.eat(T::Comma)
+    }
+
+    fn list_stop(&self) -> bool {
+        matches!(self.cur(), T::Semi | T::RBrace | T::LBrace)
+    }
+
+    fn list_error(&mut self, message: &str) {
+        self.error(message);
+    }
+
+    fn list_skip(&mut self) {
+        self.bump_error("unexpected token");
+    }
+}

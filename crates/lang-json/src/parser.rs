@@ -95,9 +95,7 @@ impl Parser<'_> {
     fn value(&mut self) {
         match self.cur() {
             k::L_BRACE | k::L_BRACKET => {
-                if !self.enter(MAX_DEPTH) {
-                    self.too_deep();
-                } else {
+                if self.enter_or_rest(MAX_DEPTH, "values") {
                     if self.cur() == k::L_BRACE {
                         self.object();
                     } else {
@@ -112,14 +110,6 @@ impl Parser<'_> {
                 self.finish();
             }
         }
-    }
-
-    fn too_deep(&mut self) {
-        self.error(
-            "nesting-too-deep",
-            format!("nesting is deeper than {MAX_DEPTH} levels"),
-        );
-        self.error_rest();
     }
 
     fn object(&mut self) {
