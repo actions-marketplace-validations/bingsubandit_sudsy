@@ -5,8 +5,8 @@
 use crate::position::apply_change;
 use core_config::{ConfigError, EditorConfig};
 use core_incremental::{
-    Database, Db, File, Siblings, is_manifest, is_source, manifest_changed, manifests,
-    open_projects, reads_index, source_globs,
+    Database, Db, File, Siblings, for_one_file, is_manifest, is_source, lint, manifest_changed,
+    manifests, open_projects, reads_index, source_globs,
 };
 use languages::{Project, installed::Checker};
 use lsp_types::TextDocumentContentChangeEvent;
@@ -57,8 +57,13 @@ impl Workspace {
         root: PathBuf,
         providers: Vec<Box<dyn LanguageProvider>>,
     ) -> (Workspace, Option<String>) {
+        Self::with_database(root, Database::new(providers))
+    }
+
+    /// [`Workspace::new`] on a given database (tests hook its events).
+    pub fn with_database(root: PathBuf, db: Database) -> (Workspace, Option<String>) {
         let mut workspace = Workspace {
-            db: Database::new(providers),
+            db,
             root,
             project: None,
             docs: HashMap::new(),
@@ -241,6 +246,21 @@ impl Workspace {
             && let Some(background) = &mut self.background
         {
             Arc::make_mut(background).insert(path.to_path_buf(), file);
+            self.warm_background([file]);
+        }
+    }
+
+    /// Lints background files for the project phase of `analysis: deep` while holding their trees
+    /// only for the pass: they keep their facts, not their trees. Open documents keep the
+    /// memoized trees the editor features share.
+    fn warm_background(&self, files: impl IntoIterator<Item = File>) {
+        if !self.is_deep() {
+            return;
+        }
+        for file in files {
+            for_one_file(|| {
+                let _ = lint(&self.db, file);
+            });
         }
     }
 
@@ -355,6 +375,7 @@ impl Workspace {
                 background.insert(path, file);
             }
         }
+        self.warm_background(background.values().copied());
         self.background = Some(Arc::new(background));
     }
 
@@ -385,6 +406,7 @@ impl Workspace {
                 background.insert(path, file);
             }
         }
+        self.warm_background(background.values().copied());
         self.background = Some(Arc::new(background));
     }
 

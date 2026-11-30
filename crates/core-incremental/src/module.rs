@@ -32,7 +32,7 @@ pub struct Unit<'db> {
 /// The directory scope of `file`, when one of its active rules has one and the file belongs to it.
 /// Reads the file's active rules only: with no directory rule on, nothing else is done.
 pub fn directory_scope(db: &dyn Db, file: File) -> Option<DirectoryScope> {
-    let (active, _) = active_rules(db, file).as_ref().ok()?;
+    let (active, _) = active_rules(db, file).ok()?;
     let path = file.path(db);
     directory_rules(active)
         .map(|(_, scope)| scope)
@@ -75,7 +75,7 @@ fn with_context<R>(
 #[salsa::tracked(returns(ref))]
 pub fn module_facts(db: &dyn Db, file: File) -> Result<ProjectFacts, Failure> {
     guarded(Stage::Lint, || {
-        let (active, _) = active_rules(db, file).as_ref().map_err(Clone::clone)?;
+        let (active, _) = active_rules(db, file).map_err(Clone::clone)?;
         if directory_rules(active).next().is_none() {
             return Ok(ProjectFacts::default());
         }
@@ -133,7 +133,7 @@ pub fn module_diagnostics<'db>(
         let Some(&first) = files.first() else {
             return Ok(Vec::new());
         };
-        let (active, _) = active_rules(db, first).as_ref().map_err(Clone::clone)?;
+        let (active, _) = active_rules(db, first).map_err(Clone::clone)?;
         let mut facts = ProjectFacts::default();
         for &file in files {
             if let Ok(found) = module_facts(db, file) {

@@ -20,10 +20,13 @@ mod fixing;
 mod index;
 mod index_view;
 mod inputs;
+mod intern;
 mod module;
 mod projects;
 mod queries;
 mod rules;
+#[cfg(test)]
+mod shared_tests;
 
 pub use db::{Database, Db, EventHook, Providers};
 pub use failure::{Failure, Stage};

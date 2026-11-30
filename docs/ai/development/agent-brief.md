@@ -21,6 +21,7 @@ The standard brief of a build agent; a task prompt links it and adds only the ta
 - No byte-compare of formatter output against a base build; an escaped regression becomes a test.
 - A shared concept is turned on by the data in its row of [the kit index](../kit/index.md) (column `turned on by`: an option, a tag, a kind set, a rules section): set that data in the language, never write a switch or a second implementation.
 - Parity goal: rank the uncovered findings per cause with counts before code, pick causes that sum to the goal, one finish per batch; a blocked landing reports its worth in points.
+- Before `finish.sh` on a change to a hot path (load, parse, format, lint, suppression, discovery), run `scripts/bench.sh --lang <folder>` locally (folders are `bench/inputs/*`) for the affected languages and fix overruns there; finish is the final check, not the place to find regressions.
 - Performance: check the change against [the checklist](../performance/checklist.md); on an allocation overrun run `perf-bench` there, not valgrind.
 
 ## Checks

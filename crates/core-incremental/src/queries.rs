@@ -19,6 +19,7 @@ use crate::db::Db;
 use crate::embedded::format_embedded;
 use crate::failure::{Failure, Stage, guarded};
 use crate::inputs::{ConfigFile, File};
+use crate::intern::Interner;
 use core_config::{ConfigChain, FileInput, ResolvedOptions};
 use core_syntax::{GreenNode, SyntaxNode};
 use provider_api::{
@@ -26,6 +27,7 @@ use provider_api::{
     select_provider_index,
 };
 use std::cell::RefCell;
+use std::sync::Arc;
 
 /// Which provider handles a file and the dialect its matcher selects.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -104,7 +106,7 @@ pub fn selection(db: &dyn Db, file: File) -> Option<Selection> {
 /// Resolved format options of a file. Depends on the config and the selection, so a config edit
 /// re-resolves it, but a file whose options come out equal does not disturb its dependents.
 #[salsa::tracked(returns(ref))]
-pub fn options(db: &dyn Db, file: File) -> Result<FileOptions, Failure> {
+pub fn options(db: &dyn Db, file: File) -> Result<Arc<FileOptions>, Failure> {
     let Some(sel) = selection(db, file) else {
         return Err(unsupported());
     };
@@ -119,10 +121,11 @@ pub fn options(db: &dyn Db, file: File) -> Result<FileOptions, Failure> {
         .map_err(|e| Failure::new(Stage::Options, &e))?
         .options;
     let language_version = resolve_dialect(&mut resolved, sel.matcher_dialect.clone());
-    Ok(FileOptions {
+    static OPTIONS: Interner<FileOptions> = Interner::new();
+    Ok(OPTIONS.intern(FileOptions {
         resolved,
         language_version,
-    })
+    }))
 }
 
 /// The only part of the options that parsing reads.

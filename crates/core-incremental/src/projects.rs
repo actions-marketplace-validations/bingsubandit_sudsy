@@ -14,9 +14,7 @@ use std::path::{Path, PathBuf};
 
 /// Whether an active rule of the file's language reads the index.
 pub fn reads_index(db: &dyn Db, file: File) -> bool {
-    active_rules(db, file)
-        .as_ref()
-        .is_ok_and(|(active, _)| active.iter().any(|a| a.rule.reads_index()))
+    active_rules(db, file).is_ok_and(|(active, _)| active.iter().any(|a| a.rule.reads_index()))
 }
 
 /// The folder nearest above `path` that holds `manifest`.

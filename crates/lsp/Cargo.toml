@@ -29,6 +29,7 @@ lang-csharp.workspace = true
 lang-json.workspace = true
 lang-protobuf.workspace = true
 lang-yaml.workspace = true
+salsa.workspace = true
 tempfile.workspace = true
 
 [features]
