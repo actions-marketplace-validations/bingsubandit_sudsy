@@ -77,3 +77,7 @@ A rule needs no Rust test: add `tests/rules/<language>/<folder>/<name>.<ext>` fi
 - Makefile: `fetch-makefile-corpus.sh` (pinned commits: the Makefiles of redis, git, lua, prometheus, kubernetes `build/root`, docker/cli). `cargo test --profile corpus -p lang-makefile --test integration -- --ignored --nocapture conformance`; lint parity with checkmake: `scripts/parity.sh checkmake`.
 - HCL: `fetch-hcl-corpus.sh` (pinned commits: terraform-aws-vpc and -eks, Terraform's fmt and config test data, Nomad job files, Packer's examples and test templates; empty files removed). `cargo test --profile corpus -p lang-hcl --test integration -- --ignored --nocapture conformance`; format parity with `terraform fmt`: `scripts/parity.sh format terraform`.
 - JSON: `fetch-json-corpus.sh` (JSONTestSuite `1ef36fa`). YAML: `fetch-yaml-corpus.sh` (yaml-test-suite `6ad3d2c`).
+
+## Scale job
+
+`.github/workflows/scale.yml` (weekly and on dispatch, input `cap_mb`, default 4096) builds the release CLI once and, per repository (DefinitelyTyped/DefinitelyTyped, microsoft/TypeScript, kubernetes/kubernetes, torvalds/linux), shallow-clones it and runs `sudsy check` and `sudsy format --check` through `scripts/scale.py` inside a memory cgroup (`sudo systemd-run --scope -p MemoryMax=`; `ulimit -v` of three times the cap when that is missing). The job fails when a run is killed, crashes (exit above 2) or peaks above the cap; peak RSS and time are in the job summary. `scripts/scale.py SUDSY FOLDER WORKDIR CAP_MB` runs it on a local folder.

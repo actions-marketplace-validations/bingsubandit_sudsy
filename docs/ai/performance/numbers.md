@@ -256,6 +256,17 @@ Slot size: 240-266 GB before pruning the outputs of earlier worktrees, 56-70 GB 
 | `sudsy check` (format check and lint, `sudsy.yaml` of the repo) of 601 files (Rust is not checked): C#, JSON, YAML, TOML, Markdown, shell, Python, JS and TS; release 0.0.4 from npm with its C# worker, 4 cores of an Intel Xeon 2.1 GHz, x86-64 Linux, best of 3 | 3.4 s  |
 | `sudsy format --check` alone, same files                                                                                                                                                                                                                           | 1.1 s  |
 
+## Memory of a one-shot run (`sudsy check`, `sudsy format --check`; peak RSS and wall time)
+
+6,000 generated files (2,000 each of `CMakeLists.txt`, Python and `package.json`, 48 MB, one folder per file, no config), dev profile with optimizations, 4 cores, x86-64 Linux, best of 2 (`ru_maxrss` of the child). Parse trees live for one file's pass on one worker (`for_one_file`); before, every tree stayed memoized for the run.
+
+| Command                | Before        | After         |
+| ---------------------- | ------------- | ------------- |
+| `sudsy check`          | 419 MB, 3.9 s | 300 MB, 3.7 s |
+| `sudsy format --check` | 282 MB, 2.9 s | 152 MB, 2.8 s |
+
+What still grows with the repository: the file texts (inputs, and a second copy in the lint report), the formatted texts and the diagnostics (this corpus has 29 findings per file). The scale job (`.github/workflows/scale.yml`, `scripts/scale.py`) runs both commands on very large repositories under a memory cap.
+
 ## Documentation site (`scripts/site.sh scale-test`, [development/site.md](../development/site.md))
 
 Astro 7.4.7 + Starlight 0.42.9, same machine, Node 24, one run, 10 000 synthetic rules (copies of the 101 real ones with unique ids): 14 891 pages (10 000 rule pages at a median 27 KB, 4 887 upstream-id redirect stubs of about 0.3 KB, fixed pages), full build 310 s, output 336 MB apparent size (about 33 KB per rule including its stubs and search index; GitHub Pages allows 1 GB, the workflow guard is 800 MB), Pagefind index 35 MB. Upstream-id stubs are plain files in `public/` (as Starlight pages they were 19 KB each: 21 986 pages, 690 MB). The real 101 rules: 9.5 MB, 9 s with `npm ci` cached.

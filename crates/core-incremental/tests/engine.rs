@@ -52,7 +52,7 @@ impl Harness {
         )
     }
 
-    /// How many times each query ran since the last call, e.g. `["parse", "parse", "format"]`
+    /// How many times each query ran since the last call, e.g. `["parse_memo", "parse_memo", "format"]`
     /// sorted; the ids are dropped.
     fn executed(&self) -> Vec<String> {
         let mut names: Vec<String> = self
@@ -86,7 +86,7 @@ fn query_names_are_stable() {
         "selection",
         "options",
         "parse_settings",
-        "parse",
+        "parse_memo",
         "format",
     ] {
         assert_eq!(Harness::count(&names, q), 1, "{q} in {names:?}");
@@ -109,7 +109,7 @@ fn editing_one_file_reparses_only_that_file() {
         h.format_ok(f);
     }
     let names = h.executed();
-    assert_eq!(Harness::count(&names, "parse"), 1, "{names:?}");
+    assert_eq!(Harness::count(&names, "parse_memo"), 1, "{names:?}");
     assert_eq!(Harness::count(&names, "format"), 1, "{names:?}");
     for untouched in ["config", "selection", "options", "parse_settings"] {
         assert_eq!(Harness::count(&names, untouched), 0, "{names:?}");
@@ -131,7 +131,7 @@ fn config_change_re_resolves_options_without_reparsing() {
     let names = h.executed();
     assert_eq!(Harness::count(&names, "config"), 1, "{names:?}");
     assert_eq!(Harness::count(&names, "options"), 2, "{names:?}");
-    assert_eq!(Harness::count(&names, "parse"), 0, "{names:?}");
+    assert_eq!(Harness::count(&names, "parse_memo"), 0, "{names:?}");
     // The yaml options came out equal, so only the json file formats again.
     assert_eq!(Harness::count(&names, "format"), 1, "{names:?}");
     assert_ne!(before_a, after_a);
@@ -179,7 +179,7 @@ fn a_whitespace_edit_with_equal_output_stops_at_the_formatted_text() {
         .to("{\n\n  \"a\": 1\n\n}\n".to_string());
     assert_eq!(output_len(&h.db, a), len);
     let names = h.executed();
-    assert_eq!(Harness::count(&names, "parse"), 1, "{names:?}");
+    assert_eq!(Harness::count(&names, "parse_memo"), 1, "{names:?}");
     assert_eq!(Harness::count(&names, "format"), 1, "{names:?}");
     // `format` produced an equal string, so its dependent is not re-run.
     assert_eq!(Harness::count(&names, "output_len"), 0, "{names:?}");
@@ -189,12 +189,12 @@ fn a_whitespace_edit_with_equal_output_stops_at_the_formatted_text() {
 fn a_new_version_of_equal_text_backdates_the_parse() {
     let mut h = Harness::standard();
     let a = h.file("a.json", UGLY_JSON);
-    let before = parse(&h.db, a).clone().unwrap();
+    let before = parse(&h.db, a).unwrap();
     h.executed();
 
     a.set_version(&mut h.db).to(2);
-    let after = parse(&h.db, a).clone().unwrap();
-    assert_eq!(h.executed(), ["parse"]);
+    let after = parse(&h.db, a).unwrap();
+    assert_eq!(h.executed(), ["parse_memo"]);
     assert_eq!(before, after);
 }
 
@@ -241,13 +241,13 @@ fn a_worker_failure_is_an_error_value_and_is_memoized() {
     let mut h = Harness::new(vec![unreachable_worker()]);
     let f = h.file("Program.cs", "class C { }");
 
-    let failure = parse(&h.db, f).as_ref().unwrap_err();
+    let failure = parse(&h.db, f).unwrap_err();
     assert_eq!(failure.stage, Stage::Runtime);
     assert!(!failure.message.is_empty());
     let formatted = format(&h.db, f).as_ref().unwrap_err();
-    assert_eq!(formatted, failure, "format reports the parse failure");
+    assert_eq!(formatted, &failure, "format reports the parse failure");
     assert_eq!(
-        Harness::count(&h.executed(), "parse"),
+        Harness::count(&h.executed(), "parse_memo"),
         1,
         "failure memoized"
     );
@@ -255,7 +255,7 @@ fn a_worker_failure_is_an_error_value_and_is_memoized() {
     // Setting the file again (a new version) retries.
     f.set_version(&mut h.db).to(2);
     parse(&h.db, f).as_ref().unwrap_err();
-    assert_eq!(Harness::count(&h.executed(), "parse"), 1);
+    assert_eq!(Harness::count(&h.executed(), "parse_memo"), 1);
 }
 
 #[test]
@@ -295,7 +295,7 @@ fn handles_on_other_threads_share_the_memos() {
     });
     assert!(outputs.iter().all(|o| o == &outputs[0]));
     let names = h.executed();
-    assert_eq!(Harness::count(&names, "parse"), 16, "{names:?}");
+    assert_eq!(Harness::count(&names, "parse_memo"), 16, "{names:?}");
     // Same results when asked again through the original handle, without executing anything.
     format(&h.db, files[3]).as_ref().unwrap();
     assert!(h.executed().is_empty());
@@ -310,7 +310,7 @@ fn lint_reads_parse_and_rule_settings_only() {
     assert_eq!(count(&lint(&h.db, f).as_ref().unwrap().diagnostics), 0);
     let names = h.executed();
     assert_eq!(Harness::count(&names, "lint"), 1, "{names:?}");
-    assert_eq!(Harness::count(&names, "parse"), 1, "{names:?}");
+    assert_eq!(Harness::count(&names, "parse_memo"), 1, "{names:?}");
 
     // Asked again: nothing runs.
     lint(&h.db, f).as_ref().unwrap();
@@ -330,7 +330,7 @@ fn lint_reads_parse_and_rule_settings_only() {
     assert_eq!(count(&linted.diagnostics), 1);
     let names = h.executed();
     assert_eq!(Harness::count(&names, "lint"), 1, "{names:?}");
-    assert_eq!(Harness::count(&names, "parse"), 0, "{names:?}");
+    assert_eq!(Harness::count(&names, "parse_memo"), 0, "{names:?}");
 }
 
 #[test]

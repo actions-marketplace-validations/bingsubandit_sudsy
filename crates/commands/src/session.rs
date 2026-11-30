@@ -4,7 +4,9 @@
 
 use anyhow::{Context, Result};
 use core_config::Depth;
-use core_incremental::{Database, File, open_projects, reads_index};
+use core_incremental::{
+    Database, File, directory_scope, for_one_file, module_facts, open_projects, reads_index,
+};
 use languages::{Project, providers};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -127,12 +129,14 @@ impl Session {
     }
 
     /// Reads every file into the database and runs `warm` on it, in parallel; the results of the
-    /// queries `warm` runs stay memoized for the caller. Returned in `paths` order.
+    /// queries `warm` runs stay memoized for the caller. Returned in `paths` order. The file's
+    /// parse tree lives only while `warm` runs (one worker, one pass), so the run holds one tree
+    /// per worker, not one per file.
     pub fn load_all(&self, warm: impl Fn(&Database, File) + Sync) -> Vec<Result<File>> {
         let project = &self.project;
         let loaded = par_map(&self.db, &self.paths, |db, path| {
             let file = load(db, project, path)?;
-            warm(db, file);
+            for_one_file(|| warm(db, file));
             Ok(file)
         });
         self.warn_ignored_editorconfig_keys(&loaded);
@@ -143,6 +147,13 @@ impl Session {
     /// the symbol index, every file is read first, the projects are opened, and `warm` runs then,
     /// so that a rule sees all files of its project; otherwise one pass reads and warms each file.
     pub fn load_linted(&mut self, warm: impl Fn(&Database, File) + Sync) -> Vec<Result<File>> {
+        // The directory phase reads the facts of the file's pass, never its tree.
+        let warm = |db: &Database, file: File| {
+            warm(db, file);
+            if directory_scope(db, file).is_some() {
+                let _ = module_facts(db, file);
+            }
+        };
         if !self.index_wanted() {
             return self.load_all(warm);
         }
@@ -152,7 +163,9 @@ impl Session {
             .filter_map(|f| f.as_ref().ok().copied())
             .collect();
         open_projects(&mut self.db, &files, &self.roots);
-        par_map(&self.db, &files, |db, file| warm(db, *file));
+        par_map(&self.db, &files, |db, file| {
+            for_one_file(|| warm(db, *file))
+        });
         loaded
     }
 

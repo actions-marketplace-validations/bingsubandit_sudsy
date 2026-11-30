@@ -1,0 +1,67 @@
+name: scale
+
+# Peak memory and time of `sudsy check` and `sudsy format --check` on very large repositories, under a
+# memory cap (scripts/scale.py: a cgroup through `systemd-run`). A run that is killed, crashes or
+# peaks above the cap fails the job of its repository. Weekly and on demand, not on every push; the
+# numbers are in the job summaries (docs/ai/performance/numbers.md keeps the latest).
+on:
+  schedule:
+    - cron: "43 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      cap_mb:
+        {
+          description: "memory cap in MB",
+          type: string,
+          required: false,
+          default: "4096"
+        }
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_TARGET_DIR: ${{ github.workspace }}/target
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo build --release --quiet -p cli
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sudsy
+          path: target/release/sudsy
+          retention-days: 1
+
+  run:
+    name: ${{ matrix.repo }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - DefinitelyTyped/DefinitelyTyped
+          - microsoft/TypeScript
+          - kubernetes/kubernetes
+          - torvalds/linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: sudsy
+          path: bin
+      - name: scripts/scale.py
+        env:
+          REPO: ${{ matrix.repo }}
+          CAP_MB: ${{ inputs.cap_mb || '4096' }}
+        run: |
+          chmod +x bin/sudsy
+          python3 scripts/scale.py "$PWD/bin/sudsy" "$REPO" "$RUNNER_TEMP" "$CAP_MB"

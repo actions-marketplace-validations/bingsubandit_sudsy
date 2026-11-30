@@ -127,7 +127,7 @@ pub fn layout(db: &dyn Db, file: File) -> Result<DirectiveTable, Failure> {
     if layout_rules().next().is_none() {
         return Ok(DirectiveTable::default());
     }
-    let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+    let parsed = parse(db, file)?;
     if !parsed.errors.is_empty() {
         return Ok(DirectiveTable::default());
     }
@@ -222,7 +222,7 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
             semantics_unavailable: None,
         });
     }
-    let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+    let parsed = parse(db, file)?;
     if !parsed.errors.is_empty() {
         return Ok(Linted {
             diagnostics: parsed.errors.iter().map(syntax_error).collect(),
@@ -317,7 +317,7 @@ pub fn run_given(
 ) -> Result<Option<Vec<Diagnostic>>, Failure> {
     guarded(Stage::Lint, || {
         let provider = provider_of(db, file)?;
-        let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+        let parsed = parse(db, file)?;
         if !parsed.errors.is_empty() {
             return Ok(None);
         }

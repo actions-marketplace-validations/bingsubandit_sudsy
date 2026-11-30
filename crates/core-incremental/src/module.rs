@@ -47,7 +47,7 @@ fn with_context<R>(
     f: impl FnOnce(&FileContext<'_>) -> R,
 ) -> Result<Option<R>, Failure> {
     let provider = provider_of(db, file)?;
-    let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+    let parsed = parse(db, file)?;
     if !parsed.errors.is_empty() {
         return Ok(None);
     }
