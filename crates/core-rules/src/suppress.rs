@@ -2,6 +2,10 @@
 //! every rule): `sudsy-disable-next-line`, `sudsy-disable-line`, `sudsy-disable` ... `sudsy-enable`
 //! (a block) and `sudsy-disable-file`. The marker words come from the grammar's `suppress` lines;
 //! a grammar without them (and plain JSON, which has no comments) has config-only suppression.
+//! A row that ends in `from <catalog>` names the markers of another tool (`# noqa`,
+//! `// eslint-disable-next-line`): the names after it are that tool's, resolved to Sudsy rules
+//! through the parity catalogs ([`crate::suppress_ids`]); a marker is matched as a whole word,
+//! the longest one first, so `eslint-disable` does not take `eslint-disable-next-line`.
 //!
 //! concept: suppression-comments
 //! what: Suppression comments in each grammar comment syntax, with optional rule lists, and foreign directives.
@@ -10,7 +14,8 @@
 
 use crate::diagnostic::Diagnostic;
 use crate::rule::FileContext;
-use core_syntax::{Grammar, TextRange, TextSize};
+use crate::suppress_ids::resolve;
+use core_syntax::{Grammar, Suppression, TextRange, TextSize};
 
 /// The role name in `suppress disable-next-line "..."`.
 const ROLE: &str = "disable-next-line";
@@ -30,26 +35,87 @@ enum Kind {
     Span(TextRange),
 }
 
-/// Directive roles and what each does.
-const ROLES: [(&str, Kind); 5] = [
-    (ROLE, Kind::NextLine),
-    ("disable-line", Kind::Line),
-    ("disable", Kind::Disable),
-    ("enable", Kind::Enable),
-    ("disable-file", Kind::File),
-];
+/// What a role does.
+#[derive(Clone, Copy)]
+enum Act {
+    Plain(Kind),
+    /// On a line of its own the comment acts as the first kind, after code on its line as the
+    /// second.
+    OwnLine(Kind, Kind),
+    /// The words after the marker are no rule names (`CHECKSTYLE:OFF`): every rule.
+    Every(Kind),
+}
+
+/// What a directive role does; `None` for the roles that are not directives (`ignore*`, ...).
+fn act_of(role: &str) -> Option<Act> {
+    Some(match role {
+        ROLE => Act::Plain(Kind::NextLine),
+        "disable-line" => Act::Plain(Kind::Line),
+        "disable" => Act::Plain(Kind::Disable),
+        "enable" => Act::Plain(Kind::Enable),
+        "disable-file" => Act::Plain(Kind::File),
+        "disable-line-or-next" => Act::OwnLine(Kind::NextLine, Kind::Line),
+        "disable-line-or-block" => Act::OwnLine(Kind::Disable, Kind::Line),
+        "disable-all" => Act::Every(Kind::Disable),
+        "enable-all" => Act::Every(Kind::Enable),
+        _ => return None,
+    })
+}
+
+/// The most stems (shared starts of markers) a grammar's directive markers are searched by.
+const STEMS: usize = 8;
+
+/// The words to search a file's text for before looking at its comments: the markers of the
+/// directive roles, those that start alike (`eslint-disable-line`, `eslint-enable`) as their
+/// common start when it is at least six bytes long or the shorter one whole. A grammar has to
+/// fit [`STEMS`] (a test over the checked-in grammars).
+fn stems(g: &Grammar) -> ([&str; STEMS], usize) {
+    let mut out = [""; STEMS];
+    let mut n = 0;
+    for s in &g.suppressions {
+        if act_of(&s.role).is_none() {
+            continue;
+        }
+        let marker = s.marker.as_str();
+        let shared = |stem: &str| {
+            let len = stem
+                .bytes()
+                .zip(marker.bytes())
+                .take_while(|(x, y)| x == y)
+                .count();
+            let len = (0..=len)
+                .rev()
+                .find(|&l| stem.is_char_boundary(l))
+                .unwrap_or(0);
+            (len >= 6 || len == stem.len().min(marker.len())).then_some(len)
+        };
+        match out[..n].iter().position(|stem| shared(stem).is_some()) {
+            Some(i) => out[i] = &out[i][..shared(out[i]).unwrap_or(0)],
+            None if n < STEMS => {
+                out[n] = marker;
+                n += 1;
+            }
+            None => {}
+        }
+    }
+    (out, n)
+}
 
 struct Directive {
     kind: Kind,
     /// Zero-based line the comment ends on.
     line: usize,
-    /// Empty: every rule.
+    /// Sudsy's own markers: the rules named; empty (with no `named`): every rule.
     rules: Vec<String>,
+    /// Another tool's markers: the Sudsy rules its names map to; empty (with no `rules`): every rule.
+    named: Vec<&'static str>,
 }
 
 impl Directive {
     fn names(&self, rule: &str) -> bool {
-        self.rules.is_empty() || self.rules.iter().any(|r| r == rule)
+        (self.rules.is_empty() && self.named.is_empty())
+            || self.rules.iter().any(|r| r == rule)
+            || self.named.contains(&rule)
     }
 }
 
@@ -66,61 +132,128 @@ impl Suppressions {
                     kind: Kind::Span(range),
                     line: 0,
                     rules: vec![rule],
+                    named: Vec::new(),
                 }),
         );
         Suppressions(out)
     }
 
     fn comments(file: &FileContext<'_>) -> Vec<Directive> {
-        // Most files have no directive: one search for the prefix every marker shares is much
-        // cheaper than walking every token for comments.
-        let mut shared: Option<&str> = None;
-        for s in &file.grammar.suppressions {
-            if ROLES.iter().any(|r| r.0 == s.role) {
-                let m = s.marker.as_str();
-                shared = Some(match shared {
-                    None => m,
-                    Some(p) => &p[..p.bytes().zip(m.bytes()).take_while(|(x, y)| x == y).count()],
-                });
-            }
+        let g = file.grammar;
+        // Most files have no directive: a text search for the markers' stems is much cheaper
+        // than walking the tree, and the comments that hold a stem are looked up by position.
+        let (stems, n) = stems(g);
+        let mut at: Vec<usize> = Vec::new();
+        for stem in &stems[..n] {
+            at.extend(memchr::memmem::find_iter(
+                file.text.as_bytes(),
+                stem.as_bytes(),
+            ));
         }
-        if shared.is_none_or(|p| !file.text.contains(p)) {
+        if at.is_empty() {
             return Vec::new();
         }
-        let markers: Vec<(&str, Kind)> = ROLES
-            .iter()
-            .filter_map(|&(role, kind)| {
-                let s = file.grammar.suppressions.iter().find(|s| s.role == role)?;
-                Some((s.marker.as_str(), kind))
-            })
-            .collect();
+        at.sort_unstable();
         let mut out = Vec::new();
-        for token in file
-            .root
-            .descendants_with_tokens()
-            .filter_map(|e| e.into_token())
-            .filter(|t| file.grammar.has_tag(t.kind(), "comment"))
-        {
-            let body = file.grammar.comment_body(token.text());
-            let Some((rest, kind)) = markers.iter().find_map(|&(marker, kind)| {
-                let rest = body.strip_prefix(marker)?;
-                // The marker is a word: `sudsy-disable-next-lines` is something else.
-                (!rest.chars().next().is_some_and(|c| !c.is_whitespace())).then_some((rest, kind))
-            }) else {
+        let mut done_to = 0;
+        for i in at {
+            let Some(token) = u32::try_from(i)
+                .ok()
+                .and_then(|i| file.root.token_at_offset(i.into()).right_biased())
+            else {
                 continue;
             };
-            let rules = rest
-                .split(|c: char| c == ',' || c.is_whitespace())
-                .filter(|r| !r.is_empty())
-                .map(str::to_string)
-                .collect();
+            let start = usize::from(token.text_range().start());
+            // a comment is looked at once, however many stems it holds
+            if start < done_to || !g.has_tag(token.kind(), "comment") {
+                continue;
+            }
+            done_to = usize::from(token.text_range().end());
+            let body = g.comment_body(token.text());
+            let Some((row, act, rest)) = Self::marker(g, body) else {
+                continue;
+            };
+            let alone = || {
+                let before = &file.text[..start];
+                before[before.rfind('\n').map_or(0, |i| i + 1)..]
+                    .trim()
+                    .is_empty()
+            };
+            let kind = match act {
+                Act::Plain(k) | Act::Every(k) => k,
+                Act::OwnLine(own_line, trailing) => {
+                    if alone() {
+                        own_line
+                    } else {
+                        trailing
+                    }
+                }
+            };
+            let (rules, named) = match (act, row.from.is_empty()) {
+                (Act::Every(_), _) => (Vec::new(), Vec::new()),
+                (_, true) => (
+                    rest.split(|c: char| c == ',' || c.is_whitespace())
+                        .filter(|r| !r.is_empty())
+                        .map(str::to_string)
+                        .collect(),
+                    Vec::new(),
+                ),
+                (_, false) => match resolve(&row.from, rest) {
+                    Some(named) => (Vec::new(), named),
+                    None => continue,
+                },
+            };
             let end = token.text_range().end();
             // A comment that ends with its line break ends on the next line's start.
             let ends_line = token.text().ends_with(['\n', '\r']);
             let line = file.lines.line(end) - usize::from(ends_line);
-            out.push(Directive { kind, line, rules });
+            out.push(Directive {
+                kind,
+                line,
+                rules,
+                named,
+            });
         }
         out
+    }
+
+    /// The row whose marker starts the comment, or a part of it that another tool's comment
+    /// separates by the line comment's prefix (`# pylint: disable=x  # noqa`), as a whole word:
+    /// the longest marker wins. The text after the marker comes with it.
+    fn marker<'a>(g: &'a Grammar, body: &'a str) -> Option<(&'a Suppression, Act, &'a str)> {
+        let mut best: Option<(&Suppression, Act, &str)> = None;
+        let mut try_part = |first: bool, part: &'a str| {
+            let part = part.trim().trim_start_matches('*').trim_start();
+            for row in &g.suppressions {
+                let Some(act) = act_of(&row.role) else {
+                    continue;
+                };
+                // Only another tool's marker may follow other text in the comment.
+                if !first && row.from.is_empty() {
+                    continue;
+                }
+                let Some(rest) = part.strip_prefix(row.marker.as_str()) else {
+                    continue;
+                };
+                let word_ends = match rest.chars().next() {
+                    None => true,
+                    Some(c) if row.from.is_empty() => c.is_whitespace(),
+                    Some(c) => !(c.is_alphanumeric() || c == '-' || c == '_'),
+                };
+                if word_ends && best.is_none_or(|b| b.0.marker.len() < row.marker.len()) {
+                    best = Some((row, act, rest));
+                }
+            }
+        };
+        match g.comments.line.as_deref().filter(|p| !p.is_empty()) {
+            Some(prefix) => {
+                for (i, part) in body.split(prefix).enumerate() {
+                    try_part(i == 0, part);
+                }
+            }
+            None => try_part(true, body),
+        }
+        best
     }
 
     pub fn suppresses(&self, file: &FileContext<'_>, d: &Diagnostic) -> bool {
@@ -150,7 +283,11 @@ impl Suppressions {
 /// The comment that suppresses `rule` on the next line, in the grammar's comment syntax; `None`
 /// when the grammar has no marker or no comments.
 pub fn directive_comment(grammar: &Grammar, rule: &str) -> Option<String> {
-    let marker = &grammar.suppressions.iter().find(|s| s.role == ROLE)?.marker;
+    let marker = &grammar
+        .suppressions
+        .iter()
+        .find(|s| s.role == ROLE && s.from.is_empty())?
+        .marker;
     if let Some(prefix) = &grammar.comments.line {
         return Some(format!("{prefix} {marker} {rule}"));
     }
@@ -204,6 +341,40 @@ crate::rule! {
                         format!("unknown rule `{group}/{name}` in a directive"),
                     );
                 }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every checked-in grammar's directive markers fit the stems array, so none is left unsearched.
+    #[test]
+    fn every_grammar_fits_the_stems() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammars");
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.extension().is_none_or(|e| e != "grammar") {
+                continue;
+            }
+            let g = Grammar::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let rows = g
+                .suppressions
+                .iter()
+                .filter(|s| act_of(&s.role).is_some())
+                .count();
+            let (stems, n) = stems(&g);
+            assert!(n < STEMS || rows <= STEMS, "{}: {n} stems", path.display());
+            // every marker starts with one of the stems
+            for s in g.suppressions.iter().filter(|s| act_of(&s.role).is_some()) {
+                assert!(
+                    stems[..n].iter().any(|t| s.marker.starts_with(t)),
+                    "{}: `{}` is not searched",
+                    path.display(),
+                    s.marker
+                );
             }
         }
     }

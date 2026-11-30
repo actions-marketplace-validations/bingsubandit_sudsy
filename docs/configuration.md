@@ -165,6 +165,27 @@ import sys
 
 Plain JSON has no comments. Use `overrides` with `"off"` there.
 
+### Other tools' comments
+
+The comments of the tools Sudsy replaces work too, so a migrated project keeps its suppressions. The names after the marker are the tool's rule names; Sudsy silences the rules that replace them (`sudsy rules` and the catalogs name the pairs). No names (or `all`) silences every rule; a name Sudsy has no rule for silences nothing.
+
+| Language | Comments                                                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JS, TS   | ESLint: `eslint-disable-next-line`, `eslint-disable-line`, `eslint-disable` / `eslint-enable` (typescript-eslint names with `@typescript-eslint/`)              |
+| CSS      | Stylelint: `stylelint-disable-next-line`, `-disable-line`, `-disable` / `-enable`                                                                               |
+| Python   | ruff and flake8: `# noqa`, `# noqa: F401`, `# ruff: noqa` (file), `# ruff: disable[..]` / `# ruff: enable[..]`                                                  |
+| Ruby     | RuboCop: `# rubocop:disable Lint/X` (a block on its own line, one line after code), `rubocop:enable`, `rubocop:todo`, `rubocop:disable-next`                    |
+| Go       | revive: `//revive:disable-next-line`, `//revive:disable-line`, `//revive:disable:rule` / `//revive:enable`                                                      |
+| Markdown | markdownlint: `<!-- markdownlint-disable-next-line MD013 -->`, `-disable-line`, `-disable-file`, `-disable` / `-enable`                                         |
+| YAML     | yamllint: `# yamllint disable-line rule:line-length`, `disable` / `enable`, `disable-file`; ansible-lint: `# noqa: rule`                                        |
+| Java     | Checkstyle: `// CHECKSTYLE:OFF` / `// CHECKSTYLE:ON` (every rule), `// SUPPRESS CHECKSTYLE Check`                                                               |
+| PHP      | PHPStan: `// @phpstan-ignore identifier` (the line, or the line below a comment of its own)                                                                     |
+| SQL      | sqlfluff: `-- noqa: LT05`, `-- noqa: disable=..` / `-- noqa: enable=..`                                                                                         |
+| HCL      | tflint: `# tflint-ignore: rule`, `# tflint-ignore-file: rule`                                                                                                   |
+| HTML     | htmlhint: `<!-- htmlhint-disable-next-line rule -->`, `-disable` / `-enable`; html-validate: `<!-- html-validate-disable-next rule -->`, `-disable` / `-enable` |
+
+The marker has to start the comment (Python, YAML, Ruby and the other `#` languages also take it after another tool's comment: `# pylint: disable=x  # noqa: E501`). Attribute and annotation forms (`@SuppressWarnings`, `[SuppressMessage]`, `#pragma warning`, PSScriptAnalyzer) and the shellcheck and hadolint comments (they apply to the next command or instruction) are not read.
+
 ## .editorconfig
 
 `.editorconfig` is a fallback below your `extends` chain. Sudsy walks up from the file until a file says `root = true`.

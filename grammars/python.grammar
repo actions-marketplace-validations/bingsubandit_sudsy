@@ -36,6 +36,10 @@ suppress ignore-end "fmt:on"
 suppress ignore-end "yapf: enable"
 suppress ignore-line "fmt: skip"
 suppress ignore-line "fmt:skip"
+suppress disable-line "noqa" from ruff
+suppress disable-file "ruff: noqa" from ruff
+suppress disable "ruff: disable" from ruff
+suppress enable "ruff: enable" from ruff
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

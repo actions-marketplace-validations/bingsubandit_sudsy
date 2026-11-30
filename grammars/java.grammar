@@ -24,6 +24,9 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-all "CHECKSTYLE:OFF" from checkstyle
+suppress enable-all "CHECKSTYLE:ON" from checkstyle
+suppress disable-line "SUPPRESS CHECKSTYLE" from checkstyle
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

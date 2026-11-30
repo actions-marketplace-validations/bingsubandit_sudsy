@@ -97,6 +97,7 @@ pub mod sorting;
 pub mod statement_blank_lines;
 pub mod statement_indent;
 pub mod suppress;
+mod suppress_ids;
 pub mod todo_comment;
 pub mod token_case;
 pub mod tree;

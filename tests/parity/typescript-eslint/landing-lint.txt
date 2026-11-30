@@ -1,12 +1,12 @@
 # Corpus files: <hash of Sudsy's sorted (rule, line) findings of the mapped rules> <path below tests/conformance/corpus>. COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> rewrites it.
 e3b0c44298fc1c14 js/TypeScript/src/compiler/_namespaces/ts.performance.ts
-a9ffaeaec410cfa7 js/TypeScript/src/compiler/binder.ts
+9e6d6fc459967b67 js/TypeScript/src/compiler/binder.ts
 e3b0c44298fc1c14 js/TypeScript/src/compiler/builderPublic.ts
 3ff83b6de018a369 js/TypeScript/src/compiler/builderState.ts
 9e775db3cb297ab2 js/TypeScript/src/compiler/core.ts
-2c8f5e07d6d2bace js/TypeScript/src/compiler/parser.ts
+48eca56f06150ca1 js/TypeScript/src/compiler/parser.ts
 5e6f666f4a83ee95 js/TypeScript/src/compiler/performanceCore.ts
-23c0949d93626f7f js/TypeScript/src/compiler/scanner.ts
+8ab27d7c805eb10a js/TypeScript/src/compiler/scanner.ts
 0e81e5fade3f4640 js/TypeScript/src/compiler/tracing.ts
 22bd64d2dc1d2924 js/TypeScript/src/compiler/types.ts
 1eca255d26c1246d js/core/packages/compiler-core/src/babelUtils.ts
@@ -111,7 +111,7 @@ e3b0c44298fc1c14 js/excalidraw/packages/excalidraw/hooks/useTransition.ts
 f9d49a6a7794c6f9 js/excalidraw/packages/excalidraw/index-node.ts
 e3b0c44298fc1c14 js/excalidraw/packages/excalidraw/polyfill.ts
 0f0a4ccf029baa77 js/excalidraw/packages/excalidraw/reactUtils.ts
-1f78cd1dda2e501e js/excalidraw/packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts
+e3b0c44298fc1c14 js/excalidraw/packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts
 e3b0c44298fc1c14 js/excalidraw/packages/excalidraw/subset/subset-shared.chunk.ts
 e3b0c44298fc1c14 js/excalidraw/packages/excalidraw/tests/fixtures/constants.ts
 a8b023f38c9f702d js/excalidraw/packages/excalidraw/tests/helpers/ui.ts
@@ -142,7 +142,7 @@ e3b0c44298fc1c14 js/vscode/src/vs/base/common/mime.ts
 08d1b6b7b9b7f220 js/vscode/src/vs/base/common/network.ts
 2257f234cd0a8dd3 js/vscode/src/vs/base/common/observableInternal/logging/debugger/devToolsLogger.ts
 17f82a22118fafa2 js/vscode/src/vs/base/common/observableInternal/logging/debugger/rpc.ts
-26b7bc0914aef770 js/vscode/src/vs/base/common/observableInternal/reactions/autorun.ts
+e3b0c44298fc1c14 js/vscode/src/vs/base/common/observableInternal/reactions/autorun.ts
 e3b0c44298fc1c14 js/vscode/src/vs/base/common/observableInternal/utils/promise.ts
 f2f39df244ae4d9a js/vscode/src/vs/base/common/paging.ts
 e3b0c44298fc1c14 js/vscode/src/vs/base/common/policy.ts

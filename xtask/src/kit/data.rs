@@ -481,6 +481,11 @@ pub fn catalogs(root: &Path) -> Result<Catalogs> {
 }
 
 impl Catalogs {
+    /// (tool, entry, Sudsy rules) of every catalog entry that maps to a rule.
+    pub fn entries(&self) -> &[(String, String, Vec<String>)] {
+        &self.0
+    }
+
     /// `tool entry, entry` strings for the catalog entries that map to any of `ids`.
     pub fn tools_of(&self, ids: &[String]) -> Vec<String> {
         let mut by_tool: BTreeMap<&str, Vec<&str>> = BTreeMap::new();

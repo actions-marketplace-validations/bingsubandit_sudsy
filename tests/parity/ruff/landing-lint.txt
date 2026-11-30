@@ -2,7 +2,7 @@
 a2b979027a53cc2f python/black/src/black/brackets.py
 6895d6a26cfe8253 python/black/src/black/cache.py
 81660fc13221eeb0 python/black/src/black/debug.py
-ce2150fec70d91fb python/black/src/black/files.py
+395508fd39d592e7 python/black/src/black/files.py
 5c0c4cd0e96630b7 python/black/src/black/linegen.py
 1ea363fef6790a27 python/black/src/black/output.py
 68469aaadb21cecd python/black/src/black/rusty.py
@@ -11,7 +11,7 @@ d4c19eb209984b1e python/black/src/blackd/client.py
 ef19b21da8aa2be8 python/black/src/blackd/middlewares.py
 55c7d02b72e2ea35 python/black/src/blib2to3/pgen2/grammar.py
 d4812729bfcf11c8 python/black/src/blib2to3/pgen2/literals.py
-1fcc1be72c1378bd python/black/src/blib2to3/pgen2/parse.py
+50c4896b0298b56d python/black/src/blib2to3/pgen2/parse.py
 b1ecc786cafa1754 python/black/src/blib2to3/pgen2/pgen.py
 11704d2eaed0f8e9 python/black/src/blib2to3/pgen2/tokenize.py
 a11ef91084b94fdb python/click/src/click/__init__.py
@@ -97,13 +97,13 @@ fd8dda4b3d024ddc python/django/django/utils/duration.py
 1e30685f053b589e python/django/django/utils/text.py
 3c5d693eecfbc51a python/django/django/utils/version.py
 aca92978cc546f05 python/django/django/views/debug.py
-8250515d1a6e6e0f python/flask/src/flask/blueprints.py
+e3b0c44298fc1c14 python/flask/src/flask/blueprints.py
 a645755f76c554d2 python/flask/src/flask/config.py
 bd15c5ae7a32b5ad python/flask/src/flask/json/__init__.py
 228bfa2aeed50581 python/flask/src/flask/json/tag.py
 baa07448547fc2d1 python/flask/src/flask/sansio/scaffold.py
 150c848adde3af61 python/flask/src/flask/sessions.py
-51a987732764d8c1 python/httpx/httpx/__init__.py
+bde0439708699e2a python/httpx/httpx/__init__.py
 fb38083fb64aa23f python/httpx/httpx/_api.py
 2b1a2edd54d8c3f9 python/httpx/httpx/_auth.py
 ce5625be8027b0b6 python/httpx/httpx/_config.py
@@ -115,7 +115,7 @@ f02f83f67fb4b3cc python/httpx/httpx/_exceptions.py
 549b3685e76688ac python/httpx/httpx/_urls.py
 4c0113fb2eaa6493 python/httpx/httpx/_utils.py
 4dd885e62661cdeb python/pytest/src/_pytest/_code/source.py
-b67d016c958455be python/pytest/src/_pytest/_io/pprint.py
+9b6106d7238cac1f python/pytest/src/_pytest/_io/pprint.py
 44b727702ab4afb1 python/pytest/src/_pytest/_io/terminalwriter.py
 93d841df7dc1fa71 python/pytest/src/_pytest/_py/path.py
 1722cbf3741e62b4 python/pytest/src/_pytest/approx.py
@@ -125,12 +125,12 @@ c812116327ae81c7 python/pytest/src/_pytest/assertion/_compare_set.py
 72b9bf02731723dc python/pytest/src/_pytest/config/argparsing.py
 e3b0c44298fc1c14 python/pytest/src/_pytest/config/exceptions.py
 5404994ae0917788 python/pytest/src/_pytest/config/findpaths.py
-610b49a7905b27b3 python/pytest/src/_pytest/debugging.py
+91a0c30651848508 python/pytest/src/_pytest/debugging.py
 d1b358ef686d25dd python/pytest/src/_pytest/doctest.py
 4a8d8d998ad1ac79 python/pytest/src/_pytest/fixtures.py
 5287f788df532c51 python/pytest/src/_pytest/helpconfig.py
-fae9911e3754be50 python/pytest/src/_pytest/hookspec.py
-deded117a5be2b15 python/pytest/src/_pytest/logging.py
+ae6fb0b9df8b6b8e python/pytest/src/_pytest/hookspec.py
+16610e127ec36db0 python/pytest/src/_pytest/logging.py
 8b356fdabfc3fed2 python/pytest/src/_pytest/mark/__init__.py
 fb520b5e24810328 python/pytest/src/_pytest/mark/expression.py
 e57b741dcfcfa8f2 python/pytest/src/_pytest/nodes.py
@@ -144,7 +144,7 @@ ab11ce3e364411b8 python/pytest/src/_pytest/tmpdir.py
 127d694a5fb6d74a python/pytest/src/_pytest/unraisableexception.py
 b98182028f57141f python/pytest/src/_pytest/warnings.py
 25c4c1f4b37c6fdc python/requests/src/requests/_types.py
-07d599bdad67208f python/requests/src/requests/adapters.py
+107af27f66aa57d3 python/requests/src/requests/adapters.py
 06aefbfb709f553e python/requests/src/requests/api.py
 5dc2c376c0d25ce0 python/requests/src/requests/auth.py
 cab98d860213bad8 python/requests/src/requests/cookies.py

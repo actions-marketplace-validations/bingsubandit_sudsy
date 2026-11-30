@@ -5,6 +5,7 @@
 //! lists). `cargo xtask codegen --check` (and the `codegen_is_fresh` test) fails when either is stale.
 
 mod dupes;
+mod foreign;
 mod generate;
 pub mod kit;
 pub mod lang_crate;
@@ -74,6 +75,7 @@ pub fn generate() -> Result<Vec<(PathBuf, String)>> {
         &lang_crate::tree_sitter(&langs),
         &lang_crate::generated(&langs),
     )?);
+    files.push(foreign::table(&root)?);
     files.extend(kit_files(&root)?);
     Ok(files)
 }

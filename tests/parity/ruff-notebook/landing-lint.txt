@@ -17,7 +17,7 @@ e3b0c44298fc1c14 jupyter/almond/examples/test.ipynb
 9ed4408fada06b62 jupyter/anthropic-cookbook/claude_agent_sdk/01_The_chief_of_staff_agent.ipynb
 46da27a7e9107a27 jupyter/anthropic-cookbook/claude_agent_sdk/06_The_vulnerability_detection_agent.ipynb
 e3b0c44298fc1c14 jupyter/anthropic-cookbook/managed_agents/CMA_plan_big_execute_small.ipynb
-4d77d4c8ecf86f53 jupyter/anthropic-cookbook/managed_agents/CMA_prompt_versioning_and_rollback.ipynb
+5892a19a232b2ad3 jupyter/anthropic-cookbook/managed_agents/CMA_prompt_versioning_and_rollback.ipynb
 11b72580574836eb jupyter/course22/00-is-it-a-bird-creating-a-model-from-your-own-data.ipynb
 f40a58764f7fa416 jupyter/course22/03-which-image-models-are-best.ipynb
 f2a160ec26023a66 jupyter/course22/clean/00-is-it-a-bird-creating-a-model-from-your-own-data.ipynb
@@ -46,7 +46,7 @@ ce81d78d0690ceb3 jupyter/handson-ml3/06_decision_trees.ipynb
 75999920b5acd9d0 jupyter/handson-ml3/18_reinforcement_learning.ipynb
 a2646f8de0baeecd jupyter/handson-ml3/extra_autodiff.ipynb
 814df805a3a28a5a jupyter/handson-ml3/tools_pandas.ipynb
-491a97977d442e2c jupyter/hvplot/doc/gallery/gridded/vectorfield.ipynb
+e3b0c44298fc1c14 jupyter/hvplot/doc/gallery/gridded/vectorfield.ipynb
 e3b0c44298fc1c14 jupyter/interactive/samples/ExtensionLab/ExtensionLab-EF.ipynb
 e3b0c44298fc1c14 jupyter/interactive/samples/notebooks/csharp/Docs/Math-and-LaTeX.ipynb
 e3b0c44298fc1c14 jupyter/interactive/samples/notebooks/csharp/Docs/Plotting-with-Xplot.ipynb

@@ -10,10 +10,15 @@
 //! case-insensitive                    // command and function names compare without case (PowerShell; optional)
 //! hoisted "var"                        // declaration keywords whose bare declarations hoist (optional)
 //! suppress disable-next-line "sudsy-disable-next-line"   // role, marker; roles: disable-next-line,
-//!                                                        // disable-line, disable, enable, disable-file, ignore*
+//!                                                        // disable-line, disable, enable, disable-file, ignore*,
+//!                                                        // and for other tools' forms disable-line-or-next,
+//!                                                        // disable-line-or-block, disable-all, enable-all
 //!                                                        // `directive` marks the comments of another tool
 //!                                                        // (`"rubocop:"`), `directive-group` lists the groups
 //!                                                        // its rule names may start with; a row takes several markers
+//!                                                        // and ends in `from <catalog> ["prefix"] ...` for the
+//!                                                        // markers of another tool, whose rule names are
+//!                                                        // catalog entries
 //! token Whitespace #trivia #whitespace // variable-text token with tags
 //! token LBrace "{" #punctuation        // fixed-text token
 //! format percent operator "%"         // format strings: see `FormatRow`
@@ -106,6 +111,9 @@ pub struct CommentSyntax {
 pub struct Suppression {
     pub role: String,
     pub marker: String,
+    /// The parity catalogs (and the prefix their entries carry in a comment) whose rule names
+    /// follow a marker of another tool; empty for Sudsy's own markers.
+    pub from: Vec<(String, String)>,
 }
 
 /// A `rule` row: the language's level and option values of a shared rule (`level`; each option's

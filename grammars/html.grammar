@@ -20,6 +20,12 @@ suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress ignore "prettier-ignore"
+suppress disable-next-line "htmlhint-disable-next-line" from htmlhint
+suppress disable "htmlhint-disable" from htmlhint
+suppress enable "htmlhint-enable" from htmlhint
+suppress disable-next-line "html-validate-disable-next" from html-validate
+suppress disable "html-validate-disable" from html-validate
+suppress enable "html-validate-enable" from html-validate
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

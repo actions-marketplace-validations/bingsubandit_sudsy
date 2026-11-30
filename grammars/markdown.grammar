@@ -11,6 +11,11 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-next-line "markdownlint-disable-next-line" from markdownlint
+suppress disable-line "markdownlint-disable-line" from markdownlint
+suppress disable "markdownlint-disable" from markdownlint
+suppress enable "markdownlint-enable" from markdownlint
+suppress disable-file "markdownlint-disable-file" from markdownlint
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

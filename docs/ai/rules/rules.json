@@ -3362,13 +3362,12 @@
       "example": {
         "config": "dollar-variable-empty-line-before: warn\ncustom-property-empty-line-before: warn\ndouble-slash-comment-empty-line-before: warn\nno-empty-comment: { level: warn, options: { separators: true } }\n",
         "fixed": null,
-        "input": "$a: 1;\n$b: 2;\n// note\n$c: 3;\n.x {\n  $d: 4;\n  color: red;\n  $e: 5;\n  --f: 6;\n  --g: 7;\n  // one\n\n  // two\n  top: 0; // inline\n  // stylelint-disable\n  //\n  // text\n}\n",
+        "input": "$a: 1;\n$b: 2;\n// note\n$c: 3;\n.x {\n  $d: 4;\n  color: red;\n  $e: 5;\n  --f: 6;\n  --g: 7;\n  // one\n\n  // two\n  top: 0; // inline\n  // stylelint-disable\n  // text\n}\n",
         "language": "scss",
         "other_lines": [
           3,
           8,
-          11,
-          16
+          11
         ],
         "spans": [
           {
@@ -3802,13 +3801,12 @@
       "example": {
         "config": "dollar-variable-empty-line-before: warn\ncustom-property-empty-line-before: warn\ndouble-slash-comment-empty-line-before: warn\nno-empty-comment: { level: warn, options: { separators: true } }\n",
         "fixed": null,
-        "input": "$a: 1;\n$b: 2;\n// note\n$c: 3;\n.x {\n  $d: 4;\n  color: red;\n  $e: 5;\n  --f: 6;\n  --g: 7;\n  // one\n\n  // two\n  top: 0; // inline\n  // stylelint-disable\n  //\n  // text\n}\n",
+        "input": "$a: 1;\n$b: 2;\n// note\n$c: 3;\n.x {\n  $d: 4;\n  color: red;\n  $e: 5;\n  --f: 6;\n  --g: 7;\n  // one\n\n  // two\n  top: 0; // inline\n  // stylelint-disable\n  // text\n}\n",
         "language": "scss",
         "other_lines": [
           3,
           9,
-          11,
-          16
+          11
         ],
         "spans": [
           {
@@ -3900,12 +3898,11 @@
       "example": {
         "config": "dollar-variable-empty-line-before: warn\ncustom-property-empty-line-before: warn\ndouble-slash-comment-empty-line-before: warn\nno-empty-comment: { level: warn, options: { separators: true } }\n",
         "fixed": null,
-        "input": "$a: 1;\n$b: 2;\n// note\n$c: 3;\n.x {\n  $d: 4;\n  color: red;\n  $e: 5;\n  --f: 6;\n  --g: 7;\n  // one\n\n  // two\n  top: 0; // inline\n  // stylelint-disable\n  //\n  // text\n}\n",
+        "input": "$a: 1;\n$b: 2;\n// note\n$c: 3;\n.x {\n  $d: 4;\n  color: red;\n  $e: 5;\n  --f: 6;\n  --g: 7;\n  // one\n\n  // two\n  top: 0; // inline\n  // stylelint-disable\n  // text\n}\n",
         "language": "scss",
         "other_lines": [
           8,
-          9,
-          16
+          9
         ],
         "spans": [
           {

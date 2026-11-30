@@ -46,7 +46,7 @@ pub mod words;
 
 pub use embedded::Embedded;
 pub use grammar::{
-    Assoc, FieldAt, FormatRow, FormatVia, Grammar, ImportSyntax, KeySyntax, Precedence,
+    Assoc, FieldAt, FormatRow, FormatVia, Grammar, ImportSyntax, KeySyntax, Precedence, Suppression,
 };
 pub use kind::{LanguageId, SyntaxKind};
 pub use rowan::{Checkpoint, GreenNode, TextRange, TextSize, WalkEvent};

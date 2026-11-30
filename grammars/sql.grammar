@@ -11,6 +11,9 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-line "noqa" from sqlfluff
+suppress disable "noqa: disable" from sqlfluff
+suppress enable "noqa: enable" from sqlfluff
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

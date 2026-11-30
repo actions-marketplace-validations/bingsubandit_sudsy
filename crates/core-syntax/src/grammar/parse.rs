@@ -491,15 +491,38 @@ pub(super) fn parse(source: &str) -> Result<Grammar, GrammarError> {
             }
             "suppress" => {
                 let role = c.ident("suppression role")?;
-                loop {
-                    let marker = c.string("suppression marker")?;
+                let mut markers = vec![c.string("suppression marker")?.to_string()];
+                while let Some(Lexeme::Str(_)) = c.peek() {
+                    markers.push(c.string("suppression marker")?.to_string());
+                }
+                // `from <catalog> ["prefix"] ...`: the markers are another tool's, and its rule
+                // names (written with the prefix, when there is one) are the catalogs' entries.
+                let mut from: Vec<(String, String)> = Vec::new();
+                if let Some(Lexeme::Ident("from")) = c.peek() {
+                    c.next();
+                    loop {
+                        match c.peek() {
+                            Some(Lexeme::Ident(tool)) => {
+                                from.push((tool.to_string(), String::new()));
+                                c.next();
+                            }
+                            Some(Lexeme::Str(prefix)) if !from.is_empty() => {
+                                from.last_mut().expect("a tool").1 = prefix.to_string();
+                                c.next();
+                            }
+                            _ => break,
+                        }
+                    }
+                    if from.is_empty() {
+                        return err(d.line, "expected a catalog name after `from`".to_string());
+                    }
+                }
+                for marker in markers {
                     suppressions.push(Suppression {
                         role: role.to_string(),
-                        marker: marker.to_string(),
+                        marker,
+                        from: from.clone(),
                     });
-                    if c.peek().is_none() {
-                        break;
-                    }
                 }
             }
             "token" | "node" => {
@@ -1064,6 +1087,24 @@ node Long =
    a:Str
    b:Str?
 "#;
+
+    #[test]
+    fn suppress_rows_name_the_catalogs_of_another_tool() {
+        let text = SAMPLE.replace(
+            "suppress disable-next-line \"sudsy-disable-next-line\"",
+            "suppress disable-next-line \"a\" \"b\" from eslint ts \"@ts/\"",
+        );
+        let g = Grammar::parse(&text).unwrap();
+        assert_eq!(g.suppressions.len(), 2);
+        let want = vec![
+            ("eslint".to_string(), String::new()),
+            ("ts".into(), "@ts/".into()),
+        ];
+        assert!(g.suppressions.iter().all(|s| s.from == want));
+        assert!(
+            Grammar::parse(&SAMPLE.replace("\"sudsy-disable-next-line\"", "\"x\" from")).is_err()
+        );
+    }
 
     #[test]
     fn loads_a_grammar() {

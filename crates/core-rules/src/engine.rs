@@ -50,6 +50,9 @@ pub fn run_file(file: &FileContext<'_>, active: &[ActiveRule<'_>], collect: bool
 
 /// Drops what a suppression comment of the file silences.
 pub fn silence(file: &FileContext<'_>, diagnostics: &mut Vec<Diagnostic>) {
+    if diagnostics.is_empty() {
+        return;
+    }
     let suppressions = Suppressions::scan(file);
     diagnostics.retain(|d| !suppressions.suppresses(file, d));
 }
