@@ -1,6 +1,6 @@
 # First-use sweep
 
-Latest results of `scripts/first-use.sh`: Sudsy with default settings (no `sudsy.yaml`) on 29 well-known repositories, each cloned shallow at the commit in the table. The script deletes each clone after its run; its outputs stay in `$CARGO_TARGET_DIR/firstuse/` (per repo: `NAME.summary.json`, `NAME.samples.json`, `NAME.check.json`, and `evidence/NAME/`, the original file of each crash, unstable and refused file). The findings below are the input for the fixes; fixed findings are marked.
+Latest results of `scripts/first-use.sh`: Sudsy with default settings (no `sudsy.yaml`) on 109 well-known repositories, each cloned shallow at the commit in the table. The script deletes each clone after its run; its outputs stay in `$CARGO_TARGET_DIR/firstuse/` (per repo: `NAME.summary.json`, `NAME.samples.json`, `NAME.check.json`, and `evidence/NAME/`, the original file of each crash, unstable and refused file). The findings below are the input for the fixes; fixed findings are marked.
 
 Build: `cargo build --release -p cli` and the C# worker in Release. Linux agent host. Time is wall clock per step; memory is the peak RSS of the step's process (the host has no `/usr/bin/time`).
 
@@ -8,44 +8,163 @@ Build: `cargo build --release -p cli` and the C# worker in Release. Linux agent 
 
 Each repo runs `check --format json`, then `format`, then `format --check`; a file the second `format --check` still wants to change is unstable. Crash entries count file errors per step (check, format, format --check), so one file can count up to three times.
 
-| repo                               | commit    | files | errors | warnings | check s | check MB | format s | format MB | fmtcheck s | crash entries | unstable | refused |
-| ---------------------------------- | --------- | ----- | ------ | -------- | ------- | -------- | -------- | --------- | ---------- | ------------- | -------- | ------- |
-| App-vNext-Polly                    | b00fab782 | 969   | 708    | 12       | 12.36   | 204.40   | 3.28     | 206.90    | 2.52       | 2             | 0        | 0       |
-| BurntSushi-ripgrep                 | 3e85c6c14 | 51    | 38     | 9        | 0.18    | 90.30    | 0.18     | 79.90     | 0.11       | 2             | 0        | 0       |
-| actions-checkout                   | f548e57e5 | 98    | 127    | 23       | 0.32    | 136.10   | 0.19     | 140.60    | 0.11       | 3             | 0        | 1       |
-| django-django                      | c896b3e53 | 3623  | 740    | 427      | 3.09    | 427.80   | 3.12     | 371.90    | 2.47       | 117           | 2        | 1       |
-| docker-awesome-compose             | 503c0dcef | 367   | 319    | 76       | 2.11    | 224.10   | 1.03     | 187.80    | 0.68       | 8             | 0        | 0       |
-| expressjs-express                  | 43fca52d2 | 169   | 166    | 7        | 0.38    | 109.40   | 0.57     | 114.40    | 0.24       | 4             | 0        | 0       |
-| facebook-react                     | edae846a9 | 6950  | 5625   | 651      | 4.45    | 576.30   | 6.60     | 478.30    | 3.27       | 1834          | 2        | 0       |
-| gin-gonic-gin                      | eb4d4b52e | 122   | 8      | 1        | 0.28    | 107.20   | 0.15     | 105.40    | 0.14       | 0             | 0        | 0       |
-| golang-example                     | 7f05d2178 | 55    | 16     | 4        | 0.30    | 83.00    | 0.22     | 69.30     | 0.12       | 0             | 0        | 0       |
-| h5bp-html5-boilerplate             | 7fa0bd6c9 | 62    | 16     | 11       | 0.10    | 81.10    | 0.08     | 73.60     | 0.05       | 0             | 0        | 0       |
-| jbogard-MediatR                    | 1fad4c7a3 | 212   | 168    | 14       | 5.12    | 97.20    | 1.14     | 80.10     | 0.87       | 0             | 0        | 0       |
-| jekyll-jekyll                      | 97c3bdc82 | 659   | 350    | 40       | 0.49    | 147.90   | 0.81     | 135.60    | 0.35       | 32            | 0        | 0       |
-| kubernetes-examples                | 22934a040 | 429   | 305    | 219      | 0.31    | 83.20    | 0.54     | 68.00     | 0.16       | 4             | 0        | 0       |
-| microsoft-vscode-extension-samples | ea85cf901 | 1073  | 892    | 7        | 0.59    | 237.80   | 1.84     | 233.80    | 0.38       | 2             | 0        | 0       |
-| nvm-sh-nvm                         | 585b6ec91 | 53    | 52     | 149      | 0.26    | 89.10    | 0.21     | 80.00     | 0.16       | 10            | 0        | 0       |
-| ohmyzsh-ohmyzsh                    | f8277e504 | 456   | 316    | 83       | 0.48    | 103.30   | 0.83     | 94.90     | 0.33       | 16            | 0        | 0       |
-| pallets-flask                      | 49943b5a9 | 138   | 42     | 11       | 0.18    | 91.10    | 0.11     | 80.40     | 0.08       | 4             | 0        | 0       |
-| psf-black                          | 573c81eb4 | 543   | 450    | 9582     | 0.75    | 287.60   | 0.90     | 263.50    | 0.46       | 15            | 3        | 0       |
-| psf-requests                       | 3c7baaa05 | 78    | 26     | 34       | 0.59    | 182.40   | 0.54     | 177.30    | 0.50       | 0             | 0        | 0       |
-| rust-lang-mdBook                   | 656301c92 | 568   | 139    | 57       | 0.59    | 186.80   | 0.63     | 179.80    | 0.53       | 2             | 0        | 0       |
-| sinatra-sinatra                    | 2e3f79139 | 183   | 75     | 14       | 0.26    | 139.00   | 0.26     | 131.30    | 0.12       | 0             | 0        | 0       |
-| sindresorhus-got                   | c196ad006 | 217   | 207    | 13       | 0.76    | 245.30   | 0.77     | 213.60    | 0.46       | 0             | 2        | 0       |
-| spf13-cobra                        | adbc88139 | 60    | 17     | 2        | 0.18    | 98.80    | 0.15     | 77.00     | 0.10       | 0             | 0        | 0       |
-| spring-projects-spring-petclinic   | 6b2ad3e46 | 98    | 85     | 7        | 0.33    | 151.60   | 0.45     | 150.00    | 0.27       | 2             | 1        | 0       |
-| square-okhttp                      | 0d4911ee3 | 788   | 613    | 56       | 1.25    | 160.70   | 1.81     | 154.20    | 0.78       | 7             | 0        | 1       |
-| tiangolo-fastapi                   | 05e6df7e9 | 3082  | 1543   | 2709     | 6.02    | 394.60   | 7.06     | 343.10    | 4.17       | 1             | 0        | 0       |
-| toml-lang-toml                     | beacf5736 | 8     | 4      | 1        | 0.11    | 55.20    | 0.05     | 41.70     | 0.06       | 0             | 0        | 0       |
-| twbs-bootstrap                     | ace67b724 | 511   | 410    | 93       | 0.90    | 272.40   | 1.12     | 242.70    | 0.56       | 2             | 1        | 0       |
-| vercel-next.js                     | 7225f6786 | 30462 | 26860  | 771      | 9.49    | 1542.60  | 18.45    | 1126.10   | 7.04       | 123           | 12       | 17      |
-| **total**                          | 29 repos  | 52084 | 40317  | 15083    | 52.2    | max 1543 | 53.1     | max 1126  | 27.1       | 2190          | 23       | 20      |
+| repo                                            | commit    | files  | errors | warnings | check s | check MB | format s | format MB | fmtcheck s | crash entries | unstable | refused |
+| ----------------------------------------------- | --------- | ------ | ------ | -------- | ------- | -------- | -------- | --------- | ---------- | ------------- | -------- | ------- |
+| actions-checkout                                | f548e57e5 | 98     | 104    | 12       | 0.64    | 181.2    | 0.47     | 161.4     | 0.38       | 0             | 0        | 0       |
+| ageron-handson-ml3                              | ef1c9f5ab | 45     | 91     | 38       | 0.35    | 271.9    | 0.29     | 281.9     | 0.16       | 2             | 0        | 0       |
+| akveo-ngx-admin                                 | dc6a44270 | 454    | 382    | 1        | 0.31    | 156.3    | 0.42     | 148.5     | 0.2        | 0             | 0        | 0       |
+| android-architecture-samples                    | ee66e1526 | 98     | 90     | 0        | 0.1     | 71.2     | 0.09     | 50.4      | 0.05       | 2             | 0        | 0       |
+| android-compose-samples                         | c7a01f04d | 725    | 606    | 16       | 0.38    | 85.3     | 0.7      | 87.3      | 0.28       | 2             | 0        | 0       |
+| android-nowinandroid                            | 2982e63cb | 534    | 379    | 31       | 0.34    | 83.4     | 0.56     | 77.6      | 0.22       | 2             | 0        | 0       |
+| ansible-ansible-examples                        | b50586543 | 194    | 289    | 56       | 0.08    | 70.7     | 0.11     | 57.7      | 0.04       | 12            | 0        | 0       |
+| apache-commons-lang                             | 102eeb642 | 694    | 577    | 9        | 0.47    | 158.6    | 0.85     | 183.5     | 0.35       | 3             | 1        | 0       |
+| apollographql-apollo-server                     | 89486b20b | 237    | 81     | 6        | 0.4     | 162.8    | 0.36     | 151.2     | 0.28       | 0             | 0        | 0       |
+| App-vNext-Polly                                 | b00fab782 | 968    | 702    | 4        | 10.05   | 152.1    | 2.77     | 154.9     | 2.31       | 0             | 0        | 0       |
+| argoproj-argocd-example-apps                    | 8088f4c0d | 83     | 63     | 0        | 0.07    | 52.0     | 0.05     | 40.5      | 0.02       | 8             | 0        | 0       |
+| AutoMapper-AutoMapper                           | 79d10deec | 589    | 464    | 4        | 7.5     | 119.8    | 1.8      | 123.3     | 1.6        | 0             | 0        | 0       |
+| axios-axios                                     | a13830481 | 501    | 347    | 32       | 0.59    | 174.1    | 0.68     | 170.8     | 0.48       | 0             | 0        | 0       |
+| bufbuild-protovalidate                          | 804b60872 | 304    | 116    | 1        | 0.21    | 140.3    | 0.22     | 137.4     | 0.16       | 2             | 7        | 0       |
+| BurntSushi-ripgrep                              | 3e85c6c14 | 51     | 38     | 9        | 0.13    | 83.1     | 0.12     | 76.2      | 0.1        | 2             | 0        | 0       |
+| charmbracelet-bubbletea                         | f510168f1 | 184    | 8      | 0        | 0.11    | 73.9     | 0.07     | 73.6      | 0.06       | 0             | 0        | 0       |
+| coreybutler-nvm-windows                         | 6421542e8 | 46     | 30     | 4        | 0.1     | 86.8     | 0.05     | 75.6      | 0.04       | 0             | 0        | 0       |
+| dahlbyk-posh-git                                | bbc5ac380 | 47     | 25     | 31       | 0.13    | 85.4     | 0.1      | 83.3      | 0.06       | 0             | 0        | 0       |
+| datacharmer-test_db                             | 56a76a99e | 24     | 23     | 70       | 15.11   | 351.0    | 14.8     | 346.1     | 1.28       | 0             | 0        | 0       |
+| dbt-labs-jaffle-shop                            | 5beb145b0 | 40     | 36     | 0        | 0.07    | 68.2     | 0.03     | 40.3      | 0.03       | 30            | 0        | 0       |
+| django-django                                   | c896b3e53 | 3618   | 736    | 386      | 2.51    | 186.6    | 2.29     | 202.0     | 1.92       | 114           | 1        | 0       |
+| docker-awesome-compose                          | 503c0dcef | 354    | 307    | 32       | 1.82    | 169.2    | 0.79     | 174.9     | 0.64       | 4             | 0        | 0       |
+| docker-library-golang                           | e98a74d1f | 29     | 53     | 9        | 0.07    | 64.9     | 0.03     | 43.6      | 0.02       | 2             | 0        | 0       |
+| docker-library-postgres                         | 431640c75 | 72     | 74     | 106      | 0.09    | 73.4     | 0.07     | 50.1      | 0.05       | 2             | 0        | 0       |
+| elk-zone-elk                                    | dd8bd81de | 496    | 418    | 105      | 0.33    | 116.0    | 0.53     | 124.7     | 0.23       | 0             | 1        | 0       |
+| encode-httpx                                    | e347fb5e9 | 100    | 34     | 141      | 0.18    | 106.7    | 0.15     | 91.0      | 0.11       | 0             | 0        | 0       |
+| expressjs-express                               | 43fca52d2 | 169    | 166    | 7        | 0.34    | 122.8    | 0.39     | 105.3     | 0.18       | 4             | 0        | 0       |
+| facebook-react                                  | edae846a9 | 6941   | 5615   | 618      | 3.71    | 311.1    | 4.67     | 304.2     | 2.7        | 1834          | 0        | 0       |
+| fastai-fastbook                                 | 971f0289c | 94     | 85     | 2936     | 0.4     | 191.8    | 0.35     | 191.3     | 0.22       | 4             | 0        | 0       |
+| fmtlib-fmt                                      | eff23ba49 | 124    | 110    | 58       | 0.37    | 198.0    | 0.4      | 169.0     | 0.3        | 2             | 0        | 0       |
+| geerlingguy-ansible-for-devops                  | 86e1bf800 | 189    | 68     | 23       | 0.08    | 71.0     | 0.07     | 49.6      | 0.04       | 0             | 0        | 0       |
+| geerlingguy-ansible-role-docker                 | 5daab4957 | 24     | 9      | 5        | 0.06    | 62.2     | 0.03     | 37.3      | 0.02       | 0             | 0        | 0       |
+| Genymobile-scrcpy                               | c939183a7 | 357    | 320    | 51       | 0.23    | 80.2     | 0.34     | 82.4      | 0.13       | 2             | 1        | 0       |
+| gin-gonic-gin                                   | eb4d4b52e | 122    | 8      | 1        | 0.2     | 108.8    | 0.13     | 102.2     | 0.12       | 0             | 0        | 0       |
+| golang-example                                  | 7f05d2178 | 55     | 16     | 4        | 0.23    | 82.1     | 0.17     | 68.5      | 0.11       | 0             | 0        | 0       |
+| google-googletest                               | 29c6d6314 | 237    | 212    | 55       | 0.47    | 154.7    | 0.51     | 149.5     | 0.35       | 2             | 0        | 0       |
+| google-gson                                     | 2bc8b5ea5 | 310    | 321    | 18       | 0.22    | 86.3     | 0.35     | 80.5      | 0.15       | 2             | 1        | 0       |
+| googleapis-googleapis                           | fc38bc195 | 8628   | 4750   | 17       | 5.02    | 341.0    | 4.3      | 411.0     | 2.52       | 8             | 0        | 0       |
+| GoogleCloudPlatform-microservices-demo          | c7cb6d5bf | 305    | 301    | 343      | 2.26    | 106.3    | 0.71     | 119.3     | 0.59       | 28            | 0        | 0       |
+| gothinkster-angular-realworld-example-app       | a7a19c511 | 79     | 47     | 5        | 0.1     | 100.4    | 0.08     | 70.1      | 0.04       | 0             | 0        | 0       |
+| graphql-graphql-js                              | 32e9bf174 | 573    | 35     | 1        | 0.46    | 176.2    | 0.35     | 183.8     | 0.33       | 0             | 0        | 0       |
+| graphql-swapi-graphql                           | 8c0bf5868 | 54     | 36     | 0        | 0.1     | 105.5    | 0.08     | 90.5      | 0.07       | 10            | 0        | 0       |
+| grpc-ecosystem-grpc-gateway                     | ccbd7fb7b | 617    | 92     | 10       | 0.54    | 187.0    | 0.51     | 209.9     | 0.48       | 2             | 0        | 0       |
+| guzzle-guzzle                                   | ba6574fd9 | 182    | 123    | 7        | 0.4     | 193.7    | 0.38     | 196.4     | 0.26       | 0             | 0        | 0       |
+| h5bp-html5-boilerplate                          | 7fa0bd6c9 | 62     | 16     | 11       | 0.1     | 78.2     | 0.07     | 62.3      | 0.05       | 0             | 0        | 0       |
+| hashicorp-learn-terraform-provision-eks-cluster | 20816e4bc | 7      | 1      | 0        | 0.05    | 50.5     | 0.02     | 36.1      | 0.01       | 0             | 0        | 0       |
+| heartcombo-devise                               | 05811fb83 | 221    | 154    | 6        | 0.11    | 101.4    | 0.14     | 78.0      | 0.06       | 18            | 0        | 0       |
+| heroku-node-js-getting-started                  | d33649d5e | 13     | 8      | 0        | 0.09    | 63.7     | 0.04     | 57.8      | 0.02       | 0             | 0        | 0       |
+| heroku-python-getting-started                   | 561bc55e4 | 28     | 4      | 1        | 0.06    | 55.0     | 0.02     | 41.4      | 0.02       | 0             | 0        | 0       |
+| heroku-ruby-getting-started                     | ca4d54f40 | 61     | 12     | 0        | 0.06    | 59.4     | 0.03     | 45.6      | 0.02       | 0             | 0        | 0       |
+| huntabyte-shadcn-svelte                         | 23daf0e26 | 6066   | 5046   | 434      | 1.09    | 187.3    | 4.32     | 182.6     | 0.74       | 2             | 5        | 0       |
+| InsertKoinIO-koin                               | d486a5e87 | 720    | 655    | 109      | 0.79    | 87.1     | 0.97     | 82.9      | 0.54       | 3             | 0        | 1       |
+| jakevdp-PythonDataScienceHandbook               | d66231454 | 171    | 143    | 14       | 0.36    | 254.4    | 0.43     | 306.0     | 0.19       | 2             | 0        | 0       |
+| JamesNK-Newtonsoft.Json                         | 52fa3aef1 | 1003   | 947    | 65       | 11.44   | 370.2    | 3.36     | 355.3     | 2.82       | 1             | 2        | 0       |
+| jbogard-MediatR                                 | 1fad4c7a3 | 212    | 168    | 4        | 4.38    | 83.3     | 0.98     | 76.4      | 0.89       | 0             | 0        | 0       |
+| jekyll-jekyll                                   | 97c3bdc82 | 657    | 340    | 32       | 0.47    | 145.4    | 0.61     | 131.7     | 0.34       | 30            | 0        | 0       |
+| jessfraz-dockerfiles                            | 8ff991327 | 250    | 246    | 176      | 0.1     | 64.0     | 0.17     | 49.1      | 0.04       | 4             | 0        | 0       |
+| jqlang-jq                                       | 5c001b18d | 125    | 107    | 32       | 0.47    | 250.6    | 0.35     | 259.9     | 0.31       | 2             | 10       | 0       |
+| junegunn-fzf                                    | ed173e71e | 138    | 26     | 21       | 0.31    | 170.8    | 0.27     | 149.3     | 0.19       | 0             | 0        | 0       |
+| Kotlin-kotlinx.coroutines                       | 7f4d6cf24 | 1190   | 1047   | 3829     | 1.24    | 129.3    | 1.85     | 121.1     | 0.87       | 4             | 4        | 0       |
+| kubernetes-examples                             | 22934a040 | 429    | 305    | 219      | 0.25    | 77.0     | 0.31     | 63.6      | 0.14       | 4             | 0        | 0       |
+| kubernetes-sigs-kustomize                       | 046e4a161 | 1370   | 494    | 253      | 0.7     | 129.5    | 0.88     | 141.0     | 0.51       | 10            | 0        | 0       |
+| laravel-laravel                                 | f32d7019c | 58     | 19     | 2        | 0.08    | 76.1     | 0.05     | 60.2      | 0.03       | 0             | 0        | 0       |
+| lodash-lodash                                   | 2b5e6f739 | 83     | 110    | 301      | 1.18    | 295.5    | 1.11     | 324.6     | 0.69       | 0             | 1        | 0       |
+| massgravel-Microsoft-Activation-Scripts         | 6cfd6f455 | 12     | 12     | 0        | 0.14    | 149.8    | 0.13     | 153.7     | 0.09       | 0             | 0        | 0       |
+| microsoft-vscode-extension-samples              | ea85cf901 | 1073   | 892    | 6        | 0.47    | 161.3    | 0.91     | 173.5     | 0.28       | 2             | 0        | 0       |
+| mybatis-mybatis-3                               | 6738ef988 | 2078   | 1673   | 3        | 0.68    | 128.9    | 1.78     | 139.7     | 0.54       | 10            | 0        | 0       |
+| nestjs-nest                                     | 50e2c1928 | 2791   | 869    | 27       | 1.17    | 184.7    | 1.55     | 169.1     | 0.82       | 2             | 0        | 0       |
+| nlohmann-json                                   | 322063822 | 1272   | 1085   | 203      | 1.79    | 295.0    | 2.29     | 264.0     | 1.29       | 10            | 4        | 0       |
+| nvm-sh-nvm                                      | 585b6ec91 | 53     | 45     | 149      | 0.3     | 90.4     | 0.18     | 81.1      | 0.15       | 10            | 0        | 0       |
+| ohmyzsh-ohmyzsh                                 | f8277e504 | 456    | 316    | 83       | 0.41    | 96.5     | 0.51     | 98.2      | 0.29       | 16            | 0        | 0       |
+| pallets-click                                   | 08b803cf3 | 163    | 59     | 139      | 0.28    | 109.5    | 0.21     | 97.3      | 0.16       | 0             | 0        | 0       |
+| pallets-flask                                   | 49943b5a9 | 138    | 42     | 9        | 0.11    | 93.9     | 0.08     | 84.7      | 0.08       | 4             | 0        | 0       |
+| pester-Pester                                   | d59a2c985 | 378    | 129    | 14       | 3.25    | 142.5    | 1.08     | 142.4     | 0.98       | 0             | 0        | 0       |
+| PowerShell-PSScriptAnalyzer                     | 0151b9daf | 606    | 556    | 65       | 5.87    | 152.5    | 1.81     | 170.3     | 1.45       | 14            | 1        | 0       |
+| prettier-prettier                               | 182e1a3e5 | 7922   | 7878   | 1800     | 2.16    | 199.4    | 4.6      | 146.7     | 1.61       | 3332          | 19       | 0       |
+| psf-black                                       | 573c81eb4 | 543    | 433    | 9571     | 0.63    | 230.3    | 0.6      | 246.2     | 0.35       | 15            | 0        | 0       |
+| psf-requests                                    | 3c7baaa05 | 77     | 25     | 33       | 0.17    | 108.0    | 0.13     | 78.1      | 0.09       | 0             | 0        | 0       |
+| pytest-dev-pytest                               | 83fd69e14 | 338    | 50     | 79       | 0.35    | 125.6    | 0.24     | 116.8     | 0.25       | 0             | 0        | 0       |
+| reddit-archive-reddit                           | 753b17407 | 769    | 4437   | 650      | 0.62    | 250.3    | 0.76     | 226.7     | 0.42       | 540           | 1        | 0       |
+| redis-redis                                     | 15d19442c | 1586   | 1513   | 669      | 1.36    | 255.7    | 2.09     | 249.7     | 0.95       | 3             | 0        | 0       |
+| rubocop-rubocop                                 | aeecee7ea | 2176   | 365    | 171      | 1.12    | 231.3    | 1.22     | 232.8     | 0.93       | 0             | 0        | 0       |
+| rust-lang-mdBook                                | 656301c92 | 562    | 133    | 38       | 0.41    | 166.4    | 0.34     | 143.2     | 0.28       | 2             | 0        | 0       |
+| scrapy-scrapy                                   | d2052b866 | 602    | 68     | 107      | 0.39    | 103.4    | 0.28     | 92.5      | 0.25       | 4             | 0        | 0       |
+| serilog-serilog                                 | 38627ab98 | 450    | 362    | 1        | 5.85    | 99.3     | 1.42     | 93.1      | 1.34       | 5             | 0        | 0       |
+| sidekiq-sidekiq                                 | 57a3e3629 | 273    | 135    | 15       | 0.26    | 107.0    | 0.23     | 113.3     | 0.14       | 0             | 0        | 0       |
+| sinatra-sinatra                                 | 2e3f79139 | 183    | 75     | 14       | 0.23    | 124.1    | 0.2      | 110.0     | 0.1        | 0             | 0        | 0       |
+| sindresorhus-got                                | c196ad006 | 217    | 207    | 12       | 0.52    | 208.0    | 0.47     | 202.1     | 0.33       | 0             | 0        | 0       |
+| spf13-cobra                                     | adbc88139 | 60     | 17     | 2        | 0.15    | 95.6     | 0.11     | 85.0      | 0.08       | 0             | 0        | 0       |
+| spf13-viper                                     | 528f7416c | 53     | 8      | 0        | 0.1     | 82.4     | 0.07     | 63.9      | 0.05       | 0             | 0        | 0       |
+| spring-projects-spring-petclinic                | 6b2ad3e46 | 98     | 85     | 4        | 0.31    | 148.6    | 0.29     | 145.3     | 0.23       | 2             | 1        | 0       |
+| sqlalchemy-alembic                              | a10b6da89 | 155    | 113    | 67       | 0.19    | 108.0    | 0.18     | 101.7     | 0.13       | 0             | 0        | 0       |
+| sqlalchemy-mako                                 | 14889bc0f | 115    | 93     | 237      | 0.11    | 77.6     | 0.07     | 64.3      | 0.05       | 24            | 0        | 0       |
+| sqlfluff-sqlfluff                               | 7b0270317 | 6539   | 6422   | 344      | 2.82    | 238.9    | 5.05     | 251.0     | 2.29       | 722           | 0        | 0       |
+| square-moshi                                    | 889013ec2 | 170    | 96     | 160      | 0.24    | 92.6     | 0.22     | 82.0      | 0.13       | 0             | 0        | 0       |
+| square-okhttp                                   | 0d4911ee3 | 788    | 614    | 56       | 0.95    | 142.7    | 1.28     | 130.5     | 0.68       | 4             | 0        | 0       |
+| sveltejs-kit                                    | cc9f767c5 | 3176   | 1261   | 126      | 1.03    | 189.0    | 1.7      | 196.5     | 0.78       | 4             | 7        | 0       |
+| sveltejs-realworld                              | df7967080 | 53     | 49     | 11       | 0.07    | 63.4     | 0.07     | 53.3      | 0.03       | 0             | 0        | 0       |
+| symfony-demo                                    | f42980c69 | 136    | 97     | 8        | 0.08    | 80.2     | 0.09     | 74.4      | 0.05       | 0             | 0        | 0       |
+| terraform-aws-modules-terraform-aws-eks         | 25c846a38 | 161    | 40     | 26       | 0.44    | 128.0    | 0.36     | 118.3     | 0.28       | 0             | 0        | 0       |
+| terraform-aws-modules-terraform-aws-vpc         | de96717ff | 110    | 25     | 13       | 0.29    | 102.0    | 0.26     | 111.9     | 0.2        | 0             | 1        | 0       |
+| tiangolo-fastapi                                | 05e6df7e9 | 3058   | 1389   | 2646     | 4.52    | 210.3    | 5.44     | 195.4     | 3.46       | 0             | 0        | 0       |
+| tomastrajan-angular-ngrx-material-starter       | 3d95daa95 | 234    | 156    | 7        | 0.14    | 106.5    | 0.19     | 111.1     | 0.09       | 0             | 0        | 0       |
+| toml-lang-toml                                  | beacf5736 | 8      | 4      | 1        | 0.08    | 54.5     | 0.05     | 40.8      | 0.04       | 0             | 0        | 0       |
+| twbs-bootstrap                                  | ace67b724 | 505    | 398    | 39       | 0.58    | 205.3    | 0.59     | 192.9     | 0.4        | 0             | 0        | 0       |
+| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 6        | 0       |
+| vuejs-core                                      | 6a04291c8 | 648    | 591    | 37       | 0.81    | 225.5    | 1.02     | 195.9     | 0.66       | 4             | 0        | 0       |
+| vuejs-pinia                                     | 855b71be1 | 319    | 242    | 19       | 0.34    | 119.2    | 0.36     | 102.7     | 0.25       | 8             | 0        | 0       |
+| vuejs-vitepress                                 | 40b2e0907 | 668    | 550    | 53       | 0.95    | 150.2    | 1.23     | 151.4     | 0.69       | 6             | 0        | 0       |
+| **total**                                       | 109 repos | 114734 | 88583  | 29042    | 130.2   | max 483  | 115.0    | max 428   | 57.3       | 6976          | 74       | 1       |
 
-No repo was skipped. Swapped in for size: psf/black (for pandas), square/okhttp (guava), jbogard/MediatR (dotnet/runtime), App-vNext/Polly (aspnetcore-docs-samples), sinatra/sinatra (rails).
+No repo was skipped. The first 29 repositories are the first sweep; 80 more were added so that every language of the README support table has about three real-world repositories (more for JavaScript/TypeScript, Python, Go, Java and C#): lodash, axios, prettier, nest, vue core; click, httpx, pytest, scrapy; fzf, viper, bubbletea; gson, commons-lang, mybatis; Newtonsoft.Json, serilog, AutoMapper; fmt, nlohmann/json, googletest, redis, jq; three Terraform modules; three Ansible repos; three Angular apps; laravel, symfony demo, guzzle; mako, alembic, reddit (Mako templates); pinia, vitepress, elk (Vue); svelte realworld, kit, shadcn-svelte; microservices-demo, argocd example apps, kustomize (Kubernetes); Pester, posh-git, PSScriptAnalyzer; sidekiq, rubocop, devise; coroutines, moshi, koin; nowinandroid, architecture-samples, compose-samples (Gradle); googleapis, grpc-gateway, protovalidate; graphql-js, apollo-server, swapi-graphql; three Heroku getting-started apps (Procfile); jaffle-shop, sqlfluff, test_db; nvm-windows, Microsoft-Activation-Scripts, scrcpy (Batch); PythonDataScienceHandbook, handson-ml3, fastbook (Notebook); docker-library postgres and golang, jessfraz/dockerfiles. Swapped in for size: psf/black (for pandas), square/okhttp (guava), jbogard/MediatR (dotnet/runtime), App-vNext/Polly (aspnetcore-docs-samples), sinatra/sinatra (rails). Run with the branch's release build (the formatter fixes of the second-format bugs are in it).
+
+Tracked files per language (`files_by_ext` of each summary, grouped by extension; Kubernetes manifests and Ansible are YAML, Angular templates are `.html`, Notebooks count `.ipynb`):
+
+| language                                  | tracked files | repos with files |
+| ----------------------------------------- | ------------- | ---------------- |
+| HTML                                      | 1495          | 51               |
+| JavaScript / TypeScript                   | 46599         | 47               |
+| CSS / SCSS / Less                         | 1994          | 52               |
+| JSON / JSONC                              | 7164          | 78               |
+| Markdown                                  | 9913          | 109              |
+| Python                                    | 6958          | 36               |
+| YAML (incl. Ansible, Kubernetes, Actions) | 6083          | 107              |
+| Shell                                     | 899           | 49               |
+| Dockerfile                                | 344           | 21               |
+| SQL                                       | 3218          | 9                |
+| Jupyter Notebook                          | 217           | 5                |
+| Java                                      | 2651          | 13               |
+| Batchfile                                 | 45            | 26               |
+| C#                                        | 3106          | 9                |
+| PowerShell                                | 631           | 13               |
+| Makefile                                  | 134           | 33               |
+| TOML                                      | 316           | 40               |
+| XML                                       | 1779          | 69               |
+| Go                                        | 1844          | 14               |
+| CMake                                     | 10            | 3                |
+| Kotlin                                    | 3143          | 7                |
+| Vue                                       | 504           | 8                |
+| Svelte                                    | 3257          | 3                |
+| Terraform (HCL)                           | 181           | 4                |
+| Angular templates                         | 0             | 0                |
+| INI / EditorConfig / .gitignore           | 922           | 105              |
+| Ruby                                      | 2582          | 11               |
+| Procfile                                  | 5             | 5                |
+| GraphQL                                   | 110           | 5                |
+| Protobuf                                  | 7748          | 10               |
+| C / C++                                   | 2013          | 10               |
+| PHP                                       | 233           | 8                |
+| Gradle                                    | 31            | 6                |
+| Mako                                      | 18            | 2                |
 
 Crash, as the sweep defines it: exit above 1, or a panic-like line. The run has no panic, fatal, stack overflow or abort text in any output. All crash entries are exit 2 on a named file: parse errors on input the parser refuses (findings 9 to 14) and safety refusals (findings 1 to 3). Exit 2 is the documented "a file could not be processed" status (`docs/configuration.md`).
 
-Meaning change: not measured. The sweep has no reference output; the formatter's safety check was the only guard, and it refused 20 files.
+Meaning change: not measured. The sweep has no reference output; the formatter's safety check was the only guard, and it refused 1 file (finding 3 of the first sweep went away; the one left is a Kotlin file of koin).
 
 ## Findings
 
@@ -81,7 +200,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 7. **fixed** (the tuple of a `yield` is laid out like a `return` value) · Python · a tuple `yield` with calls, one line: `def g():rst,econd=(yield get_first.asynq(first_argument),get_second.asynq(second_argument))`. Hits: 1 (black `preview_redundant_yield_parentheses.py`).
 
-8. **partly fixed, rest in `bugs.md`** (Python `testcases.py` and `preview_redundant_generator_parentheses_skip_mtc.py` are fixed: doubled pairs; also fixed: a chain in an assignment target and `((x := 1))` produced output that did not parse), 14 files still change on a second format: not minimised: django `testcases.py` (reduced to 8 lines), django `xregexp.js` (40 lines), react `App.js` (78), got `test/arguments.ts` (71), petclinic `PostgresIntegrationTests.java` (7 lines), bootstrap `snippets.js` (6 lines), next.js `tracer.test.ts` (311), `_document.tsx` (449), `storage.ts` (41), eight more next.js files and one black file. The partial reductions are in `firstuse/reduced*/`. Unstable files in total: 23 (django 2, react 2, black 3, got 2, petclinic 1, bootstrap 1, vercel-next.js 12).
+8. **mostly fixed, rest in `bugs.md`** (the first sweep had 23 unstable files; the second run of the 29 repositories has 8 left, the 80 new ones 66, 19 of them prettier's own test inputs): fixed are the comments before a leading `;`, a hugged first argument that leaves no room for the others, a hugged last arrow argument in an expanded chain, a JSX element after a comment in parentheses and a line comment after the `(` of a JSX branch (that one turned the comment into JSX text). Open: a comment after the dot of a member chain (django `xregexp.js`), a comment after the `(` of a branch that is not JSX, a comment chain after a call in Java (petclinic), Markdown list fences.
 
 ### Parse errors (exit 2)
 
@@ -130,6 +249,31 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 29. **false positive** · Python · `undefined-variable` (warning). Input: `x = frozendict()`. `frozendict` is a built-in from Python 3.15 (PEP 814); the default target does not know it. Hits: 2 of 10 sampled (django). The rule has 9,495 findings in the sweep, most of them correct. **Fixed.**
 
 Rules where most sampled findings were false positives: `from-first`, `at-rule-no-unknown`, `no-invalid-position-at-import-rule`, `no-missing-space-atx`, `no-missing-references` (Django and Flask template tags inside attribute values), `copy-from-unknown-stage`, `forward-annotation-syntax-error`, `invalid-syntax` (6 of 10), `no-invalid-position-declaration` (SCSS maps in fences), `invalid-runs-on` (6 of 6, GitHub-hosted labels only; org runner labels are valid, not reproduced standalone), `property-no-unknown`, `no-duplicate-case`, `syntax-error` (7 of 10: templates, Flow, JSONC, Logstash), `hasattr-call` (7 of 8, the `noqa` case). Half-false-positive rules: `function-call-in-default` (FastAPI `Depends` and `Default`), `redeclared-variable`, `yield-outside-function`, `attribute-allowed-values` (template tags), `invalid-property-value`.
+
+### Wider sweep (findings 30 to 45)
+
+The inputs are the smallest found; "not reduced" means the evidence file in `$CARGO_TARGET_DIR/firstuse/evidence/<repo>/` shows it. Prettier's own test inputs (`tests/format`, 7,922 files) are in the counts and include inputs that are invalid on purpose (Flow, decorators, syntax errors): its 3,332 crash entries are not findings of their own.
+
+30. **crash (parse)** (meaning of a file lost: refused with exit 2) · Markdown · a list item that starts with an HTML tag, followed by blank lines · `1:1: syntax error`. Input: `- <b>` and three empty lines (`1. <details>` and a bullet item with a continuation and an indented `<img src="x">` the same). Hits: 16 `.md` files (vuejs core, fmt `ChangeLog.md`, jaffle-shop, protovalidate, kotlinx.coroutines 2, nlohmann/json 2, serilog, compose-samples `README.md`: a table row of `<br><img ...></img>` cells, not reduced).
+31. **crash (parse)** · Markdown · link text with an escaped underscore · `[\_a](b.md)` gives `1:1: syntax error` (`[a](b.md)` and `\_a` alone are fine). Hits: pinia (4 typedoc pages: `[\_SubscriptionCallbackMutationBase](...)`).
+32. **crash (parse)** · Markdown · `$` in text and a `\$` in a link destination · `see [$types](#\$types).` gives `missing latex_span_delimiter`. Hits: sveltejs/kit docs, prettier's tests.
+33. **meaning change** · CSS · a number inside a custom property value changes at every format · `a { --x: py0.5 text-0.875em; }` becomes `py00.5 text-00.875em`, then `py000.5`: the value is not the author's after the first format (UnoCSS `--at-apply`). Hits: elk `app/styles/global.css`. Expected: the tokens stay as written.
+34. **crash (parse)** · shell · a redirection before the first word of a command · `jq <<<"$j" 'x'` gives `1:12: syntax error`, and `<< EOF cat > f` (a here-document operator before the command) `1:2`. Hits: docker-library postgres and golang `versions.sh`, scrcpy `build_without_gradle.sh` (`.sh` files).
+35. **crash** · C# · an XML documentation comment that is never closed · `class C {` / `    /// <remarks>` / `    void M() { }` / `}` gives `unexpected syntax shape: item without tokens` in `check` and `format`. Hits: serilog `LoggerSinkConfiguration.cs`, PSScriptAnalyzer 2 files.
+36. **meaning change** · C# · the formatted file no longer parses · Newtonsoft.Json `Src/Newtonsoft.Json.Tests/Linq/DynamicTests.cs`: `format` writes a `#if !(NET20 || NET35 || PORTABLE) || NETSTANDARD2_0 || NET6_0_OR_GREATER` after the `,` of an argument (`new JProperty("TimeSpan", TimeSpan.FromDays(1)), #if ...`, line 257), and `format --check` then refuses the file (`Preprocessor directives must appear as the first non-whitespace character on a line`). The safety check did not catch it. A short input with `#if` inside a call is stable; not reduced.
+37. **crash (parse)** · SQL · identity options in parentheses · `CREATE TABLE a (id INT GENERATED BY DEFAULT AS IDENTITY (START WITH 10000));` gives `1:58: syntax error` (PostgreSQL `IDENTITY (sequence name ... INCREMENT BY 1 ...)` the same). Hits: mybatis `blog-derby-schema.sql` and 2 more, nest drizzle `0000_analytics.sql`.
+38. **crash (parse), check the decision** · SQL templates · `cast({{ column_name }} / 100 as numeric(16,2))` (dbt/Jinja) gives `syntax error`: 13 files of jaffle-shop; sqlfluff's own 311 dialect fixtures are not a finding. Same family as finding 14 (a template is not the language).
+39. **crash (parse), check the decision** · YAML templates · Helm charts · `{{- if .Values.x }}` / `a: 1` / `{{- end }}` gives `1:3: unexpected character in a flow collection`; `{{- if .X }}` between list items `bad indentation of a mapping entry`. Hits: 14 files (microservices-demo `helm-chart/templates` 13, argocd-example-apps).
+40. **crash (parse)** · YAML · a multi-line single-quoted scalar whose continuation line starts in column 0 · `a:` / `  b: 'x` / `y'` gives `3:1: bad indentation of a quoted scalar line`. Hits: googleapis (4 `cloudfunctions_*.yaml` files, which Google publishes). Decide whether the YAML readers in use accept it (libyaml does); if so the parser is stricter than its users.
+41. **crash (parse)** · Python 2 sources · `print "x"` gives `1:7: Simple statements must be separated by newlines or semicolons`, also `except X, e` (`Unparenthesized tuple expression`) and `0777` (`Invalid decimal integer literal`). Hits: reddit 57 files, jessfraz/dockerfiles 2. Expected: a message that says Python 2.
+42. **crash (parse)** · `.config` files read as XML · `-Dx=1` in `maven.config` (also an empty `jvm.config`) gives `1:1: syntax error (and 2 more)`. Hits: mybatis 2, gson 1 (`.mvn/*.config` are Maven option files, not .NET configuration).
+43. **crash (parse)** · `.cfg` files read as INI · a Nagios object file: the line `notifications_enabled\t\t0` (a key and a value with no `=`) gives `syntax error`: 4 files in ansible-examples. Expected: a file that is not INI is not touched.
+44. **crash (parse)** · XML · a document with a prolog and a comment but no root element · `<?xml version="1.0" encoding="utf-8"?>` / `<!--` / `     Copyright $YEAR` / `-->` gives `1:1: syntax error`. Hits: `spotless/copyright.xml` of nowinandroid and architecture-samples; `.svg` (nlohmann 2) and reddit (15 `.xml` files, Mako/Jinja markup) are the same family.
+45. **crash (guard)** · Jupyter Notebook · `nesting is deeper than 1000 levels (at byte 396609)` for `05_pet_breeds.ipynb` and `06_multicat.ipynb` of fastbook: the guard counts brackets inside the JSON strings of cell outputs (its scan is language-neutral), so a notebook with a long output of `[` is refused. Expected: the notebook's own JSON depth decides.
+
+Not reduced but listed: Dockerfile with a `RUN [[ "${ARCH}" = "ppc64le" ]] || { ... && \` block (ageron `docker/Dockerfile.gpu`, `63:9: syntax error`; see the shell form that starts with `[` in `bugs.md`); a Kotlin file refused by the safety check (koin `ParameterTypeInjection.kt`: `the rewritten source does not parse`); PHP files of ansible-examples with template markup (2); a UTF-16 and an unknown-encoding `.ps1` file refused as not text (PSScriptAnalyzer test files, by design); redis `deps/tre/tests/retest.c` not UTF-8 (by design).
+
+Unstable on a second format, new in this sweep (not reduced, evidence kept; 45 outside prettier): Protobuf `examples/cel_map_exists.proto` of protovalidate (a line comment before a concatenated string in an option gets one more blank line at every format, 7 files), Java `CameraFacing.java` of scrcpy (an enum constant with an annotation and a trailing `//` comment wraps on the second format), C `src/lexer.c` and `parser.c` of jq (a macro body `if (...) {}` breaks on the second format), `json.hpp` and doctest of nlohmann, HCL code in Markdown fences (the comment column after `"${aws_eip.nat.*.id}"` moves by one: terraform-aws-vpc `README.md`; also `README.md` of gson), kit's `packages/kit/src/exports/*.js` (4), kotlinx.coroutines `.kt` files (4).
 
 ## Lint sample verdicts
 
