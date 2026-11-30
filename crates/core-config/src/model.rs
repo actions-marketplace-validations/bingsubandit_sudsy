@@ -252,6 +252,8 @@ pub struct Config {
     pub exclude: Vec<Spanned<String>>,
     /// Analysis depth for rules; `standard` when unset.
     pub analysis: Option<Depth>,
+    /// Leave minified files out of a walk (default true).
+    pub skip_minified: Option<bool>,
     /// Shared format options (every language).
     pub format: Options,
     pub lint: LintSection,
@@ -267,6 +269,7 @@ const CONFIG_KEYS: &[&str] = &[
     "include",
     "exclude",
     "analysis",
+    "skip_minified",
     "format",
     "lint",
     "plugins",
@@ -290,6 +293,7 @@ impl<'de> Deserialize<'de> for Config {
                         "include" => c.include = map.next_value()?,
                         "exclude" => c.exclude = map.next_value()?,
                         "analysis" => c.analysis = map.next_value()?,
+                        "skip_minified" => c.skip_minified = map.next_value()?,
                         "format" => c.format = map.next_value()?,
                         "lint" => c.lint = map.next_value()?,
                         "plugins" => c.plugins = map.next_value()?,

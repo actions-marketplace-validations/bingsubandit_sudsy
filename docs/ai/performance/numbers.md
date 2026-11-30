@@ -265,7 +265,9 @@ Slot size: 240-266 GB before pruning the outputs of earlier worktrees, 56-70 GB 
 | `sudsy check`          | 419 MB, 3.9 s | 300 MB, 3.7 s |
 | `sudsy format --check` | 282 MB, 2.9 s | 152 MB, 2.8 s |
 
-What still grows with the repository: the file texts (inputs, and a second copy in the lint report), the formatted texts and the diagnostics (this corpus has 29 findings per file). The scale job (`.github/workflows/scale.yml`, `scripts/scale.py`) runs both commands on very large repositories under a memory cap.
+The minified-file check of a walk (`is_minified`: the name, then the first 8 KB of every file over 4 KB) is not measurable on this corpus: `format --check` of the 6,000 files takes 2.8 s with and without `skip_minified: false`.
+
+What still grows with the repository: the file texts (inputs; the lint report keeps a copy only of a file with findings), the formatted texts and the diagnostics (this corpus has 29 findings per file). The scale job (`.github/workflows/scale.yml`, `scripts/scale.py`) runs both commands on very large repositories under a memory cap.
 
 ## Documentation site (`scripts/site.sh scale-test`, [development/site.md](../development/site.md))
 

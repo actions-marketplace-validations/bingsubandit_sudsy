@@ -109,10 +109,25 @@ impl Session {
         let filter = project.filter();
         let found = core_workspace::discover_files(&roots, &filter)?;
         db.open_project(&roots, &found);
-        let paths = core_workspace::discover_files(args, &filter)?
+        let mut paths: Vec<PathBuf> = core_workspace::discover_files(args, &filter)?
             .into_iter()
             .filter(|path| db.supports(path))
             .collect();
+        // Minified files are left out of a walk, not when named on the command line.
+        if project.chain.skip_minified() {
+            let named: Vec<PathBuf> = args
+                .iter()
+                .filter_map(|a| std::path::absolute(a).ok())
+                .collect();
+            let before = paths.len();
+            paths.retain(|p| named.contains(p) || !core_workspace::is_minified(p));
+            if paths.len() < before {
+                sink.message(format_args!(
+                    "note: {} minified file(s) skipped (`skip_minified: false` in sudsy.yaml handles them)",
+                    before - paths.len()
+                ));
+            }
+        }
         #[cfg(feature = "pack-mode")]
         let paths = crate::missing::skip(&db, &project, paths, &sink);
         let roots = roots

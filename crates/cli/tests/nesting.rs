@@ -70,6 +70,8 @@ fn nested_files_fail_alone_in_every_language() {
         fs::write(&path, text).unwrap();
     }
     fs::write(t.path().join("ok.json"), "{\"a\":   1}\n").unwrap();
+    // the nested files are one long line each: not skipped as minified
+    fs::write(t.path().join("sudsy.yaml"), "skip_minified: false\n").unwrap();
     for command in ["format", "lint"] {
         let mut run = Command::new(env!("CARGO_BIN_EXE_sudsy"));
         run.arg(command).current_dir(t.path());

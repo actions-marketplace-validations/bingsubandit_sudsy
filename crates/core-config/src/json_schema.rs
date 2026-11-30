@@ -241,6 +241,14 @@ pub fn json_schema(languages: &[(&str, &OptionSchema)], rules: &[RuleSchema]) ->
         }),
     );
     properties.insert(
+        "skip_minified".into(),
+        json!({
+            "type": "boolean",
+            "default": true,
+            "description": "Leave minified files (a `.min.` name, or long lines on average) out of a walk; files named on the command line are always handled."
+        }),
+    );
+    properties.insert(
         "languages".into(),
         json!({
             "type": "object",

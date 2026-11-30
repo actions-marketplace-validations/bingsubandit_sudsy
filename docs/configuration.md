@@ -18,6 +18,7 @@ include:
 exclude:
   ["**/generated/**"] # in addition to .gitignore
 analysis: standard # fast | standard (default) | deep
+skip_minified: true # default; false also handles minified files
 format:
   { line_width: 100 } # shared by every language
 languages: { toml: required, markdown: ignored }
@@ -36,6 +37,7 @@ overrides:
 - Unknown keys, unknown rule ids and invalid values are errors. The message gives file, line and column.
 - Booleans are only `true` and `false`. `off` is a plain string.
 - Explicit file arguments bypass `include` and `exclude`.
+- A walk leaves minified files out (a `.min.` name, or lines of more than 500 bytes on average in files over 4 KB that do not start with `{` or `[`) and says how many on one `note:` line. `skip_minified: false` handles them; files named on the command line always are.
 - Config files over 1 MiB and plugin `.wasm` files over 32 MiB are refused.
 
 ## Presets

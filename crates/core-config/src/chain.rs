@@ -280,6 +280,15 @@ impl ConfigChain {
             .unwrap_or_default()
     }
 
+    /// Whether a walk leaves minified files out: the last file that sets it, else true.
+    pub fn skip_minified(&self) -> bool {
+        self.files
+            .iter()
+            .rev()
+            .find_map(|l| l.config.skip_minified)
+            .unwrap_or(true)
+    }
+
     /// What the chain says about each language it names (`languages:`); a file closer to the
     /// user wins.
     pub fn needs(&self) -> BTreeMap<&str, Need> {

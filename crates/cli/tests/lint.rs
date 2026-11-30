@@ -360,3 +360,33 @@ fn a_module_is_judged_as_a_whole_and_only_the_named_files_are_reported() {
     assert!(text.contains("`var.x` is declared but not used"), "{text}");
     assert!(!text.contains("var.y"), "{text}");
 }
+
+#[test]
+fn minified_files_are_left_out_of_a_walk_but_not_when_named() {
+    let t = tempfile::tempdir().unwrap();
+    let dup = "a: 1\na: 2\n";
+    write(t.path(), "plain.yaml", dup);
+    write(t.path(), "app.min.yaml", dup);
+    write(
+        t.path(),
+        "long.yaml",
+        &format!("# {}\n{dup}", "x".repeat(6000)),
+    );
+    let walked = sudsy(t.path(), &["lint"]);
+    assert!(out(&walked).contains("plain.yaml"), "{}", out(&walked));
+    assert!(!out(&walked).contains("app.min.yaml") && !out(&walked).contains("long.yaml"));
+    assert!(
+        err(&walked).contains("2 minified file(s) skipped"),
+        "{}",
+        err(&walked)
+    );
+    // named on the command line: handled
+    let named = sudsy(t.path(), &["lint", "app.min.yaml", "long.yaml"]);
+    assert!(out(&named).contains("app.min.yaml") && out(&named).contains("long.yaml"));
+    assert!(!err(&named).contains("minified"));
+    // the option turns the skip off
+    write(t.path(), "sudsy.yaml", "skip_minified: false\n");
+    let all = sudsy(t.path(), &["lint"]);
+    assert!(out(&all).contains("app.min.yaml") && out(&all).contains("long.yaml"));
+    assert!(!err(&all).contains("minified"));
+}

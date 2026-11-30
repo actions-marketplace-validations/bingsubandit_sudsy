@@ -21336,6 +21336,11 @@
       },
       "type": "object"
     },
+    "skip_minified": {
+      "default": true,
+      "description": "Leave minified files (a `.min.` name, or long lines on average) out of a walk; files named on the command line are always handled.",
+      "type": "boolean"
+    },
     "sql": {
       "additionalProperties": false,
       "properties": {

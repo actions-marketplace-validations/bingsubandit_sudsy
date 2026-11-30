@@ -10,6 +10,7 @@ include:
 exclude:
   ["**/Generated/**"] # in addition to ignore files
 analysis: standard # fast | standard (default) | deep
+skip_minified: true # default: leave minified files out of a walk
 format:
   { line_width: 100 } # shared: every language
 lint: { rules: { max-line-length: warn } }

@@ -179,7 +179,9 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
                 ok_files.push(file);
                 out.files.push(FileDiagnostics {
                     path: project.show(path),
-                    text: file.text(db).clone(),
+                    // filled below for the files that have findings: a run over a large
+                    // repository does not keep a second copy of every file
+                    text: String::new(),
                     diagnostics: linted.diagnostics.clone(),
                 });
             }
@@ -203,6 +205,11 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
         }
     }
     add_directory_findings(session, &ok_files, &mut out)?;
+    for (entry, file) in out.files.iter_mut().zip(&ok_files) {
+        if !entry.diagnostics.is_empty() {
+            entry.text = file.text(db).clone();
+        }
+    }
     Ok(out)
 }
 

@@ -6,6 +6,9 @@
 //! concept: none (infrastructure: file discovery)
 
 pub mod git;
+mod minified;
+
+pub use minified::is_minified;
 
 use ignore::WalkBuilder;
 use std::path::{Component, Path, PathBuf};
