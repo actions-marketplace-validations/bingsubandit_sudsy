@@ -675,7 +675,7 @@ Format: unclassified 0 of 225 differing files (0%).
 7. `bracket-split` (16 files): 16 files first differ here: which bracket splits first when a call, subscript or collection ends a line (hugging, nested subscripts, first-line width). fix: best-fit layout of the last bracket in the shared delimited_list shape
 8. `docstring` (13 files): 13 files first differ here: docstring edge cases: the closing quotes of a docstring that fills the line, quotes and escapes at the end, code in docstrings. fix: docstring exact-fit rule and a docstring-code option in the shared string layout
 9. `fstring-quotes` (13 files): 13 files first differ here: quotes of strings inside f-string replacement fields and nested f-strings. fix: f-string replacement field normalisation in the shared string literal code
-Lint: target 94.6% (4132 of 4367, 235 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 94.4% (3996 of 4230, 234 missed, measured on ); rules by missed findings:
 1. `RUF100` (83 missed)
 2. `SIM114` (20 missed)
 3. `UP031` (11 missed)
@@ -692,7 +692,7 @@ Lint: target 94.6% (4132 of 4367, 235 missed, measured on 7514c1f3); rules by mi
 14. `G201` (3 missed)
 15. `PLE2502` (3 missed)
 
-43 more rules: 61 missed.
+42 more rules: 60 missed.
 
 ## ruff-notebook
 
@@ -703,24 +703,24 @@ Format: unclassified 0 of 113 differing files (0%).
 4. `multiline-string-arg` (13 files): 13 files first differ here: a call whose only argument is a multi-line string: ruff keeps `f("""` on the call's line and the closing `""")` with it, here the argument moves to its own lines. fix: hug a lone multi-line string argument in the shared delimited-list shape (`bracket-split` of the ruff leg)
 5. `blank-lines` (4 files): 4 files first differ here: blank lines around comments and after a block opener that ruff keeps or adds differently. fix: the blank-line rules of the shared block layout (`blank-lines` of the ruff leg)
 6. `comment-placement` (2 files): 2 files first differ here: comments after a bracket or an operator that ruff moves. fix: dangling-comment placement in the shared comments engine
-Lint: target 86.1% (2920 of 3390, 470 missed, measured on 466e75c4); rules by missed findings:
+Lint: target 86.1% (2884 of 3342, 458 missed, measured on ); rules by missed findings:
 1. `PLR0402` (76 missed)
 2. `invalid-syntax` (68 missed)
 3. `RUF100` (46 missed)
 4. `I001` (28 missed)
 5. `UP039` (16 missed)
-6. `F811` (15 missed)
-7. `LOG015` (14 missed)
-8. `PLR1736` (12 missed)
-9. `RUF015` (12 missed)
-10. `RUF010` (10 missed)
-11. `RUF046` (10 missed)
-12. `UP008` (10 missed)
-13. `RUF007` (9 missed)
-14. `C414` (8 missed)
-15. `EXE001` (7 missed)
+6. `LOG015` (14 missed)
+7. `PLR1736` (12 missed)
+8. `RUF015` (12 missed)
+9. `RUF010` (10 missed)
+10. `RUF046` (10 missed)
+11. `UP008` (10 missed)
+12. `RUF007` (9 missed)
+13. `C414` (8 missed)
+14. `EXE001` (7 missed)
+15. `SIM905` (7 missed)
 
-51 more rules: 129 missed.
+51 more rules: 125 missed.
 
 ## shellcheck
 
@@ -840,7 +840,7 @@ Lint: target 94.8% (12023 of 12686, 663 missed, measured on 7514c1f3); rules by 
 
 ## stylelint-less
 
-Lint: target 85.4% (8494 of 9947, 1453 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 85.4% (8494 of 9947, 1453 missed, measured on ); rules by missed findings:
 1. `declaration-property-value-no-unknown` (806 missed)
 2. `selector-pseudo-element-colon-notation` (156 missed)
 3. `media-query-no-invalid` (121 missed)

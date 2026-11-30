@@ -55,7 +55,7 @@ The status and the numbers of every language are in the generated table "Languag
 - **Measured:** Ready.
   - Format, Prettier: 95% of the files identical (2,357 of 2,456 files).
   - Lint, ESLint: 100% of its findings also reported (4,413 of 4,413 findings).
-  - Lint, typescript-eslint: 100% of its findings also reported (3,644 of 3,644 findings).
+  - Lint, typescript-eslint: 100% of its findings also reported (3,050 of 3,050 findings).
 <!-- /generated -->
 
 - Config section: `js`.
@@ -134,7 +134,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-python -->
 - **Measured:** Ready.
   - Format, ruff format: 97% of the files identical (1,060 of 1,085 files).
-  - Lint, ruff: 94% of its findings also reported (4,132 of 4,367 findings).
+  - Lint, ruff: 94% of its findings also reported (3,996 of 4,230 findings).
 <!-- /generated -->
 
 - Config section: `python`.
@@ -224,7 +224,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-jupyter-notebook -->
 - **Measured:** Ready.
   - Format, ruff format: 88% of the files identical (861 of 974 files).
-  - Lint, ruff: 86% of its findings also reported (2,920 of 3,390 findings).
+  - Lint, ruff: 86% of its findings also reported (2,884 of 3,342 findings).
 <!-- /generated -->
 
 - Config section: `jupyter`, on top of `json`.

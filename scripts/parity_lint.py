@@ -1048,9 +1048,9 @@ def run_plain(tool, prefix, work):
     config = (
         plugin_config(tool, f'...{PLUGINS[tool]}.configs["flat/recommended"]')
         if tool in PLUGINS
-        else 'import js from "@eslint/js";\nexport default [{ linterOptions: { noInlineConfig: true } }, js.configs.recommended];\n'
+        else 'import js from "@eslint/js";\nexport default [js.configs.recommended];\n'
         if tool == "eslint"
-        else 'import tseslint from "typescript-eslint";\nexport default [{ linterOptions: { noInlineConfig: true } }, ...tseslint.configs.recommended];\n'
+        else 'import tseslint from "typescript-eslint";\nexport default [...tseslint.configs.recommended];\n'
     )
     (work / "eslint.config.mjs").write_text(config, encoding="utf-8")
     run = subprocess.run(
@@ -1083,7 +1083,11 @@ def run_plain(tool, prefix, work):
         (Path(r["filePath"]).name, m["ruleId"], m["message"], m["line"])
         for r in results
         for m in r["messages"]
-        if m["ruleId"] and not m.get("fatal")
+        # A disable comment names rules of plugins the run does not load: ESLint reports those as
+        # findings of the named rule.
+        if m["ruleId"]
+        and not m.get("fatal")
+        and not m["message"].startswith("Definition for rule")
     ], fatal
 
 

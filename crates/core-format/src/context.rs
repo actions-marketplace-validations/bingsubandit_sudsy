@@ -780,6 +780,16 @@ impl<'a> FormatCtx<'a> {
         verbatim_text(tok.text())
     }
 
+    /// The first token of a construct that lays out its parts in a group, split for it: the comments
+    /// in front of it (lines of their own, to print before the group, or they would break it) and
+    /// its text with the comments after it (the start of the group's contents).
+    pub fn split_leading(&self, tok: &SyntaxToken) -> (Doc, Doc) {
+        (
+            self.leading_comments_doc(tok),
+            crate::doc::concat(vec![self.token_text(tok), self.trailing_comments_doc(tok)]),
+        )
+    }
+
     pub fn leading_comments_doc(&self, tok: &SyntaxToken) -> Doc {
         leading_comments_doc_with(&self.leading(tok), &self.comment_style)
     }
