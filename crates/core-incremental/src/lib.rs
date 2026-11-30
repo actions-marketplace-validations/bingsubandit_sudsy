@@ -38,8 +38,8 @@ pub use projects::{
     is_manifest, is_source, manifest_changed, manifests, open_projects, reads_index, source_globs,
 };
 pub use queries::{
-    FileOptions, Parsed, Selection, config, for_one_file, format, options, parse, parse_settings,
-    selection,
+    FileOptions, Parsed, Selection, config, for_one_file, format, format_changes, options, parse,
+    parse_settings, selection,
 };
 pub use rules::{
     LintSettings, Linted, layout, lint, lint_settings, project_diagnostics, run_given, semantics,

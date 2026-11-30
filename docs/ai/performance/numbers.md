@@ -267,7 +267,7 @@ Slot size: 240-266 GB before pruning the outputs of earlier worktrees, 56-70 GB 
 
 The minified-file check of a walk (`is_minified`: the name, then the first 8 KB of every file over 4 KB) is not measurable on this corpus: `format --check` of the 6,000 files takes 2.8 s with and without `skip_minified: false`.
 
-What still grows with the repository: the file texts (inputs; the lint report keeps a copy only of a file with findings), the formatted texts and the diagnostics (this corpus has 29 findings per file). The scale job (`.github/workflows/scale.yml`, `scripts/scale.py`) runs both commands on very large repositories under a memory cap.
+What still grows with the repository: the file texts (inputs; the lint report keeps a copy only of a file with findings), the formatted texts and the diagnostics (this corpus has 29 findings per file). The scale job (`.github/workflows/scale.yml`, `scripts/scale.py`) runs both commands on very large repositories under a memory cap (4 GB, 4 cores of `ubuntu-latest`, release build, shallow clones): peak and time of `check` / `format --check`: DefinitelyTyped (62k files) 1.9 GB 21 s / 1.6 GB 17 s; kubernetes (27.6k) 1.3 GB 26 s / 1.2 GB 24 s; TypeScript (34k) 1.1 GB 10 s / 0.9 GB 7 s; linux killed at the cap, an open bug in [bugs.md](../bugs.md).
 
 ## Documentation site (`scripts/site.sh scale-test`, [development/site.md](../development/site.md))
 

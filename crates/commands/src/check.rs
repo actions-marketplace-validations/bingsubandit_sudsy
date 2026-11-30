@@ -5,7 +5,7 @@
 use crate::lint::{LintArgs, collect, exit_code};
 use crate::session::Sink;
 use anyhow::{Result, anyhow};
-use core_incremental::{Stage, format, lint as lint_query};
+use core_incremental::{Stage, format_changes, lint as lint_query};
 use core_rules::{Category, Diagnostic, FORMAT, Severity};
 use core_syntax::{TextRange, TextSize};
 use std::sync::Arc;
@@ -15,7 +15,7 @@ pub fn run(args: LintArgs, sink: Arc<Sink>) -> Result<u8> {
     let mut session = args.report.open(sink)?;
     let loaded = session.load_linted(|db, file| {
         lint_query(db, file);
-        format(db, file);
+        let _ = format_changes(db, file);
     });
     let mut collected = collect(&session, &loaded)?;
     let db = &session.db;
@@ -25,9 +25,9 @@ pub fn run(args: LintArgs, sink: Arc<Sink>) -> Result<u8> {
         if lint_query(db, *file).as_ref().is_ok_and(|l| !l.parses) {
             continue;
         }
-        match format(db, *file) {
-            Ok(output) if *output == *file.text(db) => {}
-            Ok(_) => {
+        match format_changes(db, *file) {
+            Ok(false) => {}
+            Ok(true) => {
                 entry.diagnostics.insert(
                     0,
                     Diagnostic {

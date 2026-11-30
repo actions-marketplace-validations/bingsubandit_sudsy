@@ -274,6 +274,24 @@ pub fn format(db: &dyn Db, file: File) -> Result<String, Failure> {
     guarded(Stage::Format, || format_body(db, file))
 }
 
+/// Whether formatting changes the file, for the runs that only check: the formatted text is not
+/// kept, so a run over a large repository holds a flag per file, not a second copy of its text.
+/// (A file whose rules read the formatter's findings has the text memoized by `format` anyway.)
+#[salsa::tracked]
+pub fn format_changes(db: &dyn Db, file: File) -> Result<bool, Failure> {
+    guarded(Stage::Format, || {
+        let reads = crate::rules::active_rules(db, file)
+            .as_ref()
+            .is_ok_and(|(active, _)| active.iter().any(|a| a.rule.reads_formatted()));
+        let text = if reads {
+            format(db, file).as_ref().map_err(Clone::clone)?.clone()
+        } else {
+            format_body(db, file)?
+        };
+        Ok(text != *file.text(db))
+    })
+}
+
 fn format_body(db: &dyn Db, file: File) -> Result<String, Failure> {
     let provider = provider_of(db, file)?;
     let parsed = parse_for_format(db, file)?;

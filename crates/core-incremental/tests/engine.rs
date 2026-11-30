@@ -539,3 +539,16 @@ fn format_depends_on_the_layout_rules_and_not_on_the_rest_of_lint() {
     let names = h.executed();
     assert_eq!(Harness::count(&names, "format"), 1, "{names:?}");
 }
+
+#[test]
+fn format_changes_answers_a_check_without_memoizing_the_formatted_text() {
+    let h = Harness::standard();
+    let ugly = h.file("a.json", UGLY_JSON);
+    let clean = h.file("b.json", "{}\n");
+    let changes = |f| *core_incremental::format_changes(&h.db, f).as_ref().unwrap();
+    assert!(changes(ugly));
+    assert!(!changes(clean));
+    let names = h.executed();
+    assert_eq!(Harness::count(&names, "format_changes"), 2, "{names:?}");
+    assert_eq!(Harness::count(&names, "format"), 0, "{names:?}");
+}

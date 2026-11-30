@@ -3,7 +3,7 @@
 use anyhow::{Context, Result, anyhow};
 use clap::Args;
 use commands::session::{Session, Sink};
-use core_incremental::{Database, File, Stage, format};
+use core_incremental::{Database, Failure, File, Stage, format, format_changes};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -34,8 +34,13 @@ enum Failed {
 pub fn run(args: FormatArgs) -> Result<ExitCode> {
     let session = Session::open(&args.paths, None, Sink::terminal())?;
     let (db, project) = (&session.db, &session.project);
+    // A check keeps a flag per file, not the formatted text.
     let loaded = session.load_all(|db, file| {
-        format(db, file);
+        if args.check {
+            let _ = format_changes(db, file);
+        } else {
+            format(db, file);
+        }
     });
 
     // Reported in path order, so the output does not depend on thread timing.
@@ -72,13 +77,17 @@ pub fn run(args: FormatArgs) -> Result<ExitCode> {
 /// Writes the formatted file unless `check`; returns whether its content changed.
 fn finish(db: &Database, file: Result<File>, check: bool) -> Result<bool, Failed> {
     let file = file.map_err(Failed::File)?;
-    let output = match format(db, file) {
-        Ok(output) => output,
-        Err(failure) if matches!(failure.stage, Stage::Options | Stage::Config) => {
-            return Err(Failed::Run(anyhow!("{}", failure.message)));
-        }
-        Err(failure) => return Err(Failed::File(anyhow!("{}", failure.message))),
+    let failed = |failure: &Failure| match failure.stage {
+        Stage::Options | Stage::Config => Failed::Run(anyhow!("{}", failure.message)),
+        _ => Failed::File(anyhow!("{}", failure.message)),
     };
+    if check {
+        return format_changes(db, file)
+            .as_ref()
+            .map(|c| *c)
+            .map_err(failed);
+    }
+    let output = format(db, file).as_ref().map_err(failed)?;
     if *output == *file.text(db) {
         return Ok(false);
     }
