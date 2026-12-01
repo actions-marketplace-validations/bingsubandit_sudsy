@@ -261,3 +261,48 @@ fn an_own_line_comment_under_a_trailing_comment_stays_under_it() {
         "fn f() {\n    let a = 1; // first\n               // second\n    let b = 2;\n}\n",
     );
 }
+
+/// shared: second-format fixture of corpus file 141: a closure body that is an if/else without braces and does not fit one line becomes a block with a broken if/else
+#[test]
+fn an_unbraced_if_else_closure_body_that_wraps_becomes_a_statement() {
+    check(
+        "fn f() {\n    for u in uses {\n        let (f, b) = mine.fold((0_usize, 0_usize), |(f, b), v| if v.forward { (f + 1, b) } else { (f, b + 1) });\n    }\n}\n",
+        "fn f() {\n    for u in uses {\n        let (f, b) = mine.fold((0_usize, 0_usize), |(f, b), v| {\n            if v.forward {\n                (f + 1, b)\n            } else {\n                (f, b + 1)\n            }\n        });\n    }\n}\n",
+    );
+}
+
+/// shared: second-format fixture of corpus file 181: a trailing comment ends a fill row of an array and the next row starts after it
+#[test]
+fn a_trailing_comment_ends_the_row_of_an_array_fill() {
+    check(
+        "fn f() {\n    let s = [\n        0x0048u16, 0x0065u16, 0x006cu16, 0x006cu16, 0x006fu16, // \"Hello\"\n        0x0020u16, //                                             \" \"\n        0x0057u16, 0x006fu16, 0x0072u16, 0x006cu16, 0x0064u16, // \"World\"\n        0x0021u16, //                                             \"!\"\n    ];\n}\n",
+        "fn f() {\n    let s = [\n        0x0048u16, 0x0065u16, 0x006cu16, 0x006cu16, 0x006fu16, // \"Hello\"\n        0x0020u16, //                                             \" \"\n        0x0057u16, 0x006fu16, 0x0072u16, 0x006cu16, 0x0064u16, // \"World\"\n        0x0021u16, //                                             \"!\"\n    ];\n}\n",
+    );
+}
+
+/// shared: second-format fixture of corpus file 300: a line comment after the signature keeps the one-line signature and the brace below it
+#[test]
+fn a_comment_before_the_fn_body_brace_keeps_the_signature_on_a_line() {
+    check(
+        "impl Command {\n    pub fn get_arg_conflicts_with(&self, arg: &Arg) -> Vec<&Arg> // FIXME: This could probably have been an iterator\n    {\n        self.go()\n    }\n}\n",
+        "impl Command {\n    pub fn get_arg_conflicts_with(&self, arg: &Arg) -> Vec<&Arg> // FIXME: This could probably have been an iterator\n    {\n        self.go()\n    }\n}\n",
+    );
+}
+
+/// shared: second-format fixture of corpus file 320: a trailing comment after the last element of a row ends that row (databend permit_entry, files 320 and 337)
+#[test]
+fn a_comment_after_a_list_row_ends_the_row() {
+    check(
+        "fn f() {\n    assert_eq!(\n        vec![\n            1, // version\n            0, 0, 0, 4, // string len\n            116, 101, 115, 116, // string \"test\"\n            0, 0, 0, 0, 0, 0, 0, 1 // value\n        ],\n        buf\n    );\n}\n",
+        "fn f() {\n    assert_eq!(\n        vec![\n            1, // version\n            0, 0, 0, 4, // string len\n            116, 101, 115, 116, // string \"test\"\n            0, 0, 0, 0, 0, 0, 0, 1 // value\n        ],\n        buf\n    );\n}\n",
+    );
+}
+
+/// shared: second-format fixture of corpus file 786: a trailing comment after each element keeps the elements on their lines
+#[test]
+fn a_comment_after_each_element_keeps_one_element_per_line() {
+    check(
+        "fn f() {\n    let mut cmd = vec![\n        \"ls\", // BSD version of ls\n        \"-l\", // long listing format\n        \"-h\", // is not available\n    ];\n}\n",
+        "fn f() {\n    let mut cmd = vec![\n        \"ls\", // BSD version of ls\n        \"-l\", // long listing format\n        \"-h\", // is not available\n    ];\n}\n",
+    );
+}
