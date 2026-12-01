@@ -832,9 +832,9 @@ module.exports = grammar({
               alias($._bare_dollar, '$'),
             ),
           )),
-          optional(seq($._concat, '$')),
+          optional(seq($._concat, alias($._bare_dollar, '$'))),
         ),
-        seq($._concat, '$'), // a word ending in `$`: `404$;`
+        seq($._concat, alias($._bare_dollar, '$')), // a word ending in `$`: `404$;`
       ),
     )),
 

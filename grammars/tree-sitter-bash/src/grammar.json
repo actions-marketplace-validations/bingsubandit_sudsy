@@ -5095,7 +5095,12 @@
                             "name": "_concat"
                           },
                           {
-                            "type": "STRING",
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_bare_dollar"
+                            },
+                            "named": false,
                             "value": "$"
                           }
                         ]
@@ -5115,7 +5120,12 @@
                     "name": "_concat"
                   },
                   {
-                    "type": "STRING",
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_bare_dollar"
+                    },
+                    "named": false,
                     "value": "$"
                   }
                 ]

@@ -46,6 +46,11 @@ const CASES: &[(&str, &str, &str)] = &[
         "1 NMake file skipped (NMake is not supported)",
     ),
     (
+        "a.json",
+        "{\"a\": [1,],}\n",
+        "1 JSONC file skipped (trailing commas are JSONC, not JSON)",
+    ),
+    (
         "a.cfg",
         "notifications_enabled\t\t0\n",
         "1 non-INI file skipped (the file is not INI)",

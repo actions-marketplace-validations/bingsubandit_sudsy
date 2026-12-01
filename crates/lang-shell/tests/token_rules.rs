@@ -38,3 +38,17 @@ fn a_token_rule_cannot_have_layout() {
     let error = pattern_error(&p, &source).expect("refused");
     assert!(error.contains("`token`"), "{error}");
 }
+
+/// `a=a-$b-$c` is one assignment (`$b-` is not read as `$` and the word `b-`), so no command
+/// argument is left to quote; `echo a-$b` still has one.
+#[test]
+fn an_assignment_with_two_expansions_is_not_split() {
+    let p = lang_shell::provider();
+    let text = "a=a-$b-$c\na=-$b-$c\necho a-$b\n";
+    let found = provider_api::testing::lint(&p, "a.sh", text, "quote-variable: warn");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        usize::from(found[0].range.start()),
+        text.find("echo").unwrap() + 5
+    );
+}

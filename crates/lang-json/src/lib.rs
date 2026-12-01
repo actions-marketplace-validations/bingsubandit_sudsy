@@ -77,6 +77,11 @@ pub fn provider() -> ParserProvider {
     ParserProvider::new(spec, parse_file)
         .with_matchers(MATCHERS.clone())
         .with_string_quotes(b"\"")
+        .with_foreign(&[(
+            "JSONC",
+            "trailing commas are JSONC, not JSON",
+            &[r",\s*[\]}]"],
+        )])
 }
 
 /// The dialect a file is parsed as: the one chosen in `file.language_version` (set from the
