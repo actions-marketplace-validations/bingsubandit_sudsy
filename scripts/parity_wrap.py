@@ -395,6 +395,11 @@ def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
                 note("wrap-blank")
             continue
         if (nr > 0) != (no > 0):
+            if oracle is not None and i not in oracle:
+                wraps += (
+                    1
+                )  # the formatter on the reference's own text agrees here: a line break the reference's wrapping chose
+                continue
             note(
                 "comment-gap"
                 if cm

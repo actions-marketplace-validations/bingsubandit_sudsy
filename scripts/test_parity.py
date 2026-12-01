@@ -748,6 +748,14 @@ class Wrap(unittest.TestCase):
 
     STMT = [("Stmt", "x", ";")]
 
+    def test_a_line_break_the_reference_chose_is_ignored_next_to_a_brace_where_the_oracle_agrees(
+        self,
+    ):
+        ref, out = block_tree("x = {\n  b;\n};\n"), block_tree("x =\n{\n  b;\n};\n")
+        self.assertEqual(pw.compare(ref, out)[1], ["brace-placement"])
+        self.assertTrue(pw.compare(ref, out, None, None, None, set())[0])
+        self.assertFalse(pw.compare(ref, out, None, None, None, {2})[0])
+
     def test_an_indent_after_a_wrap_is_free_only_where_the_oracle_gives_the_references_indent(
         self,
     ):
