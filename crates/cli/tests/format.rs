@@ -530,6 +530,16 @@ fn an_embedded_text_is_not_counted_as_copied_through() {
     assert_eq!(read(t.path(), "Dockerfile"), "RUN echo \"this is db\"\n");
 }
 
+/// A comment line inside a continued `RUN` stays where it is written: Docker drops it before the shell reads the text.
+#[test]
+fn a_comment_line_in_a_continued_run_keeps_its_column() {
+    let t = tempfile::tempdir().unwrap();
+    let text = "FROM a\nRUN set -ex; \\\n  apt-get install -y \\\n    ffmpeg \\\n#       more \\\n  ; \\\n  rm -rf x\n";
+    write(t.path(), "Dockerfile", text);
+    sudsy(t.path(), &[]);
+    assert_eq!(read(t.path(), "Dockerfile"), text);
+}
+
 #[test]
 fn a_file_in_another_encoding_is_formatted_and_written_back_in_it() {
     let t = tempfile::tempdir().unwrap();
