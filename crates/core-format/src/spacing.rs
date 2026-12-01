@@ -570,7 +570,7 @@ pub struct SpaceRules {
     /// mark and a name is an operand, not a cast (`#define S(n) ((n) * SIZE)`).
     binary: [Vec<SyntaxKind>; 8],
     /// The `hug_brace_after` (what a `{` follows when its list hugs: a type name, not `=`).
-    hug: [Vec<SyntaxKind>; 10],
+    hug: [Vec<SyntaxKind>; 11],
 }
 
 /// The kind sets of padded braces: `pad_list` (the nodes whose braces are padded), `pad_open` and
@@ -777,6 +777,7 @@ impl SpaceRules {
                 "verbatim_split",
                 "comment_flush",
                 "body_base",
+                "align_gap",
             ]
             .map(set),
             index: Index::build(&space),
@@ -1114,6 +1115,12 @@ impl SpaceRules {
         self.hug[9].contains(&kind)
     }
 
+    /// Is `b` a token of an `align_gap` kind in a node over several lines (the `?` of a wrapped ternary
+    /// chain)? Its gap is then a mark that lines it up with the same token of the lines around it.
+    pub fn align_gap(&self, b: &SyntaxToken) -> bool {
+        self.hug[10].contains(&b.kind()) && b.parent().is_some_and(|p| p.text().contains_char('\n'))
+    }
+
     /// Does the language have `name_break` kinds?
     pub fn has_name_break(&self) -> bool {
         !self.hug[5].is_empty()
@@ -1341,7 +1348,16 @@ impl SpaceRules {
         if tokens.find(|t| !t.text().trim().is_empty()).as_ref() != Some(brace) {
             return None;
         }
-        if let Some(head) = block.prev_sibling()
+        // (the head stands directly before the block: `f(x) = {0}` has a token between)
+        let mut before = block.prev_sibling_or_token();
+        while let Some(t) = before
+            .as_ref()
+            .and_then(|e| e.as_token())
+            .filter(|t| t.text().trim().is_empty() || self.comments.contains(&t.kind()))
+        {
+            before = t.prev_sibling_or_token();
+        }
+        if let Some(head) = before.and_then(|e| e.into_node())
             && let Some(chosen) =
                 (self.attach_call.0.iter()).find(|b| b.kinds.contains(&head.kind()))
         {
@@ -1349,6 +1365,10 @@ impl SpaceRules {
             return Some((chosen.option, loops.unwrap_or(chosen).word.as_str()));
         }
         let construct = block.parent()?;
+        // (a loop macro the parse took for a function head: `for_each(x) {` in a body of an unknown shape)
+        if let Some(l) = self.loop_call(&construct, options) {
+            return Some((l.option, l.word.as_str()));
+        }
         let mut of = self
             .attach
             .iter()

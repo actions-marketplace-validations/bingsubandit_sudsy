@@ -1481,7 +1481,10 @@ pub(crate) fn continues_trailing(c: &Comment) -> bool {
         before = w.prev_token();
     }
     let after_code = before.is_some_and(|x| !ws(&x));
-    after_code && comments::column(&p) == comments::column(t)
+    // (a doc comment `///` does not continue a plain `//` one)
+    after_code
+        && comments::column(&p) == comments::column(t)
+        && p.text().starts_with("///") == t.text().starts_with("///")
 }
 
 /// Is the comment followed by a blank in the source (`/*x=*/0` has none)?

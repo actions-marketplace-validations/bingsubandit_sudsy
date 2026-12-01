@@ -163,7 +163,7 @@ impl Flow<'_> {
 
     /// An opening brace goes on its own line (`Some(false)`) or on the line of its construct
     /// (`Some(true)`) as the language's option says, whatever the source has; `None` where no
-    /// row decides or a line comment ends the line.
+    /// row decides or a comment ends the line.
     pub fn attach(&self, cx: &FormatCtx<'_>, a: &SyntaxToken, b: &SyntaxToken) -> Option<bool> {
         let rules = self.rules.filter(|r| r.has_attach())?;
         let known = rules.attach_word(b, cx.options);
@@ -172,7 +172,7 @@ impl Flow<'_> {
         }
         if comments::trailing_comments(cx.grammar, a)
             .iter()
-            .any(|c| c.kind == comments::CommentKind::Line)
+            .any(|c| c.kind != comments::CommentKind::Directive)
             || !comments::leading_comments(cx.grammar, b).is_empty()
         {
             return None;
@@ -265,7 +265,7 @@ impl Flow<'_> {
             return Some(if attached {
                 doc::lit(" ")
             } else {
-                doc::hardline()
+                self.line_break(cx, b)
             });
         }
         let broken = comments::break_after(cx.grammar, a);
@@ -292,6 +292,9 @@ impl Flow<'_> {
         broken: bool,
     ) -> Option<Doc> {
         let gap = a.text_range().end() != b.text_range().start();
+        if cx.comment_style.tight_after_comment.contains(&a.text()) && starts_after_comment(cx, a) {
+            return None;
+        }
         // `f(a, /*name=*/b)`: the blank between a block comment and `b` is as the source has it.
         if (self.exact || self.keep_comment_gap)
             && gap
@@ -309,6 +312,15 @@ impl Flow<'_> {
                 let glued = cx.comment_style.is_glued(c.text().as_ref());
                 return (space && !glued).then(|| doc::lit(" "));
             }
+        }
+        if !broken
+            && gap
+            && self.rules.is_some_and(|r| r.align_gap(b))
+            && cx
+                .options
+                .flag(core_config::opt::ALIGN_TERNARY_OPERATORS, false)
+        {
+            return Some(doc::lit(comments::GAP_MARK));
         }
         match self
             .pointer_blank(cx, a, b)
@@ -541,7 +553,7 @@ impl Flow<'_> {
                     parts.push(doc::hardline());
                     parts.push(cx.token_text(&b));
                     parts.push(cx.trailing_comments_doc(&b));
-                } else if closing || (!hung.is_empty() && self.unhangs(&b)) {
+                } else if closing || ((!hung.is_empty() || broken) && self.unhangs(&b)) {
                     flush(&mut hung, &mut parts);
                     parts.extend(sep);
                     parts.push(d);
@@ -613,16 +625,19 @@ impl Flow<'_> {
                             && self.rules.is_some_and(|r| {
                                 els.get(i + 1).is_some_and(|n| r.comment_flush(n.kind()))
                             })
-                            && !comments::trailing_comments(cx.grammar, &a).is_empty()
+                            && comments::trailing_comments(cx.grammar, &a)
+                                .iter()
+                                .any(|c| c.kind != comments::CommentKind::Directive)
                         {
-                            // (a comment behind a `)` ends a head like `template(...)(...)`: the
-                            // name is a continuation of it)
-                            let at =
-                                line_indent(&a, tab).saturating_sub(base(&els[0]).unwrap_or(0));
-                            Some(if a.text() == ")" {
-                                cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize
+                            // (the comment ends the first line of the flow: the name starts at its indent;
+                            // it ends a later line, as a comment behind a `)` of a head like
+                            // `template(...)(...)` does: the name is a continuation of it)
+                            let first_line =
+                                first(cx, &els[0]).is_some_and(|f| !breaks_between(cx, &f, &a));
+                            Some(if first_line && a.text() != ")" {
+                                0
                             } else {
-                                at
+                                cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize
                             })
                         } else {
                             delta
@@ -710,4 +725,25 @@ fn comment_between(cx: &FormatCtx<'_>, a: &SyntaxToken, b: &SyntaxToken) -> bool
     std::iter::successors(a.next_token(), SyntaxToken::next_token)
         .take_while(|t| t != b)
         .any(|t| cx.grammar.has_tag(t.kind(), "comment"))
+}
+
+/// Does `t` follow a comment, with only blanks and line breaks between them?
+fn starts_after_comment(cx: &FormatCtx<'_>, t: &SyntaxToken) -> bool {
+    let mut p = t.prev_token();
+    while let Some(n) = p.as_ref().filter(|n| n.text().trim().is_empty()) {
+        p = n.prev_token();
+    }
+    p.is_some_and(|n| cx.grammar.is_trivia(n.kind()))
+}
+
+/// Is there a line break between the tokens `from` and `to` (`from` first)?
+fn breaks_between(cx: &FormatCtx<'_>, from: &SyntaxToken, to: &SyntaxToken) -> bool {
+    let mut cur = from.next_token().filter(|_| from != to);
+    while let Some(t) = cur.filter(|t| t != to) {
+        if t.text().contains(['\n', '\r']) && cx.grammar.is_trivia(t.kind()) {
+            return true;
+        }
+        cur = t.next_token();
+    }
+    false
 }

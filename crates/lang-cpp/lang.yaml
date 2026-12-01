@@ -52,7 +52,7 @@ options:
       default: "none"
       doc: "Indent the contents of namespaces: `none`, only namespaces nested in another (`inner`), or `all`."
       kinds:
-        flat: [NamespaceDeclaration]
+        flat: [NamespaceDeclaration, LinkageSpecification]
   - pointer_alignment:
       values: ["right", "left", "middle"]
       default: "left"
@@ -131,8 +131,9 @@ options:
       doc: "A blank line before the closing brace of a block stays."
       kinds:
         keep_end: [Block]
-        keep_end_under: [NamespaceDeclaration, EnumSpecifier]
-        keep_end_before: [Keyword, CatchClause]
+        keep_end_under:
+          [NamespaceDeclaration, LinkageSpecification, EnumSpecifier]
+        keep_end_before: [Keyword, CatchClause, Declarator]
   - join_closing_angles:
       default: false
       doc: "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart."
@@ -144,6 +145,9 @@ options:
       doc: "The `;` that is the whole body of an `if`, `for` or `while` goes on its own line below the head, indented (`while (x)\\n  ;`)."
       kinds:
         own_empty: [IfStatement, ForStatement, WhileStatement]
+  - keep_blank_before_else:
+      default: true
+      doc: "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own."
   - collapse_empty_blocks:
       default: false
       doc: "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`)."
@@ -186,6 +190,7 @@ options:
           union: [ClassSpecifier]
           enum: [EnumSpecifier]
           namespace: [NamespaceDeclaration]
+          extern: [LinkageSpecification]
         attach_call:
           function: [Call]
         attach_after: [Rpar, Rsqb, Ident, Keyword, Greater]
@@ -201,7 +206,7 @@ options:
       doc: "Names of macros that are used as loops: `name(args) {` is a `control` brace. Any other `name(args) {` is a function definition for `brace_wrapping`."
       kinds:
         loop_call:
-          control: [Call]
+          control: [Call, FunctionDeclaration]
   - align_with_tabs:
       default: false
       doc: "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest."
@@ -261,6 +266,11 @@ options:
       doc: "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse."
       kinds:
         verbatim_split: [ParenGroup]
+  - align_ternary_operators:
+      default: true
+      doc: "The `?` of the lines of a ternary chain written over several lines line up in one column."
+      kinds:
+        align_gap: [Question]
   - column_list_min_commas:
       range: [0, 100]
       default: 5

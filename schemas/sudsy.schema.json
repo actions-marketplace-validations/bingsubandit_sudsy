@@ -9959,6 +9959,11 @@
               ],
               "type": "string"
             },
+            "align_ternary_operators": {
+              "default": true,
+              "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+              "type": "boolean"
+            },
             "align_trailing_comments": {
               "default": true,
               "description": "Align the trailing comments of consecutive lines.",
@@ -10160,6 +10165,11 @@
             "join_closing_angles": {
               "default": false,
               "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
+              "type": "boolean"
+            },
+            "keep_blank_before_else": {
+              "default": true,
+              "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
               "type": "boolean"
             },
             "keep_blank_lines_at_end_of_blocks": {
@@ -10467,6 +10477,11 @@
               ],
               "type": "string"
             },
+            "align_ternary_operators": {
+              "default": true,
+              "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+              "type": "boolean"
+            },
             "align_trailing_comments": {
               "default": true,
               "description": "Align the trailing comments of consecutive lines.",
@@ -10668,6 +10683,11 @@
             "join_closing_angles": {
               "default": false,
               "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
+              "type": "boolean"
+            },
+            "keep_blank_before_else": {
+              "default": true,
+              "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
               "type": "boolean"
             },
             "keep_blank_lines_at_end_of_blocks": {
@@ -14762,6 +14782,11 @@
                     ],
                     "type": "string"
                   },
+                  "align_ternary_operators": {
+                    "default": true,
+                    "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+                    "type": "boolean"
+                  },
                   "align_trailing_comments": {
                     "default": true,
                     "description": "Align the trailing comments of consecutive lines.",
@@ -14963,6 +14988,11 @@
                   "join_closing_angles": {
                     "default": false,
                     "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
+                    "type": "boolean"
+                  },
+                  "keep_blank_before_else": {
+                    "default": true,
+                    "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
                     "type": "boolean"
                   },
                   "keep_blank_lines_at_end_of_blocks": {
@@ -15270,6 +15300,11 @@
                     ],
                     "type": "string"
                   },
+                  "align_ternary_operators": {
+                    "default": true,
+                    "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+                    "type": "boolean"
+                  },
                   "align_trailing_comments": {
                     "default": true,
                     "description": "Align the trailing comments of consecutive lines.",
@@ -15471,6 +15506,11 @@
                   "join_closing_angles": {
                     "default": false,
                     "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
+                    "type": "boolean"
+                  },
+                  "keep_blank_before_else": {
+                    "default": true,
+                    "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
                     "type": "boolean"
                   },
                   "keep_blank_lines_at_end_of_blocks": {

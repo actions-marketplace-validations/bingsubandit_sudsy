@@ -88,7 +88,14 @@ impl Cx<'_> {
             let defines = scope == BODY
                 && (self.is(self.skip(id), b, k::LBRACE)
                     || (self.word(s, b, "void") && q == s + 1));
-            if (scope != BODY || defines) && self.open(id, b, k::LPAR) && self.params_like(id) {
+            // (`DEFINE_PER_CPU(int, x) = {0};` declares a variable)
+            let valued =
+                self.is(self.skip(id), b, k::EQUAL) && self.is(self.skip(id) + 1, b, k::LBRACE);
+            if (scope != BODY || defines)
+                && !valued
+                && self.open(id, b, k::LPAR)
+                && self.params_like(id)
+            {
                 // (`RANGES_FUNC(count)(params)`: a macro call names the function)
                 let (next, (lo, hi)) = (self.skip(id), self.inner(id));
                 let named = hi == lo + 1 && self.open(next, b, k::LPAR) && self.params_like(next);
@@ -137,6 +144,8 @@ impl Cx<'_> {
                             && !self.word(p + 1, b, "operator"))
                             // (`noinline void f()`, `asmlinkage __visible int f()`: before a builtin type or `__attr`)
                             || self.builtin(p + 1, b)
+                            // (`CPP_member constexpr auto f()`: a macro before a specifier)
+                            || (self.is(p + 1, b, k::KEYWORD) && SPECIFIERS.contains(&self.text(p + 1)))
                             || (self.is(p + 1, b, k::IDENT)
                                 && self.text(p + 1).starts_with("__")
                                 && (self.is(p + 2, b, k::IDENT) || self.builtin(p + 2, b))))
@@ -221,6 +230,14 @@ impl Cx<'_> {
         if !builtin {
             if self.type_operator(q, b) && self.open(q + 1, b, k::LPAR) {
                 q = self.operand_group(q + 1);
+            } else if self.is(q, b, k::IDENT)
+                && crate::structure::macro_name(self.text(q))
+                && self.open(q + 1, b, k::LPAR)
+                && (self.is(self.skip(q + 1), b, k::STAR) || self.is(self.skip(q + 1), b, k::AMP))
+                && self.is(self.skip(q + 1) + 1, b, k::IDENT)
+            {
+                // (`STACK_OF(X) *sk = ...`: a type macro with arguments)
+                q = self.skip(q + 1);
             } else {
                 if !(self.is(q, b, k::IDENT) || self.is(q, b, k::COLON_COLON)) {
                     return None;
@@ -308,6 +325,13 @@ impl Cx<'_> {
     pub(super) fn declarators(&mut self, mut q: usize, b: usize) -> usize {
         loop {
             let first = q;
+            // (`u8 a, __user *p`: an attribute macro in front of the marks)
+            while self.is(q, b, k::IDENT)
+                && self.text(q).starts_with("__")
+                && (self.is(q + 1, b, k::STAR) || self.is(q + 1, b, k::AMP))
+            {
+                q += 1;
+            }
             while self.is(q, b, k::STAR)
                 || self.is(q, b, k::AMP)
                 || self.is(q, b, k::AMP_AMP)
@@ -322,6 +346,14 @@ impl Cx<'_> {
                 self.retag(after, k::PARAMETER_LIST);
                 self.parameters(after);
                 q = self.skip(after);
+            }
+            // `int (*p)[3]`: the array bounds after the declarator group.
+            if fp && self.open(after, b, k::LSQB) && self.closed(after) {
+                q = after;
+                while self.open(q, b, k::LSQB) && self.closed(q) {
+                    self.args(q, k::ARGUMENTS);
+                    q = self.skip(q);
+                }
             }
             let e = if fp && q > after {
                 q
@@ -513,7 +545,8 @@ impl Cx<'_> {
         // (`A(T x) -> A<T>;`: a deduction guide)
         let body = self.is(q, b, k::COLON)
             || self.is(q, b, k::LBRACE)
-            || self.is(q, b, k::EQUAL)
+            // (`DEFINE_PER_CPU(int, x) = {0};` is a variable, not `= default`)
+            || (self.is(q, b, k::EQUAL) && !self.is(q + 1, b, k::LBRACE))
             || self.is(q, b, k::ARROW);
         let tilde = self.is(s, b, k::TILDE);
         if body || tilde || (scope == CLASS && self.is(q, b, k::SEMI)) {
@@ -627,7 +660,15 @@ impl Cx<'_> {
         }
         self.own_block(q, SCOPE);
         let end = self.skip(q);
-        Some((end, Some(k::NAMESPACE_DECLARATION)))
+        let linkage = self.word(s, b, "extern");
+        Some((
+            end,
+            Some(if linkage {
+                k::LINKAGE_SPECIFICATION
+            } else {
+                k::NAMESPACE_DECLARATION
+            }),
+        ))
     }
 
     /// `class A : public B { }` with the declarators that may follow; none when no body follows.

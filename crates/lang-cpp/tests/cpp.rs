@@ -495,6 +495,44 @@ fn a_name_behind_a_comment_on_a_continuation_line_is_stable() {
 }
 
 #[test]
+fn a_blank_line_before_else_keeps_it_on_its_own_line() {
+    assert_eq!(
+        fmt("void f() {\n  if (a) {\n    b();\n  }\n\n  else {\n    c();\n  }\n}\n"),
+        "void f() {\n  if (a) {\n    b();\n  }\n\n  else {\n    c();\n  }\n}\n"
+    );
+    assert_eq!(
+        fmt("void f() {\n  if (a) {\n    b();\n  }\n  else {\n    c();\n  }\n}\n"),
+        "void f() {\n  if (a) {\n    b();\n  } else {\n    c();\n  }\n}\n"
+    );
+}
+
+#[test]
+fn the_question_marks_of_a_ternary_chain_over_lines_line_up() {
+    let src = "int x = k == 1 ? 10\n        : kind == 22 ? 20\n                     : 0;\nint y = a ? b : c;\n";
+    assert_eq!(
+        fmt(src),
+        "int x = k == 1       ? 10\n        : kind == 22 ? 20\n                     : 0;\nint y = a ? b : c;\n"
+    );
+}
+
+#[test]
+fn braced_items_of_a_long_list_are_cells_of_its_table() {
+    let src = "S t[] = {\n    {1111111, 22}, {33333333, 4}, {5, 6666666},\n    {7, 8}, {9, 10}, {11, 12}, {1, 2}, {3, 4}, {5, 6}, {7, 8},\n};\n";
+    let out = fmt(src);
+    assert!(out.contains("{1111111, 22}, {33333333, 4}"), "{out}");
+    assert!(out.contains("{11, 12},      {1, 2}"), "{out}");
+}
+
+#[test]
+fn the_ternary_columns_line_up_without_aligned_trailing_comments() {
+    use core_config::OptionValue as V;
+    let src = "int x = k == 1 ? 10\n        : kind == 22 ? 20\n                     : 0;\n";
+    let out = fmt_opts(vec![("align_trailing_comments", V::Bool(false))], src);
+    assert!(out.contains("k == 1       ? 10"), "{out}");
+    assert!(!out.contains('\u{1}'));
+}
+
+#[test]
 fn extern_c_function_body_is_indented_and_a_no_break_space_ends_a_comment() {
     // a linkage specification in front of a function does not make its body a scope
     let src = "extern \"C\" int f(int a) {\n  g();\n  return 1;\n}\n";
@@ -1569,5 +1607,47 @@ fn a_comment_behind_an_empty_loop_body_is_kept() {
 #[test]
 fn a_line_comment_ends_before_a_crlf_break() {
     let src = "void f() {\r\n  int a; // t\r\n  // x\r\n  int c;\r\n}\r\n";
+    assert_eq!(fmt(src), src);
+}
+
+/// A `///` comment under a `//` trailing comment in its column is a comment of its own.
+#[test]
+fn a_doc_comment_under_a_trailing_comment_is_not_its_continuation() {
+    let out = fmt("namespace n {\nint a; // t\n       /// d\n}\n");
+    assert!(out.contains("\n/// d\n"), "{out}");
+}
+
+/// An `extern "C"` block is not a namespace: `brace_wrapping` names it as `extern`.
+#[test]
+fn an_extern_block_brace_follows_its_own_word() {
+    let out = fmt_opts(
+        vec![(
+            "brace_wrapping",
+            core_config::OptionValue::List(vec![core_config::OptionValue::String(
+                "namespace".into(),
+            )]),
+        )],
+        "extern \"C\" {\nint x;\n}\nnamespace n {\nint y;\n}\n",
+    );
+    assert_eq!(
+        out,
+        "extern \"C\" {\nint x;\n}\nnamespace n\n{\nint y;\n}\n"
+    );
+}
+
+/// A blank line before the `}` stays where more than the `;` follows it: a declarator or a comment.
+#[test]
+fn a_blank_before_a_brace_followed_by_more_than_a_semicolon_stays() {
+    let src = "struct A {\n  int x;\n\n} a;\nstruct B {\n  int x;\n\n}; // c\nstruct C {\n  int x;\n\n};\n";
+    assert_eq!(
+        fmt(src),
+        "struct A {\n  int x;\n\n} a;\nstruct B {\n  int x;\n\n}; // c\nstruct C {\n  int x;\n};\n"
+    );
+}
+
+/// The blank line behind the `{` of a block of comments only stays.
+#[test]
+fn a_blank_behind_the_brace_of_a_block_of_comments_stays() {
+    let src = "void f() {\n\n  // c\n}\n";
     assert_eq!(fmt(src), src);
 }

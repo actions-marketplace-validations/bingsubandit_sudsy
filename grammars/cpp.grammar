@@ -178,6 +178,7 @@ node ClassSpecifier #child #statement #member #type-declaration #declaration #sc
 node EnumSpecifier #child #statement #member #type-declaration #declaration #scope = #part* members:Block? declarators:Declarator* #part*
 node BaseClause #child #part #opaque #heritage = #child*
 node NamespaceDeclaration #child #statement #member #declaration #scope = #part* body:Block?
+node LinkageSpecification #child #statement #member #declaration #scope = #part* body:Block?
 node TemplateDeclaration #child #statement #member #opaque = #part* parameters:TemplateParameters? #part* declaration:#statement?
 node TemplateParameters #child #part #opaque = #child*
 node ConstructorInitializers #child #part #opaque #heritage = Colon initializers:Initializer* #part*

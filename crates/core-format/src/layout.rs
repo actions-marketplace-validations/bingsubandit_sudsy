@@ -541,7 +541,16 @@ impl Layout {
                         })
                         || std::iter::successors(node.last_token(), |t| t.prev_token())
                             .find(|t| !cx.grammar.is_trivia(t.kind()))
-                            .is_some_and(|t| comments::comment_on_line_after(cx.grammar, &t))
+                            .is_some_and(|t| {
+                                // (a comment behind the `}` or behind the `;` that follows it)
+                                comments::comment_on_line_after(cx.grammar, &t)
+                                    || std::iter::successors(t.next_token(), |n| n.next_token())
+                                        .find(|n| !cx.grammar.is_trivia(n.kind()))
+                                        .is_some_and(|n| {
+                                            n.text() == ";"
+                                                && comments::comment_on_line_after(cx.grammar, &n)
+                                        })
+                            })
                         || node.next_sibling_or_token().is_some_and(|n| {
                             let kinds = self.bound_kinds(b.option, "keep_end_before");
                             let mut next = Some(n);
@@ -820,7 +829,15 @@ fn compound(cx: &FormatCtx<'_>, node: &SyntaxNode, layout: &Layout, flow: &Flow<
                 let (a, b) = (crate::seq::last(cx, before)?, first(cx, e)?);
                 flow.attach(cx, &a, &b).map(|attached| !attached)
             };
-            if cx.grammar.has_tag(e.kind(), "block") && (ends_line(before) || apart() == Some(true))
+            // (a block comment that ends the head's line keeps the `{` below it)
+            let comment_ends = || {
+                crate::seq::last(cx, before).is_some_and(|t| {
+                    !comments::trailing_comments(cx.grammar, &t).is_empty()
+                        && comments::break_after(cx.grammar, &t)
+                })
+            };
+            if cx.grammar.has_tag(e.kind(), "block")
+                && (ends_line(before) || apart() == Some(true) || comment_ends())
             {
                 doc::concat(vec![doc::hardline(), printed])
             } else {
@@ -918,7 +935,14 @@ fn with_body(cx: &FormatCtx<'_>, node: &SyntaxNode, row: &Row, flow: &Flow<'_>) 
         .children()
         .find(|c| row.kinds_arg("params").contains(&c.kind()))
         .is_some_and(|l| own_break(cx, &l));
-    let gap = if multi || empty_braces(cx, &kids(cx, body)) {
+    // (a comment that ends the signature's line keeps the `{` below it)
+    let commented = crate::seq::last(cx, &els[els.len() - 2]).is_some_and(|t| {
+        !comments::trailing_comments(cx.grammar, &t).is_empty()
+            && comments::break_after(cx.grammar, &t)
+    });
+    let gap = if commented {
+        doc::hardline()
+    } else if multi || empty_braces(cx, &kids(cx, body)) {
         doc::lit(" ")
     } else {
         brace_gap(cx, row)
@@ -949,6 +973,28 @@ fn case(
         let head = flow.seq(cx, &els[..=colon])?;
         if items.is_empty() {
             return Ok(head);
+        }
+        // An empty statement on the line of the colon stays there (`case 0:;`).
+        if let [empty] = &items[..]
+            && cx.grammar.has_tag(empty.kind(), "empty-statement")
+            && let Some(SyntaxElement::Token(c)) = els.get(colon)
+            && !comments::break_after(cx.grammar, c)
+            && cx
+                .first_token(empty)
+                .is_some_and(|t| comments::leading_comments(cx.grammar, &t).is_empty())
+        {
+            return Ok(doc::concat(vec![head, statements(cx, &items)?]));
+        }
+        // A comment that ends the label's line keeps the block below it.
+        let commented = matches!(els.get(colon), Some(SyntaxElement::Token(c))
+            if !comments::trailing_comments(cx.grammar, c).is_empty()
+                && comments::break_after(cx.grammar, c));
+        if commented && cx.grammar.has_tag(items[0].kind(), "block") {
+            return Ok(doc::concat(vec![
+                head,
+                doc::hardline(),
+                statements(cx, &items)?,
+            ]));
         }
         // A block as the only body opens on the line of the label.
         if let [block] = &items[..]

@@ -581,6 +581,11 @@ fn braces_of(
             || style.keep_trailing_blank
             || style.max_blank_lines == usize::MAX)
         && comments::blank_lines_before(g, close) > 0;
+    // (a block of comments only keeps the blank line the source has behind its `{`)
+    let comments_lead = body.is_none()
+        && style.keep_leading_blank
+        && !dangling.is_empty()
+        && comments::blank_lines_before(g, close) > 0;
     let first_hardline = match (&body, lead_blank) {
         (None, _) => Doc::Nil,
         (Some(_), true) => doc::concat(vec![doc::hardline(), doc::hardline()]),
@@ -589,6 +594,11 @@ fn braces_of(
     let inner = doc::concat(vec![
         super::dangling_comments_in(&cx.comment_style, moved, false),
         first_hardline,
+        if comments_lead {
+            doc::hardline()
+        } else {
+            Doc::Nil
+        },
         body.unwrap_or(Doc::Nil),
         super::dangling_comments_in(&cx.comment_style, &dangling, blank_before_close),
         // (a blank line between the last comment and the `}` stays where a blank before the `}` does)
@@ -678,7 +688,10 @@ fn sequence_items(
 ) -> Doc {
     let mut parts = Vec::new();
     for i in 0..items.len() {
-        if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
+        let start = parts.len();
+        if i > 0 && label_then_empty(cx, &items[i - 1], &items[i]) {
+            // (`fail:;`)
+        } else if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
             parts.push(doc::lit(" "));
         } else if i > 0 {
             parts.push(gap(
@@ -695,8 +708,61 @@ fn sequence_items(
         if let Some(sep) = &items[i].sep {
             parts.push(cx.token(sep));
         }
+        // (the other branch of a conditional inside a statement continues it)
+        // (only a language with `#else`-like chains has them)
+        if i > 0
+            && !cx.comment_style.chain_from.is_empty()
+            && continues_statement(cx, &items[i].first)
+        {
+            let (hang, step) = (
+                cx.options.int(core_config::opt::CONTINUATION_INDENT).max(1),
+                cx.options.int(core_config::opt::INDENT_SIZE).max(1),
+            );
+            let item = doc::concat(parts.split_off(start));
+            parts.push((0..(hang / step).max(1)).fold(item, |d, _| doc::indent(d)));
+        }
     }
     doc::concat(parts)
+}
+
+/// Does `node` follow an `#else` or `#elif` whose `#if` stands inside the statement before it
+/// (`x =\n#if A\n  1;\n#else\n  2;\n#endif`)? Its tokens are a continuation line of that statement.
+fn continues_statement(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+    let g = cx.grammar;
+    let directive = |n: &SyntaxNode| g.has_tag(n.kind(), "directive");
+    let word = |n: &SyntaxNode| {
+        n.descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .map(|t| t.text().to_string())
+            .find(|t| !t.trim().is_empty() && t != "#")
+    };
+    // (a block after the `#else` is the body the `#if` branch has too: it is not a continuation)
+    if g.has_tag(node.kind(), "block") {
+        return false;
+    }
+    let Some(d) = node.prev_sibling().filter(directive) else {
+        return false;
+    };
+    if !matches!(
+        word(&d).as_deref(),
+        Some("else" | "elif" | "elifdef" | "elifndef")
+    ) {
+        return false;
+    }
+    d.prev_sibling().is_some_and(|p| {
+        !directive(&p)
+            && p.children().any(|c| {
+                directive(&c) && matches!(word(&c).as_deref(), Some("if" | "ifdef" | "ifndef"))
+            })
+    })
+}
+
+/// A label and the empty statement that follows it on the line of its colon (`fail:;`) stay together.
+fn label_then_empty(cx: &FormatCtx<'_>, prev: &Rendered, next: &Rendered) -> bool {
+    let g = cx.grammar;
+    g.has_tag(prev.last.kind(), "goto-target")
+        && g.has_tag(next.first.kind(), "empty-statement")
+        && shares_line(cx, prev, next)
 }
 
 /// Do two neighbouring items stand on one source line, each of them written on one line, with

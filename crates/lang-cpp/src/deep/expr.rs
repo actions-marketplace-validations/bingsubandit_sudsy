@@ -415,6 +415,17 @@ impl Cx<'_> {
                 {
                     return;
                 }
+                // `T (*)(int)`: a name before a bare mark group and a parameter list.
+                k::LPAR
+                    if p == at + 1
+                        && self.c[at].kind == k::IDENT
+                        && self.group_kind(p) == Some(k::DECLARATOR_GROUP)
+                        && matches!(self.c.get(p + 1).map(|t| t.kind), Some(k::STAR | k::AMP))
+                        && self.c.get(p + 2).map(|t| t.kind) == Some(k::RPAR)
+                        && self.c.get(p + 3).map(|t| t.kind) == Some(k::LPAR) =>
+                {
+                    return;
+                }
                 k::LPAR if self.groups.is_open(p) => {
                     self.args(p, k::ARGUMENTS);
                     self.pos = self.skip(p);

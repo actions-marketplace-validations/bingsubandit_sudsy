@@ -38,9 +38,10 @@ kind=Rpar&parent=Arguments / kind=String : yes
 kind=Rbrace&parent=Block / exact=while&parent=DoStatement : yes
 kind=Rbrace / exact=else|catch : yes
 exact=constexpr / kind=Lpar : yes
-exact=if|for|while|switch|catch / kind=Lpar : yes
+exact=if|for|while|switch|catch|foreach|Q_FOREACH|BOOST_FOREACH / kind=Lpar : yes
 exact=return|co_return|co_yield|co_await|throw|case|else|do|new|delete / kind=Lpar : yes
 exact=delete / kind=Lsqb : no
+exact=char|short|int|long|unsigned|signed|float|double|bool|wchar_t|char8_t|char16_t|char32_t|void / kind=Lsqb : no
 exact=return|co_return|throw|case|else|do|new|delete / kind=ColonColon : yes
 exact=decltype|sizeof|alignof|typeof|noexcept|static_assert / kind=Lpar : no
 kind=Star|Amp|AmpAmp / kind=Lpar&parent=DeclaratorGroup : no
@@ -57,6 +58,7 @@ kind=Greater / kind=Greater&parent=TemplateArguments|TemplateParameters : keep
 * / kind=Less|Greater&parent=TemplateArguments|TemplateParameters : no
 kind=Less&parent=TemplateArguments|TemplateParameters / * : no
 kind=Greater&parent=TemplateArguments|TemplateParameters / kind=ColonColon|Lpar|Lbrace|Lsqb : no
+kind=Greater&parent=TemplateArguments / kind=Rbrace&parent=Arguments : no
 kind=Greater&parent=TemplateArguments|TemplateParameters / * : yes
 # Prefix and postfix operators.
 kind=Bang|Tilde&parent=Unary / * : no
@@ -82,6 +84,8 @@ kind=HashHash / * : no
 kind=Colon|Question|Keyword|Equal|String / kind=ColonColon : yes
 kind=ColonColon|Dot|Arrow|DotStar|ArrowStar / * : no
 * / kind=ColonColon|Dot|Arrow|DotStar|ArrowStar : no
+# An operand string of an `asm` statement follows its colon at a blank.
+kind=Colon / kind=String : yes
 # A bit-field has a blank on both sides of its colon.
 * / kind=Colon&parent=Declarator : yes
 kind=Colon&parent=Declarator / * : yes

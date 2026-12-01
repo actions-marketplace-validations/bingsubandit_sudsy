@@ -219,7 +219,7 @@ impl<'a> Cx<'a> {
     /// A node over the tokens `a..=z`; none when a directive splits them.
     fn emit(&mut self, a: usize, z: usize, kind: SyntaxKind) {
         // (a separator the tokens end on, `bool Noexcept,` as the body of a macro, is read past them)
-        if self.quiet || a >= self.c.len() || self.crosses(a, z) {
+        if self.quiet || a >= self.c.len() || z >= self.c.len() || self.crosses(a, z) {
             return;
         }
         let n = Node {

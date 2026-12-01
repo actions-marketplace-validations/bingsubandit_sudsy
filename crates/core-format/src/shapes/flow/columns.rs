@@ -59,7 +59,10 @@ impl Flow<'_> {
             return None;
         }
         let g = cx.grammar;
-        if !comments::trailing_comments(g, open).is_empty() {
+        // (a comment in front of the closing bracket keeps the list as it is)
+        if !comments::trailing_comments(g, open).is_empty()
+            || !comments::leading_comments(g, close).is_empty()
+        {
             return None;
         }
         // (too few commas: the items are not laid out)
@@ -185,9 +188,10 @@ impl Flow<'_> {
                 || comments::blank_lines_before(g, &head) > 0
                 || (comma.is_some() && !comments::trailing_comments(g, &tail).is_empty())
                 || cur.iter().any(|e| match e {
+                    // (a braced group of the item is a cell of its own when it is one line)
                     SyntaxElement::Node(n) => n
                         .descendants_with_tokens()
-                        .any(|d| d.as_token().is_some_and(|t| matches!(t.text(), "{" | "}"))),
+                        .any(|d| d.as_token().is_some_and(|t| matches!(t.text(), "." | "["))),
                     SyntaxElement::Token(t) => matches!(t.text(), "{" | "}"),
                 })
             {
@@ -223,7 +227,8 @@ impl Flow<'_> {
                 prev = last(cx, e);
             }
             let text = doc::concat(parts);
-            let width = text.flat_width()? + 1;
+            // (the last item has no comma: the closing bracket behind it takes no column of the table)
+            let width = text.flat_width()? + usize::from(comma.is_some());
             // (the comment after the comma, or after the last item when it has none)
             let anchor = comma.clone().unwrap_or(tail);
             let cs = comments::trailing_comments(g, &anchor);

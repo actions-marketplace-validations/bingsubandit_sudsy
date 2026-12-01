@@ -81,6 +81,9 @@ pub struct RuleFacts {
     pub chain_from: &'static [&'static str],
     /// See `chain_from`.
     pub chain_to: &'static [&'static str],
+    /// Words that stand first on the line after a comment and have no blank after them
+    /// ([`CommentStyle::tight_after_comment`]).
+    pub tight_after_comment: &'static [&'static str],
 }
 
 impl RuleFacts {
@@ -99,6 +102,7 @@ impl RuleFacts {
         glued_before: &[],
         chain_from: &[],
         chain_to: &[],
+        tight_after_comment: &[],
     };
 }
 
@@ -129,6 +133,7 @@ pub struct RuleFormatter {
     glued_before: &'static [&'static str],
     chain_from: &'static [&'static str],
     chain_to: &'static [&'static str],
+    tight_after_comment: &'static [&'static str],
 }
 
 impl RuleFormatter {
@@ -193,6 +198,7 @@ impl RuleFormatter {
             glued_before: facts.glued_before,
             chain_from: facts.chain_from,
             chain_to: facts.chain_to,
+            tight_after_comment: facts.tight_after_comment,
         }
     }
 
@@ -347,6 +353,7 @@ impl RuleFormatter {
             glued_before: self.glued_before,
             chain_from: self.chain_from,
             chain_to: self.chain_to,
+            tight_after_comment: self.tight_after_comment,
             ..CommentStyle::default()
         }
     }

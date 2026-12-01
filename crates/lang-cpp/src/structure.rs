@@ -170,8 +170,51 @@ impl Builder<'_> {
         });
     }
 
+    /// Does the group that opens at `first` hold an operator of an expression at its own level
+    /// (`unsigned (*p - 1)`, `(*x.begin() == y)`), which no declarator has?
+    fn operates(&self, first: usize) -> bool {
+        let mut depth = 0u32;
+        let mut j = Some(first);
+        while let Some(i) = j {
+            match self.toks[i].kind {
+                k::LPAR | k::LSQB => depth += 1,
+                k::RPAR | k::RSQB => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        return false;
+                    }
+                }
+                k::DOT
+                | k::ARROW
+                | k::MINUS
+                | k::PLUS
+                | k::SLASH
+                | k::PERCENT
+                | k::EQ_EQ
+                | k::BANG_EQ
+                | k::LESS
+                | k::PIPE
+                | k::PIPE_PIPE
+                | k::QUESTION
+                | k::EQUAL
+                | k::STRING
+                | k::CHAR
+                    if depth == 1 =>
+                {
+                    return true;
+                }
+                _ => {}
+            }
+            j = self.next_code(i);
+        }
+        false
+    }
+
     /// Does the `(` at `first` open a declarator: a mark first, or a member pointer (`(C::*f)`)?
     fn declarator_group(&self, first: usize) -> bool {
+        if self.operates(first) {
+            return false;
+        }
         let mut j = self.next_code(first);
         while let Some(i) = j.filter(|&i| self.toks[i].kind == k::IDENT) {
             let colons = self
@@ -447,7 +490,8 @@ impl Builder<'_> {
     /// Whether the `{` at `i` opens a block (a body or a scope) rather than an initializer.
     fn block_brace(&self, i: usize) -> bool {
         let Some(p) = self.prev_code(i) else {
-            return true;
+            // (the first token of a text: the body of `#define X(a) {a, #a}` holds values, not statements)
+            return self.has_top_level_semi(i);
         };
         let line = self.frames.last().filter(|f| f.open == Open::Line);
         let (flags, count) = line.map_or((0, 0), |f| (f.flags, f.count));
