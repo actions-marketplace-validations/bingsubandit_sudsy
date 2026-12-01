@@ -28,6 +28,7 @@ Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
 | PyPI | `pip install sudsy` or `uvx sudsy` |
 | Homebrew | `brew install bingsubandit/sudsy/sudsy` |
 | Scoop | `scoop bucket add sudsy https://github.com/bingsubandit/scoop-sudsy; scoop install sudsy` |
+| Docker | `docker run --rm -v "$PWD:/work" ghcr.io/bingsubandit/sudsy check src/`: no C# (the image has no .NET runtime) |
 | Binary | [GitHub releases](https://github.com/bingsubandit/sudsy/releases): Linux, macOS and Windows, each for x64 and arm64 |
 
 Or try it without installing. This is read-only: `check` reports and changes no files, and needs no config.

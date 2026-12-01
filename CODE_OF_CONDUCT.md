@@ -59,11 +59,10 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement through GitHub,
-privately: [Report a vulnerability](https://github.com/bingsubandit/sudsy/security/advisories/new)
-(the Security tab of this repository; choose it for a conduct report too, since
-it is the one private channel the project has). All complaints will be reviewed
-and investigated promptly and fairly.
+reported to the community leaders responsible for enforcement: Maia Coox,
+thebelgiumesekid@gmail.com (or privately through the repository's
+[security advisory form](https://github.com/bingsubandit/sudsy/security/advisories/new)). All complaints will be reviewed and investigated promptly and
+fairly.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.

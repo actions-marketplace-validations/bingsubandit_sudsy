@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "packaging"
 REPO = "bingsubandit/sudsy"
+LICENSE_FILES = ("LICENSE", "THIRD-PARTY-NOTICES.md", "THIRD-PARTY-LICENSES.md")
 PLATFORMS = [
     "linux-x64",
     "linux-arm64",
@@ -124,6 +125,7 @@ def npm(version, assets, out, tmp, **_):
                     "csharp-worker",
                     "LICENSE",
                     "THIRD-PARTY-NOTICES.md",
+                    "THIRD-PARTY-LICENSES.md",
                 ],
                 "publishConfig": {"access": "public"},
             },
@@ -173,7 +175,7 @@ def pypi(version, assets, out, tmp, **_):
         for f in sorted(src.rglob("*")):
             rel = f.relative_to(src).as_posix()
             if f.is_file() and rel not in ("CHANGELOG.md",):
-                if rel in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
+                if rel in LICENSE_FILES:
                     files[f"{dist}/licenses/{rel}"] = (f.read_bytes(), 0o644)
                 else:
                     files[f"sudsy/bin/{rel}"] = (
@@ -183,11 +185,16 @@ def pypi(version, assets, out, tmp, **_):
                         else 0o644,
                     )
         files["sudsy/__init__.py"] = ((PKG / "pypi/__init__.py").read_bytes(), 0o644)
+        license_files = "".join(
+            f"License-File: {f}\n"
+            for f in LICENSE_FILES
+            if f"{dist}/licenses/{f}" in files
+        )
         tag = f"py3-none-{WHEEL_TAG[p]}"
         classifiers = "".join(f"Classifier: {c}\n" for c in CLASSIFIERS)
         files[f"{dist}/METADATA"] = (
             f"Metadata-Version: 2.4\nName: sudsy\nVersion: {version}\nSummary: {DESC}\n"
-            f"License-Expression: MIT\nLicense-File: LICENSE\nLicense-File: THIRD-PARTY-NOTICES.md\nKeywords: {','.join(META['keywords'])}\n"
+            f"License-Expression: MIT\n{license_files}Keywords: {','.join(META['keywords'])}\n"
             f"{classifiers}Project-URL: Homepage, https://github.com/{REPO}\n"
             f"Requires-Python: >=3.8\nDescription-Content-Type: text/markdown\n\n{(PKG / 'README.md').read_text()}".encode(),
             0o644,

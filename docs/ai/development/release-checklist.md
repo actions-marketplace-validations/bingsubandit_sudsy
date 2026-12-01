@@ -15,7 +15,7 @@ State of what a release needs beyond the code. `done` is a file in the repositor
 - done: `scripts/package-dry-run.sh <tag>` renders npm, PyPI, Homebrew, Scoop and winget from a published release into a temp dir and checks it; it passes on v0.0.4. Names, versions and descriptions come from `packaging/meta.json` and agree across channels.
 - done: 0.0.4 is live on npm (`@sudsylint/sudsy`), PyPI (`sudsy`), the VS Code Marketplace, Open VSX, the Homebrew tap and the Scoop bucket; the README and `docs/editors-and-ci.md` install commands match what the jobs publish.
 - open: winget. `Sudsy.Sudsy` is not in `microsoft/winget-pkgs`; the README lists no winget command. The `winget` input opens the pull request and needs the secret `WINGET_TOKEN`; the first submission is reviewed by Microsoft. Decides: the owner (token, first submission).
-- open: Docker image (no workflow, no Dockerfile, no registry namespace). Decides: whether a container channel is wanted.
+- done: Docker image `ghcr.io/bingsubandit/sudsy` (`docker` input of `release.yml`, `packaging/docker/Dockerfile`, linux amd64 + arm64, `GITHUB_TOKEN` only). It has no .NET runtime, so C# is not supported there (stated in `docs/editors-and-ci.md`). One-time, after the first push: set the package visibility to public in the GitHub package settings. Decides: the owner.
 - open: crates.io (every crate is `publish = false`; `cargo binstall --git` works). Decides: whether to publish the CLI crate.
 - open: `HOMEBREW_TAP_TOKEN` and `SCOOP_BUCKET_TOKEN` expiry, and the trusted publishers of every npm package, PyPI and the Marketplace (one-time setup in [ci-release.md](ci-release.md)). Decides: the owner, in the registries' settings.
 - open: GitHub Action `action_tag`: the major tag `v0` does not exist until the first run with that input; the README of the action points at `@v0`. Decides: the owner, at publish time.
@@ -23,11 +23,10 @@ State of what a release needs beyond the code. `done` is a file in the repositor
 
 ## Repository hygiene
 
-- done: `LICENSE` (MIT), `SECURITY.md` (private GitHub advisory form, answer within 7 days), `CONTRIBUTING.md` (DCO, dev loop, links the code of conduct), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), issue forms.
+- done: `LICENSE` (MIT), `SECURITY.md` (private GitHub advisory form, answer within 7 days), `CONTRIBUTING.md` (DCO, dev loop, links the code of conduct), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, contact Maia Coox by email or the security advisory form), issue forms.
 - done: `THIRD-PARTY-NOTICES.md` lists every vendored grammar (`grammars/tree-sitter-*`), `third_party/` crate, data table and test input with its license; it ships in the archives, the npm and PyPI packages and the `.vsix`.
 - done: the build leftovers `parser.obj`, `parser.exp`, `parser.lib`, `scanner.obj` of two grammar forks are removed from git and ignored.
-- open: the conduct contact is the private security advisory form (the one private channel `SECURITY.md` names). Decides: the owner, whether to add a mailbox for both.
-- open: notices for the crates.io dependencies of the binaries. `THIRD-PARTY-NOTICES.md` points at `Cargo.lock`; MIT and Apache-2.0 ask for the copyright notices to travel with a binary. A generated file (for example `cargo about`) needs a tool and an allowed-license list (`deny.toml` does not exist). Decides: the owner, which tool.
+- done: license notices of the crates.io dependencies: `about.toml` + `about.hbs` (cargo-about 0.9.3) generate `THIRD-PARTY-LICENSES.md` (`scripts/gen-notices.sh`, job `notices` of `release.yml`), shipped in every archive, wheel, npm package and the image; the `.vsix` also ships `THIRD-PARTY-LICENSES-NODE.md` (`editors/vscode/scripts/npm-licenses.mjs`, the npm packages the extension bundles). `deny.toml` holds the license allow list (one exception, `option-ext` MPL-2.0) and the advisory check; job `deny` of `ci.yml` runs it.
 - open: `LICENSE` and `docs/ai/design/discoverability.md` carry the legal name of the copyright holder; the repository, packages and commits use the handle `bingsubandit`. Decides: the owner.
 - open: `tree-sitter-xml` 0.7.0 ships no license file upstream, so `grammars/tree-sitter-xml/` has none; the notices cite its Cargo license field (MIT) and authors. Decides: the owner, whether to ask upstream.
 - open: `AGENTS.md` and `CLAUDE.md` in the root are agent rules, visible to everyone. Decides: whether to keep them in the root.

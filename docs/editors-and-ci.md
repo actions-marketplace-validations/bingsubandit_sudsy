@@ -115,6 +115,17 @@ The default output prints each finding with its source line and each fix with th
 
 `--format json` gives `{version, summary, diagnostics}` with byte offsets, line and column ranges and fix edits. Use it in scripts. The [site](https://bingsubandit.github.io/sudsy/cli/) documents the shape, and publishes `llms.txt` and a Markdown copy of every page for coding agents.
 
+## Docker
+
+`ghcr.io/bingsubandit/sudsy` (linux amd64 and arm64) holds the `sudsy` CLI on a minimal base image. It has no .NET runtime, so C# is not supported in the image: C# files fail there. Use a package or archive for C#.
+
+```sh
+docker run --rm -v "$PWD:/work" ghcr.io/bingsubandit/sudsy check src/
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/bingsubandit/sudsy fix src/
+```
+
+The working directory is `/work`. The image runs as a non-root user, so pass `-u` for commands that write files. Tags: the version (`0.1.0`) and `latest`.
+
 ## Coding agents
 
 `sudsy init --agents` merges two Claude Code hooks into `.claude/settings.json`: after each edit `sudsy hook post-edit` shows the agent the new findings of that file, and when it stops `sudsy hook stop` fixes and formats the changed files and turns it back once if findings are left. It also adds the MCP server `sudsy mcp` to `.mcp.json`, which gives the agent `check`, `fix`, `explain`, `search` (find code by its syntax) and `test_rule` as tools, and a Claude Code skill `.claude/skills/sudsy/SKILL.md` (the hooks run Sudsy, so the agent does not; without them `sudsy fix --unsafe` after changes; how to fix or silence a finding, change `sudsy.yaml`, write a pattern or plugin rule; an existing file is kept). It writes nothing without the flag and a second run changes nothing.

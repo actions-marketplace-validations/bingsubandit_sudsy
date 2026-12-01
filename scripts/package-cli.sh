@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes the CLI archive of one platform from a release build and the published worker:
 # sudsy-<version>-<platform>.tar.gz (.zip on Windows), holding the executable, csharp-worker/
-# beside it (where `sudsy` looks for it), LICENSE and CHANGELOG.md.
+# beside it (where `sudsy` looks for it), LICENSE, the notices and CHANGELOG.md.
 # Usage: scripts/package-cli.sh <platform> <path of sudsy[.exe]> <published worker dir> <output dir>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,6 +20,8 @@ mkdir -p "$stage" "$out"
 cp "$exe" "$stage/"
 cp -r "$worker" "$stage/csharp-worker"
 cp LICENSE THIRD-PARTY-NOTICES.md CHANGELOG.md "$stage/"
+# The generated notices of the crates.io dependencies (scripts/gen-notices.sh); the release checks they exist.
+[ ! -f THIRD-PARTY-LICENSES.md ] || cp THIRD-PARTY-LICENSES.md "$stage/"
 out=$(cd "$out" && pwd)
 case "$platform" in
   win32-*) (cd "$(dirname "$stage")" && 7z a -tzip -bso0 "$out/$name.zip" "$name") ;;
