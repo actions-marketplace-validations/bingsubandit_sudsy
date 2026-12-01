@@ -34,7 +34,7 @@ const FULL: &[&str] = &[
     "xtask/",
     "scripts/gate.sh",
     "scripts/finish.sh",
-    "scripts/slot-run.sh",
+    "scripts/lib/slot.sh",
     "scripts/bench.sh",
     "scripts/bench-measure.sh",
 ];

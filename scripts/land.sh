@@ -92,6 +92,10 @@ review() {
   local d out key log verdicts prev
   d=$(git diff origin/main HEAD -- 'crates/lang-*')
   grep -q '^+[^+]' <<<"$d" || return 0
+  command -v claude >/dev/null || {
+    echo "claude CLI not found: HARD RULE review skipped"
+    return 0
+  }
   key=$({
     git log -1 --format=%B HEAD
     grep -v -e '^@@' -e '^index ' <<<"$d"

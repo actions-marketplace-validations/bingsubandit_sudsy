@@ -35,4 +35,4 @@ State of what a release needs beyond the code. `done` is a file in the repositor
 
 - done: README, `docs/README.md` and `packaging/meta.json` give 38 languages (32 ready, 6 early); the support tables are generated (`cargo xtask codegen`).
 - done: no private hostnames, agent names or personal paths in README, `docs/*.md`, `site/`, `packaging/`, the extension README and `package.json`.
-- open: `docs/ai/` holds host paths of the agent machines (`/persist`, `/scratch` in `development/agent-brief.md`, `development/dev-loop.md`, `design/helm.md`, `design/mako.md`), scripts under `scripts/agent-host/` and `scripts/evidence_kubernetes.py`, and the legal name above. No secret or token value was found in the repository. Decides: the owner, whether the docs go public as they are.
+- open: `docs/ai/` holds host paths of the agent machines (`/persist`, `/scratch` in `design/helm.md`, `design/mako.md`), and the legal name above. No secret or token value was found in the repository. Decides: the owner, whether the docs go public as they are.

@@ -59,7 +59,6 @@ git ls-files --error-unmatch .cargo/tmp/.gitkeep >/dev/null 2>&1 && [ -e .cargo/
     exit 1
   }
 : >"$glog"
-. scripts/slot-run.sh
 claim_slot
 touch_changed
 sweep_slot || exit 1

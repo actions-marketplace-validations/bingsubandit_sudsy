@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Frees disk by hand in the repo's target/ and the build slots (docs/ai/development/dev-loop.md), or
 # only the slot directories given, and in their WSL bench caches. gate.sh and finish.sh keep each
-# slot under its cap on their own (sweep_slot in scripts/slot-run.sh); this is for a full disk.
+# slot under its cap on their own (the slot sweep of the machine setup); this is for a full disk.
 #   scripts/clean-slots.sh [slot dir...]: every incremental cache (next build slower)
 #   scripts/clean-slots.sh --all [slot dir...]: whole debug/ dirs
 set -euo pipefail
@@ -16,7 +16,7 @@ esac
 slots=("$@")
 if [ ${#slots[@]} -eq 0 ]; then
   slots=(target)
-  for s in "${SUDSY_SLOTS_DIR:-C:/Coding/.sudsy-targets}"/*/; do [ -d "$s" ] && slots+=("${s%/}"); done
+  for s in "${SUDSY_SLOTS_DIR:-/nonexistent}"/*/; do [ -d "$s" ] && slots+=("${s%/}"); done
 fi
 
 for t in "${slots[@]}"; do

@@ -87,7 +87,6 @@ if [ "$stop" = 1 ]; then
 fi
 echo $$ >"$work/pid"
 trap 'rm -f "$work/pid"' EXIT
-. scripts/slot-run.sh
 touch_changed
 
 # --- revisions --------------------------------------------------------------------------------

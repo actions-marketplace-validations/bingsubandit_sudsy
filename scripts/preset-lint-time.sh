@@ -4,8 +4,9 @@
 # Best of 5 runs each, in a scratch copy of FOLDER with a sudsy.yaml; SUDSY defaults to the optimized dev build of the slot.
 set -euo pipefail
 preset=$1 folder=$2
-sudsy=${3:-${CARGO_TARGET_DIR:-$(cat "$(dirname "$0")/../.cargo/tmp/SLOT")}/debug/sudsy}
-work=$(mktemp -d "${TMPDIR:-/scratch/tmp}/preset-lint.XXXXXX")
+root=$(cd "$(dirname "$0")/.." && pwd)
+sudsy=${3:-$(cd "$root" && . scripts/lib/slot.sh && echo "${CARGO_TARGET_DIR:-$root/target}")/debug/sudsy}
+work=$(mktemp -d "${TMPDIR:-/tmp}/preset-lint.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cp -r "$folder"/. "$work"/
 best() {

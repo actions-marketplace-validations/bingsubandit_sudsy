@@ -23,8 +23,8 @@ PROJECT = {}
 SKIP = re.compile(r"/(\.github|node_modules|vendor|\.git|charts|templates)/")
 from evidence_kubernetes_rules import FAMILY, RULE  # noqa: E402,F401  (the lint verdicts)
 
-BIN = Path(os.environ.get("K8S_BIN", "/scratch/slots/sudsy/7/k8s-eval/bin"))
-CACHE = os.environ.get("K8S_CACHE", "/scratch/slots/sudsy/7/k8s-eval/schema-cache")
+BIN = Path(os.environ.get("K8S_BIN", ".cargo/tmp/k8s-eval/bin"))
+CACHE = os.environ.get("K8S_CACHE", ".cargo/tmp/k8s-eval/schema-cache")
 API = re.compile(
     r"^apiVersion:\s*['\"]?(?:[a-z0-9][a-z0-9.-]*/)?v\d+(?:alpha|beta)?\d*['\"]?\s*(?:#.*)?$",
     re.M,
