@@ -1067,6 +1067,14 @@ impl<'a> FormatCtx<'a> {
         trailing_comments_doc(&self.comment_style, &self.trailing(tok))
     }
 
+    /// [`FormatCtx::trailing_comments_doc`] for a token whose comment does not count in the width of its line (the
+    /// `,` after a match arm: the arm fits without it).
+    pub fn trailing_comments_doc_free(&self, tok: &SyntaxToken) -> Doc {
+        let mut style = self.comment_style;
+        style.trailing_counts_after = &[];
+        trailing_comments_doc(&style, &self.trailing(tok))
+    }
+
     /// The trailing comments of `tok`, none while a shape has detached them.
     fn trailing(&self, tok: &SyntaxToken) -> Vec<Comment> {
         let cs = comments::trailing_comments(self.grammar, tok);

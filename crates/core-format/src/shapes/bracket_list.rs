@@ -510,7 +510,7 @@ pub fn bracket_list_hugging(
             false,
             apart,
         );
-        let items = doc::group_with_id(apart, doc::cap(style.cap.max(1), items));
+        let items = doc::group_with_id(apart, doc::cap(style.cap.max(1) + 1, items));
         let x = doc::concat(vec![
             items,
             doc::if_break_in(apart, doc::hardline(), doc::lit(" ")),
@@ -570,9 +570,19 @@ pub fn bracket_list_hugging(
         _ => last_doc,
     };
     // (the items before the last and the first line of the last fit the width of the list)
-    if (n > 1 || sole_nested) && style.cap > 0 && share + last_doc.hugged_head_width() > style.cap {
-        return Ok(expanded);
-    }
+    let last_doc = if (n > 1 || sole_nested)
+        && style.cap > 0
+        && share + last_doc.hugged_head_width() > style.cap
+    {
+        if !sole_nested {
+            return Ok(expanded);
+        }
+        // (a call that is the one item gets the width of the cap: its own list breaks, the
+        // opening line stays)
+        last_doc.broken_tail().broken_tail()
+    } else {
+        last_doc
+    };
     let mut hug = vec![open_d];
     for (i, d) in docs[..n - 1].iter().enumerate() {
         hug.push(d.clone());
@@ -699,6 +709,12 @@ pub struct HugKinds<'a> {
     /// a sole chain whose root is wider (by up to 24 columns, else the root breaks anyway) stays off the delimiter's line (`0`: no limit).
     pub chain_links: &'a [SyntaxKind],
     pub root_width: usize,
+    /// A `sole_calls` item whose last argument is an arrow with a block of any size hugs too when
+    /// what stands before that argument fits on one line of this width (`0`: only a block of
+    /// several expressions).
+    pub block_head: usize,
+    /// A receiver narrower than this (`te.test_root()`) is no root that a chain hangs from.
+    pub short_root: usize,
 }
 
 /// Does a variant next to the one that holds `node` (a list) break, by the widths `caps` allow its
@@ -794,8 +810,22 @@ pub fn overflow(
         inner = next;
     }
     let kind = inner.kind();
+    // (a closure that follows another closure does not hug)
+    if kinds.arrow == Some(kind)
+        && its[..its.len() - 1]
+            .iter()
+            .any(|i| i.els.first().is_some_and(|e| Some(e.kind()) == kinds.arrow))
+    {
+        return Ok(None);
+    }
     if kinds.arrow == Some(kind) && inner == *n {
         return arrow(n).map(Some);
+    }
+    // (an arrow behind prefix words, `&mut |x| { .. }`, hugs as the arrow does)
+    if kinds.arrow == Some(kind)
+        && let Some(prefix) = prefix_words(cx, n, &inner)
+    {
+        return arrow(&inner).map(|d| Some(doc::concat(vec![doc::text(prefix), d])));
     }
     if its.len() == 1 && kinds.root_width > 0 && kinds.chain_links.contains(&kind) {
         let mut root = inner.clone();
@@ -818,10 +848,12 @@ pub fn overflow(
             .and_then(|args| args.children().last())
             .is_some_and(|l| {
                 kinds.last.contains(&l.kind())
+                    || (kinds.sole.contains(&l.kind()) && one_link(cx, &inner, kinds))
                     || (kinds.arrow == Some(l.kind())
-                        && l.children()
-                            .last()
-                            .is_some_and(|b| kinds.last.contains(&b.kind()) && keeps_braces(&b)))
+                        && l.children().last().is_some_and(|b| {
+                            kinds.last.contains(&b.kind())
+                                && (keeps_braces(&b) || short_head(cx, &inner, &l, &b, kinds))
+                        }))
             })
     };
     if kinds.last.contains(&kind)
@@ -833,6 +865,104 @@ pub fn overflow(
         return cx.format(n).map(Some);
     }
     Ok(None)
+}
+
+/// Is `call` one call on a receiver that is not a chain of calls and not a short name: the form
+/// whose last argument hugs behind the receiver?
+fn one_link(cx: &FormatCtx<'_>, call: &SyntaxNode, kinds: &HugKinds<'_>) -> bool {
+    call.children().next().is_some_and(|recv| {
+        !kinds.chain_links.contains(&recv.kind()) && flat_width_of(cx, &recv) >= kinds.short_root
+    })
+}
+
+/// Do the tokens of `call` in front of its argument `last` fit on one line of `kinds.block_head`?
+fn short_head(
+    cx: &FormatCtx<'_>,
+    call: &SyntaxNode,
+    last: &SyntaxNode,
+    block: &SyntaxNode,
+    kinds: &HugKinds<'_>,
+) -> bool {
+    if kinds.block_head == 0 {
+        return false;
+    }
+    let end = last.text_range().start();
+    let head: usize = call
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| t.text_range().end() <= end && !cx.grammar.is_trivia(t.kind()))
+        .map(|t| t.text().chars().count())
+        .sum();
+    // (the head and the parameters keep their line, and a body of one expression loses its braces
+    // when the item fits a line of its own)
+    let col = call
+        .first_token()
+        .map_or(0, |t| crate::comments::column(&t));
+    let params = last.children().next().filter(|n| n != block);
+    // (parameters that break themselves leave no head to hug)
+    if params
+        .as_ref()
+        .is_some_and(|n| n.text().to_string().contains('\n'))
+    {
+        return false;
+    }
+    let params_width = params.map_or(0, |n| flat_width_of(cx, &n));
+    let body = flat_width_of(cx, block);
+    head <= kinds.block_head
+        && col + head + params_width + 4 < 100
+        && (keeps_braces(block) || line_indent(call) + 4 + head + params_width + body + 4 > 100)
+}
+
+/// The words and signs in front of `inner` in the wrappers from `node` down to it (`&mut `), when
+/// nothing but tokens and blanks stands in front of it and nothing behind it.
+fn prefix_words(cx: &FormatCtx<'_>, node: &SyntaxNode, inner: &SyntaxNode) -> Option<String> {
+    let mut out = String::new();
+    let mut cur = node.clone();
+    while cur != *inner {
+        let last = cur.children().last()?;
+        if cur.last_token()? != last.last_token()? {
+            return None;
+        }
+        for e in cur.children_with_tokens() {
+            match e {
+                SyntaxElement::Node(n) if n == last => break,
+                SyntaxElement::Node(_) => return None,
+                SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind()) => {
+                    if !t.text().trim().is_empty() {
+                        return None;
+                    }
+                }
+                SyntaxElement::Token(t) => {
+                    let text = t.text();
+                    let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+                    if word(out.chars().last()) && word(text.chars().next()) {
+                        out.push(' ');
+                    }
+                    out.push_str(text);
+                    if word(text.chars().last()) {
+                        out.push(' ');
+                    }
+                }
+            }
+        }
+        cur = last;
+    }
+    Some(out)
+}
+
+/// The columns of blanks in front of the first token of the source line of `node`.
+fn line_indent(node: &SyntaxNode) -> usize {
+    let mut line = String::new();
+    let mut prev = node.first_token().and_then(|t| t.prev_token());
+    while let Some(t) = prev {
+        if let Some(i) = t.text().rfind('\n') {
+            line.insert_str(0, &t.text()[i + 1..]);
+            break;
+        }
+        line.insert_str(0, t.text());
+        prev = t.prev_token();
+    }
+    line.chars().take_while(|c| *c == ' ').count()
 }
 
 /// Does a block hold more than one expression, so that it keeps its braces as a body?

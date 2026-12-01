@@ -31,10 +31,10 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 
 ## Parity with rustfmt
 
-Measured on the 892 corpus files rustfmt formats (`.cargo/tmp` harness of the parity step: format with the file edition, compare with `rustfmt` output): 759 identical (the share is in [../../languages.md](../../languages.md), measured by `scripts/parity.sh format rustfmt`); the second format differs on no file. Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (458 in 136 files; each is a missing rustfmt rule, none is called out of reach):
+Measured on the 918 corpus files that rustfmt formats with the file's own edition (Cargo.toml `edition`, the 2024 style for edition 2024; `scripts/parity.sh format rustfmt`, ratchet in `tests/parity/rustfmt/differences.yaml`): 781 identical, the second format differs on no file, none is refused (the share is in [../../languages.md](../../languages.md)). Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (about 570 in 137 files; each is a missing rustfmt rule, none is called out of reach):
 
-1. Macro calls: `assert!(chain)` whose chain breaks goes expanded, not hugged; nested-call chain width; the bodies of `macro_rules!` arms in braces (rustfmt formats them as blocks).
-2. Call arguments: last-argument overflow in nested calls, `fn_call_width` of inner calls.
+1. Macro calls: `assert!(chain)` whose chain breaks (rustfmt hugs some and expands others); closure bodies in macro arguments without braces; the bodies of `macro_rules!` arms in braces (rustfmt formats them as blocks).
+2. Call arguments: last-argument overflow of a chain with several links, the width of the first line of a hugged call inside a hug.
 3. Closures and chains: a long chain head merging into the closure, `unwrap_or(if ..)` bodies, the `let x = chain(..).m(|| {` line limit (96 columns, 93 with a trailing `?`; the hugged first line keeps a reserve of 4 and 7 columns for the closer).
 4. Match arms and comments: a comment after an opening brace (`mod a { // c`) moves to its own line inside; aligned trailing comments after a long field.
-5. `#[derive(A)] #[derive(B)]` merging, `where` placement, `extern "C"` default ABI.
+5. `#[derive(A)] #[derive(B)]` merging, `where` placement, `use` order of files that only parse in edition 2024, binary chains after a multi-line left side, match-arm guards.

@@ -293,7 +293,11 @@ pub fn let_else(
     for e in &els[init + 1..] {
         let part = print(e)?;
         if e.kind() == style.kind {
-            tail.push(doc::if_break_in(id, doc::hardline(), doc::lit(" ")));
+            tail.push(doc::if_break_in(
+                id,
+                doc::closer_break_strict(),
+                doc::lit(" "),
+            ));
         } else if !crate::seq::is_tok(e, ";") {
             head.push(doc::lit(" "));
         }

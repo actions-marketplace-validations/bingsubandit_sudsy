@@ -42,6 +42,9 @@ pub struct BlockStyle {
     /// `logical_block`: unless a comment stands in front); `leave` or no kinds: as the source has.
     pub blank_before: Vec<SyntaxKind>,
     pub blank_mode: &'static str,
+    /// A comment after the opening `{` moves inside, to a line of its own (a comment in front of
+    /// the brace stays there): see [`block_open_inside`].
+    pub open_comment_inside: bool,
 }
 
 impl BlockStyle {
@@ -60,6 +63,7 @@ impl BlockStyle {
         fit_prefix: 0,
         blank_before: Vec::new(),
         blank_mode: "leave",
+        open_comment_inside: false,
     };
 }
 
@@ -189,7 +193,12 @@ pub fn block(
     node: &SyntaxNode,
     style: &BlockStyle,
 ) -> Result<Doc, FormatError> {
-    block_of(cx, container(cx, node)?, style, false)
+    let inside = style.open_comment_inside
+        && node
+            .first_token()
+            .is_some_and(|t| t.text() == "{" && comments::has_trailing_comment(cx.grammar, &t))
+        && opens_inside(cx, node);
+    block_of(cx, container(cx, node)?, style, inside)
 }
 
 /// [`block`] where comments after the opening delimiter move inside, to lines of their own; with

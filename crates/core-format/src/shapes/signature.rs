@@ -321,3 +321,58 @@ pub fn declaration(
     };
     Ok(body)
 }
+
+/// `head: bounds {`: the bounds follow the colon on the line of the head when they fit there,
+/// else they stand on a line of their own below it and the brace starts a line (an empty body is
+/// `{` and `}` on lines of their own). `head` ends in the colon; `body` is the braces.
+pub fn bounds_below(
+    head: Doc,
+    bounds: Doc,
+    body: &SyntaxNode,
+    print_body: &dyn Fn(&SyntaxNode) -> Result<Doc, FormatError>,
+) -> Result<Doc, FormatError> {
+    let id = doc::new_group_id();
+    // (the group holds the bounds only: comments in front of the head would break it)
+    let header = doc::concat(vec![
+        head,
+        doc::group_with_id(
+            id,
+            doc::concat(vec![
+                doc::indent(doc::concat(vec![doc::line(), bounds])),
+                // (the brace after them takes its columns)
+                doc::reserve(2),
+            ]),
+        ),
+    ]);
+    let apart = if only_braces(body) {
+        doc::concat(vec![
+            doc::hardline(),
+            doc::lit("{"),
+            doc::hardline(),
+            doc::lit("}"),
+        ])
+    } else {
+        doc::concat(vec![doc::hardline(), print_body(body)?])
+    };
+    let beside = doc::concat(vec![doc::lit(" "), print_body(body)?]);
+    Ok(doc::concat(vec![
+        header,
+        doc::fits_stop(),
+        doc::if_break_in(id, apart, beside),
+    ]))
+}
+
+/// Is the node a pair of braces with nothing inside?
+fn only_braces(b: &SyntaxNode) -> bool {
+    let mut words = String::new();
+    for c in b.children_with_tokens() {
+        match c {
+            SyntaxElement::Token(t) => words.push_str(t.text()),
+            SyntaxElement::Node(_) => return false,
+        }
+    }
+    words
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .eq("{}".chars())
+}

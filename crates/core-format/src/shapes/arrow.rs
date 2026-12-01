@@ -170,6 +170,10 @@ pub fn braced_arrow(
     }
     let sep = match style.separator {
         Some(sep) => match rest.iter().find(|e| seq::is_tok(e, sep)) {
+            Some(SyntaxElement::Token(t)) => match cx.trailing_comments_doc_free(t) {
+                Doc::Nil => print(std::slice::from_ref(&SyntaxElement::Token(t.clone())))?,
+                comments => doc::concat(vec![doc::lit(sep), comments]),
+            },
             Some(t) => print(std::slice::from_ref(t))?,
             None => doc::lit(sep),
         },

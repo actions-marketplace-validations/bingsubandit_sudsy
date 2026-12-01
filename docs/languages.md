@@ -381,6 +381,17 @@ The status and the numbers of every language are in the generated table "Languag
 - **Differences:** line width is counted differently in some `.resx` files.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format csharpier-xml`.
 
+## Rust
+
+<!-- generated:measured-rust -->
+- **Measured:** Ready.
+  - Format, rustfmt: 85% of the files identical (781 of 918 files).
+  - Lint: 30 rules, no reference tool to compare with.
+<!-- /generated -->
+- Files: `*.rs`.
+- **Formatter:** rustfmt's default style, with the style of the file's edition (`style_edition`). rustfmt is the reference.
+- **Linter:** off for now; Rust ships format-only.
+
 ## Go
 
 <!-- generated:measured-go -->
@@ -578,17 +589,6 @@ The status and the numbers of every language are in the generated table "Languag
   - One `use` per trait is not split.
   - `else if` to `elseif`, modifier order and import order are not rewritten.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format php-cs-fixer`, `scripts/parity.sh coverage phpstan`.
-
-## Rust
-
-<!-- generated:measured-rust -->
-- **Measured:** In progress.
-  - Format, rustfmt: 82% of the files identical (754 of 918 files).
-  - Lint: 30 rules, no reference tool to compare with.
-<!-- /generated -->
-- Files: `*.rs`.
-- **Formatter:** none yet; files stay as written. rustfmt is the reference.
-- **Linter:** none yet.
 
 ## Gradle
 

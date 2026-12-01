@@ -74,6 +74,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::MATCH_ARM => arrow(cx, node, Some(k::FAT_ARROW), ARM_KEEP, Some(",")).map(|b| b.plain),
         k::CLOSURE_EXPR => arrow(cx, node, None, CLOSURE_KEEP, None).map(|b| b.plain),
         k::OR_PAT => or_pat(cx, node),
+        k::TYPE_BOUNDS => bounds(cx, node),
         k::RECORD_EXPR_FIELD_LIST | k::RECORD_PAT_FIELD_LIST => list::list(
             cx,
             &kids(cx, node),
@@ -321,6 +322,7 @@ const ARM_KEEP: &[SyntaxKind] = &[
     k::ARRAY_EXPR,
     k::CALL_EXPR,
     k::METHOD_CALL_EXPR,
+    k::TRY_EXPR,
     k::MACRO_CALL,
     k::STRUCT_EXPR,
     k::TUPLE_EXPR,
@@ -347,8 +349,10 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     sole_calls: &[k::METHOD_CALL_EXPR],
     arrow: Some(k::CLOSURE_EXPR),
     wrappers: PEEL,
-    chain_links: &[],
+    chain_links: CHAIN_LINKS,
     root_width: 0,
+    block_head: CALL_WIDTH,
+    short_root: 4,
 };
 
 const CHAIN_LINKS: &[SyntaxKind] = &[
@@ -387,6 +391,8 @@ const PAT_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     wrappers: &[],
     chain_links: &[],
     root_width: 0,
+    block_head: 0,
+    short_root: 0,
 };
 
 const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
@@ -502,6 +508,24 @@ fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             not_first: &['&'],
             flush_in: &[k::MATCH_ARM],
             reserve: 5,
+        },
+        &|e| el(cx, e),
+    )
+}
+
+/// `A + B + C`: on one line when it fits, else one bound per line with the `+` in front.
+fn bounds(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    shapes::fill::alternatives(
+        cx,
+        node,
+        &shapes::fill::AlternativeStyle {
+            bar: "+",
+            short: 0,
+            plain: 0,
+            complex: &[],
+            not_first: &[],
+            flush_in: &[],
+            reserve: 0,
         },
         &|e| el(cx, e),
     )
@@ -647,6 +671,8 @@ const META_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     wrappers: &[],
     chain_links: &[],
     root_width: 0,
+    block_head: 0,
+    short_root: 0,
 };
 
 /// The tokens of an attribute: on one line, a blank after each comma and none before it, the

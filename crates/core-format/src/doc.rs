@@ -1119,6 +1119,16 @@ pub fn closer_break() -> Doc {
     label(CLOSER_BREAK, hardline())
 }
 
+/// The label of [`closer_break_strict`].
+pub const CLOSER_BREAK_STRICT: &str = "closer-break-strict";
+
+/// [`closer_break`] where the line before must be closing brackets only (`)`, `]`, `}`), not a
+/// `?` or `>`, and start in the column of the line after the break: rustfmt's `else` of a `let`
+/// stays behind a `})` that stands under the `let`, not behind `})?` or an indented `})`.
+pub fn closer_break_strict() -> Doc {
+    label(CLOSER_BREAK_STRICT, hardline())
+}
+
 /// See [`Doc::Cap`].
 pub fn cap(columns: usize, d: Doc) -> Doc {
     Doc::Cap(columns, Box::new(d))

@@ -5,7 +5,7 @@
 <p align="center"><b>A true polyglot formatter and linter for every repo.</b><br>
 One binary and one config file in place of Prettier, ESLint, ruff, buf, terraform fmt and the rest.<br>
 Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
-<b><!-- generated:support-headline -->Ready for 33 languages, early support for 5 more.<!-- /generated --></b></p>
+<b><!-- generated:support-headline -->Ready for 34 languages, early support for 4 more.<!-- /generated --></b></p>
 
 <p align="center">
 <a href="https://github.com/bingsubandit/sudsy/releases"><img alt="release" src="https://img.shields.io/github/v/release/bingsubandit/sudsy"></a>
@@ -18,7 +18,7 @@ Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-> **Early release (v0.0.x).** <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> See the [status table](#language-support). Config may change in minor versions before 1.0.
+> **Early release (v0.0.x).** <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Rust, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> See the [status table](#language-support). Config may change in minor versions before 1.0.
 
 ## Install
 
@@ -93,6 +93,7 @@ Each number is measured on real-world code against the default rule set of the r
 | Kubernetes manifests            | ████████░░ 86% Prettier                                               | █████████░ 96% kubeconform<br>████████░░ 89% kube-linter                                   | Ready                                                     |
 | TOML                            | █████████░ 98% taplo                                                  | 30 rules · no reference tool                                                               | Ready                                                     |
 | XML                             | ██████████ 100% CSharpier XML                                         | 32 rules · no reference tool                                                               | Ready                                                     |
+| Rust                            | ████████░░ 85% rustfmt                                                | 30 rules · no reference tool                                                               | Ready, off by default (`languages: { rust: on }`)         |
 | Go                              | none                                                                  | █████████░ 97% revive                                                                      | Lint only: Ready                                          |
 | CMake                           | █████████░ 90% gersemi                                                | █████████░ 97% cmake-lint                                                                  | Ready                                                     |
 | Kotlin                          | ████████░░ 85% ktlint                                                 | █████████░ 92% ktlint                                                                      | Ready                                                     |
@@ -108,7 +109,6 @@ Each number is measured on real-world code against the default rule set of the r
 | Protobuf                        | █████████░ 99% buf format                                             | ████████░░ 89% buf                                                                         | Ready                                                     |
 | C / C++                         | ████████░░ 85% clang-format                                           | not measured clang-tidy                                                                    | In progress, off by default (`languages: { c: on }`)      |
 | PHP                             | ████████░░ 88% PHP-CS-Fixer                                           | ███░░░░░░░ 36% PHPStan                                                                     | In progress, off by default (`languages: { php: on }`)    |
-| Rust                            | ████████░░ 82% rustfmt                                                | 30 rules · no reference tool                                                               | In progress, off by default (`languages: { rust: on }`)   |
 | Gradle                          | █████████░ 99% stable · ████████░░ 87% agreement · no reference tool  | 48 rules · ████████░░ 85% checklist · █████████░ 97% precision · no reference tool         | In progress, off by default (`languages: { gradle: on }`) |
 | Mako                            | █████████░ 99% stable · █████████░ 96% agreement · no reference tool  | 33 rules · ████████░░ 85% checklist · ██████████ 100% precision · no reference tool        | In progress, off by default (`languages: { mako: on }`)   |
 
@@ -146,6 +146,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | Kubernetes manifests    | 0             | Prettier           | [7](https://prettier.io/docs/options)                                                                                 |
 | TOML                    | 11            | taplo              | [19](https://taplo.tamasfe.dev/configuration/formatter-options.html)                                                  |
 | XML                     | 6             | CSharpier XML      | [5](https://csharpier.com/docs/Configuration)                                                                         |
+| Rust                    | 14            | rustfmt            | [15](https://rust-lang.github.io/rustfmt/)                                                                            |
 | CMake                   | 7             | gersemi            | [4](https://github.com/BlankSpruce/gersemi#configuration)                                                             |
 | Kotlin                  | 45            | ktlint             | [101](https://github.com/pinterest/ktlint/blob/1.8.0/documentation/release-latest/docs/rules/configuration-ktlint.md) |
 | Vue / Svelte            | 17            | Prettier           | [18](https://prettier.io/docs/options)                                                                                |
@@ -157,7 +158,6 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | Protobuf                | 4             | buf format         | [0](https://buf.build/docs/reference/cli/buf/format/)                                                                 |
 | C / C++                 | 54            | clang-format       | [257](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)                                                       |
 | PHP                     | 7             | PHP-CS-Fixer       | [390](https://cs.symfony.com/doc/rules/index.html)                                                                    |
-| Rust                    | 14            | rustfmt            | [15](https://rust-lang.github.io/rustfmt/)                                                                            |
 
 <!-- /generated -->
 

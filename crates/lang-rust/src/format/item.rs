@@ -112,6 +112,9 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
 pub(super) fn braced(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let style = BlockStyle {
         max_blank_lines: cx.max_blank_lines,
+        // (rustfmt keeps a blank line after the `{` of a module and an extern block only)
+        keep_leading_blank: matches!(node.kind(), k::ITEM_LIST | k::EXTERN_ITEM_LIST),
+        open_comment_inside: true,
         ..BlockStyle::default()
     };
     shapes::block(cx, node, &style)
@@ -152,6 +155,23 @@ fn head_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R 
             }
             return Ok(d);
         }
+    }
+    // (a trait whose supertraits do not fit the line of its head: they stand below it)
+    if let [
+        head @ ..,
+        colon,
+        SyntaxElement::Node(bounds),
+        SyntaxElement::Node(body),
+    ] = els
+        && node.kind() == k::TRAIT_ITEM
+        && is_tok(colon, ":")
+        && bounds.kind() == k::TYPE_BOUNDS
+        && is_body(body.kind())
+    {
+        let head = seq(cx, &[head, std::slice::from_ref(colon)].concat())?;
+        return shapes::bounds_below(head, generic(cx, bounds)?, body, &|b| {
+            el(cx, &SyntaxElement::Node(b.clone()))
+        });
     }
     seq(cx, els)
 }

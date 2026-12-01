@@ -1,0 +1,5 @@
+# Sudsy's side for a file of a crate of edition 2015 to 2021 (style edition one).
+languages:
+  rust: on
+format:
+  end_of_line: lf

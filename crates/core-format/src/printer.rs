@@ -482,12 +482,23 @@ impl<'a> Printer<'a> {
 
     /// A hard line unless the line so far ends in closing brackets only ([`doc::closer_break`]).
     #[inline(never)]
-    fn closer_break(&mut self, d: &'a Doc, indent: usize, mode: Mode, cmds: &mut Vec<Cmd<'a>>) {
+    fn closer_break(
+        &mut self,
+        d: &'a Doc,
+        indent: usize,
+        mode: Mode,
+        cmds: &mut Vec<Cmd<'a>>,
+        closers: &str,
+        aligned: bool,
+    ) {
         let line = &self.out[self.current_line_start()..];
+        // (`aligned`: the closing line also starts in the column of the line that follows)
+        let lead = line.len() - line.trim_start().len();
         if !line.trim().is_empty()
             && line
                 .chars()
-                .all(|c| "()]}?> \t".contains(c) || c.is_whitespace())
+                .all(|c| closers.contains(c) || c.is_whitespace())
+            && (!aligned || lead == self.indents.levels[indent].width)
         {
             self.write(" ");
         } else {
@@ -772,11 +783,14 @@ impl<'a> Printer<'a> {
                 item: Item::Doc(d),
                 ..cmd
             }),
-            Item::Doc(Doc::Label(l, d)) if !matches!(*l, doc::PAD | doc::CLOSER_BREAK) => cmds
-                .push(Cmd {
+            Item::Doc(Doc::Label(l, d))
+                if !matches!(*l, doc::PAD | doc::CLOSER_BREAK | doc::CLOSER_BREAK_STRICT) =>
+            {
+                cmds.push(Cmd {
                     item: Item::Doc(d),
                     ..cmd
-                }),
+                })
+            }
             Item::Doc(Doc::Indent(d)) => {
                 let indent = self.indents.indent(indent);
                 cmds.push(Cmd {
@@ -837,7 +851,12 @@ impl<'a> Printer<'a> {
                 self.pos = target;
             }
             Doc::Fallback(text, d) => self.fallback(text, d, indent, mode),
-            Doc::Label(doc::CLOSER_BREAK, d) => self.closer_break(d, indent, mode, cmds),
+            Doc::Label(doc::CLOSER_BREAK, d) => {
+                self.closer_break(d, indent, mode, cmds, "()]}?> ", false)
+            }
+            Doc::Label(doc::CLOSER_BREAK_STRICT, d) => {
+                self.closer_break(d, indent, mode, cmds, "()]} ", true)
+            }
             Doc::Label(_, d) | Doc::Cap(_, d) => push(cmds, indent, mode, d),
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {

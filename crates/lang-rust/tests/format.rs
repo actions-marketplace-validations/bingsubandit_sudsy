@@ -290,3 +290,54 @@ fn a_format_macro_with_a_long_string_breaks_one_argument_per_line() {
         "fn a() {\n    if x {\n        // PropagateVersion is meaningless if there is no version\n        assert!(\n            !cmd.is_propagate_version_set(),\n            \"Command {}: No version information via Command::version or Command::long_version to propagate\",\n            cmd.get_name(),\n        );\n    }\n}\n"
     );
 }
+
+/// shared: braced_arrow, a comment after the `,` of an arm does not count in the arm's width (the file was refused)
+#[test]
+fn a_comment_after_an_arm_does_not_push_it_into_braces() {
+    let src = "fn kind() {\n    match x {\n        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb::C => D, // Good enough?\n        E => F,\n    }\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
+/// shared: braced_arrow, an arm body that ends in `?` keeps its closure hugged on the arrow's line
+#[test]
+fn an_arm_body_with_a_question_mark_hugs_its_closure() {
+    let src = "fn f() {\n    match e {\n        Cargo => canonicalize_crate_name(raw).map_err(|error| {\n            invalid_ecosystem_name(raw.to_owned(), ecosystem, error.to_string())\n        })?,\n    }\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
+/// shared: bracket_list_hugging, the one chain argument of a call hugs when its last call ends in a braced macro; a call as the one argument breaks only its own list when its head is wider than the cap
+#[test]
+fn a_one_link_chain_and_a_wide_nested_call_hug() {
+    let chain = "fn f() {\n    a.respond_with(ResponseTemplate::new(200).set_body_json(json!({\n        \"requirements_toml\": {\n            \"allowed_approval_policies\": [\"never\"],\n            \"allowed_sandbox_modes\": [\"read-only\"],\n        },\n    })));\n}\n";
+    assert_eq!(fmt(chain), chain);
+    let nested = "fn f() {\n    Ok(JobPartialRequestAction::Respond(\n        EcdsaPartialSigningResponse {\n            request_id: partial_request.id,\n            partial_signature_s: partial_signature_s,\n        },\n    ))\n}\n";
+    assert_eq!(fmt(nested), nested);
+}
+
+/// shared: bracket_list_hugging, a closure behind another closure argument does not hug
+#[test]
+fn a_closure_after_a_closure_does_not_hug() {
+    let src = "fn f() {\n    let tolerance = first_edge.as_ref().map_or_else(\n        || BRepTool::edge_tolerance(&second_edge),\n        |first_edge| {\n            Ok(BRepTool::edge_tolerance(first_edge)?.max(BRepTool::edge_tolerance(&second_edge)?))\n        },\n    )?;\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
+/// shared: fill alternatives (`+`), bounds that do not fit the line break before each `+`
+#[test]
+fn bounds_that_do_not_fit_break_before_each_plus() {
+    let src = "fn f<'a, T, I>()\nwhere\n    T: 'a,\n    I: DoubleEndedIterator<Item = &'a T>\n        + ExactSizeIterator<Item = &'a T>\n        + Clone\n        + TrivialDrop\n        + 'a,\n{\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
+/// shared: signature bounds_below, supertraits that do not fit the head's line stand below it and the brace starts a line
+#[test]
+fn supertraits_that_do_not_fit_stand_below_the_head() {
+    let src = "trait IterMutTrait<'a, T: 'a>:\n    DoubleEndedIterator<Item = &'a mut T> + ExactSizeIterator<Item = &'a mut T>\n{\n}\n\n/// doc\npub trait Short: Default {\n    fn add(&mut self);\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
+/// shared: bracket_list rest_inline, fields of 18 columns stay on one line before `..`
+#[test]
+fn eighteen_columns_of_fields_stay_before_the_dots() {
+    let src = "fn f() {\n    match edit {\n        SwatchEdit::Add {\n            group, name, color, ..\n        } => new_swatch(app, group, name, &color),\n    }\n}\n";
+    assert_eq!(fmt(src), src);
+}

@@ -107,7 +107,8 @@ pub use parens::{
 };
 pub use section::section;
 pub use signature::{
-    DeclarationHooks, DeclarationKinds, Signature, declaration, parameter_list, signature,
+    DeclarationHooks, DeclarationKinds, Signature, bounds_below, declaration, parameter_list,
+    signature,
 };
 
 use crate::FormatCtx;

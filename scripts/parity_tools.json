@@ -909,7 +909,12 @@
       "catalog": "rustfmt",
       "install": {},
       "fetch": ["tests/conformance/fetch-rust-corpus.sh"],
-      "command": ["bash", "{root}/scripts/rustfmt-parity.sh", "{file}"],
+      "command": [
+        "bash",
+        "{root}/scripts/rustfmt-parity.sh",
+        "{file}",
+        "{style}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
       "fixtures": [
@@ -919,6 +924,12 @@
           "prefix": "corpus/",
           "recursive": true,
           "select": "evidence_rust",
+          "style_by_manifest": {
+            "name": "Cargo.toml",
+            "pattern": "^edition\\s*=\\s*\"(\\d{4})\"",
+            "styles": { "2024": "edition2024" },
+            "default": "edition2021"
+          },
           "ratchet": "real-world"
         }
       ]

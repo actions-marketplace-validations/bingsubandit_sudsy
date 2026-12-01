@@ -503,10 +503,35 @@ def fixtures(config, folder, filters):
             if "generated" in config and generated(config["generated"], path):
                 filters["generated"] += 1
                 continue
+            if "style_by_manifest" in source:
+                source = {**source, "style": manifest_style(source, base, path)}
             out.append(
                 (source.get("prefix", "") + rel, path, source.get("ratchet"), source)
             )
     return out
+
+
+def manifest_style(source, base, path):
+    """The style of a corpus file from the project manifest above it (`style_by_manifest`: `name` of the manifest, `pattern`
+    with the value in its first group, `styles` value -> style, `default`): the nearest manifest that holds the value, up to the
+    project's folder (the first folder below `base`). Rust: the `edition` of the nearest `Cargo.toml`, a workspace's when a
+    crate inherits it."""
+    spec = source["style_by_manifest"]
+    top = base / path.relative_to(base).parts[0]
+    d = path.parent
+    while True:
+        manifest = d / spec["name"]
+        if manifest.is_file():
+            m = re.search(
+                spec["pattern"],
+                manifest.read_text(encoding="utf-8", errors="replace"),
+                re.M,
+            )
+            if m:
+                return spec["styles"].get(m.group(1), spec["default"])
+        if d == top or d == base:
+            return spec["default"]
+        d = d.parent
 
 
 def generated(spec, path):

@@ -14,9 +14,9 @@ precedence 3 none "==" "!=" "<" ">" "<=" ">="
 precedence 4 left "|"
 precedence 5 left "^"
 precedence 6 left "&"
-precedence 7 left "<<" ">>"
-precedence 8 left "+" "-"
-precedence 9 left "*" "/" "%"
+precedence 7 same "<<" ">>"
+precedence 8 same "+" "-"
+precedence 9 same "*" "/" "%"
 precedence 10 left "as"
 comments line "//" block "/*" "*/"
 trivia Comment line "//" first "#!" block "/*" "*/" nested
@@ -209,7 +209,7 @@ node LetStmt #child #opaque = #child*
 node LetElse #child #opaque = #child*
 node ExprStmt #child #opaque #transparent = #child*
 node BinaryExpr #child #opaque #binary-chain = left:#child? left_token=left:#operand? operator:#operator right:#child? right_token=right:#operand?
-node UnaryExpr #child #opaque = #child*
+node UnaryExpr #child #opaque #unary = operand:#child? operand_token=operand:#operand? #child*
 node RefExpr #child #opaque = #child*
 node CastExpr #child #opaque = #child*
 node AssignExpr #child #opaque = #child*
