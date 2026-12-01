@@ -674,7 +674,7 @@ Format: unclassified 0 of 225 differing files (0%).
 7. `bracket-split` (16 files): 16 files first differ here: which bracket splits first when a call, subscript or collection ends a line (hugging, nested subscripts, first-line width). fix: best-fit layout of the last bracket in the shared delimited_list shape
 8. `docstring` (13 files): 13 files first differ here: docstring edge cases: the closing quotes of a docstring that fills the line, quotes and escapes at the end, code in docstrings. fix: docstring exact-fit rule and a docstring-code option in the shared string layout
 9. `fstring-quotes` (13 files): 13 files first differ here: quotes of strings inside f-string replacement fields and nested f-strings. fix: f-string replacement field normalisation in the shared string literal code
-Lint: target 94.4% (3996 of 4230, 234 missed, measured on ); rules by missed findings:
+Lint: target 94.5% (3996 of 4230, 234 missed, measured on 5f7a9ddb); rules by missed findings:
 1. `RUF100` (83 missed)
 2. `SIM114` (20 missed)
 3. `UP031` (11 missed)
