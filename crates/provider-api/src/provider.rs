@@ -431,6 +431,7 @@ mod tests {
         let m = FileMatcher {
             pattern: FilePattern::FileName("templates/**/*.yaml".into()),
             dialect: None,
+            except: &[],
         };
         assert!(m.matches(Path::new("chart/templates/a.yaml")));
         assert!(m.matches(Path::new("chart/templates/tests/a.YAML")));
