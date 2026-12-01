@@ -115,11 +115,11 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | tomastrajan-angular-ngrx-material-starter       | 3d95daa95 | 234    | 156    | 7        | 0.14    | 106.5    | 0.19     | 111.1     | 0.09       | 0             | 0        | 0       |
 | toml-lang-toml                                  | beacf5736 | 8      | 4      | 1        | 0.08    | 54.5     | 0.05     | 40.8      | 0.04       | 0             | 0        | 0       |
 | twbs-bootstrap                                  | ace67b724 | 505    | 398    | 39       | 0.58    | 205.3    | 0.59     | 192.9     | 0.4        | 0             | 0        | 0       |
-| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 3        | 0       |
+| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 2        | 0       |
 | vuejs-core                                      | 6a04291c8 | 648    | 591    | 37       | 0.81    | 225.5    | 1.02     | 195.9     | 0.66       | 4             | 0        | 0       |
 | vuejs-pinia                                     | 855b71be1 | 319    | 242    | 19       | 0.34    | 119.2    | 0.36     | 102.7     | 0.25       | 8             | 0        | 0       |
 | vuejs-vitepress                                 | 40b2e0907 | 668    | 550    | 53       | 0.95    | 150.2    | 1.23     | 151.4     | 0.69       | 6             | 0        | 0       |
-| **total**                                       | 109 repos | 114734 | 88583  | 29042    | 130.2   | max 483  | 115.0    | max 428   | 57.3       | 6976          | 27       | 1       |
+| **total**                                       | 109 repos | 114734 | 88583  | 29042    | 130.2   | max 483  | 115.0    | max 428   | 57.3       | 6976          | 24       | 1       |
 
 No repo was skipped. The first 29 repositories are the first sweep; 80 more were added so that every language of the README support table has about three real-world repositories (more for JavaScript/TypeScript, Python, Go, Java and C#): lodash, axios, prettier, nest, vue core; click, httpx, pytest, scrapy; fzf, viper, bubbletea; gson, commons-lang, mybatis; Newtonsoft.Json, serilog, AutoMapper; fmt, nlohmann/json, googletest, redis, jq; three Terraform modules; three Ansible repos; three Angular apps; laravel, symfony demo, guzzle; mako, alembic, reddit (Mako templates); pinia, vitepress, elk (Vue); svelte realworld, kit, shadcn-svelte; microservices-demo, argocd example apps, kustomize (Kubernetes); Pester, posh-git, PSScriptAnalyzer; sidekiq, rubocop, devise; coroutines, moshi, koin; nowinandroid, architecture-samples, compose-samples (Gradle); googleapis, grpc-gateway, protovalidate; graphql-js, apollo-server, swapi-graphql; three Heroku getting-started apps (Procfile); jaffle-shop, sqlfluff, test_db; nvm-windows, Microsoft-Activation-Scripts, scrcpy (Batch); PythonDataScienceHandbook, handson-ml3, fastbook (Notebook); docker-library postgres and golang, jessfraz/dockerfiles. Swapped in for size: psf/black (for pandas), square/okhttp (guava), jbogard/MediatR (dotnet/runtime), App-vNext/Polly (aspnetcore-docs-samples), sinatra/sinatra (rails). Run with the branch's release build (the formatter fixes of the second-format bugs are in it).
 
@@ -233,7 +233,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 7. **fixed** (the tuple of a `yield` is laid out like a `return` value) · Python · a tuple `yield` with calls, one line: `def g():rst,econd=(yield get_first.asynq(first_argument),get_second.asynq(second_argument))`. Hits: 1 (black `preview_redundant_yield_parentheses.py`).
 
-8. **mostly fixed, rest in `bugs.md`** (the first sweep had 23 unstable files, the 109 repositories 39; 27 are left, 19 of them prettier's own test inputs): fixed are the comments before a leading `;`, a hugged first or last argument that leaves no room, a JSX element or line comment after a `(`, a comment after the dot of a member chain, the test of a nested conditional after a line comment, wrapped rows of an array table, a list that ends the file, a tab in a fence of a block quote, a `<pre>` after a CRLF break, a script template literal and an unparsed Svelte expression. Open: JS comment placement (lodash, next.js, prettier tests, Markdown fences of them), C# `#if` inside a call chain, PowerShell backtick-blank, C++ lambda in a nested macro.
+8. **mostly fixed, rest in `bugs.md`** (the first sweep had 23 unstable files, the 109 repositories 39; 24 are left, 17 of them prettier's own test inputs): fixed are the comments before a leading `;`, a hugged first or last argument that leaves no room, a JSX element or line comment after a `(`, a comment after the dot of a member chain, the test of a nested conditional after a line comment, wrapped rows of an array table, a list that ends the file, a tab in a fence of a block quote, a `<pre>` after a CRLF break, a script template literal and an unparsed Svelte expression. Open: JS comment placement (lodash, next.js, prettier tests, Markdown fences of them), C# `#if` inside a call chain, PowerShell backtick-blank, C++ lambda in a nested macro.
 
 ### Parse errors (exit 2)
 
@@ -306,7 +306,7 @@ The inputs are the smallest found; "not reduced" means the evidence file in `$CA
 
 Not reduced but listed: Dockerfile with a `RUN [[ "${ARCH}" = "ppc64le" ]] || { ... && \` block (ageron `docker/Dockerfile.gpu`, `63:9: syntax error`; fixed: a command that starts with `[` and continues over lines is shell text); PHP files of ansible-examples with template markup (2); a UTF-16 and an unknown-encoding `.ps1` file refused as not text (PSScriptAnalyzer test files, by design); redis `deps/tre/tests/retest.c` not UTF-8 (by design).
 
-Unstable on a second format after the fixes: the 27 files of finding 8 (Newtonsoft 2, PSScriptAnalyzer 1, lodash 1, nlohmann 1, prettier 19, next.js 3); every other repository is stable.
+Unstable on a second format after the fixes: the 24 files of finding 8 (Newtonsoft 2, PSScriptAnalyzer 1, lodash 1, nlohmann 1, prettier 17, next.js 2); every other repository is stable.
 
 ## Lint sample verdicts
 

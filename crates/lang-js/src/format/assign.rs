@@ -273,8 +273,14 @@ fn poorly_breakable(cx: &FormatCtx<'_>, n: &SyntaxNode, deep: bool) -> Result<bo
             let Some(c) = Call::of(cx, n) else {
                 return Ok(false);
             };
+            let comma_comment = c
+                .args
+                .iter()
+                .any(|(a, _)| core_format::calls::comma_comment_after(cx.grammar, a));
             let short = c.args.is_empty()
-                || (c.args.len() == 1 && is_lone_short_argument(cx, &un(&c.args[0].0)));
+                || (c.args.len() == 1
+                    && !comma_comment
+                    && is_lone_short_argument(cx, &un(&c.args[0].0)));
             if !short || shapes::complex_type_args(cx, c.type_args.as_ref())? {
                 return Ok(false);
             }

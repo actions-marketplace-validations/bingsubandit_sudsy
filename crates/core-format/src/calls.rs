@@ -598,15 +598,17 @@ pub fn template_on_own_line(cx: &FormatCtx<'_>, n: &SyntaxNode, lit: &SyntaxNode
 
 /// Does a comment stand at the comma after one of `args` (not the last)?
 fn comma_commented(g: &Grammar, args: &[SyntaxNode]) -> bool {
-    args.split_last().is_some_and(|(_, rest)| {
-        rest.iter().any(|a| {
-            let mut cur = a.last_token().and_then(|t| t.next_token());
-            while let Some(t) = cur.clone().filter(|t| g.is_trivia(t.kind())) {
-                cur = t.next_token();
-            }
-            cur.is_some_and(|t| comments::token_has_comment(g, &t))
-        })
-    })
+    args.split_last()
+        .is_some_and(|(_, rest)| rest.iter().any(|a| comma_comment_after(g, a)))
+}
+
+/// Does a comment stand at the token after `arg` (its comma)?
+pub fn comma_comment_after(g: &Grammar, arg: &SyntaxNode) -> bool {
+    let mut cur = arg.last_token().and_then(|t| t.next_token());
+    while let Some(t) = cur.clone().filter(|t| g.is_trivia(t.kind())) {
+        cur = t.next_token();
+    }
+    cur.is_some_and(|t| comments::token_has_comment(g, &t))
 }
 
 #[cfg(test)]

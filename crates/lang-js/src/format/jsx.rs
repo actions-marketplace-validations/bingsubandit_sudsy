@@ -510,6 +510,10 @@ fn wrap_in_parens(node: &SyntaxNode, cx: &FormatCtx<'_>, elem: Doc) -> Doc {
     let Some(p) = parent(node) else {
         return elem;
     };
+    // `( // c` then the element: the pair holds the comment and the element.
+    if shapes::in_comment_pair(cx, node) {
+        return elem;
+    }
     if matches!(
         p.kind(),
         k::ARRAY_EXPRESSION

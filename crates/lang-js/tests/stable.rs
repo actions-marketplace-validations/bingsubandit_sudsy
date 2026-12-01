@@ -81,3 +81,22 @@ fn a_comment_after_the_comma_of_a_hugged_first_argument_is_kept() {
         "c(\n  () => {}, // ms\n  [],\n);\n"
     );
 }
+
+#[test]
+fn a_block_comment_after_the_paren_of_a_jsx_element_moves_to_its_own_line() {
+    assert_eq!(
+        fmt("a.jsx", "b = ( /* c */\n  <div />\n);\n"),
+        "b = (\n  /* c */\n  <div />\n);\n"
+    );
+}
+
+#[test]
+fn a_comment_after_the_comma_of_a_lone_argument_keeps_the_call_on_the_declaration_line() {
+    assert_eq!(
+        fmt(
+            "a.ts",
+            "const t = createDynamicTrackingState(\n  false //c\n)\n"
+        ),
+        "const t = createDynamicTrackingState(\n  false, //c\n);\n"
+    );
+}

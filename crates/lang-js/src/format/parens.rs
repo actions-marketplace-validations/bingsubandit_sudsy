@@ -33,6 +33,11 @@ impl ParenHooks for Hooks {
         super::ast::is_jsx(child.kind())
     }
 
+    fn parent_pairs(&self, _cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+        node.parent()
+            .is_some_and(|g| g.kind() == k::CONDITIONAL_EXPRESSION)
+    }
+
     /// A type cast (`/** @type {T} */ (x)`) ties the pair to its expression; the comment stands
     /// after the token in front of `(` when that is a keyword (`return`).
     fn tied(&self, cx: &FormatCtx<'_>, open: &SyntaxToken) -> bool {
