@@ -510,6 +510,26 @@ fn summary_counts_files_copied_through() {
     assert!(!String::from_utf8_lossy(&out.stderr).contains("copied through"));
 }
 
+/// A shell text embedded in a Dockerfile is formatted on its own; a small one that is mostly a
+/// string does not count the whole file as copied through (with or without the final newline).
+#[test]
+fn an_embedded_text_is_not_counted_as_copied_through() {
+    let t = tempfile::tempdir().unwrap();
+    write(t.path(), "Dockerfile", "RUN echo \"this is db\"");
+    write(
+        t.path(),
+        "b.Dockerfile",
+        "FROM a\nRUN echo  \"this is db\"\nCMD echo \"a  b c\"",
+    );
+    let out = sudsy(t.path(), &[]);
+    assert!(
+        !String::from_utf8_lossy(&out.stderr).contains("copied through"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(read(t.path(), "Dockerfile"), "RUN echo \"this is db\"\n");
+}
+
 #[test]
 fn a_file_in_another_encoding_is_formatted_and_written_back_in_it() {
     let t = tempfile::tempdir().unwrap();
