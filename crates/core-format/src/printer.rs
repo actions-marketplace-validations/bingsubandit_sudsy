@@ -234,6 +234,7 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         indents: Indents::new(*opts),
         out: String::new(),
         pos: 0,
+        reserved: 0,
         suffixes: Vec::new(),
         suffix_at: None,
         line_level: 0,
@@ -254,6 +255,9 @@ struct Printer<'a> {
     indents: Indents,
     out: String,
     pos: usize,
+    /// Width of the line comments pending on this line (`Doc::Reserve`): they end the line, so
+    /// what follows them on it has that much less room.
+    reserved: usize,
     suffixes: Vec<Cmd<'a>>,
     /// Where the output stood when the last pending comments were queued.
     suffix_at: Option<usize>,
@@ -292,10 +296,7 @@ impl<'a> Printer<'a> {
         self.suffix_at = Some(self.out.len());
         for mut c in self.suffixes.drain(..).rev() {
             if matches!(c.item, Item::Doc(d) if std::ptr::eq(d, &HARD_LINE)) {
-                c.indent = [indent, self.line_level]
-                    .into_iter()
-                    .max_by_key(|&l| self.indents.levels[l].width)
-                    .unwrap_or(indent);
+                c.indent = indent;
             }
             cmds.push(c);
         }
@@ -325,7 +326,7 @@ impl<'a> Printer<'a> {
     }
 
     fn width_left(&self) -> isize {
-        self.opts.line_width as isize - self.pos as isize
+        self.opts.line_width as isize - (self.pos + self.reserved) as isize
     }
 
     /// The line that ends here is continued: see [`Continuation`].
@@ -349,6 +350,7 @@ impl<'a> Printer<'a> {
         self.out.truncate(trimmed);
         self.out.push('\n');
         self.line_level = indent;
+        self.reserved = 0;
         let level = &self.indents.levels[indent];
         self.out.push_str(&level.text);
         self.pos = level.width;
@@ -420,7 +422,10 @@ impl<'a> Printer<'a> {
     fn write(&mut self, s: &str) {
         self.out.push_str(s);
         match s.rfind('\n') {
-            Some(i) => self.pos = str_width(&s[i + 1..], self.opts.indent_width),
+            Some(i) => {
+                self.pos = str_width(&s[i + 1..], self.opts.indent_width);
+                self.reserved = 0;
+            }
             None => self.pos += str_width(s, self.opts.indent_width),
         }
     }
@@ -478,7 +483,7 @@ impl<'a> Printer<'a> {
                 push(cmds, i, mode, d);
             }
             Doc::Text(s) => self.write(s),
-            Doc::Reserve(_) => {}
+            Doc::Reserve(n) => self.reserved += n,
             Doc::FitsBelow(f) => {
                 let mut below = indent;
                 let at_cursor = f.levels == doc::AT_CURSOR;

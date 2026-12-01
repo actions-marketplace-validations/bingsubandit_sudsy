@@ -65,6 +65,12 @@ impl Render<'_> {
                         out.push('\n');
                     } else if kind == k::TEXT {
                         out.push_str(&self.escape(t));
+                    } else if kind == k::HARD_BREAK {
+                        // (the blanks of the next line are not content)
+                        out.push_str(t.text().trim_end());
+                        if t.text().contains('\n') {
+                            out.push('\n');
+                        }
                     } else if !is_trivia(kind) {
                         // A line break inside a token (code span) is kept, minus the container prefix.
                         let chain = t.parent().map(|p| self.cs().chain(&p)).unwrap_or_default();

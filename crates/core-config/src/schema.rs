@@ -798,7 +798,7 @@ pub mod shared {
         OptionDef::words(
             opt::SETTLE_KEYWORDS,
             default,
-            "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code.",
+            "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code; so is one with a line wider than the line width that holds an `else` and a keyword's `(`.",
         )
     }
 

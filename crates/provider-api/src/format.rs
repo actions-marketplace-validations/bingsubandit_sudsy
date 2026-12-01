@@ -169,7 +169,13 @@ pub fn format_parsed_with(
     // something.
     let done = rewritten.as_ref().map_or(file, |(done, _)| done);
     let keywords: Vec<&str> = options.strings(core_config::opt::SETTLE_KEYWORDS).collect();
-    if !keywords.is_empty() && core_format::rewrite::has_wrapped_statement(&out, &keywords) {
+    if !keywords.is_empty()
+        && core_format::rewrite::has_wrapped_statement(
+            &out,
+            &keywords,
+            usize::try_from(options.int(core_config::opt::LINE_WIDTH)).unwrap_or(0),
+        )
+    {
         let settled = SourceFile {
             version: done.version + 1,
             text: out.clone(),

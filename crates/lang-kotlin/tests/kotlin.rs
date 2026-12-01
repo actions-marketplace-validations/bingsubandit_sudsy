@@ -236,6 +236,16 @@ fn a_layout_wrapped_branch_is_stable() {
     assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
 }
 
+/// An `if` expression inside a longer expression that the layout moved to a later column: braces
+/// are decided on that column, and formatting the output changes nothing more.
+#[test]
+fn an_if_expression_moved_by_the_layout_is_stable() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = "class A {\n    fun f(): String =\n        \"TestScope[\" + (if (finished) \"test ended\" else if (entered) \"test started\" else \"test not started\") + \"]\"\n}\n";
+    let out = Subject::format(&formatting, src).unwrap();
+    assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
+}
+
 /// An annotated primary constructor goes below the name with everything after it one level in; a
 /// raw string before `trimIndent()` takes the indentation of its code; the arguments of a
 /// supertype call are one level deeper; the `;` after enum entries stays at the entries' level.

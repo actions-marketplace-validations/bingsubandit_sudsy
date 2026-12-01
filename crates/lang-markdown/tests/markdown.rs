@@ -273,3 +273,8 @@ fn parses_what_the_first_use_sweep_refused() {
         fmt(md);
     }
 }
+
+#[test]
+fn a_backslash_break_in_a_list_item_is_stable() {
+    assert_eq!(fmt("- a\\\n  b\n"), "- a\\\n  b\n");
+}

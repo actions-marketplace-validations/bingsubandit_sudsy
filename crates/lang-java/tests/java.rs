@@ -203,6 +203,33 @@ fn line_comments_keep_their_line() {
 ");
 }
 
+/// Three line comments in a call chain reach a fixed point: the third goes on a line of its own at
+/// the indent of the next chain line.
+#[test]
+fn comment_chain_after_a_call_is_stable() {
+    fmt("class A {
+  void f() {
+    r().s( // a
+        \"\" // b
+    ) // c
+        .n();
+  }
+}
+");
+}
+
+/// The width of a line comment that ends the line counts for the text between it and the line
+/// break, so an enum constant that follows an annotation and its comment is laid out like one that
+/// has the comment after it.
+#[test]
+fn a_comment_after_an_annotation_counts_for_the_constant_after_it() {
+    fmt("enum E {
+  @SuppressLint(\"InlinedApi\") // introduced in API 23
+  EXTERNAL(\"external\", CameraCharacteristics.LENS_FACING_EXTERNAL);
+}
+");
+}
+
 /// The default is four columns of indentation (continuations double it).
 #[test]
 fn the_default_is_a_four_column_indent() {

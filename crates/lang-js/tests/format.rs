@@ -555,3 +555,16 @@ fn a_comparison_inside_a_logical_chain_breaks_only_when_it_does_not_fit() {
     let src = "const second =\n  thing != null &&\n  veryLongFunctionName(argumentNumberOne, argumentNumberTwo, argumentNumber3)\n    .x != null;\n";
     assert_eq!(fmt(src), src);
 }
+
+#[test]
+fn comment_after_the_trailing_comma_of_a_hugged_call_stays() {
+    // The hugged layouts print no trailing comma, which would lose the comment after it.
+    assert_eq!(fmt("f(() => {}, // c\n);\n"), "f(\n  () => {}, // c\n);\n");
+}
+
+#[test]
+fn a_type_cast_after_return_keeps_its_parentheses() {
+    // The comment is a trailing comment of `return`, not a leading one of the `(`.
+    let src = "function f() {\n  return /** @type {A} */ (/** @type {B} */ (x));\n}\n";
+    assert_eq!(fmt(src), src);
+}

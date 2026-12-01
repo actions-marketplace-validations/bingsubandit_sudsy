@@ -1097,6 +1097,16 @@ pub fn trailing_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
         .collect()
 }
 
+/// Every comment between the previous significant token and `tok`, in source order: those
+/// trailing that token and those leading `tok`.
+pub fn comments_before(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
+    let mut out = prev_significant(g, tok)
+        .map(|p| trailing_comments(g, &p))
+        .unwrap_or_default();
+    out.extend(leading_comments(g, tok));
+    out
+}
+
 /// Blank lines between the previous line and `tok` (or its first leading comment), 0 at the
 /// start of a file.
 pub fn blank_lines_before(g: &Grammar, tok: &SyntaxToken) -> usize {
@@ -1407,6 +1417,26 @@ mod tests {
         assert_eq!(trailing_comments(g, &token(&root, "1")).len(), 1);
         assert!(leading_comments(g, &token(&root, "2")).is_empty());
         assert!(!break_after(g, &token(&root, "1")));
+    }
+
+    #[test]
+    fn comments_before_joins_trailing_and_leading() {
+        let g = grammars::json();
+        let root = tree(&[
+            ("Number", "1"),
+            ("Whitespace", " "),
+            ("LineComment", "// a"),
+            ("Newline", "\n"),
+            ("LineComment", "// b"),
+            ("Newline", "\n"),
+            ("Number", "2"),
+        ]);
+        let texts: Vec<_> = comments_before(g, &token(&root, "2"))
+            .iter()
+            .map(|c| c.text().to_string())
+            .collect();
+        assert_eq!(texts, ["// a", "// b"]);
+        assert!(comments_before(g, &token(&root, "1")).is_empty());
     }
 
     #[test]

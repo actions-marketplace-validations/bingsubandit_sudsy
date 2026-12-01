@@ -62,7 +62,13 @@ struct Tok {
 
 impl Tok {
     fn columns(&self) -> usize {
-        self.spaces + self.text.chars().count()
+        self.spaces
+            + self
+                .raw
+                .rsplit('\n')
+                .next()
+                .map_or(0, |l| l.chars().count())
+            + self.text.chars().count()
     }
 }
 
@@ -144,7 +150,8 @@ fn lines(root: &SyntaxNode) -> Vec<Line> {
                             kind,
                             gap,
                             text,
-                            raw: std::mem::take(&mut raw),
+                            // (a comment is code: the blanks before it, read as template text when it follows the closing quote inside the node, are the gap)
+                            raw: std::mem::take(&mut raw).repeat(usize::from(kind != k::COMMENT)),
                             spaces: 0,
                             line_comment,
                         });

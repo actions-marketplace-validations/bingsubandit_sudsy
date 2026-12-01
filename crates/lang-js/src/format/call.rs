@@ -278,12 +278,17 @@ fn arguments_inner(
         });
     }
     // The trailing comma of a broken list; a comma the source has and a comment sits at stays.
-    let trailing = match args.last().and_then(|a| a.1.as_ref()) {
-        Some(t) if super::ast::token_comments(cx, t) => cx.token(t),
-        _ if dynamic_import => Doc::Nil,
-        _ => super::util::trailing_comma(cx, true),
+    let kept = args
+        .last()
+        .and_then(|a| a.1.as_ref())
+        .filter(|t| super::ast::token_comments(cx, t));
+    let trailing = match kept {
+        Some(t) => cx.token(t),
+        None if dynamic_import => Doc::Nil,
+        None => super::util::trailing_comma(cx, true),
     };
-    let list = shapes::Args::new(open, close, items, trailing, dangling);
+    let list =
+        shapes::Args::new(open, close, items, trailing, dangling).trailing_kept(kept.is_some());
     let plan = shapes::plan(cx, rules, node, uns, &super::util::style(cx).call);
     let expanded = match list.hug_target(&plan) {
         Some((at, first)) => {
