@@ -6,7 +6,7 @@ Haiku and Sonnet; hooks, one command and actionable messages were clear on both 
 
 What exists today: `sudsy check` (`format --check` + `lint`), `sudsy fix [--unsafe]` (applies fixes
 until none is left, then formats, reports what remains), `sudsy rules <id>`, `init --agents` (the
-hooks, the MCP server and the Claude Code skill `.claude/skills/sudsy/SKILL.md`, also a question of the interactive `init`), the LSP over the
+hooks, the MCP server and the agent skill `sudsy/SKILL.md` in `.claude/skills`, `.agents/skills` and the folders of Cline and Kiro when in use, also a question of the interactive `init`), the LSP over the
 incremental database, the pattern-rule engine `core-patterns`. Fix kinds (`core_rules::FixKind`):
 `Safe` (applied by `fix`), `Unsafe` (by `fix --unsafe` and editor quick fixes), `Suggestion` (editor
 only). The human output prints `path:line:col: severity[rule]: message`, `note:` lines and

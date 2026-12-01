@@ -211,13 +211,11 @@ fn agents(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -
         a.agents = true;
         return Ok(());
     }
-    let items = [
-        Item::new(
-            "Yes",
-            "Claude Code skill (.claude/skills/sudsy/SKILL.md), MCP server (.mcp.json), Claude Code hooks (.claude/settings.json)",
-        ),
-        Item::new("No", ""),
-    ];
+    let yes = format!(
+        "agent skill ({} and the folder of Cline or Kiro when in use), MCP server (.mcp.json), Claude Code hooks (.claude/settings.json)",
+        super::skill::always()
+    );
+    let items = [Item::new("Yes", yes), Item::new("No", "")];
     a.agents = p.select("Set up AI agents?", &items, usize::from(!world.claude_dir))? == 0;
     Ok(())
 }

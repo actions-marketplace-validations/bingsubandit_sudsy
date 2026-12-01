@@ -12,7 +12,7 @@ Every question has a default taken from the repository, so pressing Enter throug
    - Lint: Sudsy's default set (default), or add the rule sets (presets and rule levels) of the tools that have any. A rule set the kept style already extends is not offered again.
    - Nothing found: neither question; the config holds Sudsy's default style and rule set. `--preset` picks a preset instead.
 3. **JavaScript configs.** A config that is JavaScript is resolved by the tool installed in the repository (`node_modules/.bin/<tool>`), after asking; `--run-tools` answers for scripts. Without a terminal and without the flag nothing is run.
-4. **AI agents:** one question, `Set up AI agents?`, whose option lists what it writes: the Claude Code skill, the MCP server and the Claude Code hooks. Default yes when `.claude/` exists. Nothing is written to `AGENTS.md` or `CLAUDE.md`.
+4. **AI agents:** one question, `Set up AI agents?`, whose option lists what it writes: the agent skill (folders in config/cli.md), the MCP server and the Claude Code hooks. Default yes when `.claude/` exists. Nothing is written to `AGENTS.md` or `CLAUDE.md`.
 5. **Editor and CI:** recommend the VS Code extension in `.vscode/extensions.json` and format on save; write a GitHub Actions job. Each off by default, shown only when the folder exists or the repository is on GitHub; an existing file is merged or left alone, never overwritten.
 6. **Summary:** the files to be written and the config text, then confirm. Afterwards the next command (`sudsy check`) and, for a migration, the report of what did not map.
 

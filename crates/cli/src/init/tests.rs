@@ -76,7 +76,7 @@ fn the_agent_question_defaults_to_yes_with_a_claude_folder_and_lists_what_it_wri
     let (a, said) = run(&world, "\n");
     assert!(a.unwrap().agents);
     for file in [
-        ".claude/skills/sudsy/SKILL.md",
+        ".claude/skills, .agents/skills",
         ".mcp.json",
         ".claude/settings.json",
     ] {

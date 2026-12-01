@@ -56,6 +56,40 @@ fn agents_writes_the_skill_once_and_keeps_an_existing_one() {
     assert!(!t.path().join(".claude").exists());
 }
 
+#[test]
+fn one_file_per_project_folder_and_tool_folders_only_for_tools_in_use() {
+    let t = tempfile::tempdir().unwrap();
+    let dir = t.path();
+    fs::create_dir(dir.join(".kiro")).unwrap();
+    let out = sudsy(dir, &["init", "--agents"]);
+    assert!(out.status.success());
+    let skill = fs::read_to_string(dir.join(SKILL)).unwrap();
+    // The shared folder holds the same file, once; a detected tool has its own folder.
+    assert_eq!(
+        fs::read_to_string(dir.join(".agents/skills/sudsy/SKILL.md")).unwrap(),
+        skill
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join(".kiro/skills/sudsy/SKILL.md")).unwrap(),
+        skill
+    );
+    // No Cline marker: no Cline folder, and the summary names what was written.
+    assert!(!dir.join(".cline").exists());
+    let said = text(&out.stdout) + &text(&out.stderr);
+    assert!(said.contains(".agents/skills/sudsy/SKILL.md"), "{said}");
+    // An edited file in a tool folder is kept.
+    fs::write(dir.join(".kiro/skills/sudsy/SKILL.md"), "mine\n").unwrap();
+    assert!(sudsy(dir, &["init", "--agents"]).status.success());
+    assert_eq!(
+        fs::read_to_string(dir.join(".kiro/skills/sudsy/SKILL.md")).unwrap(),
+        "mine\n"
+    );
+    // The `.clinerules` marker writes the Cline folder.
+    fs::write(dir.join(".clinerules"), "").unwrap();
+    assert!(sudsy(dir, &["init", "--agents"]).status.success());
+    assert!(dir.join(".cline/skills/sudsy/SKILL.md").exists());
+}
+
 /// The fenced blocks of `skill` whose info string is `yaml <name>`: (name, text).
 fn blocks(skill: &str) -> Vec<(String, String)> {
     let mut found = Vec::new();
