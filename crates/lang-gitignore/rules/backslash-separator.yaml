@@ -14,3 +14,7 @@ severity: warn
 category: correctness
 rule: { kind: Entry }
 token: { kind: [Pattern], needs: '\', regex: '^\\[A-Za-z0-9_-]' }
+fix-regex: '^(?<B>\\)'
+fix: '/'
+fix-on: $B
+fix-kind: unsafe

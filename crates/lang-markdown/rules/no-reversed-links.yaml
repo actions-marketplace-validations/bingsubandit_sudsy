@@ -14,3 +14,7 @@ category: correctness
 rule:
   kind: Inline
   regex: '(?:^|\s)\([^()\n]*\)\[[^\]\n]*\]'
+fix-regex: '(?:^|\s)(?<L>\((?<T>[^()\n]*)\)\[(?<U>[^\]\n]*)\])'
+fix: '[$T]($U)'
+fix-on: $L
+fix-kind: unsafe

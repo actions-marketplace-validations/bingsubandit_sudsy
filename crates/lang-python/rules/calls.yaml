@@ -34,3 +34,5 @@ rule:
     - { pattern: "hasattr($OBJ, '__call__')" }
     - { pattern: 'getattr($OBJ, "__call__", $$$D)' }
     - { pattern: "getattr($OBJ, '__call__', $$$D)" }
+fix: 'callable($OBJ)'
+fix-kind: unsafe

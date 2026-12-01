@@ -34,7 +34,8 @@ category: suspicious
 ---
 id: boolean-symbol
 family: check
-params: { check: boolean-symbol }
+params: { check: boolean-symbol, fix-regex: '^:(?<V>true|false)$', fix: '$V' }
+fix-kind: safe
 message: "`{name}` is a symbol, not a boolean"
 description: >-
   Reports the symbol `:true` or `:false`.
@@ -49,7 +50,8 @@ category: suspicious
 ---
 id: interpolation-check
 family: check
-params: { check: interpolation-check }
+params: { check: interpolation-check, fix-regex: '^''(?<B>[^\"\\'']*)''$', fix: '"$B"' }
+fix-kind: unsafe
 message: "a single-quoted string does not interpolate `#{...}`: use double quotes"
 description: >-
   Reports a single-quoted string that holds `#{...}`.

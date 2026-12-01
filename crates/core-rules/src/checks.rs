@@ -8,6 +8,7 @@
 //! tools: none (plumbing of Rust checks)
 //! reads: family:check
 
+use crate::text_fix::TextFix;
 use crate::tree::significant_range;
 use crate::{Diagnostic, FileContext, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, TextRange};
@@ -26,6 +27,7 @@ pub struct NodeCheck {
     kinds: &'static [SyntaxKind],
     run: Run,
     whole_file: bool,
+    fix: Option<TextFix>,
 }
 
 /// The `build` of a `check` family over `table`; the rule's remaining param is `message`.
@@ -44,7 +46,11 @@ pub fn build(
         kinds,
         run: *run,
         whole_file: p.flag("whole-file")?,
+        fix: TextFix::read(&mut p)?,
     };
+    if rule.fix.is_some() && meta.fix.is_none() {
+        return Err("`fix` needs a `fix-kind`".into());
+    }
     p.done()?;
     Ok(Box::new(rule))
 }
@@ -72,14 +78,20 @@ impl Rule for NodeCheck {
 }
 
 impl NodeCheck {
-    /// Reports at `range`; the message's `{name}` is `name`.
+    /// Reports at `range`; the message's `{name}` is `name`. A rule with `fix-regex` and `fix`
+    /// params carries the fix of [`TextFix`] when the text of `range` matches.
     pub fn hit<'a>(
         &self,
         ctx: &'a mut RuleContext<'_>,
         range: TextRange,
         name: &str,
     ) -> &'a mut Diagnostic {
-        ctx.report(range, self.message.replace("{name}", name))
+        let message = self.message.replace("{name}", name);
+        let fix = self.fix.as_ref().and_then(|f| {
+            let edits = f.edits(&ctx.file.text[range], range)?;
+            Some((f.title.clone(), edits))
+        });
+        ctx.report_fix(range, message, fix)
     }
 
     /// Reports one item of a list at `item` (its range, when the item has one), else at the

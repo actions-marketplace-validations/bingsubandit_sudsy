@@ -69,6 +69,8 @@ category: suspicious
 rule:
   any: [{ kind: IfStatement }, { kind: WhileStatement }, { kind: ForStatement }, { kind: EnhancedForStatement }]
 token: { kind: [Semi] }
+fix: '{}'
+fix-kind: safe
 ---
 id: upper-ell
 message: 'write the long suffix as `L`: `l` looks like `1`'
@@ -84,3 +86,6 @@ severity: warn
 category: suspicious
 rule: { kind: Program }
 token: { kind: [Number], regex: '^[0-9][0-9a-fA-FxXbB_]*l$', deep: true }
+fix-regex: '^(?<N>[0-9][0-9a-fA-FxXbB_]*)l$'
+fix: '${N}L'
+fix-kind: safe

@@ -15,3 +15,7 @@ rule:
   kind: Process
   regex: '^[A-Za-z0-9_-]+:[^ \t]'
 report-on: first-token
+fix-regex: '^[A-Za-z0-9_-]+(?<C>:)'
+fix: ': '
+fix-on: $C
+fix-kind: safe

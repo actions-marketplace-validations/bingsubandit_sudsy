@@ -18,3 +18,7 @@ rule:
     any:
       - kind: Heading
       - kind: ListItem
+fix-regex: '^(?<H>#{1,6})'
+fix: '$H '
+fix-on: $H
+fix-kind: unsafe

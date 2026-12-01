@@ -26,6 +26,10 @@ severity: warn
 category: cleanup
 rule: { kind: Fun, regex: '^[^{]*\)\s*:\s*Unit\s*\{' }
 report-on: first-token
+fix-regex: '^[^{]*\)(?<U>\s*:\s*Unit)\s*\{'
+fix: ''
+fix-on: $U
+fix-kind: safe
 ---
 id: package-name
 message: 'the package name is lowercase and has no underscores'

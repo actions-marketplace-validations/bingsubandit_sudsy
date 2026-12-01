@@ -213,7 +213,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-from-platform` | dockerfile | suspicious | off | none | Reports a `FROM` with a fixed `--platform`, such as `--platform=linux/amd64`. Equivalent: hadolint DL3029. |
 | `no-interactive-commands` | dockerfile | suspicious | off | none | Reports a `RUN` that calls `ssh`, `vim`, `shutdown`, `service`, `ps`, `free`, `top`, `kill` or `mount`. Equivalent: hadolint DL3001. |
 | `no-latest-tag` | dockerfile | suspicious | off | none | Reports a `FROM` whose image has the tag `latest` (`alpine:latest`). Equivalent: hadolint DL3007. |
-| `no-maintainer` | dockerfile | cleanup | warn | none | Reports a `MAINTAINER` instruction. Equivalent: hadolint DL4000. |
+| `no-maintainer` | dockerfile | cleanup | warn | unsafe | Reports a `MAINTAINER` instruction. Equivalent: hadolint DL4000. |
 | `no-nested-onbuild` | dockerfile | correctness | error | none | Reports an `ONBUILD` whose instruction is `ONBUILD`, `FROM` or `MAINTAINER`. Equivalent: hadolint DL3043. |
 | `no-redundant-target-platform` | dockerfile | cleanup | off | none | Reports a `FROM` with `--platform=$TARGETPLATFORM` (or `${TARGETPLATFORM}`), which is what `FROM` does without the option. Equivalent: hadolint DL3065. |
 | `no-reserved-stage-name` | dockerfile | suspicious | warn | none | Reports a stage named `scratch` or `context` (`FROM alpine AS scratch`), compared without regard to case. Equivalent: hadolint DL3063. |
@@ -241,7 +241,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `invalid-property-value` | editorconfig | correctness | warn | none | Reports a known EditorConfig or .NET property that has a value it does not accept (`indent_style = tabs`, `dotnet_diagnostic.CA1000.severity = high`). |
 | `root-in-section` | editorconfig | correctness | warn | none | Reports a `root` property inside a section. |
 | `unknown-property` | editorconfig | correctness | warn | none | Reports a property name that is not an EditorConfig or .NET property (`dotnet_*`, `csharp_*`, `visual_basic_*`, naming rules, `dotnet_diagnostic.<ID>.severity`) but is one typo away from one. Options: `strict` (default `false`): Also report `dotnet_*`, `csharp_*` and `visual_basic_*` names that are close to no known property (the list may lag behind new .NET options). |
-| `backslash-separator` | gitignore | correctness | warn | none | Reports a pattern with a backslash before a letter, digit, `_` or `-` (`build\out`), which is the pattern `buildout`. |
+| `backslash-separator` | gitignore | correctness | warn | unsafe | Reports a pattern with a backslash before a letter, digit, `_` or `-` (`build\out`), which is the pattern `buildout`. |
 | `inline-comment` | gitignore | correctness | warn | none | Reports a pattern line with a ` #` after the pattern. |
 | `negation-of-excluded-parent` | gitignore | correctness | warn | none | Reports a `!` pattern for a path whose parent directory is excluded by an earlier pattern (`!a/b` after `a/`). |
 | `no-duplicate-pattern` | gitignore | suspicious | off | none | Reports a pattern that appears twice with no opposite pattern (`!x` for `x`) between the two, on the second. |
@@ -268,9 +268,9 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-floating-version` | gradle, xml | suspicious | off | none | Reports a dependency whose version is a range or wildcard that resolves to the newest match on the day of the build (`1.*` in a NuGet `PackageReference`, `1.+` or `latest.release` in a Gradle dependency notation). Options: `floating` (default `"^\w+\s*\(?\s*[\x22\x27][^\x22\x27\s:]+:[^\x22\x27\s:]+:([^\x22\x27\s:]*\+\|latest\.(release\|integration))(:[^\x22\x27\s:]+)?[\x22\x27]"`): A regular expression for a declaration whose version floats; `owner` (default `"^"`): A regular expression for what a declaration must sit in. |
 | `no-gstring-map-key` | gradle | suspicious | warn | none | Reports a map entry or a named argument whose key is a double-quoted string with `$` (`["${a}": 1]`). |
 | `no-java-convention-compatibility` | gradle | style | off | none | Reports `sourceCompatibility = ...` or `targetCompatibility = ...` at the top of a script or directly in `allprojects { }` / `subprojects { }`. |
-| `no-jcenter` | gradle | correctness | warn | none | Reports the `jcenter()` repository, written `jcenter()` or `jcenter { ... }`. |
+| `no-jcenter` | gradle | correctness | warn | unsafe | Reports the `jcenter()` repository, written `jcenter()` or `jcenter { ... }`. |
 | `no-legacy-archive-property` | gradle | correctness | warn | none | Reports an assignment of `baseName`, `classifier`, `appendix` or `extension` (`baseName = 'a'`, `jar.baseName = 'a'`) inside the block of an archive task (`jar`, `war`, `zip`, `tar`, a task of type `Jar`) or on one, the properties of archive tasks that Gradle 8 removed. |
-| `no-lint-options` | gradle | correctness | warn | none | Reports a `lintOptions { }` block of the Android Gradle Plugin. |
+| `no-lint-options` | gradle | correctness | warn | unsafe | Reports a `lintOptions { }` block of the Android Gradle Plugin. |
 | `no-main-class-name` | gradle | correctness | warn | none | Reports an assignment to `mainClassName`, the property of the `application` plugin, at the top of a script or in `application { }`. |
 | `no-removed-configuration` | gradle | correctness | warn | none | Reports a dependency declared in a `dependencies` block with a configuration that Gradle 7 removed: `compile`, `testCompile`, `runtime`, `testRuntime`, and the Android `debugCompile`, `releaseCompile` and `androidTestCompile`. |
 | `no-tasks-create` | gradle | style | off | none | Reports `tasks.create(...)` and `project.tasks.create(...)`. |
@@ -306,7 +306,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `doc-paragraph` | java | style | off | none | Reports Javadoc paragraphs that do not use `<p>` in the usual way: a `<p>` must stand right before the first word of its paragraph (no space after it) and after an empty line, an empty line between paragraphs must be followed by `<p>`, and the comment must not start with `<p>`. Equivalent: checkstyle JavadocParagraph (partial). |
 | `doc-summary` | java | style | off | none | Reports a Javadoc comment that does not start with a summary: the first sentence must end with a period followed by a blank or the end of the text, and must not start with a fragment that matches the `forbidden_fragments` option. Options: `forbidden_fragments` (default `""`): Regular expression a summary must not match at its start; empty: no check. Equivalent: checkstyle SummaryJavadoc (partial). |
 | `doc-tag-indent` | java | style | off | none | Reports a line that continues a block tag (`@param x`) and is indented by fewer than `indent` blanks after the asterisk (5 by default). Options: `indent` (default `5`): Blanks after the asterisk that a continuation line needs. Equivalent: checkstyle JavadocTagContinuationIndentation. |
-| `empty-statement` | java | suspicious | warn | none | Reports a lone `;` that is the body of an `if` or a loop, such as `while (x);`, on the `;`. Equivalent: checkstyle EmptyStatement (partial). |
+| `empty-statement` | java | suspicious | warn | safe | Reports a lone `;` that is the body of an `if` or a loop, such as `while (x);`, on the `;`. Equivalent: checkstyle EmptyStatement (partial). |
 | `equals-hash-code` | java | correctness | warn | none | Reports a class that declares `boolean equals(Object)` and does not declare `hashCode()`. Equivalent: checkstyle EqualsHashCode (partial). |
 | `illegal-escape-text` | java | style | off | none | Reports a string or character literal that writes a backspace, tab, line feed, form feed, carriage return, quote or backslash as an octal or unicode escape (`\u0009`). Equivalent: checkstyle IllegalTokenText (partial). |
 | `missing-switch-default` | java | suspicious | warn | none | Reports a `switch` statement that has no `default` label. Equivalent: checkstyle MissingSwitchDefault. |
@@ -315,7 +315,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `string-literal-equality` | java | correctness | warn | none | Reports `==` or `!=` with a string literal as an operand. Equivalent: checkstyle StringLiteralEquality. |
 | `todo-comment` | java | style | off | none | Reports a line of a comment that starts with `todo` in any other case, or with `TODO` and no colon. Equivalent: checkstyle TodoComment (partial), checkstyle TodoFormat (partial). |
 | `unused-local-variable` | java, ruby | cleanup | off | none | Reports a local variable that is declared, and perhaps assigned, but never read. Equivalent: checkstyle UnusedLocalVariable, rubocop Lint/UselessAssignment (partial). |
-| `upper-ell` | java | suspicious | warn | none | Reports an integer literal that ends in a lower case `l` (`10l`). Equivalent: checkstyle UpperEll. |
+| `upper-ell` | java | suspicious | warn | safe | Reports an integer literal that ends in a lower case `l` (`10l`). Equivalent: checkstyle UpperEll. |
 | `adjacent-overload-signatures` | js | style | off | none | Reports an overload (a signature or function with the same name as an earlier one) with another member between it and the earlier overloads. Equivalent: typescript-eslint adjacent-overload-signatures. |
 | `array-type` | js | style | off | none | Reports `Array<T>`, `ReadonlyArray<T>` and `Readonly<T[]>` written as generic types, each level of a nested one (`Array<Array<number>>` is two reports). Equivalent: typescript-eslint array-type (partial). |
 | `ban-ts-comment` | js | suspicious | off | none | Reports a `@ts-ignore` comment, a `@ts-nocheck` comment before the first statement, and a `@ts-expect-error` comment whose description is shorter than three characters (`// @ts-expect-error: the API types are wrong` is fine). Equivalent: typescript-eslint ban-ts-comment (partial). |
@@ -396,7 +396,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `newline-wrapping` | kotlin | style | off | none | Reports a bracket, comma or arrow where the formatter would break the line, or add a trailing comma. Equivalent: ktlint wrapping. |
 | `no-empty-class-body` | kotlin | style | off | none | Reports a class or interface with `{ }` and nothing in it (`class A {}`). Equivalent: ktlint no-empty-class-body (partial). |
 | `no-empty-file` | kotlin | cleanup | off | none | Reports a `.kt` file with nothing in it but a package, imports and comments. Equivalent: ktlint no-empty-file. |
-| `no-unit-return` | kotlin | cleanup | warn | none | Reports a function with a block body that declares `: Unit` as its return type. Equivalent: ktlint no-unit-return. |
+| `no-unit-return` | kotlin | cleanup | warn | safe | Reports a function with a block body that declares `: Unit` as its return type. Equivalent: ktlint no-unit-return. |
 | `package-name` | kotlin | style | off | none | Reports a package whose name has an uppercase letter or an underscore. Equivalent: ktlint package-name. |
 | `parameter-list-wrapping` | kotlin | style | off | none | Reports a parameter list that the formatter would wrap or join differently. Equivalent: ktlint parameter-list-wrapping. |
 | `property-naming` | kotlin | style | off | none | Reports a property whose name does not match the expression set for its kind: a `const val` is in UPPER_SNAKE_CASE; top-level and object properties may also be written as constants; a backing property may start with `_`; an `override` is not reported. Options: `constants` (default `"^(?:[A-Z][A-Z0-9_]*\|serialVersionUID)$"`): Regular expression the name of a `const val` must match; empty: not checked; `overridden` (default `".*"`): Regular expression the name of an `override` property must match; `singleton_members` (default `"^(?:[a-z][A-Za-z0-9]*\|[A-Z][A-Za-z0-9_]*\|_[A-Za-z0-9_]*\|`.*)$"`): Regular expression the name of a property of an object must match; `top_level` (default `"^(?:[a-z][A-Za-z0-9]*\|[A-Z][A-Za-z0-9_]*\|_[A-Za-z0-9_]*\|`.*)$"`): Regular expression the name of a top-level property must match; `members` (default `"^(?:[a-z][A-Za-z0-9]*\|_[A-Za-z0-9_]*\|`.*)$"`): Regular expression the name of any other property (a member of a class, a local) must match. Equivalent: ktlint property-naming (partial). |
@@ -422,8 +422,8 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-emphasis-as-heading` | markdown | style | off | none | Reports a paragraph of one line that is only emphasized text (`**Overview**`) with no closing punctuation, outside a heading. Equivalent: markdownlint MD036 (partial). |
 | `no-empty-links` | markdown | correctness | warn | none | Reports a link whose destination is empty or only `#` (`[docs]()`, `[docs](#)`). Equivalent: markdownlint MD042. |
 | `no-inline-html` | markdown | style | off | none | Reports raw HTML in a document, on each tag of inline HTML and on each HTML block. Equivalent: markdownlint MD033 (partial). |
-| `no-missing-space-atx` | markdown | correctness | warn | none | Reports a paragraph that starts with one to six `#` and no space after them (`#Heading`). Equivalent: markdownlint MD018. |
-| `no-reversed-links` | markdown | correctness | warn | none | Reports link syntax written the wrong way round (`(text)[url]`), at the start of a paragraph or after whitespace, on the whole paragraph. Equivalent: markdownlint MD011 (partial). |
+| `no-missing-space-atx` | markdown | correctness | warn | unsafe | Reports a paragraph that starts with one to six `#` and no space after them (`#Heading`). Equivalent: markdownlint MD018. |
+| `no-reversed-links` | markdown | correctness | warn | unsafe | Reports link syntax written the wrong way round (`(text)[url]`), at the start of a paragraph or after whitespace, on the whole paragraph. Equivalent: markdownlint MD011 (partial). |
 | `no-space-in-code` | markdown | style | off | none | Reports a code span that starts or ends with a space (`` ` code ` ``). Equivalent: markdownlint MD038. |
 | `no-space-in-links` | markdown | style | off | none | Reports link text that starts or ends with a space (`[ docs ](url)`). Equivalent: markdownlint MD039. |
 | `no-trailing-punctuation` | markdown | style | off | none | Reports a heading that ends with `.`, `,`, `;`, `:` or `!` (or the full-width forms). Equivalent: markdownlint MD026 (partial). |
@@ -451,9 +451,9 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `singular-nouns` | powershell | style | off | none | Reports a function named `Verb-Nouns` whose noun ends in `s`. Equivalent: psscriptanalyzer PSUseSingularNouns (partial). |
 | `supports-should-process` | powershell | suspicious | off | none | Reports a function whose name has the verb `New`, `Set`, `Remove`, `Start`, `Stop`, `Restart`, `Reset` or `Update` and whose text has no `SupportsShouldProcess`, or has `SupportsShouldProcess = $false`. Equivalent: psscriptanalyzer PSUseShouldProcessForStateChangingFunctions (partial). |
 | `empty-command` | procfile | correctness | warn | none | Reports a `name:` line with nothing after the colon. |
-| `indented-process` | procfile | correctness | warn | none | Reports a process line that starts with blanks. |
+| `indented-process` | procfile | correctness | warn | safe | Reports a process line that starts with blanks. |
 | `invalid-process-name` | procfile | correctness | warn | none | Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`). |
-| `missing-space-after-colon` | procfile | correctness | warn | none | Reports `name:command` with no blank after the colon. |
+| `missing-space-after-colon` | procfile | correctness | warn | safe | Reports `name:command` with no blank after the colon. |
 | `no-duplicate-process-name` | procfile | correctness | warn | none | Reports a process name that appears twice, on the second line. |
 | `no-process` | procfile | correctness | warn | none | Reports a Procfile with no `name: command` line (only comments, blank lines or text no runner reads). |
 | `stray-line` | procfile | correctness | warn | none | Reports a line that is not blank, not a comment and has no process name before a colon (`bundle exec puma`, `: cmd`). |
@@ -501,14 +501,14 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `duplicate-type-parameter` | python | correctness | error | none | Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`). |
 | `explicit-return-none` | python | style | off | none | Reports `return None` in a function whose other returns, if any, return nothing or `None`. Equivalent: ruff RET501. |
 | `f-string` | python | style | off | none | Reports a `"...".format(...)` call on a string literal whose fields all name an argument. Equivalent: ruff UP032. |
-| `f-string-missing-placeholders` | python | suspicious | warn | none | Reports an f-string that has no replacement field in any of its parts. Equivalent: ruff F541. |
+| `f-string-missing-placeholders` | python | suspicious | warn | safe | Reports an f-string that has no replacement field in any of its parts. Equivalent: ruff F541. |
 | `forward-annotation-syntax-error` | python | correctness | warn | none | Reports a quoted annotation whose text is not an expression. Equivalent: ruff F722. |
 | `function-call-in-default` | python | suspicious | warn | none | Reports a call in the default value of a parameter. Equivalent: ruff B008. |
 | `future-feature-not-defined` | python | correctness | warn | none | Reports a name imported from `__future__` that the module does not define. Equivalent: ruff F407. |
 | `generic-class` | python | style | off | none | Reports a class that has `Generic[...]` among its bases when the `target_version` has type parameters (3.12 and later). Equivalent: ruff UP046. |
 | `generic-function` | python | style | off | none | Reports a function outside a class whose parameters use a module-level `TypeVar`, `ParamSpec` or `TypeVarTuple`, when the `target_version` has type parameters (3.12 and later). Equivalent: ruff UP047. |
 | `get-attr-with-constant` | python | style | off | none | Reports `getattr(x, "name")` with a literal name that is a valid identifier and two arguments. Equivalent: ruff B009. |
-| `hasattr-call` | python | suspicious | warn | none | Reports a call of `hasattr` or `getattr` that asks for `"__call__"`. Equivalent: ruff B004. |
+| `hasattr-call` | python | suspicious | warn | unsafe | Reports a call of `hasattr` or `getattr` that asks for `"__call__"`. Equivalent: ruff B004. |
 | `if-expr-with-false-true` | python | style | off | none | Reports a conditional expression whose arms are `False` and `True`: `False if a else True`. Equivalent: ruff SIM211. |
 | `if-expr-with-true-false` | python | style | off | none | Reports a conditional expression whose arms are `True` and `False`: `True if a else False`. Equivalent: ruff SIM210. |
 | `if-expr-with-twisted-arms` | python | style | off | none | Reports a conditional expression of the form `b if not a else a`. Equivalent: ruff SIM212. |
@@ -516,7 +516,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `if-with-same-arms` | python | style | off | none | Reports two neighbouring branches of an `if`/`elif` chain whose bodies are the same. Equivalent: ruff SIM114. |
 | `implicit-concat-in-collection` | python | suspicious | off | none | Reports an element of a list, tuple or set that is several string literals one after the other, with no parentheses and no comma. Equivalent: ruff ISC004. |
 | `in-dict-keys` | python | style | off | none | Reports a membership test, a `for` loop or a comprehension over `.keys()` with no arguments, as in `k in d.keys()`. Equivalent: ruff SIM118. |
-| `invalid-escape-sequence` | python | suspicious | warn | none | Reports a backslash in a string that is not raw and does not start an escape sequence (`"\d"`, `"\_"`), also in the pieces of an f-string. Equivalent: ruff W605. |
+| `invalid-escape-sequence` | python | suspicious | warn | safe | Reports a backslash in a string that is not raw and does not start an escape sequence (`"\d"`, `"\_"`), also in the pieces of an f-string. Equivalent: ruff W605. |
 | `invalid-print-syntax` | python | correctness | warn | none | Reports `print >> file, ...`, the Python 2 form that writes to a file. Equivalent: ruff F633. |
 | `invalid-syntax` | python | correctness | error | none | Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level, `await`, `async for` or `async with` in a function that is not async, or an assignment to `__debug__`. |
 | `is-literal` | python | correctness | warn | none | Reports an identity test (`is` or `is not`) with a string, bytes or number literal, a list, set, dict or comprehension, or a tuple of constants. Equivalent: ruff F632. |
@@ -556,7 +556,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `quoted-annotation` | python | style | off | none | Reports a quoted name in a parameter, return or variable annotation when the `target_version` does not evaluate annotations at definition (3.14 and later). Equivalent: ruff UP037. |
 | `raise-not-implemented` | python | correctness | warn | none | Reports a `raise` of `NotImplemented`, with or without a call. Equivalent: ruff F901. |
 | `raise-without-from-inside-except` | python | suspicious | off | none | Reports a `raise` of an exception inside an `except` clause without `from`. Equivalent: ruff B904. |
-| `redundant-tuple-in-exception-handler` | python | style | warn | none | Reports an `except` clause that names a tuple of one exception, `except (E,):`. Equivalent: ruff B013. |
+| `redundant-tuple-in-exception-handler` | python | style | warn | safe | Reports an `except` clause that names a tuple of one exception, `except (E,):`. Equivalent: ruff B013. |
 | `regex-flag-alias` | python | style | off | none | Reports `re.A`, `re.I`, `re.L`, `re.M`, `re.S`, `re.U` and `re.X`, the short names of `re.ASCII`, `re.IGNORECASE`, `re.LOCALE`, `re.MULTILINE`, `re.DOTALL`, `re.UNICODE` and `re.VERBOSE`. Equivalent: ruff FURB167. |
 | `return-outside-function` | python | correctness | warn | none | Reports a `return` that is not inside a function. Equivalent: ruff F706. |
 | `set-attr-with-constant` | python | style | off | none | Reports a statement `setattr(x, "name", v)` with a literal name that is a valid identifier. Equivalent: ruff B010. |
@@ -591,14 +591,14 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `zip-without-explicit-strict` | python | suspicious | off | none | Reports a call of `zip` with several arguments (or a starred one) and no `strict` keyword, for a `target_version` of 3.10 and later. Equivalent: ruff B905. |
 | `ambiguous-block-association` | ruby | suspicious | off | none | Reports a call without parentheses whose last argument is a call with a braces block (`expect { x }.to change { y }`); also a `do` block that binds to the outer call while a block method is an argument. Equivalent: rubocop Lint/AmbiguousBlockAssociation. |
 | `binary-operator-with-identical-operands` | ruby | suspicious | warn | none | Reports a comparison, logical or bitwise operator (`== != === <=> =~ > >= < <= \| ^ && \|\|`) whose two sides are the same code (`x == x`). Equivalent: rubocop Lint/BinaryOperatorWithIdenticalOperands. |
-| `boolean-symbol` | ruby | suspicious | warn | none | Reports the symbol `:true` or `:false`. Equivalent: rubocop Lint/BooleanSymbol (partial). |
+| `boolean-symbol` | ruby | suspicious | warn | safe | Reports the symbol `:true` or `:false`. Equivalent: rubocop Lint/BooleanSymbol (partial). |
 | `constant-definition-in-block` | ruby | suspicious | off | none | Reports a constant, class or module defined directly in a block. Equivalent: rubocop Lint/ConstantDefinitionInBlock. |
 | `empty-when` | ruby | suspicious | off | none | Reports a `when` with no statements and no comment. Equivalent: rubocop Lint/EmptyWhen. |
 | `float-comparison` | ruby | suspicious | warn | none | Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Equivalent: rubocop Lint/FloatComparison. |
 | `hash-compare-by-identity` | ruby | suspicious | off | none | Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`). Equivalent: rubocop Lint/HashCompareByIdentity. |
 | `ineffective-access-modifier` | ruby | correctness | warn | none | Reports `private` or `protected` before `def self.name`, which does not affect it. Equivalent: rubocop Lint/IneffectiveAccessModifier. |
 | `inherit-exception` | ruby | suspicious | off | none | Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`). Equivalent: rubocop Lint/InheritException. |
-| `interpolation-check` | ruby | suspicious | warn | none | Reports a single-quoted string that holds `#{...}`. Equivalent: rubocop Lint/InterpolationCheck. |
+| `interpolation-check` | ruby | suspicious | warn | unsafe | Reports a single-quoted string that holds `#{...}`. Equivalent: rubocop Lint/InterpolationCheck. |
 | `literal-in-interpolation` | ruby | suspicious | off | none | Reports a number, symbol, `true`, `false`, `nil` or string literal that is the whole content of a `#{...}`. Equivalent: rubocop Lint/LiteralInInterpolation. |
 | `missing-super` | ruby | suspicious | off | none | Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`. Equivalent: rubocop Lint/MissingSuper. |
 | `mixed-regexp-capture-types` | ruby | suspicious | warn | none | Reports a regexp literal that has both named groups (`(?<name>...)`) and plain groups (`(...)`). Equivalent: rubocop Lint/MixedRegexpCaptureTypes. |
@@ -620,11 +620,11 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `array-without-index` | shell | correctness | off | none | Reports `$BASH_SOURCE`, `$FUNCNAME` and the other bash arrays used without a subscript. Equivalent: shellcheck SC2128 (partial). |
 | `assignment-not-seen` | shell | correctness | off | none | Reports `var=value cmd "$var"`, where `$var` is used in the arguments of the command that the assignment is a prefix of. Equivalent: shellcheck SC2097, shellcheck SC2098 (partial). |
 | `assignment-space` | shell | correctness | off | none | Reports a command prefix `var= cmd`, at the start of the command. Equivalent: shellcheck SC1007 (partial). |
-| `cd-without-exit` | shell | suspicious | warn | none | Reports `cd`, `pushd` or `popd` whose failure is not handled, as in `cd dir \|\| exit`. Equivalent: shellcheck SC2164. |
+| `cd-without-exit` | shell | suspicious | warn | unsafe | Reports `cd`, `pushd` or `popd` whose failure is not handled, as in `cd dir \|\| exit`. Equivalent: shellcheck SC2164. |
 | `declare-and-assign-separately` | shell | suspicious | off | none | Reports `export`, `local`, `declare`, `readonly` or `typeset` with a command substitution as the value, as in `local x=$(cmd)`. Equivalent: shellcheck SC2155. |
 | `echo-in-substitution` | shell | suspicious | off | none | Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`. Equivalent: shellcheck SC2116 (partial). |
 | `eval-array` | shell | suspicious | off | none | Reports an `eval` whose argument expands an array with `[@]`. Equivalent: shellcheck SC2294 (partial). |
-| `find-xargs-print0` | shell | suspicious | warn | none | Reports a pipeline from `find` into `xargs` without `-print0` and `-0`. Equivalent: shellcheck SC2038 (partial). |
+| `find-xargs-print0` | shell | suspicious | warn | unsafe | Reports a pipeline from `find` into `xargs` without `-print0` and `-0`. Equivalent: shellcheck SC2038 (partial). |
 | `grep-count` | shell | style | off | none | Reports a pipeline from `grep` into `wc -l`. Equivalent: shellcheck SC2126 (partial). |
 | `iterate-file-output` | shell | suspicious | off | none | Reports a `for` loop over the output of `cat`, `sort`, `sed`, `head` or `tail`. Equivalent: shellcheck SC2013 (partial). |
 | `iterate-find-output` | shell | suspicious | warn | none | Reports a `for` loop over the output of `find`. Equivalent: shellcheck SC2044. |
@@ -637,10 +637,10 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `printf-variable-format` | shell | suspicious | off | none | Reports a `printf` whose format string contains an expansion and no `%`. Equivalent: shellcheck SC2059 (partial). |
 | `quote-array-element` | shell | suspicious | off | none | Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`. Equivalent: shellcheck SC2206 (partial). |
 | `quote-at-expansion` | shell | correctness | error | none | Reports an unquoted `$@` or `${array[@]}` in the arguments of a command. Equivalent: shellcheck SC2068 (partial). |
-| `quote-command-substitution` | shell | suspicious | warn | none | Reports an unquoted `$(...)` or backtick substitution in the arguments of a command. Equivalent: shellcheck SC2046. |
+| `quote-command-substitution` | shell | suspicious | warn | unsafe | Reports an unquoted `$(...)` or backtick substitution in the arguments of a command. Equivalent: shellcheck SC2046. |
 | `quote-in-quotes` | shell | suspicious | off | none | Reports a word made of two double-quoted strings with unquoted text between them, where a quoted part has a blank, as in `"say "hi" now"`. Equivalent: shellcheck SC2140 (partial). |
 | `quote-star-expansion` | shell | suspicious | warn | none | Reports an unquoted `$*` or `${array[*]}` in the arguments of a command. Equivalent: shellcheck SC2048 (partial). |
-| `quote-variable` | shell | suspicious | warn | none | Reports an unquoted `$var` or `${var}` in the arguments of a command. Equivalent: shellcheck SC2086 (partial). |
+| `quote-variable` | shell | suspicious | warn | unsafe | Reports an unquoted `$var` or `${var}` in the arguments of a command. Equivalent: shellcheck SC2086 (partial). |
 | `read-without-raw` | shell | suspicious | off | none | Reports a `read` without `-r`. Equivalent: shellcheck SC2162. |
 | `split-command-output` | shell | suspicious | off | none | Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`. Equivalent: shellcheck SC2207. |
 | `test-and-or` | shell | suspicious | warn | none | Reports a `[ ]` test that joins conditions with `-a` or `-o`. Equivalent: shellcheck SC2166. |
@@ -658,7 +658,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `distinct-group-by` | sql | suspicious | warn | none | Reports `SELECT DISTINCT` in a query that has `GROUP BY`. Equivalent: sqlfluff AM01. |
 | `duplicate-column-alias` | sql | style | off | none | Reports two select elements with the same column name, compared without case and quotes: an alias, or the last part of a plain column reference. Equivalent: sqlfluff AL08. |
 | `duplicate-table-alias` | sql | correctness | warn | none | Reports two tables of one `FROM` clause with the same alias, or the same name when there is no alias. Equivalent: sqlfluff AL04. |
-| `else-null` | sql | cleanup | warn | none | Reports a `CASE` branch `ELSE NULL`. Equivalent: sqlfluff ST01. |
+| `else-null` | sql | cleanup | warn | safe | Reports a `CASE` branch `ELSE NULL`. Equivalent: sqlfluff ST01. |
 | `expression-alias` | sql | style | off | none | Reports a column of a `SELECT` list that is an expression (a function call, a literal, an operator, a `CASE`) with no alias. Equivalent: sqlfluff AL03. |
 | `function-case` | sql | style | off | safe | Reports a function name not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP03. |
 | `group-order-style` | sql | style | off | none | Reports a `GROUP BY` or `ORDER BY` clause that lists both column names or expressions and column positions (`1`, `2`), or that lists them in the other way than the first such clause of the file. Equivalent: sqlfluff AM06. |
@@ -676,7 +676,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `self-alias` | sql | cleanup | warn | none | Reports an alias that repeats the name it is given to, as in `a AS a`. Equivalent: sqlfluff AL09. |
 | `special-chars-in-identifier` | sql | style | off | none | Reports a quoted identifier with a space or another character that is not a letter, a digit or an underscore. Equivalent: sqlfluff RF05. |
 | `type-case` | sql | style | off | safe | Reports a data type name not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP05. |
-| `union-distinct` | sql | suspicious | warn | none | Reports a `UNION` that names neither `DISTINCT` nor `ALL`. Equivalent: sqlfluff AM02. |
+| `union-distinct` | sql | suspicious | warn | safe | Reports a `UNION` that names neither `DISTINCT` nor `ALL`. Equivalent: sqlfluff AM02. |
 | `unknown-columns` | sql | style | off | none | Reports a wildcard of the outermost query that resolves to a table: a `*` over a table, or over a subquery or common table that has one itself. Equivalent: sqlfluff AM04. |
 | `unqualified-reference` | sql | style | off | none | Reports a column reference without a table in a select over more than one table or view. Equivalent: sqlfluff RF02. |
 | `unused-alias` | sql | style | off | none | Reports a table alias in a `FROM` clause that no qualified reference of the select, nested queries included, uses. Equivalent: sqlfluff AL05. |
@@ -749,7 +749,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `class-pattern` | angular, html, svelte, vue | style | off | none | Reports a class name that does not match the option `pattern`, a regex that by default means kebab-case (`foo-bar`). Options: `pattern` (default `"^[a-z][a-z0-9]*(-[a-z0-9]+)*$"`): The regex the value must match. Equivalent: html-validate class-pattern. |
 | `click-events-have-key-events` | angular, html, svelte, vue | correctness | off | none | Reports an element with a click handler (`(click)`, `@click`) and no `keydown`, `keyup` or `keypress` handler. Equivalent: angular-eslint click-events-have-key-events. |
 | `deprecated` | angular, html, svelte, vue | correctness | warn | none | Reports an element that HTML5 no longer has (`<center>`, `<font>`, `<marquee>`, ...). Equivalent: html-eslint no-obsolete-tags, html-validate deprecated, htmlhint tag-no-obsolete. |
-| `doctype-html` | angular, html, svelte, vue | correctness | warn | none | Reports a doctype that is not `<!DOCTYPE html>` (compared without regard to case), such as the HTML 4.01 public identifier. Equivalent: html-validate doctype-html, htmlhint doctype-html5. |
+| `doctype-html` | angular, html, svelte, vue | correctness | warn | unsafe | Reports a doctype that is not `<!DOCTYPE html>` (compared without regard to case), such as the HTML 4.01 public identifier. Equivalent: html-validate doctype-html, htmlhint doctype-html5. |
 | `doctype-style` | angular, html, svelte, vue | style | off | none | Reports a doctype keyword that is not in uppercase (`<!doctype html>`). Equivalent: html-validate doctype-style (partial). |
 | `element-case` | angular, html, svelte, vue | style | off | none | Reports an element name that is not in lowercase, on the name of a start or end tag (`<DIV>`). Equivalent: html-eslint lowercase (partial), html-validate element-case (partial), htmlhint tagname-lowercase. |
 | `element-name` | angular, html, svelte, vue | correctness | off | none | Reports an element whose name is not a valid custom element name: a custom element is lowercase letters, digits, `-`, `.` and `_` and has a `-`. Equivalent: html-validate element-name. |
@@ -835,7 +835,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-v-html` | angular, html, svelte, vue | suspicious | off | none | Reports an element with `v-html`. Equivalent: eslint-plugin-vue no-v-html. |
 | `no-v-text` | angular, html, svelte, vue | style | off | none | Reports an element with `v-text`. Equivalent: eslint-plugin-vue no-v-text. |
 | `no-v-text-v-html-on-component` | angular, html, svelte, vue | correctness | warn | none | Reports `v-html` and `v-text` on a component. Equivalent: eslint-plugin-vue no-v-text-v-html-on-component. |
-| `no-void-end-tag` | angular, html, svelte, vue | correctness | warn | none | Reports an end tag of a void element (`</br>`, `</img>`). Equivalent: html-validate void-content. |
+| `no-void-end-tag` | angular, html, svelte, vue | correctness | warn | safe | Reports an end tag of a void element (`</br>`, `</img>`). Equivalent: html-validate void-content. |
 | `prefer-button` | angular, html, svelte, vue | style | off | none | Reports `<input type="button">`, `type="submit"`, `type="reset"` and `type="image"`. Equivalent: html-validate prefer-button. |
 | `prefer-control-flow` | angular, html, svelte, vue | style | off | none | Reports a `*ngIf` or `*ngFor` attribute and a `[ngSwitch]` binding: the directives that the `@if`, `@for` and `@switch` blocks of Angular 17 replace. Equivalent: angular-eslint prefer-control-flow. |
 | `prefer-native-element` | angular, html, svelte, vue | style | off | none | Reports a `role` that a native element already has (`main`, `navigation`, `button`, `list`, ...) when it is on an element that is not that one (`<div role="main">`, `<a role="button">`). Equivalent: html-validate prefer-native-element (partial). |

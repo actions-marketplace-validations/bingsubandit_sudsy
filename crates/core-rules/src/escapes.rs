@@ -8,6 +8,7 @@
 //! rules: invalid-escape-sequence
 //! reads: rule:invalid-escape-sequence
 
+use crate::diagnostic::Edit;
 use crate::rule;
 use crate::rule::RuleContext;
 use core_syntax::{SyntaxNode, TextRange, TextSize};
@@ -22,6 +23,7 @@ rule! {
         id: "invalid-escape-sequence",
         category: Suspicious,
         default: Warn,
+        fix: Safe,
         description: "Reports a backslash in a string that is not raw and does not start an escape \
                   sequence (`\"\\d\"`, `\"\\_\"`), also in the pieces of an f-string.",
         why: "The language keeps the backslash and the letter, so `\"\\d\"` works today, but a later \
@@ -70,9 +72,15 @@ rule! {
             row.unknown_escapes(&text, '"', "", |i, next| {
                 let at = start + TextSize::try_from(i).unwrap_or_default();
                 let len = TextSize::try_from(1 + next.len_utf8()).unwrap_or_default();
-                ctx.report(
-                    TextRange::at(at, len),
+                let range = TextRange::at(at, len);
+                // `\{` before a field: doubling the backslash would change the field's text.
+                let fix = (next != '{').then(|| {
+                    ("Double the backslash", vec![Edit::insert(at, "\\")])
+                });
+                ctx.report_fix(
+                    range,
                     format!("invalid escape sequence `\\{next}`: use a raw string or double the backslash"),
+                    fix,
                 );
             });
         }

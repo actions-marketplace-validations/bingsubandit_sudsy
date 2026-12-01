@@ -12,3 +12,5 @@ category: correctness
 rule:
   kind: EndTag
   regex: '(?i)^</(?<NAME>area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b'
+fix: ''
+fix-kind: safe

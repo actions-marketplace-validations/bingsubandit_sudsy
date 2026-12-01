@@ -18,6 +18,9 @@ rule:
       - { kind: Command }
       - { kind: Test, not: { regex: '^\[\[' } }
       - { kind: Concat, parent: { any: [{ kind: Command }, { kind: Test, not: { regex: '^\[\[' } }] } }
+fix-regex: '^(?<S>[$`](?s:.*))$'
+fix: '"$S"'
+fix-kind: unsafe
 ---
 id: quote-variable
 message: quote the expansion to prevent word splitting and globbing
@@ -34,6 +37,9 @@ example: 'rm $file'
 category: suspicious
 rule: { any: [{ kind: Command }, { kind: Test, not: { regex: '^\[\[' } }] }
 token: { needs: '$', kind: [Word, Concat], regex: '^(?:[^"''`\\(]|\\.|"(?:[^"\\$`]|\\.|\$[A-Za-z_0-9@*#?!$-])*"|''[^'']*'')*?\$(?:[A-Za-z_0-9*]|\{!?[A-Za-z_0-9]+(?:[^\[+:A-Za-z0-9_]|:[^+]|\[[^@]))', skip-first: Word }
+fix-regex: '^(?<W>[^"''`\\(]*\$(?:[A-Za-z_0-9*]|\{!?[A-Za-z_0-9]+(?:[^\[+:A-Za-z0-9_]|:[^+]|\[[^@]))[^"''`\\(]*)$'
+fix: '"$W"'
+fix-kind: unsafe
 ---
 id: quote-at-expansion
 message: quote `$@` and `${array[@]}` so the elements are not split again

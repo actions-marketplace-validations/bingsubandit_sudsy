@@ -244,6 +244,10 @@ struct FileSpec {
     #[serde(default)]
     constraints: BTreeMap<String, Constraint>,
     fix: Option<String>,
+    /// A regex over the text of a hit whose named groups the `fix` template and `fix-on` name,
+    /// instead of metavariables; built only when a fix is made.
+    #[serde(rename = "fix-regex")]
+    fix_regex: Option<String>,
     #[serde(rename = "fix-title")]
     fix_title: Option<String>,
     #[serde(rename = "fix-kind")]
@@ -399,6 +403,8 @@ struct FixTemplate {
     /// The metavariables the template names: a hit that did not capture one of them (a `regex` group
     /// of an optional part) is reported without the fix.
     names: Vec<String>,
+    /// `fix-regex`: the fix is made from the text of the hit.
+    text: Option<core_rules::text_fix::TextFix>,
 }
 
 /// What compiling the patterns of a rule gives; needs the language's parser.
@@ -562,9 +568,13 @@ fn compile_body(
     if (spec.fix_on.is_some() || spec.fix_trim_before) && spec.fix.is_none() {
         return Err("`fix-on` and `fix-trim-before` need a `fix`".into());
     }
+    if spec.fix_regex.is_some() && (spec.fix.is_none() || spec.fix_trim_before) {
+        return Err("`fix-regex` needs a `fix`, and not `fix-trim-before`".into());
+    }
     let fix_on = spec
         .fix_on
         .as_deref()
+        .filter(|_| spec.fix_regex.is_none())
         .map(|t| {
             t.trim()
                 .strip_prefix('$')
@@ -584,7 +594,8 @@ fn compile_body(
             ));
         }
     }
-    let template_uses = [spec.message.as_ref(), spec.fix.as_ref()];
+    let fix_text = spec.fix.as_ref().filter(|_| spec.fix_regex.is_none());
+    let template_uses = [spec.message.as_ref(), fix_text];
     for text in template_uses.into_iter().flatten() {
         check_template(&names(text, true), &known)?;
     }
@@ -601,7 +612,7 @@ fn compile_body(
     let mut token = token;
     if let Some(t) = &mut token {
         let of_hit = |n: &str| n == "0" || t.groups.iter().any(|g| g == n);
-        let used = [spec.message.as_deref(), spec.fix.as_deref()]
+        let used = [spec.message.as_deref(), fix_text.map(String::as_str)]
             .into_iter()
             .flatten()
             .flat_map(|text| names(text, true))
@@ -615,6 +626,15 @@ fn compile_body(
     )?;
     kinds.sort();
     kinds.dedup();
+    let text = match (&spec.fix_regex, &spec.fix) {
+        (Some(re), Some(template)) => Some(core_rules::text_fix::TextFix::new(
+            re,
+            template.clone(),
+            spec.fix_on.clone(),
+            None,
+        )?),
+        _ => None,
+    };
     let fix = spec.fix.as_ref().map(|template| FixTemplate {
         title: spec
             .fix_title
@@ -624,7 +644,12 @@ fn compile_body(
         template: template.clone(),
         on: fix_on,
         trim_before: spec.fix_trim_before,
-        names: names(template, true).into_iter().map(|m| m.name).collect(),
+        names: names(template, true)
+            .into_iter()
+            .map(|m| m.name)
+            .filter(|_| text.is_none())
+            .collect(),
+        text,
     });
     Ok(Body {
         kinds,
@@ -1656,8 +1681,13 @@ impl PatternRule {
                 .as_ref()
                 .filter(|f| f.names.iter().all(|n| captures.get(n).is_some()))
             {
-                let edit = Self::fix_edit(fix, captures, range, file.text);
-                diagnostic.fix(Fix::new(fix.title.clone(), fix.kind, vec![edit]));
+                let edits = match &fix.text {
+                    Some(t) => t.edits(&file.text[range], range),
+                    None => Some(vec![Self::fix_edit(fix, captures, range, file.text)]),
+                };
+                if let Some(edits) = edits {
+                    diagnostic.fix(Fix::new(fix.title.clone(), fix.kind, edits));
+                }
             }
         }
     }

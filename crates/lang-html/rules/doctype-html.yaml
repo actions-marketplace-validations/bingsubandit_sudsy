@@ -13,3 +13,5 @@ category: correctness
 rule:
   kind: Doctype
   not: { regex: '(?i)^<!doctype\s+html\s*>$' }
+fix: '<!DOCTYPE html>'
+fix-kind: unsafe

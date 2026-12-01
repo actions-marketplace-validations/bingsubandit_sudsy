@@ -152,6 +152,9 @@ category: cleanup
 rule:
   kind: Instruction
   regex: '(?is)^maintainer(?-u:\b)'
+fix-regex: '(?is)^maintainer(?-u:\b)(?:[ \t]+(?<V>[^"\\\r\n]*?)[ \t]*$)?'
+fix: 'LABEL maintainer="$V"'
+fix-kind: unsafe
 ---
 id: no-copy-whole-stage
 message: 'do not copy an entire filesystem from another stage'

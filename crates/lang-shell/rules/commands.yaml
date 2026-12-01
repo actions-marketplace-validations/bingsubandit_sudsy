@@ -263,3 +263,7 @@ rule:
   kind: Pipeline
   regex: '^find\b[^|]*\|\s*xargs\b'
   not: { regex: 'print0|\s-0|--null' }
+fix-regex: '^(?<ALL>(?<F>find\b[^|]*?)\s*\|\s*xargs)\b'
+fix: '$F -print0 | xargs -0'
+fix-on: $ALL
+fix-kind: unsafe

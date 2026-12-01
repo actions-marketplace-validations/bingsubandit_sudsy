@@ -466,7 +466,8 @@ category: correctness
 ---
 id: f-string-missing-placeholders
 family: check
-params: { check: f-string-missing-placeholders }
+params: { check: f-string-missing-placeholders, fix-regex: '^(?<A>[rRbBuU]*)[fF](?<R>[^{}]*)$', fix: '$A$R' }
+fix-kind: safe
 message: "this f-string has no placeholders; drop the `f`"
 description: >-
   Reports an f-string that has no replacement field in any of its parts.
@@ -558,7 +559,8 @@ category: suspicious
 ---
 id: redundant-tuple-in-exception-handler
 family: check
-params: { check: redundant-tuple-in-exception-handler }
+params: { check: redundant-tuple-in-exception-handler, fix-regex: '^\(\s*(?<E>[^,]+?)\s*,\s*\)$', fix: '$E' }
+fix-kind: safe
 message: "a one-element tuple is redundant in an exception handler"
 description: >-
   Reports an `except` clause that names a tuple of one exception, `except (E,):`.

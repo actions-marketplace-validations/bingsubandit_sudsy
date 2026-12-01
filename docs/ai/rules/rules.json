@@ -1987,7 +1987,7 @@
       "description": "Reports a comment that disables rules of another tool (`# rubocop:disable Foo/Bar`) by a `Group/Name` whose group the tool does not have, for example the group of an extension that is not installed. A name inside a known group is not checked (the groups are listed in the grammar's `suppress directive-group` rows).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -8313,7 +8313,7 @@
       "description": "Reports a `catch`, `except` or `rescue` clause whose body has no statement and no comment (`catch (e) { }`; in Python a lone `pass` counts as no statement). A comment belongs to the clause when it is on a later line than the clause starts on, after the clause's last token on that line, or indented deeper than the clause. With the option `comment_handles` off a comment does not count either. With `broad_only` only a clause that catches everything, or one of the exception types of the option `types`, is reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10L;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done){}\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "input": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10l;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done);\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -10048,7 +10048,7 @@
       "description": "Reports an `ADD` that only copies. That is an `ADD` with no URL (`http://`, `https://`) and no archive (a name ending in `.tar`, `.gz`, `.tgz`, `.xz`, `.bz2` and the like) among its arguments.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10106,7 +10106,7 @@
       "description": "Reports a `COPY` with several sources whose destination does not end with `/` (`COPY a b /app`). The JSON form, a single source and a heredoc (`<<`) are not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10372,7 +10372,7 @@
       "description": "Reports an `EXPOSE` with a port number above 65535. Several ports, `/tcp` and `/udp` suffixes and ranges (`8000-70000`) are all checked; a variable is not.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10566,7 +10566,7 @@
       "description": "Reports a `CMD`, `ENTRYPOINT` or `HEALTHCHECK CMD` in shell form. That is `CMD node server.js` instead of the JSON array form `CMD [\"node\", \"server.js\"]`. The same instruction after `ONBUILD` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10792,7 +10792,7 @@
       "description": "Reports a `COPY --from=stage / /`, which copies the whole file system of a stage to `/`. A copy of `/` into a folder (`/app/`) or of a folder is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10849,7 +10849,7 @@
       "description": "Reports a `FROM` with a fixed `--platform`, such as `--platform=linux/amd64`. A value that contains `$BUILDPLATFORM` or `$TARGETPLATFORM` is not reported; other variables such as `$TARGETARCH` are.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10953,7 +10953,7 @@
       "description": "Reports a `FROM` whose image has the tag `latest` (`alpine:latest`). A `latest` image with a digest (`alpine:latest@sha256:...`) is not reported; an image with no tag at all is the business of `untagged-base-image`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11010,7 +11010,7 @@
       "description": "Reports a `MAINTAINER` instruction.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11042,7 +11042,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-maintainer",
       "languages": [
         "dockerfile"
@@ -11067,7 +11067,7 @@
       "description": "Reports an `ONBUILD` whose instruction is `ONBUILD`, `FROM` or `MAINTAINER`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11128,7 +11128,7 @@
       "description": "Reports a `FROM` with `--platform=$TARGETPLATFORM` (or `${TARGETPLATFORM}`), which is what `FROM` does without the option.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11185,7 +11185,7 @@
       "description": "Reports a stage named `scratch` or `context` (`FROM alpine AS scratch`), compared without regard to case.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11242,7 +11242,7 @@
       "description": "Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`, `password`, `private`, `secret` or `token` (any case), or is one of a list of well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11472,7 +11472,7 @@
       "description": "Reports a `USER` whose user is a name instead of a number (`USER app`, `USER app:1000`). `USER 1000`, `USER 1000:app` and a variable are not reported: only the user part is checked, the group may be a name.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11693,7 +11693,7 @@
       "description": "Reports each `CMD` after the first one in the same stage. A `CMD` after `ONBUILD` is not counted, and a new `FROM` starts the count again.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12002,7 +12002,7 @@
       "description": "Reports a `WORKDIR` with a relative path. A path is absolute when it starts with `/`, a drive letter (`C:`) or a variable (`$HOME`, `${DIR}/x`). Quotes around the path make no difference, and a relative path is reported also after an absolute `WORKDIR`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12505,7 +12505,7 @@
       "description": "Reports a pattern with a backslash before a letter, digit, `_` or `-` (`build\\out`), which is the pattern `buildout`. `\\.` and `\\#` are ordinary escapes and are not reported. No fix.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "build/out\n\\#file\nfoo\\.bar\n",
         "input": "build\\out\n\\#file\nfoo\\.bar\n",
         "language": "gitignore",
         "other_lines": [],
@@ -12517,7 +12517,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "backslash-separator",
       "languages": [
         "gitignore"
@@ -13964,7 +13964,7 @@
       "description": "Reports the `jcenter()` repository, written `jcenter()` or `jcenter { ... }`. Source: https://docs.gradle.org/current/userguide/upgrading_version_6.html (\"Gradle emits a deprecation warning when jcenter() is used as a repository and this method is scheduled to be removed in Gradle 8.0\").",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    mavenCentral()\n    mavenCentral()\n}\nandroid {\n    lint {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    jcenter()\n    mavenCentral()\n}\nandroid {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "language": "gradle",
         "other_lines": [
@@ -13989,7 +13989,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-jcenter",
       "languages": [
         "gradle"
@@ -14005,7 +14005,7 @@
       "description": "Reports an assignment of `baseName`, `classifier`, `appendix` or `extension` (`baseName = 'a'`, `jar.baseName = 'a'`) inside the block of an archive task (`jar`, `war`, `zip`, `tar`, a task of type `Jar`) or on one, the properties of archive tasks that Gradle 8 removed. Source: https://docs.gradle.org/current/userguide/upgrading_version_7.html (\"The deprecated appendix, archiveName, archivePath, baseName, classifier, destinationDir, extension and version properties of the AbstractArchiveTask task type have been removed\"). The `version` property is not checked: the project has one of the same name.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    mavenCentral()\n    mavenCentral()\n}\nandroid {\n    lint {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    jcenter()\n    mavenCentral()\n}\nandroid {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "language": "gradle",
         "other_lines": [
@@ -14054,7 +14054,7 @@
       "description": "Reports a `lintOptions { }` block of the Android Gradle Plugin. Source: the DSL page of the plugin, https://developer.android.com/reference/tools/gradle-api/8.1/com/android/build/api/dsl/CommonExtension (\"This function is deprecated. Renamed to lint\").",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    mavenCentral()\n    mavenCentral()\n}\nandroid {\n    lint {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    jcenter()\n    mavenCentral()\n}\nandroid {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "language": "gradle",
         "other_lines": [
@@ -14079,7 +14079,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-lint-options",
       "languages": [
         "gradle"
@@ -14095,7 +14095,7 @@
       "description": "Reports an assignment to `mainClassName`, the property of the `application` plugin, at the top of a script or in `application { }`. A task's own property of that name (`startScripts`) is not reported. Source: https://docs.gradle.org/current/userguide/upgrading_version_7.html (\"The deprecated mainClassName property of the JavaApplication interface has been removed\", \"Use the mainClass property instead\").",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    mavenCentral()\n    mavenCentral()\n}\nandroid {\n    lint {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    jcenter()\n    mavenCentral()\n}\nandroid {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "language": "gradle",
         "other_lines": [
@@ -14140,7 +14140,7 @@
       "description": "Reports a dependency declared in a `dependencies` block with a configuration that Gradle 7 removed: `compile`, `testCompile`, `runtime`, `testRuntime`, and the Android `debugCompile`, `releaseCompile` and `androidTestCompile`. Written as `compile 'a:b:1'`, `compile('a:b:1')` and `compile group: ...`. `compileOnly`, `testCompileOnly` and `runtimeOnly` are not reported. Sources: https://docs.gradle.org/current/userguide/upgrading_version_6.html (\"In Gradle 7, both the compile and runtime configurations are removed\") and https://developer.android.com/build/releases/past-releases/agp-7-0-0-release-notes.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    mavenCentral()\n    mavenCentral()\n}\nandroid {\n    lint {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    jcenter()\n    mavenCentral()\n}\nandroid {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "language": "gradle",
         "other_lines": [
@@ -14240,7 +14240,7 @@
       "description": "Reports an `uploadArchives { }` block and `apply plugin: 'maven'`. Sources: https://docs.gradle.org/current/userguide/upgrading_version_5.html (\"The uploadArchives task and the maven plugin are deprecated\") and https://docs.gradle.org/current/userguide/upgrading_version_6.html (\"It has been removed in Gradle 7\").",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    mavenCentral()\n    mavenCentral()\n}\nandroid {\n    lint {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"junit:junit:4.13\")\n    compile group: 'g', name: 'n', version: '1'\n    runtime project(':x')\n    compileOnly 'a:b:1'\n    testCompileOnly 'a:b:1'\n    implementation 'a:b:1'\n    constraints {\n        runtime 'a:b:1'\n    }\n}\nconfigurations {\n    compile\n}\nrepositories {\n    jcenter()\n    mavenCentral()\n}\nandroid {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\njar {\n    baseName = 'app'\n    archiveClassifier = 'x'\n}\ntasks.withType(Zip) {\n    classifier = 'y'\n}\njar.extension = 'z'\ndef lib = [classifier: 'sources']\npublishing {\n    artifact(file) {\n        classifier = 'sources'\n    }\n}\nmainClassName = 'a.Main'\napplication {\n    mainClassName = 'a.Main'\n    mainClass = 'a.Main'\n}\nstartScripts {\n    mainClassName = 'a.Main'\n}\nuploadArchives {\n    repositories { }\n}\napply plugin: 'maven'\napply plugin: 'java'\n",
         "language": "gradle",
         "other_lines": [
@@ -15899,7 +15899,7 @@
       "description": "Reports a lone `;` that is the body of an `if` or a loop, such as `while (x);`, on the `;`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10L;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done){}\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "input": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10l;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done);\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -15918,7 +15918,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "empty-statement",
       "languages": [
         "java"
@@ -15942,7 +15942,7 @@
       "description": "Reports a class that declares `boolean equals(Object)` and does not declare `hashCode()`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10L;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done){}\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "input": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10l;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done);\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -16038,7 +16038,7 @@
       "description": "Reports a `switch` statement that has no `default` label.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10L;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done){}\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "input": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10l;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done);\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -16166,7 +16166,7 @@
       "description": "Reports `==` or `!=` with a string literal as an operand.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10L;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done){}\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "input": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10l;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done);\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -16333,7 +16333,7 @@
       "description": "Reports an integer literal that ends in a lower case `l` (`10l`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10L;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done){}\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "input": "class A {\n  public boolean equals(Object o) {\n    return o == \"s\" || o.toString() != \"t\" || o.hashCode() == 1;\n  }\n\n  boolean ok(boolean done, String s) {\n    long big = 10l;\n    long fine = 10L;\n    if (done == true || done != false) {\n      return s.equals(\"a\");\n    }\n    while (done);\n    return false;\n  }\n\n  void f(int x) {\n    try {\n      g();\n    } catch (Exception e) {\n    }\n    try {\n      g();\n    } catch (Exception e) {\n      // ignored\n    }\n    switch (x) {\n      case 1:\n        g();\n    }\n    switch (x) {\n      case 1:\n        g();\n        break;\n      default:\n        break;\n    }\n  }\n}\n\nclass B {\n  public boolean equals(Object o) {\n    return true;\n  }\n\n  public int hashCode() {\n    return 1;\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -16352,7 +16352,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "upper-ell",
       "languages": [
         "java"
@@ -20755,7 +20755,7 @@
       "description": "Reports a function with a block body that declares `: Unit` as its return type.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "fun a() {}\nfun b(x: Int = 1) { return }\nfun c(): Int { return 1 }\nfun d(): Unit = Unit\nfun Unit.e() {}\nfun f() {\n    fun g() {}\n}\n",
         "input": "fun a(): Unit {}\nfun b(x: Int = 1): Unit { return }\nfun c(): Int { return 1 }\nfun d(): Unit = Unit\nfun Unit.e() {}\nfun f() {\n    fun g(): Unit {}\n}\n",
         "language": "kotlin",
         "other_lines": [],
@@ -20777,7 +20777,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "no-unit-return",
       "languages": [
         "kotlin"
@@ -21950,7 +21950,7 @@
       "description": "Reports a paragraph that starts with one to six `#` and no space after them (`#Heading`). Not reported in a list item, where `- #20 item` is an issue number.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "# Heading\n\n## Fine\n\n### Also missing\n\nText with #hash inside.\n\n- #20 item\n",
         "input": "#Heading\n\n## Fine\n\n###Also missing\n\nText with #hash inside.\n\n- #20 item\n",
         "language": "markdown",
         "other_lines": [],
@@ -21967,7 +21967,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-missing-space-atx",
       "languages": [
         "markdown"
@@ -21992,7 +21992,7 @@
       "description": "Reports link syntax written the wrong way round (`(text)[url]`), at the start of a paragraph or after whitespace, on the whole paragraph. No fix, because `(text)[url]` may be meant literally.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "[Docs](https://example.com) is reversed, [Docs](https://example.com) is not.\n\nText (with parentheses) and [brackets] stay.\n",
         "input": "(Docs)[https://example.com] is reversed, [Docs](https://example.com) is not.\n\nText (with parentheses) and [brackets] stay.\n",
         "language": "markdown",
         "other_lines": [],
@@ -22004,7 +22004,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-reversed-links",
       "languages": [
         "markdown"
@@ -23387,7 +23387,7 @@
       "description": "Reports a process line that starts with blanks. foreman, honcho and overmind anchor the line at its first character (`^name:`), so an indented line is ignored. The formatter keeps the indent, which keeps the line skipped. No fix.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "web: a\nworker: b\nclock: c\n",
         "input": "web: a\n  worker: b\n\tclock: c\n",
         "language": "procfile",
         "other_lines": [],
@@ -23404,7 +23404,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "indented-process",
       "languages": [
         "procfile"
@@ -23453,7 +23453,7 @@
       "description": "Reports `name:command` with no blank after the colon. overmind reads a line with `name:\\s+command` and ignores it otherwise; foreman and honcho accept it. The formatter adds the blank. No fix.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "web: bundle exec puma\nworker: a\nclock:\tb\nheroku ps:scale up\n",
         "input": "web:bundle exec puma\nworker: a\nclock:\tb\nheroku ps:scale up\n",
         "language": "procfile",
         "other_lines": [
@@ -23467,7 +23467,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "missing-space-after-colon",
       "languages": [
         "procfile"
@@ -24755,7 +24755,7 @@
       "description": "Reports an `assert` whose test is the literal `False`, with or without a message.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -24992,7 +24992,7 @@
       "description": "Reports an `if` whose only statement is another `if`, when neither has an `elif` or `else`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -25513,7 +25513,7 @@
       "description": "Reports `return None` in a function whose other returns, if any, return nothing or `None`. A function that is a generator, one whose only statement is `return None`, a property and a function annotated with anything but `None` are left alone.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -25630,7 +25630,7 @@
       "description": "Reports an f-string that has no replacement field in any of its parts.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = b = 1\n\"text\"\nf\"{x}\"\nf\"a\" f\"{b}\"\n\"plain\"\nf\"{{}}\"\n",
         "input": "x = b = 1\nf\"text\"\nf\"{x}\"\nf\"a\" f\"{b}\"\n\"plain\"\nf\"{{}}\"\n",
         "language": "python",
         "other_lines": [],
@@ -25647,7 +25647,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "f-string-missing-placeholders",
       "languages": [
         "python"
@@ -25717,7 +25717,7 @@
       "description": "Reports a call in the default value of a parameter. Calls in a lambda, and calls of immutable builtins such as `tuple`, are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -25941,7 +25941,7 @@
       "description": "Reports `getattr(x, \"name\")` with a literal name that is a valid identifier and two arguments.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -25986,7 +25986,7 @@
       "description": "Reports a call of `hasattr` or `getattr` that asks for `\"__call__\"`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -26020,7 +26020,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "hasattr-call",
       "languages": [
         "python"
@@ -26226,7 +26226,7 @@
       "description": "Reports two neighbouring branches of an `if`/`elif` chain whose bodies are the same.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -26402,7 +26402,7 @@
       "description": "Reports a backslash in a string that is not raw and does not start an escape sequence (`\"\\d\"`, `\"\\_\"`), also in the pieces of an f-string.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = \"\\\\d\"\ny = r\"\\d\"\nz = b\"\\\\d\"\nf = f\"\\\\d {x} \\\\w {x:\\\\d} \\{x}\"\ng = \"\\u1234 \\x41 \\101 \\n \\\\ \\' \\N{EM DASH}\"\nh = \"\\\\8\" \"\\\\_\"\ni = \"\"\"\n\\\\d\n\"\"\"\n",
         "input": "x = \"\\d\"\ny = r\"\\d\"\nz = b\"\\d\"\nf = f\"\\d {x} \\w {x:\\d} \\{x}\"\ng = \"\\u1234 \\x41 \\101 \\n \\\\ \\' \\N{EM DASH}\"\nh = \"\\8\" \"\\_\"\ni = \"\"\"\n\\d\n\"\"\"\n",
         "language": "python",
         "other_lines": [],
@@ -26454,7 +26454,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "invalid-escape-sequence",
       "languages": [
         "python"
@@ -26580,7 +26580,7 @@
       "description": "Reports an identity test (`is` or `is not`) with a string, bytes or number literal, a list, set, dict or comprehension, or a tuple of constants.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = y = 1\nx is \"a\"\nx is not 1\nb\"\" is x\nx is None\nx is True\nx is y\nx == \"a\"\nx is [1]\n(1, None) is x\nx is (1, y)\nx is \"a\"\n",
         "input": "x = y = 1\nx is \"a\"\nx is not 1\nb\"\" is x\nx is None\nx is True\nx is y\nx == \"a\"\nx is [1]\n(1, None) is x\nx is (1, y)\nx is f\"a\"\n",
         "language": "python",
         "other_lines": [
@@ -27043,7 +27043,7 @@
       "description": "Reports a parameter whose default is a list, dict or set: a literal, a comprehension, or a call of `list()`, `dict()`, `set()`, `collections.deque()` and the like. A parameter annotated with an immutable type is left alone.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -27171,7 +27171,7 @@
       "description": "Reports an `if` that returns `True` or `False` and is followed, directly or in an `else`, by a return of the opposite boolean.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27324,7 +27324,7 @@
       "description": "Reports a `with` whose only statement is another `with`, when both are sync or both are async.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27458,7 +27458,7 @@
       "description": "Reports a `raise` or `throw` of one of the generic `types`, itself or a call of it. Each language lists the types in its grammar's `rule` row.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27651,7 +27651,7 @@
       "description": "Reports a call of `open` or `tempfile.NamedTemporaryFile` and the like that is not the context of a `with`, is not returned and is not given to `enter_context`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -28513,7 +28513,7 @@
       "description": "Reports an `except` clause that names a tuple of one exception, `except (E,):`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -28533,7 +28533,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "redundant-tuple-in-exception-handler",
       "languages": [
         "python"
@@ -28660,7 +28660,7 @@
       "description": "Reports a statement `setattr(x, \"name\", v)` with a literal name that is a valid identifier.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -29126,7 +29126,7 @@
       "description": "Reports a branch tested with `isinstance`, `issubclass` or `callable` that raises a builtin exception other than `TypeError` (`NotImplementedError` is accepted too).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -30135,7 +30135,7 @@
       "description": "Reports `raise e` in an `except ... as e` clause.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -30257,7 +30257,7 @@
       "description": "Reports a call of `zip` with several arguments (or a starred one) and no `strict` keyword, for a `target_version` of 3.10 and later.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -30398,7 +30398,7 @@
       "description": "Reports the symbol `:true` or `:false`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30428,7 +30428,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "boolean-symbol",
       "languages": [
         "ruby"
@@ -30501,7 +30501,7 @@
       "description": "Reports a `when` with no statements and no comment.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30552,7 +30552,7 @@
       "description": "Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Comparing with `0` or `nil` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30744,7 +30744,7 @@
       "description": "Reports a single-quoted string that holds `#{...}`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30770,7 +30770,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "interpolation-check",
       "languages": [
         "ruby"
@@ -30795,7 +30795,7 @@
       "description": "Reports a number, symbol, `true`, `false`, `nil` or string literal that is the whole content of a `#{...}`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30898,7 +30898,7 @@
       "description": "Reports a regexp literal that has both named groups (`(?<name>...)`) and plain groups (`(...)`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -31033,7 +31033,7 @@
       "description": "Reports `begin ... end while cond` and `begin ... end until cond`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -31552,7 +31552,7 @@
       "description": "Reports a list `a && b || c` of three commands, unless `c` is `echo`, `printf`, `true`, `:`, `return` or `exit`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -31607,7 +31607,7 @@
       "description": "Reports a double-quoted argument that holds `$@` or `${array[@]}` among other text, as in `\"files: $@\"`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -31668,7 +31668,7 @@
       "description": "Reports `$BASH_SOURCE`, `$FUNCNAME` and the other bash arrays used without a subscript.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -31721,7 +31721,7 @@
       "description": "Reports `var=value cmd \"$var\"`, where `$var` is used in the arguments of the command that the assignment is a prefix of.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -31780,7 +31780,7 @@
       "description": "Reports a command prefix `var= cmd`, at the start of the command.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -31833,7 +31833,7 @@
       "description": "Reports `cd`, `pushd` or `popd` whose failure is not handled, as in `cd dir || exit`. It is not reported under `set -e`, for `cd ..` or `cd /`, or for `popd -n`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cd build || exit 1\ncd .. && make\ncd /\ncd build || exit\ncd build && make\nmake && cd build\nif cd build; then make; fi\nwhile cd build; do break; done\ncd build | cat\npushd build || exit 1\npopd -n\npopd || exit 1\nif cd build | cat; then :; fi\n{\n\tcd build || exit 1\n}\nf() { cd build || exit 1; }\n",
         "input": "cd build\ncd .. && make\ncd /\ncd build || exit\ncd build && make\nmake && cd build\nif cd build; then make; fi\nwhile cd build; do break; done\ncd build | cat\npushd build\npopd -n\npopd\nif cd build | cat; then :; fi\n{\n\tcd build\n}\nf() { cd build; }\n",
         "language": "shell",
         "other_lines": [],
@@ -31875,7 +31875,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "cd-without-exit",
       "languages": [
         "shell"
@@ -31900,7 +31900,7 @@
       "description": "Reports `export`, `local`, `declare`, `readonly` or `typeset` with a command substitution as the value, as in `local x=$(cmd)`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -31953,7 +31953,7 @@
       "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -32006,7 +32006,7 @@
       "description": "Reports an `eval` whose argument expands an array with `[@]`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -32059,7 +32059,7 @@
       "description": "Reports a pipeline from `find` into `xargs` without `-print0` and `-0`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
@@ -32080,7 +32080,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "find-xargs-print0",
       "languages": [
         "shell"
@@ -32106,7 +32106,7 @@
       "description": "Reports a pipeline from `grep` into `wc -l`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32165,7 +32165,7 @@
       "description": "Reports a `for` loop over the output of `cat`, `sort`, `sed`, `head` or `tail`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -32218,7 +32218,7 @@
       "description": "Reports a `for` loop over the output of `find`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
@@ -32264,7 +32264,7 @@
       "description": "Reports a `for` loop over the output of `ls`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
@@ -32361,7 +32361,7 @@
       "description": "Reports a call of `egrep` or `fgrep`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32425,7 +32425,7 @@
       "description": "Reports a pipeline from `ls` into `grep`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32483,7 +32483,7 @@
       "description": "Reports a pipeline from `ps` into `grep`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32537,7 +32537,7 @@
       "description": "Reports a call of `which`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32595,7 +32595,7 @@
       "description": "Reports a `printf` whose format string contains an expansion and no `%`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32654,7 +32654,7 @@
       "description": "Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -32711,7 +32711,7 @@
       "description": "Reports an unquoted `$@` or `${array[@]}` in the arguments of a command.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -32765,7 +32765,7 @@
       "description": "Reports an unquoted `$(...)` or backtick substitution in the arguments of a command.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -32798,7 +32798,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "quote-command-substitution",
       "languages": [
         "shell"
@@ -32823,7 +32823,7 @@
       "description": "Reports a word made of two double-quoted strings with unquoted text between them, where a quoted part has a blank, as in `\"say \"hi\" now\"`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -32876,7 +32876,7 @@
       "description": "Reports an unquoted `$*` or `${array[*]}` in the arguments of a command.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -32931,7 +32931,7 @@
       "description": "Reports an unquoted `$var` or `${var}` in the arguments of a command. The rule does not know which variables hold only a number or a single word.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -32982,7 +32982,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "quote-variable",
       "languages": [
         "shell"
@@ -33008,7 +33008,7 @@
       "description": "Reports a `read` without `-r`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -33062,7 +33062,7 @@
       "description": "Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -33114,7 +33114,7 @@
       "description": "Reports a `[ ]` test that joins conditions with `-a` or `-o`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
@@ -33160,7 +33160,7 @@
       "description": "Reports a test that compares `$?` with a number, as in `[ $? -eq 0 ]`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
@@ -33211,7 +33211,7 @@
       "description": "Reports a `[[ ]]` or `[ -n ]` / `[ -z ]` test of the output of a pipeline or command that ends in `grep`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -33264,7 +33264,7 @@
       "description": "Reports a test that negates `-z` or `-n`, as in `[ ! -z \"$x\" ]`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
@@ -33314,7 +33314,7 @@
       "description": "Reports a `trap` whose command is double-quoted and contains an expansion, as in `trap \"rm $tmp\" EXIT`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -33420,7 +33420,7 @@
       "description": "Reports a `==`, `!=` or `=` in `[[ ]]` whose right side is an unquoted expansion.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -33473,7 +33473,7 @@
       "description": "Reports `unset name[i]` with an unquoted subscript.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
@@ -33526,7 +33526,7 @@
       "description": "Reports a pipeline that starts with `cat file`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -33580,7 +33580,7 @@
       "description": "Reports an `echo` whose only argument is a command substitution, as in `echo $(cmd)`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho \"$(date)\"\necho \"$(date)\"\necho \"`date`\"\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "input": "cat in.txt | grep x\ncat -n in.txt | grep x\ncat a b | grep x\ngrep x in.txt\necho $(date)\necho \"$(date)\"\necho `date`\necho \"$(date) now\" $x\necho \"$(date)s\"\nread line\nread -r line\nread -p \"x\" -r line\nprintf \"$fmt\"\nprintf \"%s $x\\n\" y\nprintf \"a$x\" y\nprintf '%s' \"$x\" \"a $b\"\nprintf 'literal $x'\ntrap \"rm $tmp\" EXIT\ntrap 'rm $tmp' EXIT\ntrap \"echo bye\" EXIT\nls | grep txt\nps aux | grep nginx\ngrep x f | wc -l\negrep x f\nfgrep x f\nwhich git\ntest -f x && echo yes || cleanup\ntest -f x && echo yes || echo no\n[ -n x ] && (a || b)\na && b\na || b && c\nls -l | grep txt | wc -l\nwhich git\n",
         "language": "shell",
         "other_lines": [
@@ -33642,7 +33642,7 @@
       "description": "Reports a `COUNT` of the constant 1 or 0, as in `COUNT(1)`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -33694,7 +33694,7 @@
       "description": "Reports a `;` written after a space, a line break or another `;`, instead of right after its statement.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -33887,7 +33887,7 @@
       "description": "Reports a `CASE` branch `ELSE NULL`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -33909,7 +33909,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "else-null",
       "languages": [
         "sql"
@@ -34148,7 +34148,7 @@
       "description": "Reports a table or column alias written without the `AS` keyword.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34249,7 +34249,7 @@
       "description": "Reports a `JOIN` with no join type, which is an inner join.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34554,7 +34554,7 @@
       "description": "Reports a call of `IFNULL` or `NVL`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34606,7 +34606,7 @@
       "description": "Reports a `RIGHT` join.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34800,7 +34800,7 @@
       "description": "Reports a `UNION` that names neither `DISTINCT` nor `ALL`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34822,7 +34822,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "union-distinct",
       "languages": [
         "sql"
@@ -39237,7 +39237,7 @@
       "description": "Reports a doctype that is not `<!DOCTYPE html>` (compared without regard to case), such as the HTML 4.01 public identifier.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n",
         "input": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\">\n<title>x</title>\n",
         "language": "html",
         "other_lines": [],
@@ -39249,7 +39249,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "doctype-html",
       "languages": [
         "angular",
@@ -43797,7 +43797,7 @@
       "description": "Reports an end tag of a void element (`</br>`, `</img>`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<br>\n<p>x</p>\n",
         "input": "<!DOCTYPE html>\n<title>x</title>\n<br></br>\n<p>x</p>\n",
         "language": "html",
         "other_lines": [],
@@ -43809,7 +43809,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "no-void-end-tag",
       "languages": [
         "angular",
