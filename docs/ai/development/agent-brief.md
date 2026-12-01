@@ -21,7 +21,7 @@ The standard brief of a build agent; a task prompt links it and adds only the ta
 - No byte-compare of formatter output against a base build; an escaped regression becomes a test.
 - A shared concept is turned on by the data in its row of [the kit index](../kit/index.md) (column `turned on by`: an option, a tag, a kind set, a rules section): set that data in the language, never write a switch or a second implementation.
 - Parity goal: rank the uncovered findings per cause with counts before code, pick causes that sum to the goal, one finish per batch; a blocked landing reports its worth in points.
-- Before `finish.sh` on a change to a hot path (load, parse, format, lint, suppression, discovery), run `scripts/bench.sh --lang <folder>` locally (folders are `bench/inputs/*`) for the affected languages and fix overruns there; finish is the final check, not the place to find regressions.
+- Before `finish.sh` on a change to a hot path (load, parse, format, lint, suppression, discovery), run `scripts/minibench.sh --lang <folder> [--phase parse|format|lint]` (bench.sh's callgrind counts for those folders only, working tree against the merge-base, baseline cached per commit; repeat it while you iterate; folders are `bench/inputs/*`) for the affected languages of a single-language change and fix overruns there; finish is the final check, not the place to find regressions.
 - Performance: check the change against [the checklist](../performance/checklist.md); on an allocation overrun run `perf-bench` there, not valgrind.
 
 ## Checks
@@ -40,8 +40,16 @@ After `FINISH OK`: write the commit message to a file (subject, 2-5 lines on why
 
 The host restarts every 10-60 minutes, wipes `/scratch` and kills all agents; a successor starts in a new worktree. Read `.cargo/tmp/TASK.md` (copied to `/persist/projects/sudsy/worktrees/task-copies/`) first.
 
-- **Map.** TASK.md holds a `## Map` section: `path:line` of each file and function found and the decisions taken. Keep it current with every WIP commit, so a successor reads it instead of the code base.
 - **Finish.** A run recorded before the restart is not lost: `scripts/finish.sh --list` shows the runs of all worktrees (branch, snapshot tree, status). `scripts/finish.sh --resume <worktree-name|run-id>` adopts one when its snapshot tree equals this worktree's current tree (it refuses otherwise, and never cancels or changes the other worktree's state), then waits like `--wait`. Run `--list` and `--resume` before any `--start`; only a differing tree starts a new run.
+
+## Handoff before finish
+
+When the step passes the gate and is committed (trial):
+
+1. Write `.cargo/tmp/HANDOFF.md` (at most about 80 lines): the goal, the commit, what changed and why (`path:line`), decisions taken, the budgets and the commit-message lines already in `.cargo/tmp/msg.txt`, the risks likely to fail finish and how to fix each, and the exact landing command.
+2. Run `scripts/finish.sh --start` once. Whatever it prints (OK, FAILED or RUNNING), stop at once and hand back one line: `HANDOFF <worktree path>`. Do not `--wait`.
+
+The lead starts a Haiku mechanic that waits and lands. Only on a failure does a fresh Sonnet agent start, with HANDOFF.md and the failure, to fix it and hand off again.
 
 ## Mechanics
 

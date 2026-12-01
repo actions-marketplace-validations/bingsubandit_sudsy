@@ -3,6 +3,8 @@ name: sudsy
 max_agents: 4
 setup:
   [scripts/agent-host/setup.sh, scripts/agent-host/caveman.sh] # one script per use case, in order
+packages:
+  [valgrind, libc6-dbg] # apt packages installed on every boot (scripts/bench.sh, scripts/minibench.sh)
 warm: scripts/agent-host/warm.sh
 worktree_env:
   CARGO_TARGET_DIR: "{slot}"

@@ -2,6 +2,18 @@
 
 Machine unless noted: AMD Ryzen 5 3600 (6 cores / 12 threads), 32 GB, Windows 11, release builds, mimalloc in the CLI, one run, noise 10-15%. Compare ratios across days, not absolutes. Method: [tooling.md](tooling.md). Latest value per metric only; `bench/history.jsonl` keeps the recorded series.
 
+## Minibench (`scripts/minibench.sh --lang <folder> [--phase ...]`)
+
+Wrapper on `scripts/bench.sh --no-record`: callgrind instruction and allocation counts of the named bench folders, working tree against the merge-base, baseline cached per commit. Machine: AWS Neoverse-V2 (aarch64), 8 cores, valgrind 3.22.0, release build. Cost on a warm slot: 5-6 s for md parse and format, about 2 min for json (cached baseline); a cold slot builds both sides (3-9 min).
+
+| Check                                                                       | Result                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Noise, same code on both sides, md parse and format, 3 runs                 | `md.parse.total` 248.2187-248.2190 M instructions, spread 0.0001 percent; allocations identical. Counts are deterministic: any change above 0.01 percent is a change of code                                                                                                                                                        |
+| Agreement with CI on the Markdown fork commit (3945ab374 against 3a1a0b0dc) | local `md.parse.total` +0.09 percent, `md.format.total` +0.12 percent; CI's history lines of the landed fork commit: `md.parse.instr` +0.22 percent, `md.format.instr` +0.22 percent. The +16 percent `md.parse` named in the task is in no history line and did not reproduce; same sign, same order (the hosts differ: CI x86-64) |
+| Host difference                                                             | on this host bench.sh's `alloc-instr` split double counts nested allocator frames, so `<folder>.<phase>.instr` is negative; minibench adds `<folder>.<phase>.total` (instr + alloc-instr) and that is the row to read. Absolute counts differ from CI (aarch64 against x86-64): compare percentages                                 |
+
+Good for: catching 0.1 percent and more of a phase before finish, on one language; finish stays the gate.
+
 ## Nesting check (`provider_api::guard::check_nesting`, run before every parse)
 
 | Path                                                                                                                                                                   | Number                                                      |
