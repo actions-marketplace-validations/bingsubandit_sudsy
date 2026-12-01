@@ -1651,3 +1651,12 @@ fn a_blank_behind_the_brace_of_a_block_of_comments_stays() {
     let src = "void f() {\n\n  // c\n}\n";
     assert_eq!(fmt(src), src);
 }
+
+/// A lambda body whose `{` the source puts on its own line is laid out as one whose `{` is on the line
+/// of the head: the second format does not move it.
+#[test]
+fn a_lambda_brace_on_its_own_line_does_not_move_the_body_on_a_second_format() {
+    let src = "TEST_CASE(\"a\")\n{\n    CHECK(f(x,\n            [](int a)\n    {\n        h();\n        return a;\n    }));\n}\n";
+    let once = fmt(src);
+    assert_eq!(fmt(&once), once);
+}

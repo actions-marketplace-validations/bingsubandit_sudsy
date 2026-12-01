@@ -111,7 +111,7 @@ Not measured:
 
 | Tool | Reason |
 |---|---|
-| clang-tidy | no catalog, and Sudsy has no C or C++ lint rules; a share would be 0 by construction |
+| clang-tidy | measured, no target: its no-config default is `clang-diagnostic-*` (compiler diagnostics), 5,613 of 6,594 corpus files do not compile without a compile database, see [development/parity.md](../development/parity.md) |
 | detekt, PMD, PHPCS | not catalogued |
 | eslint-plugin-jsonc | the JSON corpus is a parser test suite (JSONTestSuite), no real-world files |
 | stylelint-scss, stylelint-less | plugin rules without a recommended set of their own; need SCSS and Less configs and parsers |

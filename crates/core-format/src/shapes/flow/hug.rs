@@ -138,7 +138,8 @@ impl Flow<'_> {
             let (Some(a), Some(b)) = (last(cx, &w[0]), first(cx, &w[1])) else {
                 return true;
             };
-            if !comments::break_after(g, &a) {
+            // (a token that leaves the hang, the `{` of a lambda body, is no item of the alignment)
+            if !comments::break_after(g, &a) || self.unhangs(&b) {
                 return true;
             }
             let mut starts: Vec<_> = comments::leading_comments(g, &b)
@@ -157,7 +158,7 @@ impl Flow<'_> {
         let g = cx.grammar;
         let n = els.len();
         let broke = |i: usize| match (last(cx, &els[i]), first(cx, &els[i + 1])) {
-            (Some(a), Some(_)) => comments::break_after(g, &a),
+            (Some(a), Some(b)) => comments::break_after(g, &a) && !self.unhangs(&b),
             _ => false,
         };
         if n < 2 || !(0..n - 1).any(broke) {
