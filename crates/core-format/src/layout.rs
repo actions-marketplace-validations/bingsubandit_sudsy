@@ -230,7 +230,11 @@ fn line_break_inside(els: impl Iterator<Item = SyntaxElement>) -> bool {
     let (mut code, mut pending) = (false, false);
     for t in els.filter_map(SyntaxElement::into_token) {
         let text = t.text();
-        if text.trim().is_empty() {
+        // (blanks and the `\` of line continuations)
+        if text
+            .trim_matches(|c: char| c.is_whitespace() || c == '\\')
+            .is_empty()
+        {
             pending |= code && text.contains('\n');
         } else {
             if pending || text.contains('\n') {

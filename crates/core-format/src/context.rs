@@ -558,6 +558,25 @@ impl<'a> FormatCtx<'a> {
         Ok(d)
     }
 
+    /// Does `node`, written on one line, fit the line width when kept on one line at `depth`
+    /// levels of indentation? `header` is the range of the construct in front of it that stands
+    /// on its line (the signature of a body); counted when it has no line break before `node`.
+    pub fn one_line_fits(
+        &self,
+        node: &SyntaxNode,
+        header: Option<TextRange>,
+        depth: usize,
+    ) -> bool {
+        let head = header
+            .filter(|r| {
+                !self.has_line_break(node, TextRange::new(r.start(), node.text_range().start()))
+            })
+            .map_or(0, |r| usize::from(node.text_range().start() - r.start()));
+        let width = node.text().to_string().trim().chars().count() + head;
+        let indent = self.options.uint(core_config::opt::INDENT_SIZE, 4) * depth;
+        indent + width <= self.options.uint(core_config::opt::LINE_WIDTH, 120)
+    }
+
     /// Does the source contain a line break (`\n` or `\r`) within `range`, which is given in the
     /// offsets of the tree `node` is in?
     pub fn has_line_break(&self, node: &SyntaxNode, range: TextRange) -> bool {

@@ -153,6 +153,20 @@ pub fn parenthesized(
                     .flat_map(|c| [crate::context::comment_doc(c), doc::hardline()])
                     .collect(),
             )
+        } else if !trail.is_empty() && trail.iter().all(|c| c.kind == CommentKind::Line) {
+            // (at the end of the line: no break of the group around, the next format has none)
+            cx.hold_trailing(&open);
+            doc::concat(
+                trail
+                    .iter()
+                    .map(|c| {
+                        doc::line_suffix(doc::concat(vec![
+                            doc::lit(" "),
+                            crate::context::comment_doc(c),
+                        ]))
+                    })
+                    .collect(),
+            )
         } else {
             cx.trailing_comments_doc(&open)
         };

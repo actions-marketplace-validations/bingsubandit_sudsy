@@ -1507,6 +1507,14 @@ fn a_comment_written_deeper_than_its_case_stays_at_the_body_indent() {
     );
 }
 
+/// An empty block before a line continuation is on one line: `{}` stays `{}` in a macro body.
+#[test]
+fn an_empty_block_before_a_line_continuation_stays_empty() {
+    let src = "#define O(x) \\\n  do { \\\n    if (x) {} \\\n  } while (0)\n";
+    let out = fmt(src);
+    assert!(out.contains("if (x) {}"), "{out}");
+}
+
 /// The line behind a directive inside a braced list is indented one level, as the items of the list are.
 #[test]
 fn the_line_behind_a_directive_in_a_braced_list_is_indented() {

@@ -391,3 +391,16 @@ fn cell_options() {
         "(a.b(1))\nx = 1\n"
     );
 }
+
+/// A call on a plain name at the head of a `grouped` chain does not recurse into itself.
+#[test]
+fn grouped_chain_head_call() {
+    let input = "x = Ellipse((0, 0), 4, 2, angle=angle)\n";
+    assert_eq!(
+        fmt_with(
+            vec![("member_chain_style", OptionValue::String("grouped".into()))],
+            input
+        ),
+        input
+    );
+}

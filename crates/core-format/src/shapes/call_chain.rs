@@ -368,7 +368,10 @@ impl<'a> Walk<'a> {
             .significant(n)
             .iter()
             .map(|c| match c {
-                SyntaxElement::Node(c) => self.cx.format(c),
+                SyntaxElement::Node(c) => self
+                    .hooks
+                    .element(&SyntaxElement::Node(c.clone()), false)
+                    .unwrap_or_else(|| self.cx.format(c)),
                 SyntaxElement::Token(t) => Ok(self.cx.token(t)),
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -376,9 +379,6 @@ impl<'a> Walk<'a> {
     }
 
     fn element(&self, e: &SyntaxElement, in_head: bool) -> Result<Doc, FormatError> {
-        if let Some(d) = self.hooks.element(e, in_head) {
-            return d;
-        }
         // A call on a plain name (`W(a.B())`) at the head of a `grouped` chain is the language's to
         // print; a language whose call rule makes every call a chain asks for it again: that
         // second request gets the callee and arguments as they are (`plain_call_text`).
@@ -390,10 +390,16 @@ impl<'a> Walk<'a> {
             let all = self.significant(n);
             if self.plain_receiver(&self.receiver(n, &all)) {
                 let outer = HEAD_CALL.replace(Some(n.text_range()));
-                let doc = self.cx.format(n);
+                let doc = self
+                    .hooks
+                    .element(e, in_head)
+                    .unwrap_or_else(|| self.cx.format(n));
                 HEAD_CALL.set(outer);
                 return doc;
             }
+        }
+        if let Some(d) = self.hooks.element(e, in_head) {
+            return d;
         }
         match e {
             SyntaxElement::Node(n) => self.cx.format(n),
@@ -419,9 +425,11 @@ impl<'a> Walk<'a> {
         if let Some(d) = self.hooks.link(&link.node, last) {
             return d;
         }
+        // (a comment after the dot moves to the end of the line: it breaks nothing)
         let commented = link.elems.iter().filter_map(|e| e.as_token()).any(|t| {
+            let dot = matches!(t.text(), "." | "?.");
             !comments::leading_comments(self.cx.grammar, t).is_empty()
-                || !comments::trailing_comments(self.cx.grammar, t).is_empty()
+                || !dot && !comments::trailing_comments(self.cx.grammar, t).is_empty()
         });
         Ok((self.link_text(link, last, in_head)?, commented))
     }

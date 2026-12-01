@@ -534,6 +534,22 @@ fn a_call_on_a_name_at_the_head_of_a_chain_keeps_its_argument_spacing() {
 }
 
 #[test]
+fn a_comment_after_the_dot_of_a_chain_moves_to_the_line_end() {
+    assert_eq!(
+        fmt("replace. // c\n  replace(/x/g, function (match) {\n  });\n"),
+        "replace.replace(/x/g, function (match) {}); // c\n"
+    );
+}
+
+#[test]
+fn a_line_comment_after_a_dropped_paren_in_a_ternary_moves_to_the_line_end() {
+    assert_eq!(
+        fmt("x = p ? null : ( // c\n  foo\n);\n"),
+        "x = p ? null : foo; // c\n"
+    );
+}
+
+#[test]
 fn a_comparison_inside_a_logical_chain_breaks_only_when_it_does_not_fit() {
     // `!=` is grouped with its right side although its parent is another kind of binary chain.
     let src = "const second =\n  thing != null &&\n  veryLongFunctionName(argumentNumberOne, argumentNumberTwo, argumentNumber3)\n    .x != null;\n";

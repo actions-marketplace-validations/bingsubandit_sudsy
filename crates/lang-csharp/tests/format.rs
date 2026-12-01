@@ -628,6 +628,13 @@ snap!(
     ]
 );
 
+// A block written on one line that does not fit the width is laid out as usual: stable.
+snap!(
+    preserve_single_line_blocks_wide,
+    "class C { void M() { return SomeVeryLongMethodName(argumentNumberOne, argumentNumberTwo, argumentNumberThree, argumentNumberFour, argumentNumberFive); } }\n",
+    [("preserve_single_line_blocks", OptionValue::Bool(true))]
+);
+
 #[test]
 fn member_attribute_line_keep_leaves_attributes_where_the_source_has_them() {
     let input = "class C {\n    [SerializeField] int a;\n    [Header(\"h\")]\n    int b;\n}\n";

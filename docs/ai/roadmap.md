@@ -41,6 +41,7 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 
 ## Small tasks
 
+- Move Protobuf's adjacent-string layout (`lang-protobuf/src/format.rs` `element_doc`: one piece per line, indented, leading comments inside the indent) to a shared shape; C, Python and JS adjacent literals can use it.
 - SQL `bits.rs:166` list onto core-syntax comma_list once it grows a no-closer form.
 - Move the number scans of the lang-css, lang-json and lang-sql lexers onto the shared scanner (`core_syntax::number::scan_number`, a `NumberSpec` of facts).
 - Other tools' suppressions still unread ([rules/engine.md](rules/engine.md#suppressions)): comments that apply to the next statement (shellcheck `# shellcheck disable=`, hadolint `# hadolint ignore=`, RuboCop `disable-next` is read as the next line), attribute and annotation forms (`@Suppress`, `@SuppressWarnings("checkstyle:..")`, `[SuppressMessage]`, PSScriptAnalyzer), C# `#pragma warning disable`, ktlint, biome and eslint-plugin-jsonc (forms unverified), and the ESLint comments in the HTML templates of Vue, Svelte and Angular.
