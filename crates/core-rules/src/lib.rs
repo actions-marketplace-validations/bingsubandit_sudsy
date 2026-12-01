@@ -76,6 +76,7 @@ pub mod module_names;
 pub mod multiline_start;
 pub mod names;
 pub mod naming;
+pub mod number_precision;
 pub mod options;
 pub mod paths;
 pub mod project;
@@ -113,7 +114,7 @@ pub mod word_case;
 pub mod word_names;
 pub mod word_table;
 
-pub use configure::activate;
+pub use configure::{activate, with_lint_defaults};
 pub use diagnostic::{
     Category, Diagnostic, Edit, FORMAT, Fix, FixKind, Related, SYNTAX_ERROR, Severity,
 };

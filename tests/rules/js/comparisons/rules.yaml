@@ -8,3 +8,6 @@ no-extra-boolean-cast: warn
 no-self-compare: warn
 no-constant-comparison: warn
 no-constant-condition: warn
+no-empty-block: warn
+no-empty-catch: warn
+unreachable-code: warn

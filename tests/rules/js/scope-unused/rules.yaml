@@ -1,2 +1,5 @@
 unused-variable: warn
 unused-parameter: warn
+no-empty-block: warn
+no-empty-catch: warn
+unreachable-code: warn

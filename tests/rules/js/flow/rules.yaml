@@ -2,3 +2,5 @@ unreachable-code: warn
 no-unsafe-finally: warn
 getter-return: warn
 require-yield: warn
+no-empty-block: warn
+no-empty-catch: warn

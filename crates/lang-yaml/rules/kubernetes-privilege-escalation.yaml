@@ -10,7 +10,7 @@ why: >-
 
   To fix, set `allowPrivilegeEscalation: false` and do not set `privileged`.
 example: "kind: Pod   # securityContext: {allowPrivilegeEscalation: true}"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: BlockMapping

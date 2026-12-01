@@ -9,7 +9,7 @@ why: >-
 
   To fix, remove the field, or keep it only for a pod that needs it (a network plugin, a node agent).
 example: "kind: DaemonSet   # spec.template.spec.hostNetwork: true"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: BlockMapping

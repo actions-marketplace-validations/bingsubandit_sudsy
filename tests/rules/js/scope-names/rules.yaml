@@ -1,3 +1,6 @@
 undefined-variable: warn
 redeclared-variable: warn
 use-before-define: warn
+no-empty-block: warn
+no-empty-catch: warn
+unreachable-code: warn

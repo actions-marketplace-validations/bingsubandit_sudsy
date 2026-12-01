@@ -170,6 +170,9 @@ pub(crate) fn traverse(
     // The groups of rules that share one run per node: the lead (first active) and the members.
     let mut clusters: Vec<Cluster> = Vec::new();
     for (i, a) in active.iter().enumerate() {
+        if !a.rule.applies_to_text(file.text) {
+            continue;
+        }
         if let Some(name) = a.rule.cluster() {
             let member = (a.rule.meta(), a.severity);
             match clusters.iter_mut().find(|c| c.0 == name) {

@@ -2,5 +2,6 @@
 
 mod enabled;
 mod foreign_suppressions;
+mod lint_defaults;
 mod parity;
 mod unity_files;

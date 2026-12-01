@@ -445,6 +445,12 @@ pub trait Rule: Send + Sync {
         true
     }
 
+    /// Can the rule report in a file with this text? A rule that says false is not run on the file
+    /// at all (no node of it is visited for the rule). The default is true.
+    fn applies_to_text(&self, _text: &str) -> bool {
+        true
+    }
+
     fn check(&self, _node: &SyntaxNode, _ctx: &mut RuleContext<'_>) {}
 
     /// File scope: once per file.

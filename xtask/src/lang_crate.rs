@@ -371,7 +371,12 @@ fn provider(name: &str, v: &Value) -> String {
     } else {
         format!("{body}.with_snippet_contexts(&[{}])", contexts.join(", "))
     };
-    let body = format!("{body}{}{}", without_names(v), with_foreign(v));
+    let body = format!(
+        "{body}{}{}{}",
+        without_names(v),
+        with_foreign(v),
+        with_lint_defaults(v)
+    );
     let (statics, with) = symbols(v);
     let with = with_embedded_rules(with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
@@ -443,6 +448,32 @@ fn without_names(v: &Value) -> String {
     }
 }
 
+/// `lint-defaults`: `rule: off|warn|error`, the language's own default level of a rule
+/// (`LanguageProvider::lint_defaults`).
+fn with_lint_defaults(v: &Value) -> String {
+    let Some(rows) = v.get("lint-defaults").and_then(Value::as_object) else {
+        return String::new();
+    };
+    let rows: Vec<String> = rows
+        .iter()
+        .map(|(k, level)| {
+            // (YAML 1.1 reads a bare `off` as false)
+            let level = if level == &Value::Bool(false) {
+                "off"
+            } else {
+                level.as_str().unwrap_or_default()
+            };
+            let k = k.as_str();
+            assert!(
+                matches!(level, "off" | "warn" | "error"),
+                "lint-defaults: `{k}: {level}` is not off, warn or error"
+            );
+            format!("({k:?}, {level:?})")
+        })
+        .collect();
+    format!(".with_lint_defaults(&[{}])", rows.join(", "))
+}
+
 /// `foreign`: the kinds of foreign file of the language, `{kind, reason, match: [regex]}` rows
 /// (`LanguageProvider::foreign`).
 fn with_foreign(v: &Value) -> String {
@@ -470,7 +501,7 @@ fn with_foreign(v: &Value) -> String {
 fn adapter_provider(name: &str, v: &Value) -> String {
     let hooks = text(v, "hooks", "core_rules::DEFAULT_HOOKS");
     let without = without_names(v);
-    let foreign = with_foreign(v);
+    let foreign = format!("{}{}", with_foreign(v), with_lint_defaults(v));
     let strings = |key| {
         format!("{:?}", list(v, key))
             .replace('[', "")

@@ -10,7 +10,7 @@ why: >-
 
   To fix, add `NET_RAW` (or `ALL`) to `capabilities.drop`.
 example: "kind: Pod   # capabilities: {add: [NET_ADMIN]}"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: BlockMapping

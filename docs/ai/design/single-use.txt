@@ -130,7 +130,6 @@ concept no-duplicate-include # users: xml
 concept no-empty-statement # users: csharp
 concept no-empty-values # users: yaml
 concept no-irregular-whitespace # users: js
-concept no-loss-of-precision # users: js
 concept no-missing-references # users: html
 concept no-multiple-main # users: html
 concept no-redundant-for # users: html
@@ -189,7 +188,6 @@ concept unique-targets # users: makefile
 concept unknown-needs # users: github-actions
 concept unknown-property # users: editorconfig
 concept unrecognized-char-ref # users: html
-concept unsafe-numbers # users: json
 concept untagged-base-image # users: dockerfile
 concept unused-assignment # users: csharp
 concept unused-cte # users: sql

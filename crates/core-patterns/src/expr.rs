@@ -265,6 +265,10 @@ fn is_empty(node: &SyntaxNode, g: &Grammar) -> bool {
     if !is_bare(node, g) {
         return false;
     }
+    // (a directive such as `#if` in the block hides code this parse does not see)
+    if node.children().any(|n| g.has_tag(n.kind(), "directive")) {
+        return false;
+    }
     let end = node
         .children_with_tokens()
         .filter_map(|e| e.into_token())
@@ -437,11 +441,6 @@ impl Expr {
         if let Some(owned) = spec.owned_file {
             all.push(Expr::OwnedFile(owned));
         }
-        if let Some(text) = &spec.key_path {
-            all.push(Expr::KeyPath(
-                regex(text).map_err(|e| format!("key-path regex `{text}`: {e}"))?,
-            ));
-        }
         if let Some(map) = &spec.top_level {
             let entries = map
                 .iter()
@@ -572,7 +571,13 @@ impl Expr {
             };
             all.push(Expr::Same(a.clone(), b.clone()));
         }
-        // After the cheap atoms: read for the nodes that matched them only.
+        // After the cheap atoms: read for the nodes that matched them only (the key path builds a
+        // string per ancestor).
+        if let Some(text) = &spec.key_path {
+            all.push(Expr::KeyPath(
+                regex(text).map_err(|e| format!("key-path regex `{text}`: {e}"))?,
+            ));
+        }
         if let Some(name) = &spec.parent_kind_not_in_option {
             if !options
                 .iter()

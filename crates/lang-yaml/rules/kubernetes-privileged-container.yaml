@@ -10,7 +10,7 @@ why: >-
 
   To fix, remove `privileged` and add only the capabilities the program needs.
 example: "kind: Pod   # securityContext: {privileged: true}"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: BlockMapping

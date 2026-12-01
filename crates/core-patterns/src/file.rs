@@ -448,6 +448,9 @@ pub struct PatternRule {
     /// Why the last attempt to compile failed.
     failure: Mutex<Option<String>>,
     pending: Option<Pending>,
+    /// Top-level keys the file's text must contain for the rule to match at all (read from the
+    /// spec, so the rule is skipped before its patterns compile).
+    needs_keys: Vec<String>,
 }
 
 fn leak(s: String) -> &'static str {
@@ -822,6 +825,7 @@ fn compile_eager(spec: FileSpec, parser: &dyn SnippetParser) -> Result<PatternRu
         has_layout: !spec.layout.is_empty(),
         body: OnceLock::from(body),
         failure: Mutex::default(),
+        needs_keys: Vec::new(),
         pending: None,
     })
 }
@@ -870,6 +874,7 @@ pub fn load_lazy(
                 has_layout: false,
                 body: OnceLock::new(),
                 failure: Mutex::default(),
+                needs_keys: Vec::new(),
                 pending: Some(Pending {
                     source: Source::Doc(docs[i]),
                     parser: parser.clone(),
@@ -1221,6 +1226,9 @@ impl Rule for LazyFamily {
     fn unavailable(&self) -> Option<String> {
         self.rule().unavailable()
     }
+    fn applies_to_text(&self, text: &str) -> bool {
+        self.rule().applies_to_text(text)
+    }
     fn reads_embedded(&self) -> bool {
         self.rule().reads_embedded()
     }
@@ -1307,6 +1315,11 @@ fn load_full(
                 has_layout: !spec.layout.is_empty(),
                 body: OnceLock::new(),
                 failure: Mutex::default(),
+                needs_keys: spec
+                    .rule
+                    .as_ref()
+                    .and_then(|r| r.top_level.as_ref())
+                    .map_or_else(Vec::new, |m| m.keys().cloned().collect()),
                 pending: Some(Pending {
                     source: Source::Spec(Box::new(spec)),
                     parser: parser.clone(),
@@ -1515,6 +1528,10 @@ impl Rule for PatternRule {
     /// for the file and [`Rule::unavailable`] says why.
     fn kinds(&self) -> &[SyntaxKind] {
         self.compiled().map_or(&[], |b| &b.kinds)
+    }
+
+    fn applies_to_text(&self, text: &str) -> bool {
+        self.needs_keys.iter().all(|k| text.contains(k.as_str()))
     }
 
     fn unavailable(&self) -> Option<String> {

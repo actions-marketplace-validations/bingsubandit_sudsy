@@ -6,3 +6,5 @@ no-empty-block: warn
 no-duplicate-case: warn
 no-duplicate-keys: warn
 no-empty-catch: warn
+no-broad-catch: warn
+unreachable-code: warn

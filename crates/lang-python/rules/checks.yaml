@@ -570,7 +570,7 @@ why: >-
 
   To fix, write `except E:`.
 example: "try:\n    pass\nexcept (ValueError,):\n    pass"
-severity: warn
+severity: off
 category: style
 ---
 id: raise-without-from-inside-except
@@ -1193,7 +1193,7 @@ why: >-
 
   To fix, remove the test and keep the branch that runs.
 example: "import sys\nif sys.version_info >= (3, 8):\n    pass"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: unsorted-imports
@@ -1254,7 +1254,7 @@ why: >-
 
   To fix, default to `None` and make the value in the body.
 example: "def f(x=list()):\n    pass"
-severity: warn
+severity: off
 category: suspicious
 ---
 id: custom-type-var-return
@@ -1377,7 +1377,7 @@ description: >-
   Reports a control character (below U+0020) in the constant string given to `re.compile` and the
   other functions of `re` that take a pattern, written raw or as `\x00`.
 example: "import re\nre.compile('\\x1f')   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-regex-spaces
@@ -1388,7 +1388,7 @@ description: >-
   Reports two or more spaces outside a character class in the constant string given to `re.compile`
   and the other functions of `re` that take a pattern.
 example: "import re\nre.compile('a  b')   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-misleading-character-class
