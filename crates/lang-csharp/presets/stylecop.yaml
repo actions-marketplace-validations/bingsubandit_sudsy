@@ -5,6 +5,7 @@ csharp:
   format:
     trailing_commas: multiline
     closing_paren_line: same_line
+    preserve_single_line_blocks: false
     empty_braces: expanded
     blank_lines_between_members: always
     blank_lines_after_block: require

@@ -223,7 +223,7 @@ pub fn inline_accessor_bodies(o: &core_config::ResolvedOptions) -> bool {
 }
 #[allow(dead_code)]
 pub fn preserve_single_line_blocks(o: &core_config::ResolvedOptions) -> bool {
-    o.flag(PRESERVE_SINGLE_LINE_BLOCKS, false)
+    o.flag(PRESERVE_SINGLE_LINE_BLOCKS, true)
 }
 #[allow(dead_code)]
 pub fn preserve_single_line_statements(o: &core_config::ResolvedOptions) -> bool {
@@ -523,7 +523,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::choice(core_config::opt::ACCESSOR_BLANK_LINES, &["preserve", "remove"], "preserve", "Blank lines between the accessors of a property that is laid out on several lines: `preserve` keeps the source's (at most one); `remove` drops them."),
         core_config::OptionDef::choice(core_config::opt::COLLECTION_BLANK_LINES, &["preserve", "remove"], "preserve", "Blank lines between the elements of a collection initializer, array initializer or collection expression: `preserve` keeps the source's (at most one); `remove` drops them. The members of an object initializer keep theirs."),
         core_config::OptionDef::boolean(core_config::opt::INLINE_ACCESSOR_BODIES, false, "Keep the body of an accessor on its line (`get { return x; }`) when it is one simple statement without comments and fits; otherwise the braces go on their own lines. Accessors without a body (`{ get; set; }`) then also collapse onto one line when the source has them on several."),
-        core_config::OptionDef::boolean(core_config::opt::PRESERVE_SINGLE_LINE_BLOCKS, false, "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well. A block that does not fit the line width is laid out as usual."),
+        core_config::OptionDef::boolean(core_config::opt::PRESERVE_SINGLE_LINE_BLOCKS, true, "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well. A block that does not fit the line width is laid out as usual."),
         core_config::OptionDef::boolean(core_config::opt::PRESERVE_SINGLE_LINE_STATEMENTS, false, "Statements written on one line stay there: `a(); b();` in a sequence, `case 1:              break;`, and a whole `if`, `while`, `for`, `foreach`, `do`, `try`, `using`, `lock`,              `fixed`, `checked` or `unsafe` statement (with its blocks) written on one line,              unless it has a comment, a `switch` or a label in it, or does not fit the line width."),
         core_config::OptionDef::boolean(core_config::opt::INDENT_SWITCH_SECTION_BLOCK, true, "Indent a block that is the only statement of a `case` section below its label; when false the block starts at the label's indentation."),
         core_config::OptionDef::choice(core_config::opt::SWITCH_ARM_LAYOUT, &["inline", "assignment"], "inline", "Layout of a switch expression arm: `inline` keeps `pattern => value` as one run of tokens; `assignment` lays out the value like the right-hand side of `=` (see `assignment_layout`)."),

@@ -635,6 +635,31 @@ snap!(
     [("preserve_single_line_blocks", OptionValue::Bool(true))]
 );
 
+// The default keeps a one-line block; `false` expands it; a wide one expands either way.
+#[test]
+fn preserve_single_line_blocks_default_is_on() {
+    let input = "class C\n{\n    int R() { return 1; }\n}\n";
+    assert_eq!(assert_formats(&subject(&[]).with_defaults(), input), input);
+    assert_eq!(
+        fmt(
+            input,
+            &[("preserve_single_line_blocks", OptionValue::Bool(false))]
+        ),
+        "class C\n{\n    int R()\n    {\n        return 1;\n    }\n}\n"
+    );
+}
+
+// The width check counts the head of the line: a member after a doc comment, an accessor after the
+// property head.
+snap!(
+    preserve_single_line_blocks_wide_after_head,
+    "class C\n{\n    /// d\n    public virtual object GetValueDirect(TypedReference obj) { throw new E(SR.NotSupported); }\n    public override Type Prop { get { return _type; } }\n}\n",
+    [
+        ("preserve_single_line_blocks", OptionValue::Bool(true)),
+        ("line_width", n(60))
+    ]
+);
+
 #[test]
 fn member_attribute_line_keep_leaves_attributes_where_the_source_has_them() {
     let input = "class C {\n    [SerializeField] int a;\n    [Header(\"h\")]\n    int b;\n}\n";

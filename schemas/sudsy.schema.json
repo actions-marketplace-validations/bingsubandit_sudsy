@@ -11594,7 +11594,7 @@
               "type": "boolean"
             },
             "preserve_single_line_blocks": {
-              "default": false,
+              "default": true,
               "description": "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well. A block that does not fit the line width is laid out as usual.",
               "type": "boolean"
             },
@@ -16417,7 +16417,7 @@
                     "type": "boolean"
                   },
                   "preserve_single_line_blocks": {
-                    "default": false,
+                    "default": true,
                     "description": "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well. A block that does not fit the line width is laid out as usual.",
                     "type": "boolean"
                   },

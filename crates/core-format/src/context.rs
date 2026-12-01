@@ -558,21 +558,61 @@ impl<'a> FormatCtx<'a> {
         Ok(d)
     }
 
-    /// Does `node`, written on one line, fit the line width when kept on one line at `depth`
-    /// levels of indentation? `header` is the range of the construct in front of it that stands
-    /// on its line (the signature of a body); counted when it has no line break before `node`.
+    /// Does `node`, written on one line, fit the line width when kept on one line? `is_body` tells
+    /// the nodes that hold indented members or statements (they give the indentation); with
+    /// `with_header` the member or statement `node` is the body of counts too, from its first
+    /// token to `node` and from `node` to its end.
     pub fn one_line_fits(
         &self,
         node: &SyntaxNode,
-        header: Option<TextRange>,
-        depth: usize,
+        with_header: bool,
+        is_body: impl Fn(&SyntaxNode) -> bool,
     ) -> bool {
-        let head = header
-            .filter(|r| {
-                !self.has_line_break(node, TextRange::new(r.start(), node.text_range().start()))
-            })
-            .map_or(0, |r| usize::from(node.text_range().start() - r.start()));
-        let width = node.text().to_string().trim().chars().count() + head;
+        let depth = node.ancestors().skip(1).filter(|a| is_body(a)).count();
+        let mut header = None;
+        if with_header {
+            for a in node.ancestors().skip(1) {
+                if is_body(&a) || a.parent().is_none() {
+                    break;
+                }
+                let last = a
+                    .parent()
+                    .is_none_or(|p| is_body(&p) || p.parent().is_none());
+                header = Some(a);
+                if last {
+                    break;
+                }
+            }
+        }
+        let header = header.as_ref();
+        // The text of the header around `node`, as one line: its signature may stand on several
+        // lines in the source, and the one-line form is the shortest it can print.
+        let flat_len = |h: &SyntaxNode, from: u32, to: u32| {
+            let text = h
+                .text()
+                .slice(TextRange::new(from.into(), to.into()))
+                .to_string();
+            match text
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .chars()
+                .count()
+            {
+                0 => 0,
+                n => n + 1,
+            }
+        };
+        let (head, tail) = header.map_or((0, 0), |h| {
+            let at = u32::from(node.text_range().start() - h.text_range().start());
+            let end = u32::from(node.text_range().end() - h.text_range().start());
+            let all = u32::from(h.text_range().len());
+            let first = self.first_token(h).map_or(0, |t| {
+                u32::from(t.text_range().start() - h.text_range().start())
+            });
+            (flat_len(h, first, at), flat_len(h, end, all))
+        });
+        let width = node.text().to_string().trim().chars().count() + head + tail;
         let indent = self.options.uint(core_config::opt::INDENT_SIZE, 4) * depth;
         indent + width <= self.options.uint(core_config::opt::LINE_WIDTH, 120)
     }
@@ -590,6 +630,16 @@ impl<'a> FormatCtx<'a> {
 
     pub fn directives_of(&self, node: &SyntaxNode) -> NodeDirectives<'a> {
         self.directives.of(node)
+    }
+
+    /// Does a layout rule put a directive on `node` or on a node inside it? A construct kept on
+    /// one line must not hold one: the directive breaks lines in it, and a second format would
+    /// read them.
+    pub fn has_directive_within(&self, node: &SyntaxNode) -> bool {
+        !self.directives.is_empty()
+            && node
+                .descendants()
+                .any(|n| !self.directives_of(&n).is_empty())
     }
 
     /// Formats a child node. Honors `sudsy-ignore` comments before the node and the `Preserve`

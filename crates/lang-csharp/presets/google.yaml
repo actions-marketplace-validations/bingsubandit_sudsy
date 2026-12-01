@@ -3,6 +3,7 @@
 csharp:
   format:
     closing_paren_line: own_line
+    preserve_single_line_blocks: false
     line_width: 100
     indent_size: 2
     brace_newline: none

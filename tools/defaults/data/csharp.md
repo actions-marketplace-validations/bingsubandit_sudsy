@@ -88,7 +88,7 @@ Sweep: lines changed per value (lower is closer to the code as written); the mar
 | preprocessor_symbol_sets | [] | not swept (list) | | | | | |
 | preprocessor_symbols | [] | not swept (list) | | | | | |
 | preserve_query_breaks | false | false (tie: false, true) | 0.0% | none |  |  |  |
-| preserve_single_line_blocks | false | true (3.64%) **<** | 3.64% | clear | true:17 |  |  |
+| preserve_single_line_blocks | true | true (3.64%) | 3.64% | clear | true:17 |  |  |
 | preserve_single_line_statements | false | true (1.85%) | 1.85% | weak | true:9, false:6 |  |  |
 | separate_using_groups | false | false (tie: false, true) | 0.0% | none | false:6 | microsoft=false |  |
 | skip_generated | true | false (tie: false, true) | 0.0% | none |  |  |  |

@@ -509,13 +509,14 @@ def generated(spec, path):
     """A file the tool leaves alone because it documents it as generated code. `spec` is `{"lang": <crate dir>}`: the
     list is the one Sudsy skips by (`generated_names`, `generated_header_markers`, `generated_header_skip` of the
     language's lang.yaml), so the filter and the formatter share one source."""
+    data = yaml.safe_load(
+        (ROOT / "crates" / spec["lang"] / "lang.yaml").read_text(encoding="utf-8")
+    )
     options = {}
-    for line in (ROOT / "crates" / spec["lang"] / "lang.yaml").read_text(
-        encoding="utf-8"
-    ).splitlines():
-        m = re.match(r"\s*- (generated_\w+): (.*)$", line)
-        if m:
-            options[m.group(1)] = json.loads(m.group(2))[0]
+    for entry in data["options"]:
+        for key, value in entry.items() if isinstance(entry, dict) else ():
+            if key.startswith("generated_"):
+                options[key] = value[0]
     stem = path.name.rsplit(".", 1)[0].lower()
     for g in map(str.lower, options["generated_names"]):
         if (

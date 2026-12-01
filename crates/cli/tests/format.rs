@@ -264,7 +264,7 @@ fn yaml_syntax_errors_fail_without_touching_the_file() {
 #[test]
 fn formats_csharp_files_with_the_worker() {
     let t = tempfile::tempdir().unwrap();
-    write(t.path(), "Program.cs", "class  A{void M(){x();}}");
+    write(t.path(), "Program.cs", "class  A{\nvoid M(){\nx();\n}\n}");
     write(t.path(), "bad.cs", "class A {");
     let out = Command::new(env!("CARGO_BIN_EXE_sudsy"))
         .arg("format")

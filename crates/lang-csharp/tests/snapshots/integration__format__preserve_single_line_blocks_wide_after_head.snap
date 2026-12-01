@@ -1,0 +1,21 @@
+---
+source: crates/lang-csharp/tests/format.rs
+expression: "format! (\"{input}\\n-----\\n{out}\")"
+---
+class C
+{
+    /// d
+    public virtual object GetValueDirect(TypedReference obj) { throw new E(SR.NotSupported); }
+    public override Type Prop { get { return _type; } }
+}
+
+-----
+class C
+{
+    /// d
+    public virtual object GetValueDirect(TypedReference obj)
+    {
+        throw new E(SR.NotSupported);
+    }
+    public override Type Prop { get { return _type; } }
+}

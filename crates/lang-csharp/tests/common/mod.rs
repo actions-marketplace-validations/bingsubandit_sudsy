@@ -174,11 +174,12 @@ impl CsSubject {
             .format_options(&core_config::FileInput::language("csharp"), &schema)
             .unwrap()
             .options;
-        // The cases were written for these values; the defaults are `multiline` and `same_line`
+        // The cases were written for these values; the defaults are `multiline`, `same_line` and `true`
         // (`the_defaults_*` in `format.rs`). A preset sets its own.
         let pins = [
             ("trailing_commas", s("preserve")),
             ("closing_paren_line", s("own_line")),
+            ("preserve_single_line_blocks", OptionValue::Bool(false)),
         ];
         let pins = pins.iter().filter(|_| self.preset.is_none() && self.pinned);
         for (k, v) in pins {

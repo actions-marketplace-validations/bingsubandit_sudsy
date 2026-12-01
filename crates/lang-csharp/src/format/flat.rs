@@ -59,27 +59,18 @@ pub fn is_root(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
     } else {
         preserve_single_line_statements(cx.options) && is_compound(kind)
     };
-    wanted && on_one_line(cx, node) && fits(cx, node)
+    wanted && on_one_line(cx, node) && fits(cx, node) && !cx.has_directive_within(node)
 }
 
 /// Does `node` on one line, with the header in front of a block, fit the line width? What does
 /// not fit is laid out as usual, or its content would break inside the braces and the next
 /// format would read the line breaks.
 fn fits(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
-    let header = node
-        .parent()
-        .filter(|_| node.kind() == k::BLOCK)
-        .map(|p| p.text_range());
-    let depth = node
-        .ancestors()
-        .skip(1)
-        .filter(|a| {
-            a.kind() == k::BLOCK
-                || cx.grammar.has_tag(a.kind(), "type-declaration")
-                || cx.grammar.has_tag(a.kind(), "namespace")
-        })
-        .count();
-    cx.one_line_fits(node, header, depth)
+    cx.one_line_fits(node, node.kind() == k::BLOCK, |a| {
+        a.kind() == k::BLOCK
+            || cx.grammar.has_tag(a.kind(), "type-declaration")
+            || cx.grammar.has_tag(a.kind(), "namespace")
+    })
 }
 
 /// Is `node` itself or something around it a [`is_root`]: it prints on one line.
