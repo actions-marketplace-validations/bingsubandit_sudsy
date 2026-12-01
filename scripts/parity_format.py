@@ -169,9 +169,13 @@ def install(spec, catalog, version, prefix):
                         or ("manylinux" in f["filename"] and machine in f["filename"])
                     )
                 )
-                zipfile.ZipFile(
+                archive = zipfile.ZipFile(
                     io.BytesIO(urllib.request.urlopen(url).read())
-                ).extractall(prefix)
+                )
+                archive.extractall(prefix)
+                for item in archive.infolist():  # extractall drops the executable bit of a bundled binary
+                    if item.external_attr >> 16 & 0o100:
+                        (prefix / item.filename).chmod(0o755)
                 (prefix / "bin").mkdir(
                     exist_ok=True
                 )  # where `pip --target` puts the scripts

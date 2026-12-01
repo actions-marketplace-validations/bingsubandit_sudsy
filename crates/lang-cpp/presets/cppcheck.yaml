@@ -1,0 +1,5 @@
+# cppcheck's default checks that Sudsy has, at cppcheck's severities (error is error; warning is warn).
+cpp:
+  lint:
+    rules:
+      shift-overflow: error

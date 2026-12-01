@@ -1,0 +1,15 @@
+id: shift-overflow
+message: the shift moves a signed constant into or past its sign bit, which is undefined behaviour; write the constant unsigned (`1U << 31`)
+description: >-
+  Reports a left shift of the literal `1` (or `1L`, `1LL`) by the width of its type minus one or more, as in `1 << 31` or `1LL << 63`.
+why: >-
+  Shifting a signed value into the sign bit overflows `int` (before C++20 and in C) and the result is not defined, so a compiler may drop
+  the code that depends on it.
+
+  To fix, give the constant an unsigned suffix (`1U << 31`, `1ULL << 63`).
+example: "int top = 1 << 31;"
+severity: warn
+category: correctness
+rule:
+  kind: Binary
+  regex: '^(?:1\s*<<\s*(?:3[1-9]|[4-9]\d)|1[lL]{1,2}\s*<<\s*(?:6[3-9]|[7-9]\d))$'

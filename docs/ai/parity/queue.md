@@ -8,6 +8,7 @@ Weight: the primary tool of a leg 4, a popular secondary 1, any other 0.25. Orde
 
 | Language | Leg | Weight | Now | Points | Needs | Causes | Difficulty | Score | Measured on |
 |---|---|---|---|---|---|---|---|---|---|
+| (not in support.yaml) | lint cppcheck | 0.25 | 1.9% | 83.1 | 520 findings | `nullPointer` 161, `uninitvar` 117, `nullPointerOutOfMemory` 67, `subtractPointers` 51 +7 more | 31 | 0.67 | 1d829926 |
 | (not in support.yaml) | lint sqlfluff-fixtures | 0.25 | 59.6% | 25.4 | 11453 findings | `CP01` 4211, `LT01` 2805, `LT02` 2639, `PRS` 967 +1 more | 15 | 0.42 | 3cdf2fac |
 | C# | lint Roslynator | 0.25 | 0.4% | 84.6 | 9405 findings | `RCS1157` 1714, `RCS1118` 1422, `RCS1123` 827, `RCS1085` 760 +23 more | 75 | 0.28 | 66718389 |
 
@@ -232,6 +233,27 @@ Lint: target 97.2% (124892 of 128501, 3609 missed, measured on 92bc171a); rules 
 15. `E1125` (8 missed)
 
 7 more rules: 28 missed.
+
+## cppcheck
+
+Lint: target 1.9% (12 of 625, 613 missed, measured on 1d829926); rules by missed findings:
+1. `nullPointer` (161 missed)
+2. `uninitvar` (117 missed)
+3. `nullPointerOutOfMemory` (67 missed)
+4. `subtractPointers` (51 missed)
+5. `missingReturn` (26 missed)
+6. `shiftTooManyBitsSigned` (26 missed)
+7. `comparePointers` (16 missed)
+8. `legacyUninitvar` (16 missed)
+9. `internalError` (15 missed)
+10. `va_list_usedBeforeStarted` (15 missed)
+11. `eraseDereference` (13 missed)
+12. `ctuOneDefinitionRuleViolation` (11 missed)
+13. `autoVariables` (6 missed)
+14. `ctunullpointer` (6 missed)
+15. `bufferAccessOutOfBounds` (4 missed)
+
+26 more rules: 63 missed.
 
 ## csharpier
 

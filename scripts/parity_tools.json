@@ -2544,6 +2544,40 @@
         }
       }
     },
+    "cppcheck": {
+      "preset": "cpp/cppcheck",
+      "catalog": "cppcheck",
+      "install": {
+        "pip": "cppcheck",
+        "dir": "cppcheck",
+        "exe": "cppcheck/Cppcheck/cppcheck"
+      },
+      "fetch": ["tests/conformance/fetch-cpp-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/cpp",
+            "glob": ["*.c", "*.h", "*.cpp", "*.hpp", "*.cc"]
+          }
+        ],
+        "command": [
+          "{exe}",
+          "--inline-suppr",
+          "--quiet",
+          "--template={{file}}|{{line}}|{{id}}|{{severity}}|{{message}}",
+          "{files}"
+        ],
+        "chunk": 25,
+        "jobs": 8,
+        "timeout": 3600,
+        "memory_gb": 4,
+        "stream": "stderr",
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>[^|]+)\\|(?P<line>\\d+)\\|(?P<rule>[A-Za-z0-9_]+)\\|[a-z]+\\|(?P<message>.*)$"
+        }
+      }
+    },
     "checkmake": {
       "speed": {
         "language": "Makefile",

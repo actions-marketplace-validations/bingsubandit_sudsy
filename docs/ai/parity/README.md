@@ -37,6 +37,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | checkstyle | 88.6% | `9129483d` | 132 | 37 | 24 | 65 | 0 | 6 | 0 | 65 |
 | clang-format | - | - | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cmake-lint | 97.2% | `92bc171a` | 35 | 8 | 0 | 24 | 0 | 0 | 3 | 24 |
+| cppcheck | 1.9% | `1d829926` | 45 | 0 | 2 | 27 | 0 | 5 | 11 | 27 |
 | csharpier | - | - | 16 | 11 | 5 | 0 | 0 | 0 | 0 | 0 |
 | dockerfmt | - | - | 7 | 3 | 0 | 0 | 0 | 3 | 1 | 0 |
 | dotnet-format-editorconfig | - | - | 56 | 50 | 3 | 0 | 1 | 1 | 1 | 0 |

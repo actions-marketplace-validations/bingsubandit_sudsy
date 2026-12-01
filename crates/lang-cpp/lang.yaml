@@ -326,4 +326,4 @@ options:
       kinds:
         relay: [Directive]
         relay_head: [ParenGroup]
-presets: [google, chromium, mozilla, webkit, gnu, microsoft]
+presets: [google, chromium, mozilla, webkit, gnu, microsoft, cppcheck]

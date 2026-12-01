@@ -519,6 +519,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::Preset::new("cpp/webkit", include_str!("../presets/webkit.yaml")),
         core_config::Preset::new("cpp/gnu", include_str!("../presets/gnu.yaml")),
         core_config::Preset::new("cpp/microsoft", include_str!("../presets/microsoft.yaml")),
+        core_config::Preset::new("cpp/cppcheck", include_str!("../presets/cppcheck.yaml")),
         ])
     })
 }

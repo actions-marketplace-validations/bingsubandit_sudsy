@@ -1,0 +1,44 @@
+target: 1.9
+measured: {covered: 12, total: 625, main: '1d829926'}  # of the target; `main`: the origin/main commit the measured tree is based on
+missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
+  nullPointer: 161
+  uninitvar: 117
+  nullPointerOutOfMemory: 67
+  subtractPointers: 51
+  missingReturn: 26
+  shiftTooManyBitsSigned: 26
+  comparePointers: 16
+  legacyUninitvar: 16
+  internalError: 15
+  va_list_usedBeforeStarted: 15
+  eraseDereference: 13
+  ctuOneDefinitionRuleViolation: 11
+  autoVariables: 6
+  ctunullpointer: 6
+  bufferAccessOutOfBounds: 4
+  danglingLifetime: 4
+  nullPointerArithmetic: 4
+  returnDanglingLifetime: 4
+  uninitdata: 4
+  va_end_missing: 4
+  containerOutOfBounds: 3
+  deallocuse: 3
+  integerOverflow: 3
+  memleakOnRealloc: 3
+  objectIndex: 3
+  overlappingWriteUnion: 3
+  resourceLeak: 3
+  arrayIndexOutOfBounds: 2
+  memleak: 2
+  nullPointerArithmeticOutOfMemory: 2
+  nullPointerOutOfResources: 2
+  shiftTooManyBits: 2
+  throwInEntryPoint: 2
+  uninitStructMember: 2
+  wrongPrintfScanfArgNum: 2
+  ctuuninitvar: 1
+  leakReturnValNotUsed: 1
+  rethrowNoCurrentException: 1
+  shiftNegative: 1
+  wrongfeofUsage: 1
+  zerodiv: 1

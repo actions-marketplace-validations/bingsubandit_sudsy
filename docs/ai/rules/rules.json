@@ -8582,6 +8582,55 @@
       "why": "For a value the result is the same every time (except for NaN), so the test is dead or a typing error: the author compared a variable with itself instead of with another one.\n\nTo fix, compare with the right value; to test for NaN, use `isNaN` or the language's own check."
     },
     {
+      "category": "correctness",
+      "default_level": "warn",
+      "description": "Reports a left shift of the literal `1` (or `1L`, `1LL`) by the width of its type minus one or more, as in `1 << 31` or `1LL << 63`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "int a = 1 << 31;\nint b = 1U << 31;\nint c = 1 << 30;\nlong d = 1LL << 63;\nlong e = 1UL << 63;\nlong f = 1L << 40;\n",
+        "language": "cpp",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 9,
+            "length": 7,
+            "line": 1
+          },
+          {
+            "column": 10,
+            "length": 9,
+            "line": 4
+          }
+        ]
+      },
+      "fix": null,
+      "id": "shift-overflow",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "options": [],
+      "presets": [
+        "cpp/cppcheck"
+      ],
+      "upstream": [
+        {
+          "id": "shiftTooManyBitsSigned",
+          "note": "34 findings, a signed shift of a literal by as many bits as its type has (`1 << 31`)",
+          "partial": true,
+          "tool": "cppcheck"
+        },
+        {
+          "id": "shiftTooManyBits",
+          "note": "2 findings, a shift by at least the width of the type",
+          "partial": true,
+          "tool": "cppcheck"
+        }
+      ],
+      "why": "Shifting a signed value into the sign bit overflows `int` (before C++20 and in C) and the result is not defined, so a compiler may drop the code that depends on it.\n\nTo fix, give the constant an unsigned suffix (`1U << 31`, `1ULL << 63`)."
+    },
+    {
       "category": "suspicious",
       "default_level": "warn",
       "description": "Reports a statement that can never run: after `return`, `throw`, `break` or `continue`, after an `if`/`else` or `try` that always jumps, or after a loop that never ends. Only the first statement of such a run is reported. Where the language has a flow layer (C#) it also covers constant conditions and calls that do not return (`does_not_return` in `semantics:`, the option `non_returning_calls`). Hoisted declarations and empty statements are left out. Removing the statement is offered as an editor quick fix only, because unreachable code usually signals a bug.",

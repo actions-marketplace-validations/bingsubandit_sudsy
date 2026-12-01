@@ -8098,6 +8098,10 @@
                 }
               ]
             },
+            "shift-overflow": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a left shift of the literal `1` (or `1L`, `1LL`) by the width of its type minus one or more, as in `1 << 31` or `1LL << 63`."
+            },
             "shorthand-attribute": {
               "$ref": "#/definitions/rule",
               "description": "Reports `name={name}` where the shorthand `{name}` would do."
@@ -11981,6 +11985,7 @@
           "preset:batch/blinter",
           "preset:cmake/cmake-lint",
           "preset:cpp/chromium",
+          "preset:cpp/cppcheck",
           "preset:cpp/gnu",
           "preset:cpp/google",
           "preset:cpp/microsoft",
