@@ -11,6 +11,7 @@
 mod builtins;
 mod cx;
 mod expansions;
+mod import_fix;
 mod ordered;
 mod ordering;
 mod shadowed;
@@ -24,7 +25,7 @@ use crate::tree::significant_range;
 use crate::{FileContext, Params, Re};
 pub use core_semantics::scopes::Ordered;
 use core_semantics::scopes::{Access, Flags, Model, ScopeId, Spec, Table, bind};
-use core_syntax::{Grammar, SyntaxKind, SyntaxNode};
+use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
 use cx::Cx;
 use std::collections::HashSet;
 use std::path::Path;
@@ -736,7 +737,12 @@ impl Rule for ScopeRule {
             let extra = lang.option_globals(ctx.options);
             for (range, name) in ordered::findings(&cx, file).get(which) {
                 if !extra.contains(&name.as_ref()) {
-                    ctx.report(*range, template.replace("{name}", name));
+                    let message = template.replace("{name}", name);
+                    let fix = (which == ordered::Which::UnusedImport && ctx.meta.fix.is_some())
+                        .then(|| import_fix::remove_import(&cx, *range))
+                        .flatten()
+                        .map(|edits| ("Remove the unused import", edits));
+                    ctx.report_fix(*range, message, fix);
                 }
             }
             return;
@@ -887,11 +893,7 @@ impl Rule for ScopeRule {
                         );
                     }
                 }
-                hits.sort_by_key(|(r, _)| r.start());
-                hits.dedup();
-                for (range, text) in hits {
-                    ctx.report(range, text);
-                }
+                report_hits(ctx, hits.into_iter().map(|h| (h, None)).collect(), "");
             }
             Check::RedefinesBuiltin => {
                 let o = &ctx.options;
@@ -1091,4 +1093,16 @@ fn doc_text(file: &FileContext<'_>, prefix: &str) -> String {
         }
     }
     out
+}
+
+/// A report `(range, message)` and the edits that make it fixable.
+pub type Hit = ((TextRange, String), Option<Vec<crate::Edit>>);
+
+/// Reports `hits` in source order, one per range; a hit with edits carries a fix titled `title`.
+pub fn report_hits(ctx: &mut RuleContext<'_>, mut hits: Vec<Hit>, title: &str) {
+    hits.sort_by_key(|(h, _)| h.0.start());
+    hits.dedup_by(|a, b| a.0.0 == b.0.0);
+    for ((range, message), edits) in hits {
+        ctx.report_fix(range, message, edits.map(|e| (title, e)));
+    }
 }

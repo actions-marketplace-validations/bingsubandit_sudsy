@@ -16,13 +16,17 @@ pub(super) type Hit = (TextRange, String);
 /// Runs `f` on the file's model (nothing for a file that does not parse) and reports what it
 /// returns, in source order.
 pub(super) fn run(ctx: &mut RuleContext<'_>, f: impl FnOnce(&Cx) -> Vec<Hit>) {
+    run_fix(ctx, |cx| f(cx).into_iter().map(|h| (h, None)).collect());
+}
+
+/// [`run`] for hits that may carry a fix: the edits that make the report fixable.
+pub(super) fn run_fix(
+    ctx: &mut RuleContext<'_>,
+    f: impl FnOnce(&Cx) -> Vec<core_rules::scope_rules::Hit>,
+) {
     let Some(cx) = model(ctx.file) else { return };
-    let mut hits = f(&cx);
-    hits.sort_by_key(|(r, _)| r.start());
-    hits.dedup();
-    for (range, message) in hits {
-        ctx.report(range, message);
-    }
+    let hits = f(&cx);
+    core_rules::scope_rules::report_hits(ctx, hits, "Declare it with `const`");
 }
 
 /// The reference whose name starts at `start` (references are in source order).
