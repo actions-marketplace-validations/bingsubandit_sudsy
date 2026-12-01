@@ -36,6 +36,13 @@ The standard brief of a build agent; a task prompt links it and adds only the ta
 
 After `FINISH OK`: write the commit message to a file (subject, 2-5 lines on why, the `Language-only:` / `Cost-exception:` lines if needed, the Co-Authored-By trailer), then `scripts/land.sh <file>`. It squashes (refuses after a fetch: rebase first), commits with `-F`, fetches and rebases, resolves `bench/history.jsonl` (both sides) and the generated `kit/index.md` and `single-use.txt` (`cargo xtask codegen`), stops for any other conflict (merge by hand, `git add`, `git rebase --continue`, run it again), refuses conflict markers, runs `codegen --check`, `dupes --check`, `cost.sh --languages --check origin/main HEAD` and, when a language crate grows, the HARD RULE review (a headless Haiku session with `scripts/review-hard-rule.md`; a MECHANISM finding refuses the landing: move it to a shared crate, or name a real fact as `Language-only: lang-<name>: <item>: <fact>`; output in `.cargo/tmp/review.txt`; a finding you hold to be wrong: stop and report it to the lead with the item and why; only the lead writes a `Lead-approved: lang-<name>: <item>: <reason>` line, which the review accepts), prints both stat views (`git show --stat HEAD`, `git diff origin/main --stat`: every deleted or shrunk file must be meant) and pushes `HEAD:main`, up to 3 rounds. Never `--ours`/`--theirs`, never a reset after a fetch.
 
+## Restart
+
+The host restarts every 10-60 minutes, wipes `/scratch` and kills all agents; a successor starts in a new worktree. Read `.cargo/tmp/TASK.md` (copied to `/persist/projects/sudsy/worktrees/task-copies/`) first.
+
+- **Map.** TASK.md holds a `## Map` section: `path:line` of each file and function found and the decisions taken. Keep it current with every WIP commit, so a successor reads it instead of the code base.
+- **Finish.** A run recorded before the restart is not lost: `scripts/finish.sh --list` shows the runs of all worktrees (branch, snapshot tree, status). `scripts/finish.sh --resume <worktree-name|run-id>` adopts one when its snapshot tree equals this worktree's current tree (it refuses otherwise, and never cancels or changes the other worktree's state), then waits like `--wait`. Run `--list` and `--resume` before any `--start`; only a differing tree starts a new run.
+
 ## Mechanics
 
 Mechanics (`.claude/agents/mechanic.md`, Haiku) take the work that a script or test checks; the lead starts them, and build agents for the cases under "Helpers".

@@ -10,6 +10,9 @@
 # folders instead of the selection), except -p CRATE (repeatable), which the gate checks instead
 # of the selection. SUDSY_FINISH_REF: the ref whose finish.yml is dispatched (default main; a
 # branch to try a changed workflow). `finish.sh --stop` cancels this slot's run.
+# After a restart: `finish.sh --list` shows the runs recorded in every worktree (branch, snapshot tree, status);
+# `finish.sh --resume <worktree-name|run-id>` adopts such a run when its snapshot tree equals this worktree's
+# current tree (refuses otherwise), then waits as --wait does. Read-only for the other worktree.
 # Agents: `finish.sh --start [args]` dispatches the run and waits as `--wait` does; `finish.sh --wait` waits at
 # most 4 minutes (under the 5-minute prompt cache) and either prints the result as above (both calls: Bash timeout 600000)
 # or ends in `FINISH RUNNING` with exit 3: call --wait again. No background job, Monitor or sleep.
@@ -34,6 +37,75 @@ if [ "${1:-}" = --stop ]; then
   rm -f "$state"
   echo "finish stopped"
   exit 0
+fi
+common=$(git rev-parse --git-common-dir)
+# The tree of this worktree as --start snapshots it: HEAD plus every change and untracked file.
+snap_tree() {
+  local idx=$gdir/finish-index.$$ t
+  rm -f "$idx"
+  t=$(
+    export GIT_INDEX_FILE=$idx
+    git read-tree HEAD && git add -A -- . ':!.cargo/tmp' && git write-tree
+  ) || t=
+  rm -f "$idx"
+  echo "$t"
+}
+# The snapshot tree of CI run ID: its title carries the snapshot commit (`finish <slot>-<commit>-<epoch>`).
+run_tree() {
+  local title c
+  title=$(gh run view "$1" --json displayTitle --jq .displayTitle) || return 1
+  c=${title%-*}
+  c=${c##*-}
+  gh api "repos/{owner}/{repo}/commits/$c" --jq .commit.tree.sha 2>/dev/null
+}
+if [ "${1:-}" = --list ]; then
+  mine=$(snap_tree)
+  printf '%-22s %-26s %-12s %-22s %s\n' worktree branch run status tree
+  for f in "$common"/worktrees/*/finish-run; do
+    [ -f "$f" ] || continue
+    d=$(dirname "$f")
+    read -r rid _ <"$f"
+    br=$(sed 's|^ref: refs/heads/||' "$d/HEAD")
+    st=$(gh run view "$rid" --json status,conclusion --jq '[.status, .conclusion] | map(select(. != "")) | join("/")' 2>/dev/null || echo gone)
+    t=$(run_tree "$rid")
+    same=
+    [ -n "$t" ] && [ "$t" = "$mine" ] && same="  (= this worktree)"
+    printf '%-22s %-26s %-12s %-22s %s%s\n' "$(basename "$d")" "$br" "$rid" "$st" "${t:0:12}" "$same"
+  done
+  exit 0
+fi
+if [ "${1:-}" = --resume ]; then
+  arg=${2:-}
+  [ -n "$arg" ] || {
+    echo "usage: finish.sh --resume <worktree-name|run-id>"
+    exit 2
+  }
+  if [[ $arg =~ ^[0-9]+$ ]]; then
+    id=$arg
+    title=$(gh run view "$id" --json displayTitle --jq .displayTitle) || exit 1
+    branch=bench/${title#finish }
+    branch=${branch%%-*}
+  else
+    f=$common/worktrees/$(basename "$arg")/finish-run
+    [ -f "$f" ] || {
+      echo "FINISH FAILED: no run recorded in worktree $arg (scripts/finish.sh --list)"
+      exit 1
+    }
+    read -r id branch <"$f"
+  fi
+  theirs=$(run_tree "$id")
+  mine=$(snap_tree)
+  [ -n "$theirs" ] || {
+    echo "FINISH FAILED: snapshot of run $id not found (scripts/finish.sh --list)"
+    exit 1
+  }
+  [ "$theirs" = "$mine" ] || {
+    echo "FINISH FAILED: run $id checked tree ${theirs:0:12}, this worktree is ${mine:0:12}: the changes differ, scripts/finish.sh --start"
+    exit 1
+  }
+  echo "$id $branch" >"$state"
+  echo "finish: resumed run $id ($branch), tree ${mine:0:12}"
+  set -- --wait
 fi
 mode=all deadline= t0=$(date +%s)
 case "${1:-}" in
@@ -88,12 +160,9 @@ if [ "$mode" != wait ]; then
     if [ "$(git rev-parse "$base_rev")" = "$head" ] && [ "$dirty" = 0 ]; then base_rev=$(git rev-parse HEAD^); fi
   fi
   base=$(git rev-parse "$base_rev")
-  # A temporary index: the branch and the real index stay as they are, untracked files are included.
-  # It starts from HEAD, which keeps the file modes (a Windows checkout has no executable bit).
-  idx=$gdir/finish-index.$$
-  rm -f "$idx"
-  export GIT_INDEX_FILE=$idx
-  snap=$(git read-tree HEAD && git add -A -- . ':!.cargo/tmp' && git write-tree) || {
+  # snap_tree: a temporary index, the branch and the real index stay as they are.
+  snap=$(snap_tree)
+  [ -n "$snap" ] || {
     echo "FINISH FAILED: snapshot"
     exit 1
   }
@@ -101,8 +170,6 @@ if [ "$mode" != wait ]; then
     echo "FINISH FAILED: snapshot"
     exit 1
   }
-  rm -f "$idx"
-  unset GIT_INDEX_FILE
   branch=bench/$slot
   [ "$mode" = start ] || trap 'git push -q origin --delete "$branch" >/dev/null 2>&1' EXIT
   push() { git push -q --force origin "$snap:refs/heads/$branch"; }
