@@ -8588,7 +8588,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "void direct() {\n  int *p = nullptr;\n  *p = 1;\n}\nvoid assigned(int *q) {\n  int *p = q;\n  *p = 1;\n}\nvoid checked_null(int *q) {\n  int *p = q;\n  if (!p) {\n    p->x = 1;\n  }\n}\nvoid checked_nonnull(int *q) {\n  int *p = q;\n  if (p == NULL) return;\n  p->x = 1;\n}\nvoid maybe(int c) {\n  int *p = 0;\n  if (c) p = &c;\n  *p = 1;\n}\nvoid after_macro_loop(int n) {\n  int *p = 0;\n  each_item(n) { p = &n; break; }\n  if (p) *p = 1;\n}\n",
+        "input": "void direct() {\n  int *p = nullptr;\n  *p = 1;\n}\nvoid assigned(int *q) {\n  int *p = q;\n  *p = 1;\n}\nvoid checked_null(int *q) {\n  int *p = q;\n  if (!p) {\n    p->x = 1;\n  }\n}\nvoid checked_nonnull(int *q) {\n  int *p = q;\n  if (p == NULL) return;\n  p->x = 1;\n}\nvoid maybe(int c) {\n  int *p = 0;\n  if (c) p = &c;\n  *p = 1;\n}\nvoid after_macro_loop(int n) {\n  int *p = 0;\n  each_item(n) { p = &n; break; }\n  if (p) *p = 1;\n}\n#define SET_TYPE(r, t) ((r)->type = (t))\n#define SET_BOTH(r, t) SET_TYPE(r, t); SET_TYPE(r, 0)\nvoid macro_expanded() {\n  struct S *r = NULL;\n  SET_BOTH(r, 1);\n}\nvoid macro_checked_arg(struct S *q) {\n  struct S *r = q;\n  SET_TYPE(r, 1);\n}\nvoid macro_group() {\n#ifdef FAST\n  struct S *r = &cur;\n#else\n  struct S *r = NULL;\n#endif\n  SET_TYPE(r, 2);\n}\n#define ZERO_TYPE(r) do { (r)->type = 0; } while (0)\nvoid macro_do_while() {\n  struct S *r = NULL;\n  ZERO_TYPE(r);\n}\n",
         "language": "cpp",
         "other_lines": [],
         "spans": [
@@ -8601,6 +8601,21 @@
             "column": 5,
             "length": 1,
             "line": 12
+          },
+          {
+            "column": 3,
+            "length": 8,
+            "line": 34
+          },
+          {
+            "column": 3,
+            "length": 8,
+            "line": 46
+          },
+          {
+            "column": 3,
+            "length": 9,
+            "line": 51
           }
         ]
       },

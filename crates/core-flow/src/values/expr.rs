@@ -307,6 +307,9 @@ impl Walker<'_> {
     }
 
     fn call(&mut self, n: &SyntaxNode, st: &mut St) {
+        if self.expand_use(n, st) {
+            return;
+        }
         let callee = self.slot(n, "callee");
         if let Some(c) = &callee
             && Self::in_list(&self.spec.unevaluated, &Self::callee_name(c))
@@ -327,6 +330,18 @@ impl Walker<'_> {
             self.eval_node(c, st);
         }
         if let Some(NodeOrToken::Node(args)) = self.slot(n, "arguments") {
+            self.call_args(&args, st);
+        }
+        if let Some(c) = &callee
+            && Self::in_list(&self.spec.noreturn, &Self::callee_name(c))
+        {
+            *st = None;
+        }
+    }
+
+    /// The arguments of a call or of a macro used as a statement.
+    pub(super) fn call_args(&mut self, args: &SyntaxNode, st: &mut St) {
+        {
             for a in args.children_with_tokens() {
                 // a plain name passed on is not read by the call as far as the analysis can tell; the call
                 // (a macro, a reference parameter, an asm operand) may write it
@@ -365,11 +380,6 @@ impl Walker<'_> {
                 }
                 self.eval(&a, st);
             }
-        }
-        if let Some(c) = &callee
-            && Self::in_list(&self.spec.noreturn, &Self::callee_name(c))
-        {
-            *st = None;
         }
     }
 
@@ -548,12 +558,22 @@ impl Walker<'_> {
         if !self.ptr[var] {
             return (st.clone(), st);
         }
+        let known = Self::fact(&st, var).null;
+        // a branch that needs a value the pointer cannot have on this path is not taken
         let with = |null: u8| {
+            let possible = if null == NULL {
+                NULL | ALLOC
+            } else {
+                NONNULL | ALLOC
+            };
+            if known != 0 && known & possible == 0 {
+                return None;
+            }
             let mut s = st.clone();
             let init = Self::fact(&s, var).init;
             Self::set(&mut s, var, Fact { init, null });
-            s
+            Some(s)
         };
-        (with(yes), with(no))
+        (with(yes).flatten(), with(no).flatten())
     }
 }

@@ -147,6 +147,12 @@ pub trait RuleHooks: Send + Sync {
     fn suppressed_ranges(&self, _file: &FileContext<'_>) -> Vec<(String, TextRange)> {
         Vec::new()
     }
+
+    /// The tree of `code`, statements as they stand in a function body (the text of a macro's
+    /// expansion), or `None` when the language cannot read a fragment. The default cannot.
+    fn parse_fragment(&self, _code: &str) -> Option<SyntaxNode> {
+        None
+    }
 }
 
 /// `inner` with the language's rows (`RuleHooks::rows`): what a provider hands the rules when its
@@ -207,6 +213,10 @@ impl RuleHooks for WithRows {
 
     fn suppressed_ranges(&self, file: &FileContext<'_>) -> Vec<(String, TextRange)> {
         self.inner.suppressed_ranges(file)
+    }
+
+    fn parse_fragment(&self, code: &str) -> Option<SyntaxNode> {
+        self.inner.parse_fragment(code)
     }
 
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
@@ -275,6 +285,10 @@ impl RuleHooks for WithVersion<'_> {
 
     fn suppressed_ranges(&self, file: &FileContext<'_>) -> Vec<(String, TextRange)> {
         self.inner.suppressed_ranges(file)
+    }
+
+    fn parse_fragment(&self, code: &str) -> Option<SyntaxNode> {
+        self.inner.parse_fragment(code)
     }
 
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {

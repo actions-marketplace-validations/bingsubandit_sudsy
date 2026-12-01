@@ -32,6 +32,9 @@ fn spec(g: &Grammar, kind: ValueKind) -> ValueSpec {
             "known_types" => &mut spec.known_types,
             "tag_words" => &mut spec.tag_words,
             "unevaluated" => &mut spec.unevaluated,
+            "defines" => &mut spec.define_words,
+            "alternatives" => &mut spec.alternatives,
+            "else_words" => &mut spec.else_words,
             _ => continue,
         };
         list.extend(values.iter().cloned());
@@ -41,7 +44,9 @@ fn spec(g: &Grammar, kind: ValueKind) -> ValueSpec {
 
 fn check(node: &SyntaxNode, ctx: &mut RuleContext<'_>, kind: ValueKind, message: &str) {
     let file = ctx.file;
-    for f in analyze_values(file.grammar, node, &spec(file.grammar, kind)) {
+    let hooks = file.hooks;
+    let parse = |code: &str| hooks.parse_fragment(code);
+    for f in analyze_values(file.grammar, node, &spec(file.grammar, kind), Some(&parse)) {
         ctx.report(f.range, message.replace("{name}", &f.name));
     }
 }

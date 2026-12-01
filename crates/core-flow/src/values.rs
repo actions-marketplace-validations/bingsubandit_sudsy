@@ -10,11 +10,15 @@
 //! reads: rule:uninitialized-read, rule:null-dereference, rule:unchecked-allocation
 
 mod expr;
+mod macros;
 mod state;
 mod stmt;
 
 use core_syntax::{Grammar, SyntaxNode, TextRange};
 use state::{Fact, St};
+
+/// Reads the text of a macro expansion as function-body statements.
+pub type ParseFn<'a> = dyn Fn(&str) -> Option<SyntaxNode> + 'a;
 use std::collections::{BTreeSet, HashMap};
 
 /// What a finding says.
@@ -51,6 +55,12 @@ pub struct Spec {
     pub known_types: Vec<String>,
     /// Words after which a name is the tag of a type, not a type of its own (`struct`, `union`).
     pub tag_words: Vec<String>,
+    /// Node kinds whose children are alternative branches of conditional compilation (`PpGroup`).
+    pub alternatives: Vec<String>,
+    /// The words that start the default branch of such a group (`else`).
+    pub else_words: Vec<String>,
+    /// The directive words that define a macro (`define`); none: macros are not expanded.
+    pub define_words: Vec<String>,
     /// Operators whose operand is not evaluated (`sizeof`, `typeof`).
     pub unevaluated: Vec<String>,
     /// Which findings to compute.
@@ -61,7 +71,15 @@ pub struct Spec {
 const BUDGET: usize = 400_000;
 
 /// Findings of the function `function` (a node with a `body` and `parameters`), in source order.
-pub fn analyze(g: &Grammar, function: &SyntaxNode, spec: &Spec) -> Vec<Finding> {
+///
+/// `parse` reads the text of a macro's expansion as the statements of a function body (the
+/// language's own parser); `None` leaves macro uses unexpanded.
+pub fn analyze(
+    g: &Grammar,
+    function: &SyntaxNode,
+    spec: &Spec,
+    parse: Option<&ParseFn<'_>>,
+) -> Vec<Finding> {
     let Some(body) = g.slot(function, "body").and_then(|b| b.into_node()) else {
         return Vec::new();
     };
@@ -76,6 +94,16 @@ pub fn analyze(g: &Grammar, function: &SyntaxNode, spec: &Spec) -> Vec<Finding> 
         seen: BTreeSet::new(),
         named: BTreeSet::new(),
         out: Vec::new(),
+        parse,
+        root: function
+            .ancestors()
+            .last()
+            .unwrap_or_else(|| function.clone()),
+        macros: None,
+        fragments: HashMap::new(),
+        stack: Vec::new(),
+        expansions: 0,
+        site: None,
     };
     let mut st: St = Some(Vec::new());
     w.stmt(&body, &mut st);
@@ -108,11 +136,22 @@ struct Walker<'a> {
     seen: BTreeSet<(u32, Kind)>,
     /// Names already reported as read before a value: one report per name and function.
     named: BTreeSet<String>,
+    parse: Option<&'a ParseFn<'a>>,
+    root: SyntaxNode,
+    macros: Option<std::rc::Rc<macros::Macros>>,
+    /// Parsed expansions by their text.
+    fragments: HashMap<String, Option<SyntaxNode>>,
+    /// The macros being expanded, innermost last.
+    stack: Vec<String>,
+    expansions: usize,
+    /// Inside an expansion: the use of the macro, where its findings are reported.
+    site: Option<TextRange>,
     out: Vec<Finding>,
 }
 
 impl Walker<'_> {
     fn report(&mut self, kind: Kind, range: TextRange, name: &str) {
+        let range = self.site.unwrap_or(range);
         if self.quiet == 0
             && self.spec.kinds.contains(&kind)
             && self.seen.insert((range.start().into(), kind))

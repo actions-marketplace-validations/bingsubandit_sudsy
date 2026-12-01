@@ -105,6 +105,7 @@ concept line-layout-engine # users: sql
 concept line-wrapping # users: sql
 concept linq-query-layout # users: csharp
 concept literal-checks # users: ruby
+concept macro-expansion # users:  (shared)
 concept map-dup-name # users: html
 concept markdown-block-layout # users: markdown
 concept markup-checks # users: html (shared)

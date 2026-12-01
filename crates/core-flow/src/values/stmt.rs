@@ -15,6 +15,8 @@ const GOTO: &str = "goto";
 /// The most runs of a loop body to reach its fixed point.
 /// Literals that make a loop test always true.
 const TRUE: [&str; 3] = ["1", "true", "True"];
+/// Literals that make a loop test always false: a `do { } while (0)` body runs once.
+const FALSE: [&str; 3] = ["0", "false", "False"];
 const LOOP_RUNS: usize = 4;
 
 impl Walker<'_> {
@@ -74,9 +76,16 @@ impl Walker<'_> {
             self.forget(st);
         } else if self.first_word(n) == GOTO {
             *st = None;
-        } else if has("empty-statement") {
+        } else if has("empty-statement") || has("directive") {
+        } else if self.spec.alternatives.iter().any(|a| a == g.name(n.kind())) {
+            self.alternatives(n, st);
+        } else if has("inert") && self.expand_use(n, st) {
         } else if has("inert") {
-            // a macro statement may write or check any local it names, and write any other
+            // a macro statement may write or check any local it names (an assert): its arguments
+            // are read as a call's are, then the locals it names become unknown
+            if let Some(args) = n.children().find(|c| !g.is_trivia(c.kind())) {
+                self.call_args(&args, st);
+            }
             self.touch(n, st);
             if let Some(s) = st {
                 s.iter_mut().for_each(|f| f.init = INIT);
@@ -109,6 +118,41 @@ impl Walker<'_> {
         } else {
             self.touch(n, st);
         }
+    }
+
+    /// A conditional-compilation group: every branch is read from the state at its start (as a
+    /// checker that reads each configuration does). After a group with a default branch the state is
+    /// that branch's, as for a build that defines nothing; after one without, any branch or none.
+    fn alternatives(&mut self, n: &SyntaxNode, st: &mut St) {
+        let entry = st.clone();
+        let mut ends = Vec::new();
+        let mut default = false;
+        for b in n
+            .children()
+            .filter(|b| !self.g.has_tag(b.kind(), "directive"))
+        {
+            let mut s = entry.clone();
+            default = self.starts_with_else(&b);
+            for c in b.children() {
+                self.stmt(&c, &mut s);
+            }
+            ends.push(s);
+        }
+        *st = if default {
+            ends.pop().flatten()
+        } else {
+            ends.into_iter().fold(entry, join)
+        };
+    }
+
+    /// Does the first directive of `branch` start with an `else` word (`#else`)?
+    fn starts_with_else(&self, branch: &SyntaxNode) -> bool {
+        branch
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| !self.g.is_trivia(t.kind()) && t.text() != "#")
+            .take(1)
+            .any(|t| self.spec.else_words.iter().any(|w| w == t.text()))
     }
 
     fn forget(&mut self, st: &mut St) {
@@ -196,6 +240,22 @@ impl Walker<'_> {
             && !post
         {
             self.header_part(h, &init, st);
+        }
+        if post && matches!(test.first(), Some(NodeOrToken::Token(t)) if FALSE.contains(&t.text()))
+        {
+            // the macro idiom: no fixed point, the body runs once from the state at the loop
+            self.frames.push(Frame {
+                is_loop: true,
+                breaks: None,
+                continues: None,
+            });
+            if let Some(b) = &body {
+                self.stmt(b, st);
+            }
+            if let Some(f) = self.frames.pop() {
+                *st = join(join(st.take(), f.continues), f.breaks);
+            }
+            return;
         }
         let entry = st.clone();
         let mut head = entry.clone();
