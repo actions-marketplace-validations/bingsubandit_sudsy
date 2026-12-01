@@ -137,6 +137,16 @@ fn line_suffix_goes_to_the_end_of_the_line() {
 }
 
 #[test]
+fn line_suffix_with_its_own_break_takes_the_indent_of_the_line_that_follows() {
+    let d = concat(vec![
+        t("def:"),
+        line_suffix(concat(vec![hardline(), t("# c")])),
+        indent(concat(vec![hardline(), t("pass")])),
+    ]);
+    assert_eq!(run(d, 80), "def:\n  # c\n  pass");
+}
+
+#[test]
 fn line_suffix_does_not_count_towards_fitting() {
     let d = group(concat(vec![
         t("a"),

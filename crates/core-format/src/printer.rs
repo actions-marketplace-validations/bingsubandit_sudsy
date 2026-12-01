@@ -1005,14 +1005,19 @@ impl<'a> Printer<'a> {
                     .last()
                     .is_some_and(|c| matches!(c.item, Item::Doc(p) if ends_in_line_comment(p)));
                 let mut parts: &'a [Doc] = std::slice::from_ref(&**d);
-                if after_line_comment {
+                // (a suffix that opens with its own line break, a comment after a `\` continuation,
+                // takes the same deeper indent of the line that follows)
+                let own_break =
+                    matches!(&**d, Doc::Concat(ps) if matches!(ps.first(), Some(Doc::HardLine)));
+                if after_line_comment || own_break {
                     self.suffixes.push(Cmd {
                         indent,
                         mode,
                         item: Item::Doc(&HARD_LINE),
                     });
                     if let Doc::Concat(ps) = &**d
-                        && matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty())
+                        && (own_break
+                            || matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty()))
                     {
                         parts = &ps[1..];
                     }

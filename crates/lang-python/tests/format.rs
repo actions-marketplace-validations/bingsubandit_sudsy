@@ -404,3 +404,12 @@ fn grouped_chain_head_call() {
         input
     );
 }
+
+#[test]
+fn comment_after_escaped_newline_keeps_the_body_indent() {
+    let out = fmt("def bob(): \\\n        # c\n    pass\n");
+    assert!(
+        out.lines().nth(1).unwrap().starts_with("    # c"),
+        "{out:?}"
+    );
+}
