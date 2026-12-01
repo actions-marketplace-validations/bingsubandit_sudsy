@@ -1,0 +1,3 @@
+# The Sudsy side of the comparison with rustfmt's defaults: Rust is off by default, so the language is switched on.
+languages:
+  rust: on

@@ -36,6 +36,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | checkmake | 100.0% | `7514c1f3` | 5 | 4 | 1 | 0 | 0 | 0 | 0 | 0 |
 | checkstyle | 88.6% | `9129483d` | 132 | 37 | 24 | 65 | 0 | 6 | 0 | 65 |
 | clang-format | - | - | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| clippy | - | - | 508 | 0 | 0 | 66 | 0 | 0 | 442 | 66 |
 | cmake-lint | 97.2% | `92bc171a` | 35 | 8 | 0 | 24 | 0 | 0 | 3 | 24 |
 | cppcheck | 3.4% | `2fa2a439` | 45 | 0 | 3 | 26 | 0 | 5 | 11 | 26 |
 | csharpier | - | - | 16 | 11 | 5 | 0 | 0 | 0 | 0 | 0 |
@@ -65,6 +66,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | roslynator | 0.4% | `66718389` | 340 | 28 | 7 | 286 | 18 | 1 | 0 | 286 |
 | rubocop | 96.2% | `7514c1f3` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |
 | ruff | 94.5% | `5f7a9ddb` | 981 | 135 | 1 | 687 | 0 | 18 | 140 | 687 |
+| rustfmt | - | - | 15 | 8 | 0 | 0 | 0 | 2 | 5 | 0 |
 | shellcheck | 86.6% | `7514c1f3` | 520 | 19 | 22 | 0 | 0 | 0 | 479 | 0 |
 | shfmt | - | - | 9 | 1 | 1 | 0 | 0 | 3 | 4 | 0 |
 | sqlfluff | 90.2% | `bede0bee` | 97 | 47 | 0 | 31 | 0 | 0 | 19 | 31 |

@@ -899,6 +899,30 @@
         }
       }
     },
+    "rustfmt": {
+      "speed": {
+        "language": "Rust",
+        "label": "rustfmt",
+        "corpus": { "group": "fixtures", "text": "the Rust corpus" },
+        "format": ["rustfmt", "--check", "."]
+      },
+      "catalog": "rustfmt",
+      "install": {},
+      "fetch": ["tests/conformance/fetch-rust-corpus.sh"],
+      "command": ["bash", "{root}/scripts/rustfmt-parity.sh", "{file}"],
+      "input": "arg",
+      "tool_may_reject": true,
+      "fixtures": [
+        {
+          "dir": "tests/conformance/corpus/rust",
+          "suffixes": [".rs"],
+          "prefix": "corpus/",
+          "recursive": true,
+          "select": "evidence_rust",
+          "ratchet": "real-world"
+        }
+      ]
+    },
     "shfmt": {
       "speed": {
         "language": "Shell",

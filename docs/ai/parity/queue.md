@@ -8,6 +8,7 @@ Weight: the primary tool of a leg 4, a popular secondary 1, any other 0.25. Orde
 
 | Language | Leg | Weight | Now | Points | Needs | Causes | Difficulty | Score | Measured on |
 |---|---|---|---|---|---|---|---|---|---|
+| Rust | format rustfmt | 4 | 82.1% | 2.9 | 27 files | `rest` 164 | 3 | 3.82 | - |
 | (not in support.yaml) | lint cppcheck | 0.25 | 3.4% | 81.6 | 511 findings | `nullPointer` 161, `uninitvar` 117, `nullPointerOutOfMemory` 58, `subtractPointers` 51 +7 more | 29 | 0.70 | 2fa2a439 |
 | (not in support.yaml) | lint sqlfluff-fixtures | 0.25 | 59.6% | 25.4 | 11453 findings | `CP01` 4211, `LT01` 2805, `LT02` 2639, `PRS` 967 +1 more | 15 | 0.42 | 3cdf2fac |
 | C# | lint Roslynator | 0.25 | 0.4% | 84.6 | 9405 findings | `RCS1157` 1714, `RCS1118` 1422, `RCS1123` 827, `RCS1085` 760 +23 more | 75 | 0.28 | 66718389 |
@@ -20,11 +21,11 @@ Blocked on a decision:
 
 Not measured: C / C++ lint clang-tidy (no target, blocked).
 
-New languages (`xtask/full/languages.yaml`). Score of a plan = 4 x 85 x Demand x sum(Gain) / (20 x (Parser + sum Cost)), summed over the legs of the plan (lint, format, both); one primary tool per leg (the one most users run), every plan is assumed to reach the bar and its cost holds everything it takes: 1 + 0.3 type worker + 0.2 index + 0.1 per missing shared part + layout (whitespace only -0.3, width +0.2, penalty +0.5); a leg with no reference tool competes like any other. `retrofit` rows are the existing legs with no reference tool (parser paid): they rank by the same formula but never ahead of a primary leg under the bar. `~` marks an estimate, and a score with one is `~`: a row with an estimate may only be picked to measure it (its values), not to build it. Rule for a free slot: a primary leg under the bar that an agent works on counts as handled; the slot goes to a primary leg under the bar without an agent first, else to the best new-language row, before any secondary-tool work. This table cannot see who works on what. Primary legs under the bar now: none.
+New languages (`xtask/full/languages.yaml`). Score of a plan = 4 x 85 x Demand x sum(Gain) / (20 x (Parser + sum Cost)), summed over the legs of the plan (lint, format, both); one primary tool per leg (the one most users run), every plan is assumed to reach the bar and its cost holds everything it takes: 1 + 0.3 type worker + 0.2 index + 0.1 per missing shared part + layout (whitespace only -0.3, width +0.2, penalty +0.5); a leg with no reference tool competes like any other. `retrofit` rows are the existing legs with no reference tool (parser paid): they rank by the same formula but never ahead of a primary leg under the bar. `~` marks an estimate, and a score with one is `~`: a row with an estimate may only be picked to measure it (its values), not to build it. Rule for a free slot: a primary leg under the bar that an agent works on counts as handled; the slot goes to a primary leg under the bar without an agent first, else to the best new-language row, before any secondary-tool work. This table cannot see who works on what. Primary legs under the bar now: Rust format rustfmt.
 
 | Language | Demand | Parser | Lint | Format | Both | Suggestion | Notes |
 |---|---|---|---|---|---|---|---|
-| Rust | 0.38 | 0 (paid) | 3.47~ | 0.50~ | 1.98~ | lint: lint clippy with types | estimate: pick only to measure it |
+| Rust | 0.38 | 0 (paid) | 3.47~ | - | - | lint: lint clippy with types | estimate: pick only to measure it |
 | XSLT | 0.16~ | ~0.2 | 1.80~ | - | - | lint: lint none found | the XML row formats it; no XSLT linter found; estimate: pick only to measure it |
 | Assembly | 0.24 | ~1.2 | 1.66~ | 0.83~ | 1.76~ | both: lint none found + format asmfmt | estimate: pick only to measure it |
 | Blade | 0.25~ | ~1.2 | 1.34~ | 1.18~ | 1.68~ | both: lint tlint + format blade-formatter | estimate: pick only to measure it |
@@ -741,6 +742,11 @@ Lint: target 86.1% (2884 of 3342, 458 missed, measured on ); rules by missed fin
 15. `SIM905` (7 missed)
 
 51 more rules: 125 missed.
+
+## rustfmt
+
+Format: unclassified 0 of 164 differing files (0%).
+1. `rest` (164 files): the causes of the files that differ, by hunk count, are listed in docs/ai/formatting/rust.md (macro call layout, call-argument overflow, closure and chain widths, comments after braces, attribute merging)
 
 ## shellcheck
 

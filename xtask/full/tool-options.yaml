@@ -134,6 +134,11 @@
   options: 8
   source: "https://github.com/mvdan/sh/blob/v3.14.1/cmd/shfmt/shfmt.1.scd"
   note: "-i, -bn, -ci, -sr, -kp, -fn, -mn, -s; not -ln and -p (dialect), -l, -w, -d, -f (modes) (3.14.1)"
+- language: rust
+  tool: rustfmt
+  options: 15
+  source: "https://rust-lang.github.io/rustfmt/"
+  note: "max_width, hard_tabs, tab_spaces, newline_style, blank_lines_upper_bound, style_edition, edition, use_small_heuristics, imports_granularity, group_imports, reorder_imports, wrap_comments, format_strings, format_code_in_doc_comments, normalize_comments (the unstable and rare keys are not listed)"
 - language: sql
   tool: sqlfluff
   options: 68

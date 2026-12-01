@@ -108,7 +108,7 @@ Each number is measured on real-world code against the default rule set of the r
 | Protobuf                        | █████████░ 99% buf format                                             | ████████░░ 89% buf                                                                         | Ready                                                     |
 | C / C++                         | ████████░░ 85% clang-format                                           | not measured clang-tidy                                                                    | In progress, off by default (`languages: { c: on }`)      |
 | PHP                             | ████████░░ 88% PHP-CS-Fixer                                           | ███░░░░░░░ 36% PHPStan                                                                     | In progress, off by default (`languages: { php: on }`)    |
-| Rust                            | none                                                                  | 30 rules · no reference tool                                                               | not measured, off by default (`languages: { rust: on }`)  |
+| Rust                            | ████████░░ 82% rustfmt                                                | 30 rules · no reference tool                                                               | In progress, off by default (`languages: { rust: on }`)   |
 | Gradle                          | █████████░ 99% stable · ████████░░ 87% agreement · no reference tool  | 48 rules · ████████░░ 85% checklist · █████████░ 97% precision · no reference tool         | In progress, off by default (`languages: { gradle: on }`) |
 | Mako                            | █████████░ 99% stable · █████████░ 96% agreement · no reference tool  | 33 rules · ████████░░ 85% checklist · ██████████ 100% precision · no reference tool        | In progress, off by default (`languages: { mako: on }`)   |
 
@@ -157,6 +157,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | Protobuf                | 4             | buf format         | [0](https://buf.build/docs/reference/cli/buf/format/)                                                                 |
 | C / C++                 | 54            | clang-format       | [257](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)                                                       |
 | PHP                     | 7             | PHP-CS-Fixer       | [390](https://cs.symfony.com/doc/rules/index.html)                                                                    |
+| Rust                    | 14            | rustfmt            | [15](https://rust-lang.github.io/rustfmt/)                                                                            |
 
 <!-- /generated -->
 

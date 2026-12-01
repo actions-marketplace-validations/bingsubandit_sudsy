@@ -31,7 +31,7 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 
 ## Parity with rustfmt
 
-Measured on the 892 corpus files rustfmt formats (`.cargo/tmp` harness of the parity step: format with the file edition, compare with `rustfmt` output): 759 identical (85.1%, bar 758); the second format differs on no file. Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (458 in 136 files; each is a missing rustfmt rule, none is called out of reach):
+Measured on the 892 corpus files rustfmt formats (`.cargo/tmp` harness of the parity step: format with the file edition, compare with `rustfmt` output): 759 identical (the share is in [../../languages.md](../../languages.md), measured by `scripts/parity.sh format rustfmt`); the second format differs on no file. Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (458 in 136 files; each is a missing rustfmt rule, none is called out of reach):
 
 1. Macro calls: `assert!(chain)` whose chain breaks goes expanded, not hugged; nested-call chain width; the bodies of `macro_rules!` arms in braces (rustfmt formats them as blocks).
 2. Call arguments: last-argument overflow in nested calls, `fn_call_width` of inner calls.

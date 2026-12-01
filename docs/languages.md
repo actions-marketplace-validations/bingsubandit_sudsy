@@ -582,8 +582,8 @@ The status and the numbers of every language are in the generated table "Languag
 ## Rust
 
 <!-- generated:measured-rust -->
-- **Measured:** not measured.
-  - Format: Sudsy does not format the language.
+- **Measured:** In progress.
+  - Format, rustfmt: 82% of the files identical (754 of 918 files).
   - Lint: 30 rules, no reference tool to compare with.
 <!-- /generated -->
 - Files: `*.rs`.

@@ -321,6 +321,7 @@
 - language: Rust
   popularity: [{ name: Rust, gh: 401012, so: 18.2 }]
   ids: [rust]
+  format: [{ tool: rustfmt, name: rustfmt, groups: [real-world] }]
 - language: Go
   popularity: [{ name: Go, gh: 440791, so: 16.7 }]
   ids: [go]
