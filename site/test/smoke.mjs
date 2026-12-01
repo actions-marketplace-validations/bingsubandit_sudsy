@@ -5,8 +5,14 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-import { channels } from '../scripts/install.mjs';
-import { beforeAfter, counts, speedRows } from '../scripts/landing.mjs';
+import { agentPrompt, channels, nextStep } from '../scripts/install.mjs';
+import { checkFlags, initFlags } from '../scripts/setup.mjs';
+import {
+  beforeAfter,
+  counts,
+  replaced,
+  speedRows,
+} from '../scripts/landing.mjs';
 import { claimText, lintClaim } from '../scripts/speed.mjs';
 
 // SITE_PORT: another checkout may be serving on 4399; SITE_NO_SERVER tests a server that is already running.
@@ -718,14 +724,66 @@ test('no horizontal overflow on desktop and phone', async () => {
   await page.setViewportSize({ width: 1280, height: 720 });
 });
 
-test('the landing page has the new tagline', async () => {
+test('the landing page: title, heading, eyebrow and tagline come from the data', async () => {
+  const c = counts();
+  const r = replaced();
   await page.goto(`${B}/`);
+  assert.equal(
+    await page.title(),
+    'Sudsy: one formatter and linter for every language',
+  );
+  assert.equal(
+    await page.locator('h1').innerText(),
+    'One formatter and linter for every language in your repo.',
+  );
+  assert.equal(
+    await page.locator('.hero .eyebrow').innerText(),
+    `Replaces ${r.names.join(', ')} and ${r.more} more`,
+  );
+  assert.equal(
+    await page.locator('.hero .tagline').innerText(),
+    `Keeps your current style (${c.presets} presets), ${c.rules} rules, editor and CI built in.`,
+  );
+  await page.goto(`${B}/getting-started/`);
+  assert.equal(await page.title(), 'Getting started | Sudsy');
+});
+
+test('the next step and the agent line: README, tabs, twins; the setup page names only real flags', async () => {
+  const readme = readFileSync(
+    new URL('../../README.md', import.meta.url),
+    'utf8',
+  );
+  assert.ok(readme.includes(nextStep.text), 'README next step');
+  assert.ok(readme.includes(`\`${agentPrompt}\``), 'README agent line');
+  assert.ok(readme.indexOf(nextStep.text) < readme.indexOf('## Why'));
+  for (const url of ['/', '/getting-started/']) {
+    await page.goto(`${B}${url}`);
+    assert.equal(
+      await page.locator('.install .next-step').first().innerText(),
+      nextStep.text.replace(/`/g, ''),
+    );
+    assert.equal(
+      await page.locator('.agent-box pre').first().innerText(),
+      agentPrompt,
+    );
+    assert.ok((await page.locator('.agent-box .copy button').count()) >= 1);
+  }
+  const start = await (await fetch(`${B}/getting-started.md`)).text();
+  assert.ok(start.includes(nextStep.text) && start.includes(agentPrompt));
+  const setup = await (await fetch(`${B}/setup.md`)).text();
   assert.ok(
-    (await page
-      .getByText(
-        'Fully featured polyglot formatter and linter for 20+ languages. Extremely configurable, plugin-extendable.',
-      )
-      .count()) >= 1,
+    setup.includes('sudsy init --yes') && setup.includes('--from prettier'),
+  );
+  assert.ok(initFlags().includes('--run-tools'));
+  checkFlags(setup);
+  assert.throws(() => checkFlags('sudsy init --no-such-flag'));
+  assert.ok(
+    (await (await fetch(`${B}/llms.txt`)).text()).includes('/setup.md'),
+  );
+  await page.goto(`${B}/setup/`);
+  assert.equal(
+    await page.locator('main h1, h1').first().innerText(),
+    'Set up with an AI agent',
   );
 });
 

@@ -37,4 +37,20 @@ export const installMarkdown = () =>
         .filter(Boolean)
         .join('\n\n'),
     )
+    .concat(
+      nextStep.text,
+      'To have an AI agent do it, give it this line:',
+      '```text\n' + agentPrompt + '\n```',
+    )
     .join('\n\n');
+
+// The step after installing, shown under every install tab, on Getting started, in its Markdown twin and in the
+// README (the smoke test compares the README line with `nextStep.text`). The npm tab's note names `npx sudsy`.
+const code = (t) => t.replace(/`([^`]*)`/g, '<code>$1</code>');
+const nextText =
+  'Next, run `sudsy init`: it asks about languages, keeps the style of your current tools and can set up AI agents. Then run `sudsy check` (`sudsy format` to fix).';
+export const nextStep = { text: nextText, html: code(nextText) };
+
+// The line to give an AI agent: the copy box under the install tabs and the README line say it.
+export const setupUrl = 'https://bingsubandit.github.io/sudsy/setup.md';
+export const agentPrompt = `Set up Sudsy in this repo: follow ${setupUrl}`;

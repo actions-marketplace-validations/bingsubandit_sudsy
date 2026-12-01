@@ -31,6 +31,10 @@ Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
 | Docker | `docker run --rm -v "$PWD:/work" ghcr.io/bingsubandit/sudsy check src/`: no C# (the image has no .NET runtime) |
 | Binary | [GitHub releases](https://github.com/bingsubandit/sudsy/releases): Linux, macOS and Windows, each for x64 and arm64 |
 
+Next, run `sudsy init`: it asks about languages, keeps the style of your current tools and can set up AI agents. Then run `sudsy check` (`sudsy format` to fix). With npm, write `npx sudsy` for `sudsy`.
+
+To have an AI agent do it, give it this line: `Set up Sudsy in this repo: follow https://bingsubandit.github.io/sudsy/setup.md`
+
 Or try it without installing. This is read-only: `check` reports and changes no files, and needs no config.
 
 ```sh

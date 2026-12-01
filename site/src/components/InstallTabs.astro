@@ -1,9 +1,10 @@
 ---
 // The install commands as tabs, from scripts/install.mjs. Used by the landing page (twice) and Getting started;
-// `id` keeps the tab ids of several instances apart. The first panel shows without JavaScript.
+// `agent` adds the copy box for an AI agent; `id` keeps the tab ids of several instances apart. The first panel shows without JavaScript.
 import { Code } from '@astrojs/starlight/components';
-import { channels } from '../../scripts/install.mjs';
-const { id } = Astro.props;
+import { channels, nextStep } from '../../scripts/install.mjs';
+import AgentBox from './AgentBox.astro';
+const { id, agent = false } = Astro.props;
 ---
 <div class="install" data-tabs>
   <div class="tab-list js-only" role="tablist" aria-label="Install with">
@@ -17,8 +18,10 @@ const { id } = Astro.props;
         <Code code={c.command} lang="sh" frame="terminal" />
       )}
       {c.note && <p class="install-note" set:html={c.note} />}
+      <p class="install-note next-step" set:html={nextStep.html} />
     </div>
   ))}
+  {agent && <AgentBox />}
 </div>
 <script>
   import '../scripts/tabs.js';

@@ -15,6 +15,7 @@ import { base, site, rules } from '../config.mjs';
 import { check, names, pages } from './pages.mjs';
 import { badge, pageHead } from './badges.mjs';
 import { handwritten, twin, write as writeAgentDocs } from './agents.mjs';
+import { checkFlags, setupPage } from './setup.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = fileURLToPath(
@@ -379,6 +380,20 @@ put(
           `## ${name}\n\n${md(notes.get(name) ?? '')}\n\n[Rules it enables](${base}/rules/?preset=${name})\n\n${code('yaml', yaml)}`,
       )
       .join('\n\n'),
+);
+
+// Set up with an AI agent: the decision guide for `sudsy init`, its lists read from the init code.
+const setup = setupPage();
+checkFlags(setup);
+put(
+  'setup.md',
+  {
+    title: 'Set up with an AI agent',
+    slug: 'setup',
+    description:
+      'What an AI agent looks at in a repository to answer the questions of `sudsy init`, and the one command it runs.',
+  },
+  setup,
 );
 
 // Format options: every language's `format` section of the schema.

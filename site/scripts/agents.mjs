@@ -126,6 +126,7 @@ export function write(pub) {
       .join('\n');
   const guide = [
     'getting-started',
+    'setup',
     'cli',
     'languages',
     'compare',
@@ -147,7 +148,7 @@ ${list(guide)}
 
 - [rules.json](${origin}/rules.json): every rule with languages, category, default level, fix kind, options, equivalent ids of other tools and an example
 - \`sudsy check --format json\`: diagnostics with rule, range and fix edits; documented in [Command line](${md('cli')})
-- \`sudsy init --agents\`: adds a block to \`AGENTS.md\` that tells an agent how to run \`sudsy check\` and \`sudsy fix\`
+- \`sudsy init --agents\`: writes the agent skill, the MCP server entry and the Claude Code hooks (see [Set up with an AI agent](${md('setup')}))
 
 ## Languages
 

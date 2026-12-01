@@ -71,3 +71,20 @@ export function speedRows(limit = 5) {
   }
   return out;
 }
+
+// The tools Sudsy replaces, from the support table: the primary reference tool of every language's format and lint columns,
+// one entry per tool name (its first word: "ruff format" is ruff), the one that serves the most popular languages first. `shown` are named, `more` is the rest.
+export function replaced(shown = 5) {
+  const used = new Map();
+  for (const l of siteData().languages)
+    for (const t of [l.format[0], l.lint[0]].filter(Boolean)) {
+      const name = t.name.split(' ')[0];
+      const key = name.toLowerCase();
+      used.set(key, { name, n: (used.get(key)?.n ?? 0) + l.popularity });
+    }
+  const all = [...used.values()].sort((a, b) => b.n - a.n);
+  return {
+    names: all.slice(0, shown).map((t) => t.name),
+    more: all.length - shown,
+  };
+}
