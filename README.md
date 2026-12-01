@@ -5,7 +5,7 @@
 <p align="center"><b>A true polyglot formatter and linter for every repo.</b><br>
 One binary and one config file in place of Prettier, ESLint, ruff, buf, terraform fmt and the rest.<br>
 Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
-<b><!-- generated:support-headline -->Ready for 32 languages, early support for 6 more.<!-- /generated --></b></p>
+<b><!-- generated:support-headline -->Ready for 33 languages, early support for 5 more.<!-- /generated --></b></p>
 
 <p align="center">
 <a href="https://github.com/bingsubandit/sudsy/releases"><img alt="release" src="https://img.shields.io/github/v/release/bingsubandit/sudsy"></a>
@@ -18,7 +18,7 @@ Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-> **Early release (v0.0.x).** <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Ansible, Ruby, Procfile, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> See the [status table](#language-support). Config may change in minor versions before 1.0.
+> **Early release (v0.0.x).** <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> See the [status table](#language-support). Config may change in minor versions before 1.0.
 
 ## Install
 
@@ -100,6 +100,7 @@ Each number is measured on real-world code against the default rule set of the r
 | Terraform (HCL)                 | █████████░ 99% terraform fmt                                          | █████████░ 93% tflint                                                                      | Ready                                                     |
 | Angular templates               | █████████░ 99% Prettier                                               | █████████░ 99% angular-eslint                                                              | Ready                                                     |
 | INI / EditorConfig / .gitignore | ██████████ 100% stable · no reference tool                            | 39 rules · no reference tool                                                               | Ready                                                     |
+| Helm templates                  | ██████████ 100% stable · █████████░ 95% agreement · no reference tool | 34 rules · ████████░░ 88% checklist · ██████████ 100% precision · no reference tool        | Ready, off by default (`languages: { helm: on }`)         |
 | Ansible                         | ████████░░ 89% Prettier                                               | ████████░░ 86% ansible-lint                                                                | Ready                                                     |
 | Ruby                            | ████████░░ 86% RuboCop                                                | █████████░ 96% RuboCop                                                                     | Ready                                                     |
 | Procfile                        | ██████████ 100% stable · █████████░ 97% agreement · no reference tool | 37 rules · ██████████ 100% checklist · ██████████ 100% precision · no reference tool       | Ready                                                     |
@@ -109,7 +110,6 @@ Each number is measured on real-world code against the default rule set of the r
 | PHP                             | ████████░░ 88% PHP-CS-Fixer                                           | ███░░░░░░░ 36% PHPStan                                                                     | In progress, off by default (`languages: { php: on }`)    |
 | Rust                            | none                                                                  | 30 rules · no reference tool                                                               | not measured, off by default (`languages: { rust: on }`)  |
 | Gradle                          | █████████░ 99% stable · ████████░░ 87% agreement · no reference tool  | 48 rules · ████████░░ 85% checklist · █████████░ 97% precision · no reference tool         | In progress, off by default (`languages: { gradle: on }`) |
-| Helm templates                  | █████████░ 99% stable · █████████░ 95% agreement · no reference tool  | 30 rules · no reference tool                                                               | In progress, off by default (`languages: { helm: on }`)   |
 | Mako                            | █████████░ 99% stable · █████████░ 96% agreement · no reference tool  | 33 rules · ████████░░ 85% checklist · ██████████ 100% precision · no reference tool        | In progress, off by default (`languages: { mako: on }`)   |
 
 Notes: clang-format (C / C++): line wrapping is not compared. PHP-CS-Fixer (PHP): measured with the `@PER-CS` rule set (the default of PHP-CS-Fixer 3 is `@PSR12`, which `@PER-CS` contains).

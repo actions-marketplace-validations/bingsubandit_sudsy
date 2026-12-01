@@ -64,7 +64,21 @@ Observations for the decision: the `{{- end }}` lines sit at the indent of their
 
 ## Lint
 
-Helm's own validity checks (above) are the reference: `helm lint` 107 of 118 exit 0; kubeconform 0 invalid of 558 rendered resources. No lint checklist was run (no Helm lint rules of ours; a checklist of the chart rules of `helm lint` would replace the tool's own messages).
+Helm's own validity checks (above) are the reference for the rendered chart: `helm lint` 107 of 118 exit 0; kubeconform 0 invalid of 558 rendered resources. The lint leg of Sudsy has no reference tool; it reports what Go's template parser and the Helm documents name (`python3 -I scripts/evidence_helm_checks.py <sudsy> [<sample>]`, bad and good example per entry run through `sudsy lint`):
+
+| Checklist entry                                         | Source                                                                  | Rule                                                                        |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| action not closed                                       | text/template parse.go `unclosed action`                                | `syntax-error`                                                              |
+| block not closed                                        | parse.go `unexpected EOF`                                               | `syntax-error`                                                              |
+| hyphen in a field name (`.Values.a-b`)                  | parse.go `bad character U+002D`; use `index .Values "a-b"`              | `syntax-error`                                                              |
+| character constant of several characters (`'ab'`)       | lex.go `unterminated character constant`; `helm template` on the corpus | `syntax-error`                                                              |
+| function that does not exist                            | parse.go `function "x" not defined`; Sprig 3 and Helm function lists    | `undefined-function`                                                        |
+| `.Release.Time`, `.Capabilities.TillerVersion` (Helm 2) | Helm 3 built-in objects                                                 | `no-removed-helm2-object`                                                   |
+| `template` instead of `include`                         | Helm template guide, named templates                                    | `prefer-include` (off by default)                                           |
+| named template with no chart prefix                     | Helm chart best practices, templates                                    | `namespace-define-name`                                                     |
+| bare `.Values` where `with` or `range` rebinds the dot  | Helm template guide, variables (`$.Values`)                             | planned: needs the scope of a block, not expressible with the pattern atoms |
+
+Checklist 8 of 9 = 88.9%. Precision: 103 of 103 judged findings true ([../../../tests/parity/helm/precision.md](../../../tests/parity/helm/precision.md)); `undefined-function` has no corpus finding and stays for its source (Go's parser stops at an undefined function). Left out: `end` or `else` with no open block (Go: `unexpected {{end}}`; the tree-sitter grammar reads it as a function word, and the shared block pairing of `core-syntax/block_pair.rs` is not wired to tree-sitter languages; 0 corpus findings). Entries that need the chart around the file (a named template that must exist, a value that must be in `values.yaml`, a Kubernetes schema) or a running cluster are left out.
 
 ## Parser candidates
 
@@ -112,6 +126,6 @@ Decision (user, 2026-11-26): tree-sitter-go-template (`gotmpl`) for the actions;
 
 - Parser: `dialects/helm` (not measured); the core runtime version of this repository against the grammar's ABI 15 (not checked); the speed of the YAML host (the existing YAML leg; not measured here); the trivia (comments and whitespace) of the tree; the grammar's behaviour on the Helm-specific functions beyond the probes.
 - Format: stability, harm and meaning checks (no formatter exists); the choices beyond the table (pipelines, `include` arguments, `if` conditions, blank lines inside an action's YAML).
-- Lint: no checklist; `helm lint` messages not judged for precision.
+- Lint: the checklist is the author's list from the sources above (no lead review of its entries beyond the task's approval); the precision reader is a model helper.
 - Corpus: batch 2 files are single blobs, so their `helm lint` and their rendered output are not measured; the batch 2 search is the top 1,000 of a relevance order, so its projects are not a sample of Helm charts.
 - Usage totals of code search are approximate API counts; star counts and dates are as of 2026-11-26.

@@ -4467,6 +4467,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a `grid-template-areas` whose rows differ in length, are empty, or hold an area that is not a rectangle."
             },
+            "namespace-define-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `define` or `block` whose name has no `.` (no prefix)."
+            },
             "namespace-needs-name": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `<%namespace>` tag that has neither a `name` nor an `import` attribute."
@@ -5891,6 +5895,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a dependency declared in a `dependencies` block with a configuration that Gradle 7 removed: `compile`, `testCompile`, `runtime`, `testRuntime`, and the Android `debugCompile`, `releaseCompile` and `androidTestCompile`."
             },
+            "no-removed-helm2-object": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `.Release.Time` and `.Capabilities.TillerVersion`, built-in values of Helm 2."
+            },
             "no-require-imports": {
               "$ref": "#/definitions/rule",
               "description": "Reports a call of the global `require(...)` and an `import x = require(...)`."
@@ -6463,6 +6471,10 @@
             "prefer-control-flow": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `*ngIf` or `*ngFor` attribute and a `[ngSwitch]` binding: the directives that the `@if`, `@for` and `@switch` blocks of Angular 17 replace."
+            },
+            "prefer-include": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `template` action."
             },
             "prefer-native-element": {
               "$ref": "#/definitions/rule",
@@ -8603,6 +8615,10 @@
             "undefined-export": {
               "$ref": "#/definitions/rule",
               "description": "Reports a name in `__all__` that the module does not bind."
+            },
+            "undefined-function": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a call or a bare word in a pipeline whose name is not a built-in function of Go templates, a function of Sprig 3, or one that Helm adds (`include`, `tpl`, `required`, `toYaml`, `lookup`, ...)."
             },
             "undefined-local-with-import-star-usage": {
               "$ref": "#/definitions/rule",
