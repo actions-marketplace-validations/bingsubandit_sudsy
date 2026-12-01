@@ -1,0 +1,14 @@
+class A
+{
+    int T;
+    void F(int a, bool b)
+    {
+        if (a == a) { }
+        if (true) { b = !b; }
+        while (b = a > 1) { b = false; }
+        switch (a) { case 1: break; case 1: break; }
+        try { b = true; } catch { }
+        var c = 1 == 2;
+        var d = new A { T = T };
+    }
+}

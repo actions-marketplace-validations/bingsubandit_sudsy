@@ -116,7 +116,8 @@ category: suspicious
 ---
 id: useless-access-modifier
 family: check
-params: { check: useless-access-modifier }
+params: { check: useless-access-modifier, fix-statement: true }
+fix-kind: unsafe
 message: "useless `{name}` access modifier"
 description: >-
   Reports a bare `private`, `protected`, `public` or `module_function` that repeats the visibility

@@ -1039,7 +1039,7 @@
       "description": "Reports a key that a mapping has twice, after decoding escapes and quotes (`{\"a\": 1, \"\\u0061\": 2}` has `a` twice). It reads the mappings of the language's grammar: JSON and JSONC objects, YAML and TOML mappings, JavaScript object literals, and similar entries of other languages. A YAML merge key (`<<`) may repeat, and the option `merge_keys: forbid` reports a second one too. The second key is reported, the first is shown as related.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "{\"\\u0061\": 2, \"b/\": 4}\n",
         "input": "{\"a\": 1, \"\\u0061\": 2, \"b\\/\": 3, \"b/\": 4}\n",
         "language": "json",
         "other_lines": [],
@@ -1056,7 +1056,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-duplicate-keys",
       "languages": [
         "all"
@@ -8477,7 +8477,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-self-assign",
       "languages": [
         "c",
@@ -9718,7 +9718,7 @@
       "description": "Reports an `apk add` without the `--no-cache` flag. A `RUN` with a `--mount` of type `cache` or `tmpfs` on `/var/cache/apk` is not reported, since nothing is stored in the image there.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:3\nRUN apk add --no-cache curl\nRUN apk add --no-cache curl=8.5.0-r0\nRUN apk add --no-cache --virtual .deps gcc=13.2.1-r0 musl-dev=1.2.4-r2\nRUN apk add --no-cache ./pkg.apk\nRUN --mount=type=cache,target=/var/cache/apk apk add curl=8\n",
         "input": "FROM alpine:3\nRUN apk add curl\nRUN apk add --no-cache curl=8.5.0-r0\nRUN apk add --no-cache --virtual .deps gcc=13.2.1-r0 musl-dev=1.2.4-r2\nRUN apk add --no-cache ./pkg.apk\nRUN --mount=type=cache,target=/var/cache/apk apk add curl=8\n",
         "language": "dockerfile",
         "other_lines": [],
@@ -9730,7 +9730,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "apk-no-cache",
       "languages": [
         "dockerfile"
@@ -9755,7 +9755,7 @@
       "description": "Reports an `apk add` that names a package without a version. A package is pinned when its name has `=`, `~`, `<` or `>` (`curl=8.5.0-r0`, `curl~8.5`) or when it is a local `.apk` file; a variable such as `$PKGS` counts as unpinned, because its content is unknown.\n\nThe values of options that take one (`--virtual NAME`, `-t NAME`, `--repository URL`, `-X URL`) are not taken for packages, and an `apk add` with no package is fine.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM alpine:3\nRUN apk add --no-cache curl\nRUN apk add --no-cache curl=8.5.0-r0\nRUN apk add --no-cache --virtual .deps gcc=13.2.1-r0 musl-dev=1.2.4-r2\nRUN apk add --no-cache ./pkg.apk\nRUN --mount=type=cache,target=/var/cache/apk apk add curl=8\n",
         "input": "FROM alpine:3\nRUN apk add curl\nRUN apk add --no-cache curl=8.5.0-r0\nRUN apk add --no-cache --virtual .deps gcc=13.2.1-r0 musl-dev=1.2.4-r2\nRUN apk add --no-cache ./pkg.apk\nRUN --mount=type=cache,target=/var/cache/apk apk add curl=8\n",
         "language": "dockerfile",
         "other_lines": [],
@@ -9792,7 +9792,7 @@
       "description": "Reports an `apt-get install` that also installs recommended packages. `--no-install-recommends` (or `-o APT::Install-Recommends=false`) stops that. Other `apt-get` commands are not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
         "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n",
         "language": "dockerfile",
         "other_lines": [
@@ -9836,7 +9836,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "apt-get-no-recommends",
       "languages": [
         "dockerfile"
@@ -9861,7 +9861,7 @@
       "description": "Reports an `apt-get install` of a package without a version. A package is pinned when its name has `=` (`curl=7.88.1-10`) or `/` (`curl/stable`, a release), or when it is a `.deb` file. The value of `-t` or `--target-release` is not taken for a package. A variable such as `$PKGS` counts as unpinned.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
         "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n",
         "language": "dockerfile",
         "other_lines": [
@@ -9914,7 +9914,7 @@
       "description": "Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`, `--yes`, `--assume-yes` and `-qq` (also `-q=2` and `--quiet` twice), which implies yes; they may stand anywhere in the command (`apt-get -y install` is fine). Other `apt-get` commands are not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
         "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n",
         "language": "dockerfile",
         "other_lines": [
@@ -9934,7 +9934,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "apt-get-yes",
       "languages": [
         "dockerfile"
@@ -10179,7 +10179,7 @@
       "description": "Reports a `RUN` that updates the apt package lists and does not delete them. It runs `apt-get update` or `apt update` and has no `rm` of `/var/lib/apt/lists` after it in the same `RUN`. `apt-get clean` does not count, it empties another directory. A `RUN` with a `--mount` of type `cache` or `tmpfs` on `/var/lib/apt/lists` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM debian:12\nRUN a\nRUN b\n# a comment between does not matter\nRUN c\nENV A=1\nRUN d\nRUN e && f\nRUN g\nRUN h $(i)\nRUN j\nRUN --mount=type=cache,target=/x k\nRUN --mount=type=cache,target=/x l\nRUN m\nRUN [\"n\", \"o\"]\nRUN [\"p\"]\n\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nRUN a || b\nRUN [\"a\", \"b\"]\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nFROM debian:12\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nRUN apt-get update\nRUN apt-get update && apt-get install -y a\nRUN apt update\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y a && rm -fr \"/var/lib/apt/lists\"\nRUN --mount=type=cache,target=/var/lib/apt/lists apt-get update\nRUN apt-get install -y a\n",
         "input": "FROM debian:12\nRUN a\nRUN b\n# a comment between does not matter\nRUN c\nENV A=1\nRUN d\nRUN e && f\nRUN g\nRUN h $(i)\nRUN j\nRUN --mount=type=cache,target=/x k\nRUN --mount=type=cache,target=/x l\nRUN m\nRUN [\"n\", \"o\"]\nRUN [\"p\"]\n\nRUN a | b\nRUN a || b\nRUN [\"a\", \"b\"]\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nFROM debian:12\nRUN a | b\nRUN apt-get update\nRUN apt-get update && apt-get install -y a\nRUN apt update\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y a && rm -fr \"/var/lib/apt/lists\"\nRUN --mount=type=cache,target=/var/lib/apt/lists apt-get update\nRUN apt-get install -y a\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10235,7 +10235,7 @@
       "description": "Reports a `RUN` that installs with dnf and does not clean the cache. It runs `dnf install`, `upgrade` or `reinstall` (also `microdnf`, and the short forms `in`, `up`, `rei`) and has no `dnf clean all` or `microdnf clean all` after it in the same `RUN`. An `rm -rf /var/cache/libdnf5*` written exactly so is accepted as well.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10288,7 +10288,7 @@
       "description": "Reports a `dnf install`, `dnf groupinstall` or `dnf localinstall` (also with `microdnf`) without `-y` or `--assumeyes`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10308,7 +10308,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "dnf-yes",
       "languages": [
         "dockerfile"
@@ -10696,7 +10696,7 @@
       "description": "Reports a `RUN` that could be merged into the `RUN` before it. Both are one simple command, with the same leading options (`--mount=...`). A comment between the two does not break the pair; any other instruction does. A `RUN` with `&&`, `;` or a pipe is neither reported nor part of a pair.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM debian:12\nRUN a\nRUN b\n# a comment between does not matter\nRUN c\nENV A=1\nRUN d\nRUN e && f\nRUN g\nRUN h $(i)\nRUN j\nRUN --mount=type=cache,target=/x k\nRUN --mount=type=cache,target=/x l\nRUN m\nRUN [\"n\", \"o\"]\nRUN [\"p\"]\n\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nRUN a || b\nRUN [\"a\", \"b\"]\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nFROM debian:12\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nRUN apt-get update\nRUN apt-get update && apt-get install -y a\nRUN apt update\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y a && rm -fr \"/var/lib/apt/lists\"\nRUN --mount=type=cache,target=/var/lib/apt/lists apt-get update\nRUN apt-get install -y a\n",
         "input": "FROM debian:12\nRUN a\nRUN b\n# a comment between does not matter\nRUN c\nENV A=1\nRUN d\nRUN e && f\nRUN g\nRUN h $(i)\nRUN j\nRUN --mount=type=cache,target=/x k\nRUN --mount=type=cache,target=/x l\nRUN m\nRUN [\"n\", \"o\"]\nRUN [\"p\"]\n\nRUN a | b\nRUN a || b\nRUN [\"a\", \"b\"]\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nFROM debian:12\nRUN a | b\nRUN apt-get update\nRUN apt-get update && apt-get install -y a\nRUN apt update\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y a && rm -fr \"/var/lib/apt/lists\"\nRUN --mount=type=cache,target=/var/lib/apt/lists apt-get update\nRUN apt-get install -y a\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11595,7 +11595,7 @@
       "description": "Reports a `RUN` with a pipe (`a | b`) in a stage whose `SHELL` does not set `pipefail`. No earlier `SHELL` instruction of the stage has a word that contains `pipefail` (`SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]`). A `set -o pipefail` inside the `RUN` itself does not count. A new `FROM` starts the check again.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM debian:12\nRUN a\nRUN b\n# a comment between does not matter\nRUN c\nENV A=1\nRUN d\nRUN e && f\nRUN g\nRUN h $(i)\nRUN j\nRUN --mount=type=cache,target=/x k\nRUN --mount=type=cache,target=/x l\nRUN m\nRUN [\"n\", \"o\"]\nRUN [\"p\"]\n\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nRUN a || b\nRUN [\"a\", \"b\"]\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nFROM debian:12\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nRUN apt-get update\nRUN apt-get update && apt-get install -y a\nRUN apt update\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y a && rm -fr \"/var/lib/apt/lists\"\nRUN --mount=type=cache,target=/var/lib/apt/lists apt-get update\nRUN apt-get install -y a\n",
         "input": "FROM debian:12\nRUN a\nRUN b\n# a comment between does not matter\nRUN c\nENV A=1\nRUN d\nRUN e && f\nRUN g\nRUN h $(i)\nRUN j\nRUN --mount=type=cache,target=/x k\nRUN --mount=type=cache,target=/x l\nRUN m\nRUN [\"n\", \"o\"]\nRUN [\"p\"]\n\nRUN a | b\nRUN a || b\nRUN [\"a\", \"b\"]\nSHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\nRUN a | b\nFROM debian:12\nRUN a | b\nRUN apt-get update\nRUN apt-get update && apt-get install -y a\nRUN apt update\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y a && rm -fr \"/var/lib/apt/lists\"\nRUN --mount=type=cache,target=/var/lib/apt/lists apt-get update\nRUN apt-get install -y a\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11621,7 +11621,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "pipefail-shell",
       "languages": [
         "dockerfile"
@@ -11647,7 +11647,7 @@
       "description": "Reports a `yum install`, `dnf install` or `microdnf install` of a package without a version. A package is pinned when it is written `name-version` (`curl-7.88.1`: a digit after a dash), is a `.rpm` file or contains a variable. Commands with `module` or `group` are not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12074,7 +12074,7 @@
       "description": "Reports a `RUN` that installs with yum and does not clean the cache. It runs `yum install` and has no `yum clean all` after it in the same `RUN`. An `rm -rf /var/cache/yum/*` written exactly so is accepted as well.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12119,7 +12119,7 @@
       "description": "Reports a `yum install`, `yum groupinstall` or `yum localinstall` without `-y` or `--assumeyes`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12139,7 +12139,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "yum-yes",
       "languages": [
         "dockerfile"
@@ -12164,7 +12164,7 @@
       "description": "Reports a `RUN` that installs with zypper and does not clean the cache. It runs `zypper install` (`in`) and has no `zypper clean` or `zypper cc` after it in the same `RUN`. A `RUN` with a `--mount` of type `cache` or `tmpfs` on `/var/cache/zypp` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12213,7 +12213,7 @@
       "description": "Reports a `zypper dist-upgrade` (or `dup`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12258,7 +12258,7 @@
       "description": "Reports a `zypper install` (`in`) of a package without a version. A package is pinned when its name has `=`, `<` or `>` (`curl=7.88.1`) or when it is a `.rpm` file.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12307,7 +12307,7 @@
       "description": "Reports a `zypper` command that asks for confirmation. That is `install` (`in`), `remove` (`rm`), `source-install` (`si`) or `patch` without `-n`, `--non-interactive`, `--no-confirm` or `-y`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12327,7 +12327,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "zypper-yes",
       "languages": [
         "dockerfile"
@@ -16072,7 +16072,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "missing-switch-default",
       "languages": [
         "java"
@@ -16724,7 +16724,7 @@
       "description": "Reports `new Promise(async ...)`: an `async` function (or arrow function) as the executor, with or without a second argument.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -16775,7 +16775,7 @@
       "description": "Reports a `let`, `const`, `using`, function or class declared directly in a `case` or `default` clause. A declaration inside a block in the clause (`case 1: { let a; }`) is not reported, and neither is `var`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -17005,26 +17005,33 @@
       "description": "Reports a statement or a call that stops the program in a debugger: a `debugger;` statement, a call of one of the `calls` of the language (Python `breakpoint()`, `pdb.set_trace()`), or an import matching the option `imports`. A language lists its calls in its grammar's `rule` row.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "function f(a, o) {\n  g(a);\n}\nfunction h(a) {\n  debugger;\n}\nif (a) debugger;\nfor (a = a; ; ) {}\n",
+        "input": "function f(a, o) {\n  debugger;\n  a = a;\n  o.x = o.x;\n  g(a);\n}\nfunction h(a) {\n  debugger;\n}\nif (a) debugger;\nfor (a = a; ; ) {}\n",
         "language": "js",
         "other_lines": [
-          2,
           3,
           4,
-          5,
-          6,
-          7
+          11
         ],
         "spans": [
           {
-            "column": 1,
+            "column": 3,
             "length": 9,
-            "line": 1
+            "line": 2
+          },
+          {
+            "column": 3,
+            "length": 9,
+            "line": 8
+          },
+          {
+            "column": 8,
+            "length": 9,
+            "line": 10
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-debugger",
       "languages": [
         "js",
@@ -17072,7 +17079,7 @@
       "description": "Reports `delete` applied to a plain variable name, also in parentheses (`delete x`, `delete (x)`). `delete x.y` and `delete x[0]` remove a property and are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -17122,7 +17129,7 @@
       "description": "Reports a class member whose name is already used by another member of the class: two methods, two fields, a field and a method, two getters. A getter with its setter may share a name, and so may a `static` and an instance member.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var o = { a: 2, b: 2, 1.0: 2, [c]: 1, [c]: 2, d: 2 };\nvar p = { get g() { return 1; }, set g(v) {}, get h() { return 1; }, ...s, ...s };\nvar q = { a, m() {} };\nclass A { a() {} a() {} static b() {} b() {} get c() { return 1; } set c(v) {} d = 1; d = 2; [\"e\"]() {} e() {} }\n",
         "input": "var o = { a: 1, a: 2, \"b\": 1, b: 2, 1: 1, 1.0: 2, [c]: 1, [c]: 2, [\"d\"]: 1, d: 2 };\nvar p = { get g() { return 1; }, set g(v) {}, h: 1, get h() { return 1; }, ...s, ...s };\nvar q = { a, a, m() {}, m() {} };\nclass A { a() {} a() {} static b() {} b() {} get c() { return 1; } set c(v) {} d = 1; d = 2; [\"e\"]() {} e() {} }\n",
         "language": "js",
         "other_lines": [
@@ -18279,7 +18286,7 @@
       "description": "Reports a call of `hasOwnProperty`, `isPrototypeOf` or `propertyIsEnumerable` made on an object itself: `obj.hasOwnProperty(k)`, `obj?.hasOwnProperty(k)` and `obj['hasOwnProperty'](k)`. Reading the property without a call, and `Object.prototype.hasOwnProperty.call(obj, k)`, are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -18387,7 +18394,7 @@
       "description": "Reports a variable, function, class, parameter or function-expression name that is `NaN`, `Infinity`, `eval`, `arguments` or `undefined`. `var undefined;` without a value is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -19053,7 +19060,7 @@
       "description": "Reports a `with` statement.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -25007,7 +25014,7 @@
       "description": "Reports an `if` whose only statement is another `if`, when neither has an `elif` or `else`.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -25528,7 +25535,7 @@
       "description": "Reports `return None` in a function whose other returns, if any, return nothing or `None`. A function that is a generator, one whose only statement is `return None`, a property and a function annotated with anything but `None` are left alone.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -26001,7 +26008,7 @@
       "description": "Reports a call of `hasattr` or `getattr` that asks for `\"__call__\"`.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -26241,7 +26248,7 @@
       "description": "Reports two neighbouring branches of an `if`/`elif` chain whose bodies are the same.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27186,7 +27193,7 @@
       "description": "Reports an `if` that returns `True` or `False` and is followed, directly or in an `else`, by a return of the opposite boolean.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27339,7 +27346,7 @@
       "description": "Reports a `with` whose only statement is another `with`, when both are sync or both are async.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27473,7 +27480,7 @@
       "description": "Reports a `raise` or `throw` of one of the generic `types`, itself or a call of it. Each language lists the types in its grammar's `rule` row.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27666,7 +27673,7 @@
       "description": "Reports a call of `open` or `tempfile.NamedTemporaryFile` and the like that is not the context of a `with`, is not returned and is not given to `enter_context`.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -29141,7 +29148,7 @@
       "description": "Reports a branch tested with `isinstance`, `issubclass` or `callable` that raises a builtin exception other than `TypeError` (`NotImplementedError` is accepted too).",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -30150,7 +30157,7 @@
       "description": "Reports `raise e` in an `except ... as e` clause.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -30469,7 +30476,7 @@
       "description": "Reports a constant, class or module defined directly in a block. `enums` blocks (Sorbet) are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30665,7 +30672,7 @@
       "description": "Reports `private` or `protected` before `def self.name`, which does not affect it. `private_class_method :name` in the class makes the method private on purpose and is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30712,7 +30719,7 @@
       "description": "Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30866,7 +30873,7 @@
       "description": "Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30964,7 +30971,7 @@
       "description": "Reports a condition that is a logical operation (`&&`, `||`) with an assignment as the right operand not in parentheses (`if a && b = c`). An assignment as the whole condition is `no-assignment-in-condition`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if a == a\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && b = c\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "input": "if a == a\n  b\nend\nh = { a: 1, a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && b = c\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "language": "ruby",
         "other_lines": [
@@ -31197,7 +31204,7 @@
       "description": "Reports `return value` in `initialize` or a setter method, whose result is ignored.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -31414,7 +31421,7 @@
       "description": "Reports a bare `private`, `protected`, `public` or `module_function` that repeats the visibility already in force, or is followed by no method definition.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -31444,7 +31451,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "useless-access-modifier",
       "languages": [
         "ruby"
@@ -31469,7 +31476,7 @@
       "description": "Reports a method whose whole body is a bare `super`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [

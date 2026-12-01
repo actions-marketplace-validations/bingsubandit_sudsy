@@ -1,0 +1,95 @@
+//! The edits that delete a node and leave the rest parsing: an item of a list or mapping with the
+//! separator next to it, or a statement on lines of its own. No edit when a comment is in the
+//! way or when the node is the only one of its body.
+//!
+//! concept: remove-node-fix
+//! what: Delete a list item with its separator, or a statement with its lines.
+//! tools: eslint no-debugger, ruff F401, yamllint key-duplicates
+//! reads: tag:statement
+
+use crate::{Edit, tree::significant_range};
+use core_syntax::{Grammar, SyntaxNode, TextRange, TextSize};
+
+/// Whether a comment token lies inside `range` below `scope`.
+fn comment_in(scope: &SyntaxNode, range: TextRange, g: &Grammar) -> bool {
+    scope
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .any(|t| g.has_tag(t.kind(), "comment") && range.intersect(t.text_range()).is_some())
+}
+
+/// Deletes `items[i]` of a list (`items` are the sibling nodes of one list, in order) with the
+/// separator after it, or before it for the last: `[a, b]` without `a` is `[b]`.
+pub fn from_list(items: &[SyntaxNode], i: usize, g: &Grammar) -> Option<Vec<Edit>> {
+    let me = significant_range(items.get(i)?, g);
+    let span = match i {
+        0 => TextRange::new(me.start(), significant_range(items.get(1)?, g).start()),
+        _ => TextRange::new(significant_range(&items[i - 1], g).end(), me.end()),
+    };
+    let scope = items[i].parent()?;
+    (!comment_in(&scope, span, g)).then(|| vec![Edit::delete(span)])
+}
+
+/// Whether the children of `n` are statements: a `#statements` or `#block` node.
+fn is_body(n: &SyntaxNode, g: &Grammar) -> bool {
+    g.has_tag(n.kind(), "statements") || g.has_tag(n.kind(), "block")
+}
+
+/// The statement that holds `node`: the nearest `#statement` node above it (or itself), or the
+/// child of a body node.
+pub fn enclosing(node: &SyntaxNode, g: &Grammar) -> Option<SyntaxNode> {
+    node.ancestors()
+        .find(|n| g.has_tag(n.kind(), "statement") || n.parent().is_some_and(|p| is_body(&p, g)))
+}
+
+/// Deletes the statement whose code is exactly what a report at `range` covers (up to a closing
+/// `;`), as [`statement`] does; `root` is the file's tree.
+pub fn statement_at(
+    root: &SyntaxNode,
+    range: TextRange,
+    g: &Grammar,
+    text: &str,
+) -> Option<Vec<Edit>> {
+    let at = match root.covering_element(range) {
+        core_syntax::SyntaxElement::Node(n) => n,
+        core_syntax::SyntaxElement::Token(t) => t.parent()?,
+    };
+    let node = enclosing(&at, g)?;
+    let outer = significant_range(&node, g);
+    let tail = text.get(usize::from(range.end())..usize::from(outer.end()))?;
+    (outer.start() == range.start() && matches!(tail.trim(), "" | ";"))
+        .then(|| statement(&node, g, text))
+        .flatten()
+}
+
+/// Deletes the statement `node` with its lines, when it stands alone on them and its body has
+/// other statements (or it is at the top level).
+pub fn statement(node: &SyntaxNode, g: &Grammar, text: &str) -> Option<Vec<Edit>> {
+    let whole = significant_range(node, g);
+    if comment_in(node, whole, g) {
+        return None;
+    }
+    let parent = node.parent()?;
+    let siblings = match is_body(&parent, g) {
+        true => parent.children().count(),
+        false => parent
+            .children()
+            .filter(|c| g.has_tag(c.kind(), "statement"))
+            .count(),
+    };
+    let alone = parent.parent().is_none() || siblings > 1;
+    let line_start = text[..usize::from(whole.start())]
+        .rfind('\n')
+        .map_or(0, |i| i + 1);
+    let rest = &text[usize::from(whole.end())..];
+    let line_end = rest.find('\n').map_or(rest.len(), |i| i + 1);
+    let blank = |s: &str| s.trim().is_empty();
+    (alone && blank(&text[line_start..usize::from(whole.start())]) && blank(&rest[..line_end]))
+        .then(|| {
+            let end = usize::from(whole.end()) + line_end;
+            vec![Edit::delete(TextRange::new(
+                TextSize::from(line_start as u32),
+                TextSize::from(end as u32),
+            ))]
+        })
+}

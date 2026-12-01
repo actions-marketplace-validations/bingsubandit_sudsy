@@ -8,6 +8,7 @@ use super::run_command::run_commands;
 use super::stages::instructions;
 use crate::generated::kind as k;
 use core_rules::commands::{has_pipeline, single_command_flags};
+use core_rules::text_fix::InsertFix;
 use core_rules::unique::Adjacent;
 use core_rules::{Checked, Family, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::SyntaxNode;
@@ -25,8 +26,9 @@ pub const PIPE_SHELL: Family = Family {
     name: "run-pipe-shell",
     build: |meta, mut p: Params| {
         let (message, option) = (p.text("message")?, p.text("option")?);
+        let fix = InsertFix::read_for(&mut p, meta)?;
         p.done()?;
-        Ok(checked(meta, message, option, pipe_shell))
+        Ok(checked(meta, message, (option, fix), pipe_shell))
     },
 };
 
@@ -61,12 +63,16 @@ fn consecutive(_: &(), doc: &SyntaxNode, ctx: &mut RuleContext<'_>, message: &st
 }
 
 /// A `RUN` with a pipe, in a stage where no `SHELL` has a word that contains `option`.
-#[allow(clippy::ptr_arg)] // the state type of `Checked<String>`
-fn pipe_shell(option: &String, doc: &SyntaxNode, ctx: &mut RuleContext<'_>, message: &str) {
-    let mut set = false;
+fn pipe_shell(
+    (option, fix): &(String, Option<InsertFix>),
+    doc: &SyntaxNode,
+    ctx: &mut RuleContext<'_>,
+    message: &str,
+) {
+    let (mut set, mut reported) = (false, false);
     for i in instructions(doc) {
         match i.name.as_str() {
-            "FROM" => set = false,
+            "FROM" => (set, reported) = (false, false),
             "SHELL" => set |= i.words().iter().any(|w| w.contains(option.as_str())),
             "RUN" if !set => {
                 let range = i.node.text_range();
@@ -74,7 +80,16 @@ fn pipe_shell(option: &String, doc: &SyntaxNode, ctx: &mut RuleContext<'_>, mess
                     e.language == "shell" && range.contains_range(e.range) && has_pipeline(&e.root)
                 });
                 if piped {
-                    ctx.report(i.range(ctx), message);
+                    let at = i.range(ctx);
+                    // One `SHELL` serves the stage: only its first report carries the fix.
+                    InsertFix::report_once(
+                        fix.as_ref(),
+                        &mut reported,
+                        at.start(),
+                        ctx,
+                        at,
+                        message,
+                    );
                 }
             }
             _ => {}

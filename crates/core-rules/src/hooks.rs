@@ -71,6 +71,12 @@ pub trait RuleHooks: Send + Sync {
         names::is_name(g, key)
     }
 
+    /// Whether the first of two equal keys is the one that counts (HTML attributes); the default
+    /// is the last, as in JSON, YAML and the object literals. `no-duplicate-keys` deletes the other.
+    fn first_wins(&self) -> bool {
+        false
+    }
+
     /// The identity of a key (the `key` item of a `#key-value` entry): the name that is compared,
     /// sorted and checked. `text` is the file's text. The default reads the grammar's `keys` line
     /// ([`names::key_name`]).

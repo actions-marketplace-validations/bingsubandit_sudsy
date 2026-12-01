@@ -10,8 +10,8 @@
 //! reads: family:scope
 
 use super::cx::Cx;
-use crate::{Edit, tree::significant_range};
-use core_syntax::{SyntaxNode, TextRange, TextSize};
+use crate::Edit;
+use core_syntax::{SyntaxNode, TextRange};
 
 /// The edits that remove the import of the name at `at`, when that is safe to write.
 pub(super) fn remove_import(cx: &Cx, at: TextRange) -> Option<Vec<Edit>> {
@@ -30,41 +30,9 @@ pub(super) fn remove_import(cx: &Cx, at: TextRange) -> Option<Vec<Edit>> {
         .children()
         .filter(|c| c.kind() == name.kind())
         .collect();
-    let comment = |r: TextRange| {
-        statement
-            .descendants_with_tokens()
-            .filter_map(|e| e.into_token())
-            .any(|t| g.has_tag(t.kind(), "comment") && r.intersect(t.text_range()).is_some())
-    };
     if names.len() > 1 {
         let i = names.iter().position(|n| *n == name)?;
-        let me = significant_range(&name, g);
-        let span = if i == 0 {
-            TextRange::new(me.start(), significant_range(&names[1], g).start())
-        } else {
-            TextRange::new(significant_range(&names[i - 1], g).end(), me.end())
-        };
-        return (!comment(span)).then(|| vec![Edit::delete(span)]);
+        return crate::remove_node::from_list(&names, i, g);
     }
-    let whole = significant_range(&statement, g);
-    if comment(whole) {
-        return None;
-    }
-    let parent = statement.parent()?;
-    let alone = parent.parent().is_none()
-        || parent.children().filter(|c| cx.tag(c, "statement")).count() > 1;
-    let line_start = text[..usize::from(whole.start())]
-        .rfind('\n')
-        .map_or(0, |i| i + 1);
-    let rest = &text[usize::from(whole.end())..];
-    let line_end = rest.find('\n').map_or(rest.len(), |i| i + 1);
-    let blank = |s: &str| s.trim().is_empty();
-    (alone && blank(&text[line_start..usize::from(whole.start())]) && blank(&rest[..line_end]))
-        .then(|| {
-            let end = usize::from(whole.end()) + line_end;
-            vec![Edit::delete(TextRange::new(
-                TextSize::from(line_start as u32),
-                TextSize::from(end as u32),
-            ))]
-        })
+    crate::remove_node::statement(&statement, g, text)
 }

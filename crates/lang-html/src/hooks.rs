@@ -21,6 +21,10 @@ impl RuleHooks for HtmlHooks {
             && !text[start..].starts_with("v-on")
     }
 
+    fn first_wins(&self) -> bool {
+        true
+    }
+
     fn owned_files(&self) -> &'static [&'static str] {
         crate::format::OWNED_FILES
     }

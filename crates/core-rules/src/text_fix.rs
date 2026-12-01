@@ -4,8 +4,8 @@
 //!
 //! concept: none (helper: regex fix of a reported range)
 
-use crate::diagnostic::Edit;
-use crate::{Params, Re};
+use crate::diagnostic::{Diagnostic, Edit};
+use crate::{Params, Re, RuleContext, RuleMeta};
 use core_syntax::{TextRange, TextSize};
 use std::sync::OnceLock;
 
@@ -30,6 +30,30 @@ impl TextFix {
             _ => return Err("`fix-regex` and `fix` go together".into()),
         };
         Self::new(&re, template, on, title).map(Some)
+    }
+
+    /// [`TextFix::read`] for a rule of `meta`, which must declare the `fix-kind` of the fix.
+    pub fn read_for(p: &mut Params, meta: &RuleMeta) -> Result<Option<TextFix>, String> {
+        let fix = Self::read(p)?;
+        if fix.is_some() && meta.fix.is_none() {
+            return Err("`fix` needs a `fix-kind`".into());
+        }
+        Ok(fix)
+    }
+
+    /// Reports at `range`, with the fix of `fix` when it has one and its regex matches the text
+    /// of `range`.
+    pub fn report<'a>(
+        fix: Option<&TextFix>,
+        ctx: &'a mut RuleContext<'_>,
+        range: TextRange,
+        message: impl Into<String>,
+    ) -> &'a mut Diagnostic {
+        let fix = fix.and_then(|f| {
+            let edits = f.edits(&ctx.file.text[range], range)?;
+            Some((f.title.clone(), edits))
+        });
+        ctx.report_fix(range, message, fix)
     }
 
     /// A fix that costs nothing until a finding asks for it: the regex is built on the first edit.
@@ -120,6 +144,58 @@ fn group_names(source: &str) -> Vec<String> {
         }
     }
     out
+}
+
+/// A fix that inserts a fixed text where the rule says (params `fix-insert` and `fix-title`, with a
+/// `fix-kind`); nothing is built until a finding asks for it.
+pub struct InsertFix {
+    text: String,
+    title: String,
+}
+
+impl InsertFix {
+    pub fn read_for(p: &mut Params, meta: &RuleMeta) -> Result<Option<InsertFix>, String> {
+        let (text, title) = (p.optional("fix-insert"), p.optional("fix-title"));
+        let Some(text) = text else {
+            return Ok(None);
+        };
+        if meta.fix.is_none() {
+            return Err("`fix-insert` needs a `fix-kind`".into());
+        }
+        Ok(Some(InsertFix {
+            text,
+            title: title.unwrap_or_else(|| "Fix".into()),
+        }))
+    }
+
+    /// [`InsertFix::report`] for the first report of a group (`reported` false): one insertion
+    /// serves all of them, so the later reports carry no fix. Sets `reported`.
+    pub fn report_once<'a>(
+        fix: Option<&InsertFix>,
+        reported: &mut bool,
+        at: TextSize,
+        ctx: &'a mut RuleContext<'_>,
+        range: TextRange,
+        message: impl Into<String>,
+    ) -> &'a mut Diagnostic {
+        let fix = fix.filter(|_| !*reported);
+        *reported = true;
+        Self::report(fix, Some(at), ctx, range, message)
+    }
+
+    /// Reports at `range`, with the insertion at `at` when there is one.
+    pub fn report<'a>(
+        fix: Option<&InsertFix>,
+        at: Option<TextSize>,
+        ctx: &'a mut RuleContext<'_>,
+        range: TextRange,
+        message: impl Into<String>,
+    ) -> &'a mut Diagnostic {
+        let fix = fix
+            .zip(at)
+            .map(|(f, at)| (f.title.clone(), vec![Edit::insert(at, f.text.clone())]));
+        ctx.report_fix(range, message, fix)
+    }
 }
 
 /// The group name at the start of `s` (`NAME` or `{NAME}`) and the bytes it takes.

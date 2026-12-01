@@ -208,7 +208,7 @@ fn fix_applies_safe_fixes_then_formats_and_reports_what_remains() {
         "lint:\n  rules:\n    document-start: warn\n    sorted-keys: warn\n    ambiguous-booleans: warn\n",
     );
     let o = sudsy(t.path(), &["fix"]);
-    // The duplicate key has no fix and stays an error.
+    // The duplicate key has only an unsafe fix and stays an error.
     assert_eq!(o.status.code(), Some(1), "{}", err(&o));
     // Safe fix (`---` on c.yaml) and the formatter; unsafe ones (sorting, quoting) wait.
     assert_eq!(read(t.path(), "c.yaml"), "---\na: 1\n");
@@ -222,13 +222,10 @@ fn fix_applies_safe_fixes_then_formats_and_reports_what_remains() {
 fn fix_unsafe_applies_every_fix_and_a_second_run_changes_nothing() {
     let t = project();
     let o = sudsy(t.path(), &["fix", "--unsafe"]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
     assert_eq!(read(t.path(), "b.yaml"), "---\na: 1\nz: \"yes\"\n");
-    // Sorted, then formatted (the object was expanded, so it stays expanded).
-    assert_eq!(
-        read(t.path(), "a.json"),
-        "{\n  \"a\": 2,\n  \"a\": 3,\n  \"b\": 1\n}\n"
-    );
+    // The earlier duplicate key is deleted, then the keys sorted and the file formatted.
+    assert_eq!(read(t.path(), "a.json"), "{\n  \"a\": 3,\n  \"b\": 1\n}\n");
     let again = sudsy(t.path(), &["fix", "--unsafe"]);
     assert!(err(&again).contains("0 file(s) changed"), "{}", err(&again));
 }

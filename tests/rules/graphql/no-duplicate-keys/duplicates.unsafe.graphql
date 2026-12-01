@@ -1,0 +1,4 @@
+query Q($a: Int) { f(x: 2) { b: y, c } }
+type T { a: Int }
+enum E { A }
+query R { o(i: { k: 2 }) }

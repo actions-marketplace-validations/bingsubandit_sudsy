@@ -260,6 +260,9 @@ struct FileSpec {
     fix_on: Option<String>,
     #[serde(rename = "fix-trim-before", default)]
     fix_trim_before: bool,
+    /// An empty `fix` deletes the statement that holds the match, with its lines.
+    #[serde(rename = "fix-statement", default)]
+    fix_statement: bool,
     #[serde(default)]
     options: Vec<OptionSpec>,
     /// Built-in shared rules only: the rule exists in a language only when its grammar has a
@@ -400,6 +403,8 @@ struct FixTemplate {
     /// The metavariable whose capture the fix replaces; the matched node without it.
     on: Option<String>,
     trim_before: bool,
+    /// Delete the enclosing statement (`fix-statement`).
+    statement: bool,
     /// The metavariables the template names: a hit that did not capture one of them (a `regex` group
     /// of an optional part) is reported without the fix.
     names: Vec<String>,
@@ -571,6 +576,9 @@ fn compile_body(
     if (spec.fix_on.is_some() || spec.fix_trim_before) && spec.fix.is_none() {
         return Err("`fix-on` and `fix-trim-before` need a `fix`".into());
     }
+    if spec.fix_statement && spec.fix.as_deref() != Some("") {
+        return Err("`fix-statement` goes with `fix: ''`".into());
+    }
     if spec.fix_regex.is_some() && (spec.fix.is_none() || spec.fix_trim_before) {
         return Err("`fix-regex` needs a `fix`, and not `fix-trim-before`".into());
     }
@@ -647,6 +655,7 @@ fn compile_body(
         template: template.clone(),
         on: fix_on,
         trim_before: spec.fix_trim_before,
+        statement: spec.fix_statement,
         names: names(template, true)
             .into_iter()
             .map(|m| m.name)
@@ -1699,6 +1708,12 @@ impl PatternRule {
                 .filter(|f| f.names.iter().all(|n| captures.get(n).is_some()))
             {
                 let edits = match &fix.text {
+                    _ if fix.statement => core_rules::remove_node::statement_at(
+                        file.root,
+                        range,
+                        file.grammar,
+                        file.text,
+                    ),
                     Some(t) => t.edits(&file.text[range], range),
                     None => Some(vec![Self::fix_edit(fix, captures, range, file.text)]),
                 };

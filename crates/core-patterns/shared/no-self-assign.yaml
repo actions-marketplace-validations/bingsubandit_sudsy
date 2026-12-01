@@ -23,3 +23,6 @@ rule:
     operator: { in-option: operators }
   same: [left, right]
   parent-kind-not-in-option: skip_in
+fix: ''
+fix-statement: true
+fix-kind: unsafe

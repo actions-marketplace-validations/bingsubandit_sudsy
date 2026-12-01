@@ -22,3 +22,6 @@ rule:
       fields: { callee: { in-option: calls } }
     - { role: debugger }
     - { role: import, regex-option: imports }
+fix: ''
+fix-statement: true
+fix-kind: unsafe

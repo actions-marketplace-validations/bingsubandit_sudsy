@@ -28,6 +28,8 @@ pub struct NodeCheck {
     run: Run,
     whole_file: bool,
     fix: Option<TextFix>,
+    /// `fix-statement`: the fix deletes the statement the report covers.
+    delete_statement: bool,
 }
 
 /// The `build` of a `check` family over `table`; the rule's remaining param is `message`.
@@ -46,10 +48,11 @@ pub fn build(
         kinds,
         run: *run,
         whole_file: p.flag("whole-file")?,
-        fix: TextFix::read(&mut p)?,
+        fix: TextFix::read_for(&mut p, meta)?,
+        delete_statement: p.flag("fix-statement")?,
     };
-    if rule.fix.is_some() && meta.fix.is_none() {
-        return Err("`fix` needs a `fix-kind`".into());
+    if rule.delete_statement && meta.fix.is_none() {
+        return Err("`fix-statement` needs a `fix-kind`".into());
     }
     p.done()?;
     Ok(Box::new(rule))
@@ -87,11 +90,12 @@ impl NodeCheck {
         name: &str,
     ) -> &'a mut Diagnostic {
         let message = self.message.replace("{name}", name);
-        let fix = self.fix.as_ref().and_then(|f| {
-            let edits = f.edits(&ctx.file.text[range], range)?;
-            Some((f.title.clone(), edits))
-        });
-        ctx.report_fix(range, message, fix)
+        if self.delete_statement {
+            let file = ctx.file;
+            let edits = crate::remove_node::statement_at(file.root, range, file.grammar, file.text);
+            return ctx.report_fix(range, message, edits.map(|e| ("Delete the statement", e)));
+        }
+        TextFix::report(self.fix.as_ref(), ctx, range, message)
     }
 
     /// Reports one item of a list at `item` (its range, when the item has one), else at the

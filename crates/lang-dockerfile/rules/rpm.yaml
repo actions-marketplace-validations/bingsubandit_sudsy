@@ -1,6 +1,7 @@
 id: yum-yes
 family: run-command
-params: { program: 'yum', args: 'install groupinstall localinstall', needs: '-y --assumeyes' }
+fix-kind: safe
+params: { program: 'yum', args: 'install groupinstall localinstall', needs: '-y --assumeyes', fix-insert: ' -y', fix-title: 'Add -y' }
 message: 'use yum install -y to avoid a prompt'
 description: >-
   Reports a `yum install`, `yum groupinstall` or `yum localinstall` without `-y` or `--assumeyes`.
@@ -30,7 +31,8 @@ category: performance
 ---
 id: dnf-yes
 family: run-command
-params: { program: 'dnf|microdnf', args: 'install groupinstall localinstall', needs: '-y --assumeyes' }
+fix-kind: safe
+params: { program: 'dnf|microdnf', args: 'install groupinstall localinstall', needs: '-y --assumeyes', fix-insert: ' -y', fix-title: 'Add -y' }
 message: 'use dnf install -y to avoid a prompt'
 description: >-
   Reports a `dnf install`, `dnf groupinstall` or `dnf localinstall` (also with `microdnf`) without
@@ -81,7 +83,8 @@ category: suspicious
 ---
 id: zypper-yes
 family: run-command
-params: { program: 'zypper', args: 'install in remove rm source-install si patch', needs: '-n --non-interactive --no-confirm -y' }
+fix-kind: safe
+params: { program: 'zypper', args: 'install in remove rm source-install si patch', needs: '-n --non-interactive --no-confirm -y', fix-insert: ' -y', fix-title: 'Add -y' }
 message: 'use zypper install -y to avoid a prompt'
 description: >-
   Reports a `zypper` command that asks for confirmation. That is `install` (`in`), `remove` (`rm`),

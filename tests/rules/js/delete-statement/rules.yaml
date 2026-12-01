@@ -1,0 +1,2 @@
+no-debugger: warn
+no-self-assign: warn

@@ -52,6 +52,10 @@ rule:
   kind: SwitchStatement
   not-has: { kind: SwitchLabel, regex: '^default\b' }
 report-on: first-token
+fix-regex: '^(?<H>[^>]*?)\s*\}$'
+fix: "$H\n  default:\n    break;\n}"
+fix-title: 'Add a default label'
+fix-kind: unsafe
 ---
 id: empty-statement
 message: 'a lone `;` is an empty statement'

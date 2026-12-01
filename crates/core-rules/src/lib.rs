@@ -85,6 +85,7 @@ pub mod redundant_return_type;
 pub mod references;
 mod regex;
 pub mod regex_source;
+pub mod remove_node;
 pub mod repeated_command;
 pub mod rule;
 pub mod rule_text;

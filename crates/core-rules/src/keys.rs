@@ -7,6 +7,7 @@
 //! rules: no-duplicate-keys, no-empty-keys, key-name-casing
 //! reads: rule:no-duplicate-keys
 
+use crate::Edit;
 use crate::hooks::Accessor;
 use crate::names;
 use crate::options::{Check, Opt, OptionDecl};
@@ -50,6 +51,7 @@ rule! {
         id: "no-duplicate-keys",
         category: Correctness,
         default: Error,
+        fix: Unsafe,
         description: "Reports a key that a mapping has twice, after decoding escapes and quotes (`{\"a\": \
               1, \"\\u0061\": 2}` has `a` twice). It reads the mappings of the language's grammar: \
               JSON and JSONC objects, YAML and TOML mappings, JavaScript object literals, and \
@@ -86,20 +88,42 @@ rule! {
             return custom_keys(node, flat, ctx, merge_key);
         }
         let mut seen = Seen::default();
-        for (index, (_, key)) in entries(node, grammar).enumerate() {
+        for (index, (entry, key)) in entries(node, grammar).enumerate() {
             let name = hooks.key_name(grammar, &key, text);
             if merge_key == Some(&*name) || !hooks.is_name(grammar, &key, text) {
                 continue;
             }
             if let Some((first, name)) = seen.first(name, index) {
+                let index_first = first;
                 let first = entries(node, grammar)
                     .nth(first)
                     .map_or_else(|| key_range(&key, grammar), |(_, k)| key_range(&k, grammar));
-                ctx.report(key_range(&key, grammar), format!("duplicate key `{name}`"))
+                let victim = if hooks.first_wins() {
+                    Some(entry)
+                } else {
+                    entries(node, grammar).nth(index_first).map(|(e, _)| e)
+                };
+                let fix = remove_entry(node, victim, grammar);
+                ctx.report_fix(key_range(&key, grammar), format!("duplicate key `{name}`"), fix)
                     .related(first, "first defined here");
             }
         }
     }
+}
+
+/// The fix of a duplicate key: delete the entry that is not used (the earlier one, or the later
+/// when the language's first one wins) with its separator, so the file means what it did.
+/// Unsafe: the value is lost.
+fn remove_entry(
+    mapping: &SyntaxNode,
+    victim: Option<SyntaxNode>,
+    grammar: &Grammar,
+) -> Option<(&'static str, Vec<Edit>)> {
+    let entry = victim?;
+    let items: Vec<SyntaxNode> = mapping.children().collect();
+    let at = items.iter().position(|n| *n == entry)?;
+    let edits = crate::remove_node::from_list(&items, at, grammar)?;
+    Some(("Remove the unused duplicate key", edits))
 }
 
 /// `no-duplicate-keys` for a language with flat or accessor entries.
@@ -148,9 +172,24 @@ fn custom_keys(
             seen.first(name, index)
         };
         if let Some((first, name)) = repeat {
+            let fix = flat
+                .is_none()
+                .then(|| {
+                    let victim = if hooks.first_wins() {
+                        Some(entry.clone())
+                    } else {
+                        entries(node, grammar).nth(first).map(|(e, _)| e)
+                    };
+                    remove_entry(node, victim, grammar)
+                })
+                .flatten();
             let first = first_range(first, &key);
-            ctx.report(key_range(&key, grammar), format!("duplicate key `{name}`"))
-                .related(first, "first defined here");
+            ctx.report_fix(
+                key_range(&key, grammar),
+                format!("duplicate key `{name}`"),
+                fix,
+            )
+            .related(first, "first defined here");
         }
     }
 }

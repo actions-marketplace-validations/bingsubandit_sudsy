@@ -1,6 +1,7 @@
 id: apt-get-yes
 family: run-command
-params: { program: 'apt-get', args: 'install', needs: '-y --yes --assume-yes -q*2 --quiet*2 -q=2' }
+fix-kind: safe
+params: { program: 'apt-get', args: 'install', needs: '-y --yes --assume-yes -q*2 --quiet*2 -q=2', fix-insert: ' -y', fix-title: 'Add -y' }
 message: 'use apt-get install -y to avoid a prompt'
 description: >-
   Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`,
@@ -17,7 +18,8 @@ category: correctness
 ---
 id: apt-get-no-recommends
 family: run-command
-params: { program: 'apt-get', args: 'install', needs: '--no-install-recommends APT::Install-Recommends=false' }
+fix-kind: safe
+params: { program: 'apt-get', args: 'install', needs: '--no-install-recommends APT::Install-Recommends=false', fix-insert: ' --no-install-recommends', fix-title: 'Add --no-install-recommends' }
 message: 'use apt-get install --no-install-recommends'
 description: >-
   Reports an `apt-get install` that also installs recommended packages. `--no-install-recommends`
