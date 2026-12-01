@@ -1,6 +1,6 @@
 # C/C++ format: width-driven wrapping
 
-Measured on clang-format 20.1.8, 6,639 files, 5,345 equal (80.5%); 85% is 5,644 (299 more).
+Measured on clang-format 20.1.8, 6,639 files, 5,355 equal (80.7%); 85% is 5,644 (289 more).
 
 ## What the formatter does today
 

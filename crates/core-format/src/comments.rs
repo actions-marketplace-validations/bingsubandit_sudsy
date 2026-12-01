@@ -137,6 +137,10 @@ pub struct CommentStyle {
     pub keep_indent: bool,
     /// A block comment in front of a token with one of these texts has no blank before it.
     pub glued_before: &'static [&'static str],
+    /// Preprocessor words whose trailing comment goes on with the next one of `chain_to`.
+    pub chain_from: &'static [&'static str],
+    /// See `chain_from`.
+    pub chain_to: &'static [&'static str],
 }
 
 impl CommentStyle {
@@ -182,6 +186,8 @@ impl Default for CommentStyle {
             glued: &[],
             keep_indent: false,
             glued_before: &[],
+            chain_from: &[],
+            chain_to: &[],
         }
     }
 }
@@ -352,10 +358,11 @@ pub const GAP_MARK: &str = " \u{1}";
 /// Pads the [`GAP_MARK`]s of `out` so that the trailing comments of consecutive lines start in one
 /// column, one past the widest text before a comment of the run (characters, a tab counts one); a
 /// line without a trailing comment ends the run, and so does a line that would push a comment of
-/// the run past `limit` columns, or a change between a preprocessor line (starting with `#`) and a
-/// code line. `keep` (the output length up to which trailing
+/// the run past `limit` columns. The comment of a preprocessor line (starting with `#`) named in
+/// `chain_to` also goes on with the one of the line before it named in `chain_from` over lines of
+/// code, but not over another preprocessor line or a blank line right above it. `keep` (the output length up to which trailing
 /// blanks are significant) follows the padding.
-pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize) {
+pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize, style: &CommentStyle) {
     const MARK: char = '\u{1}';
     if !out.contains(MARK) && !out.contains(CONTINUATION) {
         return;
@@ -381,24 +388,77 @@ pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize) {
             directive,
         ));
     }
+    let lines: Vec<&str> = out.split('\n').collect();
     let mut pads = vec![0usize; cells.len()];
-    let mut i = 0;
-    while i < cells.len() {
-        let mut j = i + 1;
-        let mut widest = cells[i].2;
-        while j < cells.len() && cells[j].1 == cells[j - 1].1 + 1 && cells[j].4 == cells[i].4 {
-            let wider = widest.max(cells[j].2);
-            if cells[i..=j].iter().any(|c| wider + c.3 > limit) {
-                break;
+    let mut runs: Vec<Vec<usize>> = Vec::new();
+    let mut run_of: Vec<usize> = Vec::with_capacity(cells.len());
+    let mut last_directive: Option<usize> = None;
+    for k in 0..cells.len() {
+        // A directive comment goes on with the one of the directive before it over code lines;
+        // any other comment with the one on the line above.
+        let mut parent = None;
+        if let (true, Some(d)) = (cells[k].4, last_directive) {
+            let word = |at: usize| {
+                let text = lines[cells[at].1]
+                    .trim_start()
+                    .trim_start_matches('#')
+                    .trim_start();
+                text.split(|ch: char| !ch.is_alphanumeric())
+                    .next()
+                    .unwrap_or("")
+            };
+            let chained = style.chain_from.contains(&word(d)) && style.chain_to.contains(&word(k));
+            let between = &lines[cells[d].1 + 1..cells[k].1];
+            let code = |l: &&str| !l.trim_start().starts_with('#');
+            if chained
+                && between.iter().all(code)
+                && between.last().is_none_or(|l| !l.trim().is_empty())
+            {
+                parent = Some(d);
             }
-            widest = wider;
-            j += 1;
         }
-        let widest = cells[i..j].iter().map(|c| c.2).max().unwrap_or(0);
-        for k in i..j {
-            pads[k] = widest - cells[k].2;
+        // A comment behind a `}` in the first column documents what it closes and joins no run.
+        let closing = |c: &(usize, usize, usize, usize, bool)| {
+            lines[c.1]
+                .split(MARK)
+                .next()
+                .is_some_and(|code| code.trim_end() == "}")
+        };
+        if parent.is_none()
+            && k > 0
+            && cells[k - 1].1 + 1 == cells[k].1
+            && !closing(&cells[k - 1])
+            && !closing(&cells[k])
+        {
+            parent = Some(k - 1);
         }
-        i = j;
+        let run = parent.map(|p| run_of[p]).filter(|&r| {
+            let wider = runs[r]
+                .iter()
+                .map(|&m| cells[m].2)
+                .max()
+                .unwrap_or(0)
+                .max(cells[k].2);
+            !runs[r]
+                .iter()
+                .chain([&k])
+                .any(|&m| wider + cells[m].3 > limit)
+        });
+        let run = run.unwrap_or_else(|| {
+            runs.push(Vec::new());
+            runs.len() - 1
+        });
+        runs[run].push(k);
+        run_of.push(run);
+        if cells[k].4 {
+            last_directive = Some(k);
+        }
+    }
+    for run in &runs {
+        let widest = run.iter().map(|&m| cells[m].2).max().unwrap_or(0);
+        for &m in run {
+            pads[m] = widest - cells[m].2;
+        }
     }
     // A mark that no cell took (a second one on a line) is dropped.
     let mut result = String::with_capacity(out.len());

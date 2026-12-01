@@ -76,6 +76,11 @@ pub struct RuleFacts {
     pub glued_comments: &'static [&'static str],
     /// A block comment in front of one of these tokens (`;`) has no blank before it.
     pub glued_before: &'static [&'static str],
+    /// The words of a preprocessor line (`else`) whose trailing comment lines up with the one of the
+    /// next preprocessor line named in `chain_to` over the lines of code between them.
+    pub chain_from: &'static [&'static str],
+    /// See `chain_from`.
+    pub chain_to: &'static [&'static str],
 }
 
 impl RuleFacts {
@@ -92,6 +97,8 @@ impl RuleFacts {
         keep_comment_gap: false,
         glued_comments: &[],
         glued_before: &[],
+        chain_from: &[],
+        chain_to: &[],
     };
 }
 
@@ -120,6 +127,8 @@ pub struct RuleFormatter {
     keep_comment_gap: bool,
     glued_comments: &'static [&'static str],
     glued_before: &'static [&'static str],
+    chain_from: &'static [&'static str],
+    chain_to: &'static [&'static str],
 }
 
 impl RuleFormatter {
@@ -182,6 +191,8 @@ impl RuleFormatter {
             keep_comment_gap: facts.keep_comment_gap,
             glued_comments: facts.glued_comments,
             glued_before: facts.glued_before,
+            chain_from: facts.chain_from,
+            chain_to: facts.chain_to,
         }
     }
 
@@ -334,6 +345,8 @@ impl RuleFormatter {
             keep_attached: self.keep_comment_gap,
             glued: self.glued_comments,
             glued_before: self.glued_before,
+            chain_from: self.chain_from,
+            chain_to: self.chain_to,
             ..CommentStyle::default()
         }
     }

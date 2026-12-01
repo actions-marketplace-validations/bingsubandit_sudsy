@@ -207,6 +207,7 @@ pub fn format_tree(root: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<String, Form
             } else {
                 usize::MAX
             },
+            &cx.comment_style,
         );
     }
     // A document of ordinary depth drops the usual way; only a pathological one needs this.

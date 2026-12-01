@@ -456,6 +456,18 @@ fn trailing_comments_directives_and_template_headers() {
         fmt("int a; // x\nint bbb;   // y\n           // z\nint c;\n\nint d;  // w\n"),
         "int a;   // x\nint bbb; // y\n         // z\nint c;\n\nint d; // w\n"
     );
+    // the comments of directives line up over lines of code, not over a blank line or a directive without one
+    assert_eq!(
+        fmt(
+            "#if A\n#else // x\nint b;\n#endif // d\n#if B\n#else // x\n\n#endif // d\n#if C\n#else // x\n\nint c;\n#endif // d\n"
+        ),
+        "#if A\n#else  // x\nint b;\n#endif // d\n#if B\n#else // x\n\n#endif // d\n#if C\n#else  // x\n\nint c;\n#endif // d\n"
+    );
+    // a comment behind a `}` in column 0 joins no run
+    assert_eq!(
+        fmt("namespace n {\nint a;\n} // n\n#endif // g\n"),
+        "namespace n {\nint a;\n} // n\n#endif // g\n"
+    );
     // a directive's blanks collapse and its backslashes stand at the line width
     let define = fmt("#define  A(x)   \\\n  foo(x);   \\\n  bar(x);\n");
     assert!(define.starts_with("#define A(x)"), "{define}");

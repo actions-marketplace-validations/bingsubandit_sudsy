@@ -28,4 +28,7 @@ pub static CppFormatter: LazyRules =
             glued_comments: &["=*/"],
             // `/* nothing */;`
             glued_before: &[";"],
+            // `#else // x` lines up with the `#endif // y` below it, over the code between
+            chain_from: &["else", "elif", "elifdef", "elifndef"],
+            chain_to: &["else", "elif", "elifdef", "elifndef", "endif"],
         });
