@@ -90,7 +90,7 @@ sudsy init
 extends: []   # e.g. preset:python/ruff
 ```
 
-To keep the style of a tool you use today, extend its preset. For Python code formatted and linted with ruff:
+To keep the settings of a tool you use today, migrate its config: `sudsy init --from ruff` reads `pyproject.toml` or `ruff.toml`, `--from black` reads `pyproject.toml`, and the same flag takes prettier, biome, eslint, stylelint, yamllint and more. Each setting that has no Sudsy equivalent is printed as `not migrated`. Or extend a preset by hand. For Python code formatted and linted with ruff:
 
 ```sh
 sudsy init --preset python/ruff

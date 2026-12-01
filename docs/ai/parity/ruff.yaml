@@ -15,6 +15,7 @@ scope: "Formatter (`ruff format`, Black's style) and ruff's lint rules: the defa
 entries:
   line-length: option python.format.line_width
   indent-width: option python.format.indent_size
+  target-version: option python.format.target_version
   indent-style: option python.format.indent_style
   quote-style: option python.format.quote_style
   skip-magic-trailing-comma: option python.format.magic_trailing_comma

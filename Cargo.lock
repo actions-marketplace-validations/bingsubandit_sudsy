@@ -426,6 +426,7 @@ dependencies = [
  "serde-saphyr",
  "serde_json",
  "tempfile",
+ "toml",
 ]
 
 [[package]]

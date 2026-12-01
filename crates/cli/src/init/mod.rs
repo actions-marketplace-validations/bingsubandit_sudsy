@@ -5,6 +5,7 @@
 
 mod ask;
 mod biome;
+mod black;
 mod csharpier;
 mod editor;
 mod editorconfig;
@@ -18,6 +19,7 @@ mod out;
 mod plan;
 mod prettier;
 mod prompt;
+mod ruff;
 mod skill;
 mod sources;
 mod stylecop;
@@ -50,6 +52,8 @@ enum Tool {
     Stylecop,
     Stylelint,
     Csharpier,
+    Ruff,
+    Black,
     HtmlValidate,
     Htmlhint,
     HtmlEslint,
@@ -618,6 +622,29 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
             };
             html::html_eslint(&config, &mut out).with_context(|| source.clone())?;
             Ok((out, source))
+        }
+        Tool::Ruff => {
+            let (config, source) = match sources::find(&ruff::FILES) {
+                Some(path) => (sources::parse(&path)?, path.display().to_string()),
+                None => match sources::pyproject_tool("ruff")? {
+                    Some(v) => (v, "pyproject.toml [tool.ruff]".to_string()),
+                    None => {
+                        let names = [&ruff::FILES[..], &["pyproject.toml [tool.ruff]"]].concat();
+                        return Err(found("ruff", &names).into());
+                    }
+                },
+            };
+            let mut out = Out::new("ruff");
+            ruff::migrate(&config, &mut out).with_context(|| source.clone())?;
+            Ok((out, source))
+        }
+        Tool::Black => {
+            let config = sources::pyproject_tool("black")?
+                .ok_or_else(|| found("Black", &["pyproject.toml [tool.black]"]))?;
+            // Black's options map through ruff's catalog.
+            let mut out = Out::new("ruff");
+            black::migrate(&config, &mut out).context("pyproject.toml")?;
+            Ok((out, "pyproject.toml [tool.black]".to_string()))
         }
         Tool::Csharpier => {
             let path = sources::find(&csharpier::FILES)

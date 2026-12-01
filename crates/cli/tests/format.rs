@@ -606,3 +606,18 @@ fn a_csharp_file_without_a_worker_says_so() {
         assert!(!err.contains("exceeds the limit"), "{err}");
     }
 }
+
+/// `sudsy.yaml` excludes README.md from the gate's `sudsy check` (spliced tables, and the released
+/// Sudsy that check runs formats older than HEAD), so this build checks it: the codegen writes
+/// the generated tables as the formatter does.
+#[test]
+fn readme_is_formatted_by_this_build() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let out = sudsy(&root, &["--check", "README.md"]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "run `sudsy format README.md`: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+}

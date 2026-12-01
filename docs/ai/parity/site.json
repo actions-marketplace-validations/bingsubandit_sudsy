@@ -2738,6 +2738,7 @@
 {"languages":["python"],"rule_url":true,"target":94.4,"tool":"ruff","version":"0.17.4 (released 2026-11)","entries":[
 ["line-length","covered","option: python.format.line_width","",""],
 ["indent-width","covered","option: python.format.indent_size","",""],
+["target-version","covered","option: python.format.target_version","",""],
 ["indent-style","covered","option: python.format.indent_style","",""],
 ["quote-style","covered","option: python.format.quote_style","",""],
 ["skip-magic-trailing-comma","covered","option: python.format.magic_trailing_comma","",""],

@@ -64,6 +64,30 @@ impl Out {
         self.put(&[lang, "lint", "rules", rule, "level"], level.into());
     }
 
+    /// Sets the level of a rule for the files `glob` matches (an `overrides` entry); `id` is the
+    /// catalog entry that maps it.
+    pub fn rule_in(&mut self, id: &str, glob: &str, lang: &str, rule: &str, level: &str) {
+        self.check(id, |sudsy| names_rule(sudsy, rule));
+        let list = self
+            .cfg
+            .entry("overrides")
+            .or_insert_with(|| Value::Array(vec![]))
+            .as_array_mut()
+            .expect("array");
+        let files = Value::from(vec![glob]);
+        let at = list.iter().position(|o| o.get("files") == Some(&files));
+        let entry = at.unwrap_or_else(|| {
+            list.push(serde_json::json!({ "files": files }));
+            list.len() - 1
+        });
+        let section = list[entry]
+            .as_object_mut()
+            .expect("object")
+            .entry(lang)
+            .or_insert_with(|| serde_json::json!({ "lint": { "rules": {} } }));
+        section["lint"]["rules"][rule] = level.into();
+    }
+
     pub fn rule_opt(&mut self, id: &str, lang: &str, rule: &str, name: &str, value: Value) {
         self.check(id, |sudsy| names_rule(sudsy, rule));
         self.put(&[lang, "lint", "rules", rule, "options", name], value);
@@ -420,6 +444,14 @@ fn emit(map: &Map<String, Value>, indent: usize, out: &mut String) {
             Value::Object(child) => {
                 out.push_str(&format!("{pad}{key}:\n"));
                 emit(child, indent + 2, out);
+            }
+            Value::Array(items) if items.iter().all(Value::is_object) && !items.is_empty() => {
+                out.push_str(&format!("{pad}{key}:\n"));
+                for item in items.iter().filter_map(Value::as_object) {
+                    let mut body = String::new();
+                    emit(item, indent + 4, &mut body);
+                    out.push_str(&format!("{pad}  - {}", &body[indent + 4..]));
+                }
             }
             _ => out.push_str(&format!("{pad}{key}: {}\n", scalar(value))),
         }

@@ -47,4 +47,4 @@ exclude:
   - docs/ai/architecture/syntax-tree.md
   - docs/languages.md
   - docs/performance.md
-  - README.md
+  - README.md # formatted by this build: cli test readme_is_formatted_by_this_build

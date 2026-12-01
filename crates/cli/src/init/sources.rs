@@ -17,7 +17,7 @@ pub fn read(path: &Path) -> Result<String> {
     String::from_utf8(bytes).map_err(|_| anyhow!("{}: not valid UTF-8", path.display()))
 }
 
-/// JSON with comments and trailing commas, or YAML, chosen by the extension or first character.
+/// JSON with comments and trailing commas, TOML or YAML, chosen by the extension or first character.
 pub fn parse(path: &Path) -> Result<Value> {
     let text = read(path)?;
     let text = text.trim_start_matches('\u{feff}');
@@ -25,7 +25,9 @@ pub fn parse(path: &Path) -> Result<Value> {
         .extension()
         .is_some_and(|e| e == "json" || e == "jsonc")
         || text.trim_start().starts_with('{');
-    let value = if is_json {
+    let value = if path.extension().is_some_and(|e| e == "toml") {
+        toml::from_str(text).map_err(|e| anyhow!("{e}"))
+    } else if is_json {
         serde_json::from_str(&strip_jsonc(text)).map_err(|e| anyhow!("{e}"))
     } else {
         serde_saphyr::from_str(text).map_err(|e| anyhow!("{e}"))
@@ -43,6 +45,15 @@ pub fn package_json_key(key: &str) -> Result<Option<Value>> {
         Value::Object(mut map) => Ok(map.remove(key)),
         _ => bail!("package.json: not an object"),
     }
+}
+
+/// The table `[tool.<name>]` of `pyproject.toml`, or `None` when the file or the table is absent.
+pub fn pyproject_tool(name: &str) -> Result<Option<Value>> {
+    let path = Path::new("pyproject.toml");
+    if !path.is_file() {
+        return Ok(None);
+    }
+    Ok(parse(path)?.pointer(&format!("/tool/{name}")).cloned())
 }
 
 /// Removes `//` and `/* */` comments and commas before `}` or `]`, leaving strings alone.

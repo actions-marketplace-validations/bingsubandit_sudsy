@@ -51,7 +51,7 @@ fn every_tool_fixture_migrates_to_a_loadable_config() {
         );
         tools += 1;
     }
-    assert_eq!(tools, 10);
+    assert_eq!(tools, 12);
 }
 
 #[test]
@@ -121,6 +121,35 @@ fn a_missing_oversized_or_broken_config_is_an_error() {
     let out = sudsy(t.path(), &["init", "--from", "yamllint"]);
     assert_eq!(out.status.code(), Some(2));
     assert!(text(&out.stderr).contains("limit"), "{}", text(&out.stderr));
+}
+
+#[test]
+fn ruff_reads_ruff_toml_before_pyproject_and_the_most_specific_selector_wins() {
+    let t = tempfile::tempdir().unwrap();
+    let run = || sudsy(t.path(), &["init", "--from", "ruff", "--force"]);
+    assert_eq!(run().status.code(), Some(2));
+    fs::write(t.path().join("pyproject.toml"), "[tool.ruff\n").unwrap();
+    let out = run();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(
+        text(&out.stderr).contains("pyproject.toml"),
+        "{}",
+        text(&out.stderr)
+    );
+    fs::write(
+        t.path().join("pyproject.toml"),
+        "[tool.ruff]\nline-length = 70\n",
+    )
+    .unwrap();
+    // `ignore F` turns the F rules off, but `F841` is the more specific selector: it stays on.
+    let toml = "line-length = 120\n[lint]\nignore = [\"F\"]\nextend-select = [\"F841\"]\n";
+    fs::write(t.path().join("ruff.toml"), toml).unwrap();
+    let out = run();
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let yaml = fs::read_to_string(t.path().join("sudsy.yaml")).unwrap();
+    assert!(yaml.contains("line_width: 120"), "{yaml}");
+    assert!(yaml.contains("unused-import: \"off\""), "{yaml}");
+    assert!(!yaml.contains("unused-variable"), "{yaml}");
 }
 
 #[test]
