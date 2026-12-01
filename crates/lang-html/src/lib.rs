@@ -10,7 +10,7 @@ mod dialect;
 mod document;
 mod dom;
 mod format;
-mod hooks;
+pub mod hooks;
 mod meta;
 mod ng_checks;
 mod parser;

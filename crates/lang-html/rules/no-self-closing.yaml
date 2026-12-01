@@ -18,4 +18,4 @@ rule:
   not:
     any:
       - { regex: '(?i)^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|svg|math)\b' }
-      - { path: '\.(vue|svelte)$|\.component\.html$' }
+      - { owned-file: true }

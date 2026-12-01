@@ -1,6 +1,6 @@
 id: attr-pattern
 family: names
-params: { target: attr-name, mode: pattern, owned-in: 'vue,svelte,component.html' }
+params: { target: attr-name, mode: pattern, skip-owned-files: true }
 message: "the attribute name `{name}` does not match the pattern"
 description: >-
   Reports an attribute name that does not match the option `pattern`, a regex that by default allows

@@ -209,6 +209,12 @@ pub fn generate(name: &str, l: &Lang) -> Result<Option<String>> {
         consts +=
             &format!("pub const OPTION_KINDS: core_format::rules::OptionKinds = &[\n{rows}];\n");
     }
+    if let Some(files) = l.yaml.get("owned-files") {
+        consts += &format!(
+            "pub const OWNED_FILES: &[&str] = &{};\n",
+            serde_json::to_string(files)?
+        );
+    }
     let presets = l.yaml.get("presets").and_then(Value::as_array);
     let presets = presets.into_iter().flatten().filter_map(Value::as_str);
     let presets: String = presets

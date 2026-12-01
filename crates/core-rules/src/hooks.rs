@@ -108,6 +108,13 @@ pub trait RuleHooks: Send + Sync {
         false
     }
 
+    /// The file-name suffixes (an extension, or `component.html`) of the files that name their
+    /// own things (framework templates): the rules that read `owned-file` or `skip-owned-files`
+    /// leave them alone. The default has none.
+    fn owned_files(&self) -> &'static [&'static str] {
+        &[]
+    }
+
     /// The commands that open, continue and close blocks of the language, for the rules that
     /// need a command's block depth. The default has none.
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
@@ -205,6 +212,10 @@ impl RuleHooks for WithRows {
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
         self.inner.blocks()
     }
+
+    fn owned_files(&self) -> &'static [&'static str] {
+        self.inner.owned_files()
+    }
 }
 
 /// `inner` for one file read in the dialect or version `version`.
@@ -269,6 +280,17 @@ impl RuleHooks for WithVersion<'_> {
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
         self.inner.blocks()
     }
+
+    fn owned_files(&self) -> &'static [&'static str] {
+        self.inner.owned_files()
+    }
+}
+
+/// Is `path` a file of one of the hooks' `owned_files` suffixes (`x.vue`, `x.component.html`)?
+pub fn is_owned_file(hooks: &dyn RuleHooks, path: &std::path::Path) -> bool {
+    path.to_str().is_some_and(|p| {
+        (hooks.owned_files().iter()).any(|s| p.strip_suffix(s).is_some_and(|r| r.ends_with('.')))
+    })
 }
 
 /// The hooks of a language whose only fact is its block commands (`lang.yaml`:

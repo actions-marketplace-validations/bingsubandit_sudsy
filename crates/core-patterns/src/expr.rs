@@ -46,6 +46,9 @@ pub struct Spec {
     pub regex: Option<String>,
     /// The file path (with `/`) matches this regex; its named groups are captured.
     pub path: Option<String>,
+    /// The file is (`true`) or is not (`false`) one of the language's `owned_files` (framework templates).
+    #[serde(rename = "owned-file")]
+    pub owned_file: Option<bool>,
     /// The key path of the node (`a.b[0].c`: [`core_rules::paths`]) matches this regex.
     #[serde(rename = "key-path")]
     pub key_path: Option<String>,
@@ -175,6 +178,8 @@ pub enum Expr {
     RegexTemplate(String, RegexCache),
     Doc(Re),
     Path(Re, Vec<String>),
+    /// The file is (`true`) or is not (`false`) an owned file of the language.
+    OwnedFile(bool),
     /// The key path of the node.
     KeyPath(Re),
     /// The entries of the top-level mapping, with the capture groups of each regex.
@@ -429,6 +434,9 @@ impl Expr {
             let groups = re.groups();
             all.push(Expr::Path(re, groups));
         }
+        if let Some(owned) = spec.owned_file {
+            all.push(Expr::OwnedFile(owned));
+        }
         if let Some(text) = &spec.key_path {
             all.push(Expr::KeyPath(
                 regex(text).map_err(|e| format!("key-path regex `{text}`: {e}"))?,
@@ -591,7 +599,7 @@ impl Expr {
         }
         match all.len() {
             0 => Err(
-                "a rule needs at least one of pattern, kind, regex, path, nth, inside, not-inside, \
+                "a rule needs at least one of pattern, kind, regex, path, owned-file, nth, inside, not-inside, \
                       has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, all, any, not, role, operator, fields, \
                       items, single, same, empty, bare, commented, cell-output, inner, regex-option, rethrows"
                     .into(),
@@ -646,6 +654,9 @@ impl Expr {
                     Some((name.clone(), Capture::path_group(&path[from..to])))
                 });
                 Some(named.collect())
+            }
+            Expr::OwnedFile(want) => {
+                (core_rules::hooks::is_owned_file(cx.hooks, cx.path) == *want).then(Captures::new)
             }
             Expr::KeyPath(re) => re
                 .is_match(&key_path(node, cx.grammar, cx.hooks, cx.text))
@@ -838,6 +849,7 @@ impl Expr {
             | Expr::RegexTemplate(..)
             | Expr::Doc(_)
             | Expr::Path(..)
+            | Expr::OwnedFile(_)
             | Expr::KeyPath(_)
             | Expr::TopLevel(_)
             | Expr::TopLevelInOption(_)
@@ -904,6 +916,7 @@ impl Expr {
             Expr::Kind(_)
             | Expr::RegexTemplate(..)
             | Expr::Doc(_)
+            | Expr::OwnedFile(_)
             | Expr::KeyPath(_)
             | Expr::TopLevelInOption(_)
             | Expr::Nth(_)

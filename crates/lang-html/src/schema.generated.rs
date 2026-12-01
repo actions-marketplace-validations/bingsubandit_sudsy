@@ -21,6 +21,7 @@ pub const CONTENT_NEWLINE_WITH_ELEMENTS: core_config::OptId = core_config::opt::
 pub const INDENT_COMMENT_LINES: core_config::OptId = core_config::opt::INDENT_COMMENT_LINES;
 #[allow(dead_code)]
 pub const INDENT_EXPRESSION_OPERANDS: core_config::OptId = core_config::opt::INDENT_EXPRESSION_OPERANDS;
+pub const OWNED_FILES: &[&str] = &["vue","svelte","component.html"];
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EmbeddedLanguageFormatting { Auto, Off }

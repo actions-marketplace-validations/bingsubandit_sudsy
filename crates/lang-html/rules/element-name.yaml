@@ -1,6 +1,6 @@
 id: element-name
 family: meta
-params: { check: element-name, owned-in: 'vue,svelte,component.html' }
+params: { check: element-name, skip-owned-files: true }
 message: "<{name}> is neither an HTML element nor a valid custom element name"
 description: >-
   Reports an element whose name is not a valid custom element name: a custom element is lowercase

@@ -1,6 +1,6 @@
 id: use-baseline
 family: meta
-params: { check: unsupported-feature, owned: 'is,slot', owned-in: 'vue,svelte,component.html' }
+params: { check: unsupported-feature, owned: 'is,slot', skip-owned-files: true }
 message: "{feature} is not a {available} available baseline feature"
 description: >-
   Reports an element, an attribute or an attribute value that not all major browsers support

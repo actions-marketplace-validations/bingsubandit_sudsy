@@ -1,5 +1,6 @@
 enabled_by_default: true
 vscode-languages: [html, vue, svelte]
+owned-files: [vue, svelte, component.html]
 options:
   - line_width: 80
   - indent_size: 2

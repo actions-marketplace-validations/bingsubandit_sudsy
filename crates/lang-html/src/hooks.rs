@@ -21,6 +21,10 @@ impl RuleHooks for HtmlHooks {
             && !text[start..].starts_with("v-on")
     }
 
+    fn owned_files(&self) -> &'static [&'static str] {
+        crate::format::OWNED_FILES
+    }
+
     fn key_name<'a>(&self, _g: &Grammar, key: &SyntaxElement, text: &'a str) -> Cow<'a, str> {
         let range = key.text_range();
         let end = key.parent().map_or(range.end(), |p| p.text_range().end());
