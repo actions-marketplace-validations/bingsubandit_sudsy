@@ -52,7 +52,32 @@ impl Flow<'_> {
                 SyntaxElement::Token(t) => t.text() == "{",
             }))
         .then_some(hug)
+        // (a braced list whose items start with a comment and that no comma ends lines up with its brace)
+        .map(|hug| hug || (self.comment_first(cx, els) && !self.comma_ends(cx, els)))
         .filter(|&hug| !(hug && self.aligned_in_source(cx, els)))
+    }
+
+    /// Does a comment stand in front of the first item of the list?
+    fn comment_first(&self, cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> bool {
+        let g = cx.grammar;
+        let same_line = last(cx, &els[0]).is_some_and(|o| {
+            !comments::trailing_comments(g, &o).is_empty() && !comments::break_after(g, &o)
+        });
+        same_line
+            || els
+                .get(1)
+                .and_then(|e| first(cx, e))
+                .is_some_and(|t| !comments::leading_comments(g, &t).is_empty())
+    }
+
+    /// Does a comma stand in front of the closing bracket of the list?
+    fn comma_ends(&self, cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> bool {
+        els[..els.len() - 1]
+            .iter()
+            .rev()
+            .filter_map(|e| e.as_token())
+            .find(|t| !cx.grammar.is_trivia(t.kind()))
+            .is_some_and(|t| t.text() == ",")
     }
 
     /// The comments after the `{` of a list of a `hug_comment_down` kind whose first item is on the
@@ -308,11 +333,19 @@ impl Flow<'_> {
             return false;
         }
         let limit = cx.options.int(core_config::opt::LINE_WIDTH) as usize;
-        let (Some(widest), Some(first)) = (self.hug_widest(&open), self.hug_first(&open)) else {
+        let els = crate::seq::children(cx, &list);
+        // (a closer that breaks off the last line takes no text behind it into a line)
+        let n = els.len();
+        let below = n > 2
+            && match (last(cx, &els[n - 2]), first(cx, &els[n - 1])) {
+                (Some(a), Some(b)) => self.between(cx, &a, &b).is_some_and(|d| d.will_break()),
+                _ => false,
+            };
+        let (Some(widest), Some(first)) = (self.hug_widest(&open, below), self.hug_first(&open))
+        else {
             return false;
         };
         let indent = bracket_indent(&open, 1);
-        let els = crate::seq::children(cx, &list);
         self.hugs(cx, &els) == Some(true)
             && indent + bracket_prefix(&open) + first.max(widest) > limit
             && indent + name.text().chars().count() + 1 + widest <= limit
@@ -330,9 +363,9 @@ impl Flow<'_> {
     }
 
     /// The columns of the widest line of the list `open` starts, behind its bracket.
-    fn hug_widest(&self, open: &core_syntax::SyntaxToken) -> Option<usize> {
+    fn hug_widest(&self, open: &core_syntax::SyntaxToken, below: bool) -> Option<usize> {
         let list = open.parent()?;
-        let tail = bracket_tail(open)?;
+        let tail = if below { 0 } else { bracket_tail(open)? };
         let text = list.text().to_string();
         let lines: Vec<&str> = text.lines().collect();
         let width = |i: usize, l: &str| squeezed_width(l.trim()) - usize::from(i == 0);
@@ -374,8 +407,12 @@ impl Flow<'_> {
         let n = els.len();
         let open = last(cx, &els[0])?;
         let head = first(cx, &els[1])?;
+        // (a block comment on the line of the first item, `{/* a */ x,`, stays in front of it)
+        let lead = comments::leading_comments(g, &head);
         if (comments::break_after(g, &open) && !comments::trailing_comments(g, &open).is_empty())
-            || !comments::leading_comments(g, &head).is_empty()
+            || lead
+                .iter()
+                .any(|c| c.kind != comments::CommentKind::Block || c.breaks_after > 0)
         {
             return None;
         }
@@ -383,7 +420,20 @@ impl Flow<'_> {
         // between two items still ends the line.
         let refill = cx.options.flag(core_config::opt::WRAP_LINES, true);
         let mut parts = Vec::new();
-        let mut inner = vec![self.spaced(cx, &open, &head, false).unwrap_or(Doc::Nil)];
+        let gap = if lead.is_empty() {
+            self.spaced(cx, &open, &head, false)
+        } else {
+            None
+        };
+        let mut inner = vec![gap.unwrap_or(Doc::Nil)];
+        // (a comment behind the bracket is part of what the lines line up with)
+        let mut open_doc = docs[0].clone();
+        if let Some(t) = els[0].as_token().filter(|_| {
+            !comments::trailing_comments(g, &open).is_empty() && !comments::break_after(g, &open)
+        }) {
+            open_doc = doc::concat(vec![cx.leading_comments_doc(t), cx.token_text(t)]);
+            inner.insert(0, cx.trailing_comments_doc(t));
+        }
         let mut prev = open;
         for i in 1..n - 1 {
             let b = first(cx, &els[i])?;
@@ -409,7 +459,7 @@ impl Flow<'_> {
         Some(doc::align(
             doc::ALIGN_FROM_LINE,
             doc::concat(vec![
-                docs[0].clone(),
+                open_doc,
                 doc::align(doc::ALIGN_TO_COLUMN, body),
                 self.between(cx, &prev, &close).unwrap_or(Doc::Nil),
                 docs[n - 1].clone(),
@@ -493,15 +543,16 @@ fn width_before(t: &core_syntax::SyntaxToken, tab: usize) -> (usize, usize) {
     (col, indent)
 }
 
-/// The columns of `line` with every run of blanks as one: the width of its code and comments before
-/// the trailing comments are aligned.
+/// The columns of `line` with every run of blanks as one and none behind a `*` or `&` (`* const`
+/// is `*const` in the output): the width of its code and comments before the trailing comments are
+/// aligned.
 fn squeezed_width(line: &str) -> usize {
-    let mut blank = false;
+    let mut prev = ' ';
     line.chars()
         .filter(|&c| {
             let b = matches!(c, ' ' | '\t');
-            let skip = b && blank;
-            blank = b;
+            let skip = b && (matches!(prev, ' ' | '\t' | '*' | '&'));
+            prev = c;
             !skip
         })
         .count()

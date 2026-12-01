@@ -571,6 +571,7 @@ impl<'a> Printer<'a> {
             Doc::Align(n, d) => {
                 // `doc::ALIGN_TO_COLUMN`: the lines of the contents start at the column the
                 // contents start at.
+                let back = *n != doc::ALIGN_TO_COLUMN && *n & doc::ALIGN_BACK != 0;
                 let (base, n) = if *n == doc::ALIGN_TO_COLUMN {
                     (
                         indent,
@@ -581,7 +582,11 @@ impl<'a> Printer<'a> {
                 } else {
                     (indent, *n)
                 };
-                let i = self.indents.align(base, n);
+                let i = if back {
+                    self.indents.dedent(indent, n & !doc::ALIGN_BACK)
+                } else {
+                    self.indents.align(base, n)
+                };
                 push(cmds, i, mode, d);
             }
             Doc::IfBreak {

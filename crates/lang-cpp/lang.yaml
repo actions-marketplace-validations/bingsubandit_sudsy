@@ -254,6 +254,7 @@ options:
         name_break: [FunctionDeclaration]
         name_break_after: [Keyword, Star, Greater]
         hug_unless: [Lambda, Block, InitList]
+        body_base: [Assignment]
   - keep_split_declarations:
       default: true
       doc: "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse."

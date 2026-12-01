@@ -101,12 +101,12 @@ unclassified: 0
 # Comparison change (not a formatter gain): a one-line against a multi-line short body is a wrap where the style's
 # AllowShort...OnASingleLine value permits the join (scripts/parity_wrap.py, docs/ai/development/parity.md): 4,668 -> 4,827 equal (+159).
 ratchet:
-  llvm: 352
+  llvm: 354
   fmt: 46
-  range-v3: 403
+  range-v3: 404
   folly: 1976
-  linux: 2396
-  sqlite: 151
+  linux: 2400
+  sqlite: 158
   google: 2
   chromium: 3
   mozilla: 1

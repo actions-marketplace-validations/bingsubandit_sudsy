@@ -783,7 +783,14 @@ fn compound(cx: &FormatCtx<'_>, node: &SyntaxNode, layout: &Layout, flow: &Flow<
     let empty = |e: &SyntaxElement| {
         let semi = match e {
             SyntaxElement::Token(t) => t.text() == ";",
-            SyntaxElement::Node(n) => n.text().to_string().trim() == ";",
+            // (the comment behind the `;` is part of the node)
+            SyntaxElement::Node(n) => {
+                let mut code = n
+                    .descendants_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .filter(|t| !cx.grammar.is_trivia(t.kind()));
+                code.next().is_some_and(|t| t.text() == ";") && code.next().is_none()
+            }
         };
         semi && first(cx, e).is_none_or(|t| comments::leading_comments(cx.grammar, &t).is_empty())
     };

@@ -1521,3 +1521,23 @@ fn the_line_behind_a_directive_in_a_braced_list_is_indented() {
     let src = "unsigned a[] = {\n#include <x.h>\n~0U};\n";
     assert_eq!(fmt(src), "unsigned a[] = {\n#include <x.h>\n  ~0U};\n");
 }
+
+/// A braced list whose items start with a block comment and that no comma ends lines up with its
+/// brace, whether the first comment stands behind the brace or on the next line.
+#[test]
+fn a_comment_led_braced_list_lines_up_with_its_brace() {
+    let want = "int m = {/* a */ 0,\n         /* b */ 1,\n         /* c */ 2};\n";
+    assert_eq!(
+        fmt("int m = {\n  /* a */ 0,\n  /* b */ 1,\n  /* c */ 2};\n"),
+        want
+    );
+    assert_eq!(fmt(want), want);
+}
+
+/// A comment behind the empty statement of a loop does not make the body non-empty.
+#[test]
+fn a_comment_behind_an_empty_loop_body_is_kept() {
+    let out = fmt("void f() {\n  while (x); // c\n}\n");
+    assert_eq!(fmt(&out), out);
+    assert!(out.contains("// c"), "{out}");
+}

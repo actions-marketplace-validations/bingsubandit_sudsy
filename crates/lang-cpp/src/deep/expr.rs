@@ -623,8 +623,17 @@ impl Cx<'_> {
             | k::AMP
             | k::STAR
             | k::ELLIPSIS
-            | k::EQUAL => true,
-            k::IDENT | k::KEYWORD => decl || crate::structure::macro_name(self.text(e)),
+            | k::EQUAL
+            | k::PIPE
+            | k::CARET
+            | k::SLASH
+            | k::PERCENT
+            | k::LESS_LESS
+            | k::LESS
+            | k::LESS_EQ
+            | k::GREATER_EQ => true,
+            k::IDENT => true,
+            k::KEYWORD => decl || crate::structure::macro_name(self.text(e)),
             _ => false,
         }
     }

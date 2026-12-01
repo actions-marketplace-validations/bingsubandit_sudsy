@@ -570,7 +570,7 @@ pub struct SpaceRules {
     /// mark and a name is an operand, not a cast (`#define S(n) ((n) * SIZE)`).
     binary: [Vec<SyntaxKind>; 8],
     /// The `hug_brace_after` (what a `{` follows when its list hugs: a type name, not `=`).
-    hug: [Vec<SyntaxKind>; 9],
+    hug: [Vec<SyntaxKind>; 10],
 }
 
 /// The kind sets of padded braces: `pad_list` (the nodes whose braces are padded), `pad_open` and
@@ -776,6 +776,7 @@ impl SpaceRules {
                 "name_break_after",
                 "verbatim_split",
                 "comment_flush",
+                "body_base",
             ]
             .map(set),
             index: Index::build(&space),
@@ -1105,6 +1106,12 @@ impl SpaceRules {
     /// declaration's head stay as written (`verbatim_split`)?
     pub fn verbatim_split(&self, kind: SyntaxKind) -> bool {
         self.hug[7].contains(&kind)
+    }
+
+    /// Is `kind` a node whose function (lambda) behind a break indents its body from the statement,
+    /// not from the hanging line it starts (`body_base`: the right side of an assignment)?
+    pub fn body_base(&self, kind: SyntaxKind) -> bool {
+        self.hug[9].contains(&kind)
     }
 
     /// Does the language have `name_break` kinds?

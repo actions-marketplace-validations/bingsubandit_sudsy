@@ -96,6 +96,27 @@ struct Hung {
     docs: Vec<Doc>,
 }
 
+/// The doc of an element that starts a line of a hanging part: the body of a function in it counts
+/// from the statement, not from the hanging line (`body_base`).
+fn based(
+    cx: &FormatCtx<'_>,
+    rules: Option<&SpaceRules>,
+    e: &SyntaxElement,
+    delta: Option<usize>,
+    d: Doc,
+) -> Doc {
+    match (delta, e.as_node(), rules) {
+        (Some(n), Some(node), Some(r))
+            if n > 0
+                && cx.grammar.has_tag(node.kind(), "huggable-function")
+                && node.parent().is_some_and(|p| r.body_base(p.kind())) =>
+        {
+            doc::align(doc::ALIGN_BACK | n, d)
+        }
+        _ => d,
+    }
+}
+
 fn flush(hung: &mut Vec<Hung>, parts: &mut Vec<Doc>) {
     for h in hung.drain(..) {
         let body = doc::concat(h.docs);
@@ -614,13 +635,13 @@ impl Flow<'_> {
                     }
                     let h = hung.last_mut().expect("a part is open");
                     h.docs.extend(sep);
-                    h.docs.push(d);
+                    h.docs.push(based(cx, self.rules, e, h.delta, d));
                 } else {
                     parts.extend(sep);
                     parts.push(d);
                 }
             } else if let Some(h) = hung.last_mut() {
-                h.docs.push(d);
+                h.docs.push(based(cx, self.rules, e, h.delta, d));
             } else {
                 parts.push(d);
             }

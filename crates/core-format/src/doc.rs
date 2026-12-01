@@ -809,6 +809,10 @@ pub const ALIGN_TO_COLUMN: usize = usize::MAX;
 /// start on, not from the indentation the contents are in.
 pub const ALIGN_FROM_LINE: usize = 1 << (usize::BITS - 2);
 
+/// A flag on the `spaces` of [`align`]: the contents are indented that many columns less than the
+/// indentation they are in (a body that counts from the statement, not from a hanging line).
+pub const ALIGN_BACK: usize = 1 << (usize::BITS - 3);
+
 pub fn align(spaces: usize, d: Doc) -> Doc {
     Doc::Align(spaces, Box::new(d))
 }
