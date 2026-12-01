@@ -8,13 +8,26 @@ use core_format::shapes::BracketStyle;
 use core_format::shapes::{self, BlockStyle};
 use core_syntax::SyntaxKind;
 
+/// rustfmt's `fn_call_width`: the fields of a tuple struct or variant on one line.
+const FN_CALL_WIDTH: usize = 60;
+
 pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
     let kind = node.kind();
     Some(match kind {
         k::SOURCE_FILE => shapes::document(cx, node, cx.max_blank_lines, None),
         k::ASSOC_ITEM_LIST | k::ITEM_LIST | k::EXTERN_ITEM_LIST => braced(cx, node),
         k::RECORD_FIELD_LIST => {
-            let flexible = node.parent().is_some_and(|p| p.kind() == k::VARIANT);
+            // (a variant of an enum whose other variants fit lines of their own breaks when one of them
+            // does not; a variant with attributes or a doc comment is judged alone)
+            let flexible = node.parent().is_some_and(|p| p.kind() == k::VARIANT)
+                && !shapes::sibling_breaks(
+                    cx,
+                    node,
+                    &[
+                        (k::RECORD_FIELD_LIST, 35),
+                        (k::TUPLE_FIELD_LIST, FN_CALL_WIDTH),
+                    ],
+                );
             let style = if flexible {
                 BracketStyle {
                     pad: true,
@@ -56,9 +69,15 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             );
             d.map(|d| doc::concat(vec![d, doc::reserve(2)]))
         }
-        k::TUPLE_FIELD_LIST | k::PARAM_LIST | k::GENERIC_PARAMS => {
-            list::list(cx, &kids(cx, node), &BASE)
-        }
+        k::TUPLE_FIELD_LIST => list::list(
+            cx,
+            &kids(cx, node),
+            &BracketStyle {
+                cap: FN_CALL_WIDTH,
+                ..BASE
+            },
+        ),
+        k::PARAM_LIST | k::GENERIC_PARAMS => list::list(cx, &kids(cx, node), &BASE),
         k::WHERE_CLAUSE => where_clause(cx, node),
         k::FN_ITEM | k::IMPL_ITEM => signature(cx, node),
         k::STRUCT_ITEM
@@ -163,6 +182,7 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             clause: k::WHERE_CLAUSE,
             params: k::PARAM_LIST,
             ret: k::RET_TYPE,
+            generics: Some(k::GENERIC_PARAMS),
             bodies: BODIES,
         },
         &shapes::DeclarationHooks {

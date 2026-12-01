@@ -325,6 +325,21 @@ pub fn sort_edits(
             continue;
         }
         let nodes = entry::run(&first, g, split);
+        if !order.skip_attrs.is_empty()
+            && nodes.iter().any(|n| {
+                n.children().any(|a| {
+                    let text: String = a
+                        .descendants_with_tokens()
+                        .filter_map(|e| e.into_token())
+                        .filter(|t| !g.is_trivia(t.kind()))
+                        .map(|t| t.text().to_string())
+                        .collect();
+                    order.skip_attrs.contains(&text)
+                })
+            })
+        {
+            continue;
+        }
         let entries = entry::entries(&nodes, source, g);
         if entries.len() != nodes.len() || (!order.keep_comments && has_comment(&nodes, source, g))
         {

@@ -14,15 +14,16 @@ kind=Bang&parent=Attr / * : no
 * / kind=Bang&parent=Attr : no
 kind=Bang&parent=MacroCall|MacroRules|MacroDef|MacroPat|MacroType / kind=LBrace : yes
 kind=Bang&parent=MacroRules / kind=Identifier : yes
+kind=Identifier&parent=MacroRules / kind=LParen : no
 kind=Bang&parent=MacroCall|MacroRules|MacroDef|MacroPat|MacroType / * : no
 * / kind=Bang&parent=MacroCall|MacroRules|MacroDef|MacroPat|MacroType : no
 # Paths, fields and generic brackets.
 kind=Mut|Const&parent=PtrType / kind=ColonColon : yes
-kind=Colon|Comma|Arrow|FatArrow|Assign|Impl|For / kind=ColonColon : yes
+kind=Colon|Comma|Arrow|FatArrow|Assign|Impl|For|As|Let|In|Match|If|While|Return|Break|Else / kind=ColonColon : yes
 kind=Gt&parent=GenericParams / kind=ColonColon : yes
 kind=ColonColon|PathColons|Dot / * : no
 * / kind=ColonColon|PathColons|Dot : no
-kind=Lifetime|Arrow / kind=Lt&parent=QPath : yes
+kind=Lifetime|Arrow|As|Let|In|Match|If|While|Return|Break|Else|For / kind=Lt&parent=QPath : yes
 * / kind=Lt&parent=GenericArgs|GenericParams|QPath : no
 kind=Lt&parent=GenericArgs|GenericParams|QPath / * : no
 * / kind=Gt&parent=GenericArgs|GenericParams|QPath : no
@@ -36,7 +37,7 @@ kind=Colon / * : yes
 # Prefix operators and references stick to their operand.
 kind=Amp&parent=RefType|RefExpr|RefPat|SelfParam / * : no
 kind=Operator|Bang&parent=UnaryExpr|PtrType / * : no
-kind=Operator&parent=RefExpr|RefPat|RestPat / * : no
+kind=Operator&parent=RefExpr|RefPat|RestPat|RangePat / * : no
 # Ranges.
 kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat|RestPat|RecordExprFieldList|RecordPatFieldList / * : no
 * / kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat : no

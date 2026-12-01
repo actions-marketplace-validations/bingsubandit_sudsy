@@ -11,7 +11,7 @@
 //! reads: option:line_width
 
 use crate::FormatCtx;
-use crate::comments;
+use crate::comments::{self, CommentKind};
 use crate::doc::{self, Doc};
 use crate::error::FormatError;
 use crate::seq::{first, last};
@@ -273,6 +273,19 @@ fn owns(i: &Item, style: &BracketStyle) -> bool {
     !style.own_line.is_empty() && i.els.iter().any(|e| e.to_string().contains(style.own_line))
 }
 
+/// Does a line comment follow the item (and its separator)? Its line ends there.
+fn line_comment_after(cx: &FormatCtx<'_>, i: &Item) -> bool {
+    let tok = i
+        .comma
+        .clone()
+        .or_else(|| i.els.last().and_then(|e| last(cx, e)));
+    tok.is_some_and(|t| {
+        comments::trailing_comments(cx.grammar, &t)
+            .iter()
+            .any(|c| c.kind != CommentKind::Block)
+    })
+}
+
 /// The items one after the other, `line` between them: filled when `mixed`.
 fn body(
     cx: &FormatCtx<'_>,
@@ -289,7 +302,9 @@ fn body(
         for (n, c) in cells.into_iter().enumerate() {
             if n > 0 {
                 parts.push(
-                    if hard && (owns(&items[n - 1], style) || owns(&items[n], style)) {
+                    if (hard && (owns(&items[n - 1], style) || owns(&items[n], style)))
+                        || line_comment_after(cx, &items[n - 1])
+                    {
                         doc::hardline()
                     } else if n < last {
                         // (rustfmt asks one column more of an item that another follows)
@@ -500,6 +515,7 @@ pub fn bracket_list_hugging(
             items,
             doc::if_break_in(apart, doc::hardline(), doc::lit(" ")),
             cell_docs[n - 1].clone(),
+            doc::break_parent(),
         ]);
         let broken = doc::group_with_id(
             gid,
@@ -578,11 +594,13 @@ pub fn bracket_list_hugging(
     hug.push(doc::group_broken(last_doc));
     hug.extend(kept);
     hug.push(close_d);
-    let flat = doc::concat(flat);
+    // (the width of the list is that of what stands between the delimiters)
     let flat = if capped {
-        doc::cap(style.cap, flat)
+        let close = flat.pop().unwrap_or(Doc::Nil);
+        let open = flat.remove(0);
+        doc::concat(vec![open, doc::cap(style.cap, doc::concat(flat)), close])
     } else {
-        flat
+        doc::concat(flat)
     };
     Ok(doc::conditional_group(vec![
         flat,
@@ -677,6 +695,56 @@ pub struct HugKinds<'a> {
     pub arrow: Option<SyntaxKind>,
     /// Kinds that pass on what their last node does (a reference, a `?`, a cast).
     pub wrappers: &'a [SyntaxKind],
+    /// The links of a chain, and the width of its root (the receiver before the first link):
+    /// a sole chain whose root is wider (by up to 24 columns, else the root breaks anyway) stays off the delimiter's line (`0`: no limit).
+    pub chain_links: &'a [SyntaxKind],
+    pub root_width: usize,
+}
+
+/// Does a variant next to the one that holds `node` (a list) break, by the widths `caps` allow its
+/// lists (kind, columns between the delimiters)? Counted from the tokens of the source. A variant
+/// with an annotation or a comment on a line of its own in front is judged alone: no.
+pub fn sibling_breaks(cx: &FormatCtx<'_>, node: &SyntaxNode, caps: &[(SyntaxKind, usize)]) -> bool {
+    let Some(own) = node.parent() else {
+        return false;
+    };
+    if own
+        .children()
+        .any(|c| cx.grammar.has_tag(c.kind(), "annotation"))
+        || cx.has_leading_own_line_comment(&own)
+    {
+        return false;
+    }
+    let Some(all) = own.parent() else {
+        return false;
+    };
+    all.children().filter(|v| *v != own).any(|v| {
+        v.children().any(|c| {
+            caps.iter()
+                .any(|(k, n)| c.kind() == *k && flat_width_of(cx, &c).saturating_sub(2) > *n)
+        })
+    })
+}
+
+/// The columns of `node` on one line, counted from its tokens (a space after each comma and
+/// between two words).
+fn flat_width_of(cx: &FormatCtx<'_>, node: &SyntaxNode) -> usize {
+    let word = |c: char| c.is_alphanumeric() || c == '_' || c == '\'';
+    let mut width = 0;
+    let mut prev_word = false;
+    for e in node.descendants_with_tokens() {
+        let SyntaxElement::Token(t) = e else {
+            continue;
+        };
+        if cx.grammar.is_trivia(t.kind()) {
+            continue;
+        }
+        let text = t.text();
+        let starts = text.chars().next().is_some_and(word);
+        width += text.chars().count() + usize::from(text == ",") + usize::from(prev_word && starts);
+        prev_word = text.chars().last().is_some_and(word);
+    }
+    width
 }
 
 /// The document of the last item in its hugging layout, or `None` when it does not hug: a node of
@@ -728,6 +796,20 @@ pub fn overflow(
     let kind = inner.kind();
     if kinds.arrow == Some(kind) && inner == *n {
         return arrow(n).map(Some);
+    }
+    if its.len() == 1 && kinds.root_width > 0 && kinds.chain_links.contains(&kind) {
+        let mut root = inner.clone();
+        while kinds.chain_links.contains(&root.kind()) {
+            let Some(next) = root.children().next() else {
+                break;
+            };
+            root = next;
+        }
+        if root != inner
+            && (kinds.root_width + 1..=kinds.root_width + 24).contains(&flat_width_of(cx, &root))
+        {
+            return Ok(None);
+        }
     }
     let hugs_inside = || {
         inner

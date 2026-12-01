@@ -72,21 +72,39 @@ pub(super) fn fitted(
             take += 1;
         }
     }
-    let plain = layout(parent, &docs, 0, tries, policy);
+    // (links go at the head's indentation, one level in below a head that is a string on lines)
+    let flush = !head_spans_lines(head);
+    let head_width = parent.flat_width().unwrap_or(usize::MAX);
+    let plain = layout(parent, &docs, 0, tries, policy, flush);
     if take == 0 {
         return Ok(plain);
     }
-    Ok(doc::at_line_start(
-        layout(merged, &docs, take, tries, policy),
+    // (a chain after an operator, `+ a.b`, counts the operator's columns toward the head's width)
+    Ok(doc::near_line_start(
+        policy.short_head.saturating_sub(head_width),
+        layout(merged, &docs, take, tries, policy, flush),
         plain,
     ))
+}
+
+/// Is the head a token that spans lines (a string)? The links then go one level in, not at the
+/// head's indentation.
+fn head_spans_lines(head: &SyntaxElement) -> bool {
+    matches!(head, SyntaxElement::Token(t) if t.text().contains('\n'))
 }
 
 /// A last link whose arguments take this many lines stays on the line of the links before it.
 const OVERFLOW_LINES: usize = 5;
 
 /// The links after the first `take` ones, below the head `parent` (which holds those).
-fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPolicy) -> Doc {
+fn layout(
+    parent: Doc,
+    docs: &[Doc],
+    take: usize,
+    tries: usize,
+    policy: &ChainPolicy,
+    flush: bool,
+) -> Doc {
     let all = docs.len();
     let docs = &docs[take..];
     let n = docs.len();
@@ -99,6 +117,7 @@ fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPo
     let head_width = parent.flat_width().unwrap_or(0);
     let parent = doc::group_with_id(head_id, parent);
     let broken = doc::concat(docs.iter().flat_map(|d| [doc::line(), d.clone()]).collect());
+    let broken = if flush { broken } else { doc::indent(broken) };
     let flats: Option<Vec<Doc>> = docs.iter().map(|d| d.clone().try_flattened()).collect();
     let widths: Option<Vec<usize>> = flats
         .as_ref()

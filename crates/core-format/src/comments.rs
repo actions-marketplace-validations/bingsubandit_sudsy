@@ -124,6 +124,8 @@ pub struct CommentStyle {
     pub annotation_blank: bool,
     /// A line comment under a trailing line comment, in its column in the source, stays under it.
     pub continue_trailing: bool,
+    /// ... whatever its column in the source: the lines of comments right under it follow it.
+    pub continue_any_column: bool,
     /// The lines of a block comment lose their trailing blanks (`comment_trim_lines`).
     pub trim_lines: bool,
     /// A comment loses only trailing ASCII whitespace; a no-break space stays
@@ -191,6 +193,7 @@ impl Default for CommentStyle {
             annotation_free: false,
             annotation_blank: false,
             continue_trailing: false,
+            continue_any_column: false,
             trim_lines: false,
             keep_unicode_blanks: false,
             reindent: false,

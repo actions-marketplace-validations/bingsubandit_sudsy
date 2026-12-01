@@ -75,6 +75,9 @@ pub struct Order {
     pub blank_splits: bool,
     /// The items of a `{...}` list inside a path are sorted too: the node kinds of such a list.
     pub list_kinds: Vec<String>,
+    /// Attributes (blanks removed) that keep a statement as written: a run with such a statement
+    /// is left alone.
+    pub skip_attrs: Vec<String>,
 }
 
 impl Order {
@@ -95,6 +98,7 @@ impl Order {
             keep_comments: false,
             blank_splits: false,
             list_kinds: Vec::new(),
+            skip_attrs: Vec::new(),
         }
     }
 

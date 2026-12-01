@@ -31,10 +31,10 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 
 ## Parity with rustfmt
 
-Measured on the 892 corpus files rustfmt formats (`.cargo/tmp` harness of the parity step: format with the file edition, compare with `rustfmt` output): 721 identical (80.8%), bar 758 (85%); second format differs on 7 files. Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (total 600, ranked; each is a missing rustfmt rule, none is called out of reach):
+Measured on the 892 corpus files rustfmt formats (`.cargo/tmp` harness of the parity step: format with the file edition, compare with `rustfmt` output): 759 identical (85.1%, bar 758); the second format differs on no file. Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (458 in 136 files; each is a missing rustfmt rule, none is called out of reach):
 
-1. Macro calls (114 hunks, 42 files): `assert!(chain)` whose chain breaks goes expanded, not hugged; nested-call chain width.
-2. Call arguments (81, 43 files): last-argument overflow in nested calls, `fn_call_width` of inner calls.
-3. Closures (67, 33) and chains (67, 31): a long chain head merging into the closure, `unwrap_or(if ..)` bodies, `chain_width` with `?`.
-4. Match arms (41, 24) and comments (37, 25): a trailing comment whose continuation is not column aligned.
-6. Use lists (ordering and merging), `where` placement, `pub type X<K, V> =` breaking, `extern "C"` default ABI, `<T as ::path>` spacing, or-pattern fill width (rustfmt reserves 4 more columns).
+1. Macro calls: `assert!(chain)` whose chain breaks goes expanded, not hugged; nested-call chain width; the bodies of `macro_rules!` arms in braces (rustfmt formats them as blocks).
+2. Call arguments: last-argument overflow in nested calls, `fn_call_width` of inner calls.
+3. Closures and chains: a long chain head merging into the closure, `unwrap_or(if ..)` bodies, the `let x = chain(..).m(|| {` line limit (96 columns, 93 with a trailing `?`; the hugged first line keeps a reserve of 4 and 7 columns for the closer).
+4. Match arms and comments: a comment after an opening brace (`mod a { // c`) moves to its own line inside; aligned trailing comments after a long field.
+5. `#[derive(A)] #[derive(B)]` merging, `where` placement, `extern "C"` default ABI.

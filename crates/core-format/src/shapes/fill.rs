@@ -214,6 +214,8 @@ pub struct AlternativeStyle<'a> {
     pub not_first: &'a [char],
     /// Parents whose pattern stands at their own indentation.
     pub flush_in: &'a [core_syntax::SyntaxKind],
+    /// Columns that the filled lines keep free behind an alternative that another follows.
+    pub reserve: usize,
 }
 
 /// `a | b | c`: on one line when it fits, else one alternative per line with the separator in
@@ -260,18 +262,26 @@ pub fn alternatives(
                 && !t.contains(style.complex)
                 && !t.starts_with(style.not_first)
     };
-    let simple = !els.iter().any(has_comments)
-        && els
-            .iter()
-            .filter(|e| !is_bar(e))
-            .all(|e| short(&e.to_string()));
+    // (comments in front of the first alternative stand in front of the whole pattern)
+    let first_el = els.iter().find(|e| !is_bar(e));
+    let commented = |e: &SyntaxElement| match e {
+        SyntaxElement::Token(t) if first_el == Some(e) => {
+            !crate::comments::trailing_comments(cx.grammar, t).is_empty()
+        }
+        _ => has_comments(e),
+    };
+    let simple = !els.iter().any(commented)
+        && els.iter().filter(|e| !is_bar(e)).all(|e| match e {
+            SyntaxElement::Token(t) => short(t.text()),
+            _ => short(&e.to_string()),
+        });
     let body = if simple {
         let mut items = Vec::new();
         let mut cur = Vec::new();
         for p in parts {
             if matches!(p, Doc::Line) {
                 items.push(doc::concat(std::mem::take(&mut cur)));
-                items.push(p);
+                items.push(doc::fill_gap_by(p, style.reserve));
             } else {
                 cur.push(p);
             }

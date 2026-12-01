@@ -90,9 +90,9 @@ fn rank(s: &Seg) -> u8 {
 
 fn cmp_seg(a: &Seg, b: &Seg, classes: bool) -> Ordering {
     match (a, b) {
-        (Seg::Name(x, xa), Seg::Name(y, ya)) => {
+        (Seg::Name(x, _), Seg::Name(y, _)) => {
             if !classes {
-                return version(x, y).then_with(|| xa.cmp(ya));
+                return version(x, y);
             }
             let first = |s: &str| s.chars().next();
             let (xu, yu) = (
@@ -109,10 +109,7 @@ fn cmp_seg(a: &Seg, b: &Seg, classes: bool) -> Ordering {
             if xl && yu {
                 return Ordering::Less;
             }
-            screaming(x)
-                .cmp(&screaming(y))
-                .then_with(|| x.cmp(y))
-                .then_with(|| xa.cmp(ya))
+            screaming(x).cmp(&screaming(y)).then_with(|| x.cmp(y))
         }
         (Seg::List(x), Seg::List(y)) => x
             .iter()
@@ -130,6 +127,17 @@ fn cmp_path(a: &[Seg], b: &[Seg], classes: bool) -> Ordering {
         .map(|(x, y)| cmp_seg(x, y, classes))
         .find(|o| o.is_ne())
         .unwrap_or_else(|| a.len().cmp(&b.len()))
+        // (the names are the same all the way: the aliases decide)
+        .then_with(|| {
+            a.iter()
+                .zip(b)
+                .map(|(x, y)| match (x, y) {
+                    (Seg::Name(_, xa), Seg::Name(_, ya)) => xa.cmp(ya),
+                    _ => Ordering::Equal,
+                })
+                .find(|o| o.is_ne())
+                .unwrap_or(Ordering::Equal)
+        })
 }
 
 /// Code points, with runs of digits compared as numbers.
@@ -185,5 +193,11 @@ mod tests {
         assert_eq!(compare("Signal", "raise", false), Ordering::Less);
         assert_eq!(compare("a2", "a10", false), Ordering::Less);
         assert_eq!(compare("a::b", "a::{b}", true), Ordering::Less);
+    }
+
+    #[test]
+    fn an_alias_is_compared_after_the_path() {
+        assert_eq!(compare("a as x", "a::b", true), Ordering::Less);
+        assert_eq!(compare("a", "a as x", true), Ordering::Less);
     }
 }

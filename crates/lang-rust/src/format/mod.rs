@@ -47,6 +47,7 @@ impl NodeFormatter for RustFormatter {
             keep_comments: true,
             blank_splits: true,
             list_kinds: vec!["UseTreeList".to_string()],
+            skip_attrs: SKIP_ATTRS.iter().map(|a| (*a).to_string()).collect(),
             ..core_rules::imports::Order::new(compare, &["*"])
         };
         core_rules::imports::sort_source(tree, text, grammar, &order)
@@ -58,6 +59,7 @@ impl NodeFormatter for RustFormatter {
             annotation_free: true,
             annotation_blank: true,
             continue_trailing: true,
+            continue_any_column: true,
             ..CommentStyle::default()
         }
     }
@@ -67,6 +69,9 @@ impl NodeFormatter for RustFormatter {
         node: &SyntaxNode,
         cx: &FormatCtx<'_>,
     ) -> Result<Option<Doc>, FormatError> {
+        if cx.marked_as_written(node, k::ATTR, k::ITEM_LIST, SKIP_ATTRS) {
+            return Ok(Some(cx.verbatim_node(node)));
+        }
         // The comments in front of a node that starts with a group go in front of the group.
         cx.with_held_leading(node, starts_group(node.kind()), || {
             item::rule(cx, node)
@@ -76,6 +81,15 @@ impl NodeFormatter for RustFormatter {
         .map(Some)
     }
 }
+
+/// The attributes that keep what they mark as written (inner ones mark the file or module).
+const SKIP_ATTRS: &[&str] = &[
+    "#[rustfmt::skip]",
+    "#[rustfmt_skip]",
+    "#![rustfmt::skip]",
+    "#![cfg_attr(rustfmt,rustfmt::skip)]",
+    "#![cfg_attr(rustfmt,rustfmt_skip)]",
+];
 
 fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
     matches!(

@@ -56,7 +56,7 @@ pub use block::{
 };
 pub use bracket_list::{
     BracketStyle, HugKinds, Item as ListItem, Print, Short, Simplicity, bracket_list,
-    bracket_list_hugging, items as list_items, overflow as list_overflow,
+    bracket_list_hugging, items as list_items, overflow as list_overflow, sibling_breaks,
 };
 pub use call_arguments::{
     Args, CallStyle, Expanded, HugLast, Item, Plan, call_arguments, can_hug, expression_of,
@@ -744,8 +744,8 @@ pub fn dangling_comments_in(
     for (i, c) in cs.iter().enumerate() {
         if i == 0
             && !blank_before
-            && (st.keep_gap || st.align_lines)
-            && crate::context::continues_trailing(c)
+            && (st.keep_gap || st.align_lines || st.continue_trailing)
+            && crate::context::continues_trailing(c, st.continue_any_column)
         {
             parts.push(crate::context::continuing_comment_doc(c, st));
             continue;

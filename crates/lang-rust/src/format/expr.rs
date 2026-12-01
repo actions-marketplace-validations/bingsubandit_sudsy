@@ -16,6 +16,12 @@ const ATTR_WIDTH: usize = 70;
 const IF_ELSE_WIDTH: usize = 50;
 
 pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
+    // (rustfmt keeps `[value; length]` with comments inside as written)
+    if node.kind() == k::ARRAY_EXPR
+        && let Some(d) = cx.verbatim_if_commented(node, k::SEMI)
+    {
+        return Some(Ok(d));
+    }
     Some(match node.kind() {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
@@ -276,9 +282,10 @@ fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     })?;
     // (style edition two puts an `if` on one line also as a statement or the end of a block)
     let two = matches!(style_edition(cx.options), StyleEdition::Two);
-    let sub = !node.parent().is_some_and(|p| {
-        p.kind() == k::IF_EXPR || (!two && matches!(p.kind(), k::EXPR_STMT | k::BLOCK))
-    });
+    let sub = !cx.is_statement(node.text_range())
+        && !node.parent().is_some_and(|p| {
+            p.kind() == k::IF_EXPR || (!two && matches!(p.kind(), k::EXPR_STMT | k::BLOCK))
+        });
     if let (true, [i, c, SyntaxElement::Node(a), e, SyntaxElement::Node(b)]) = (sub, els.as_slice())
         && is_tok(i, "if")
         && is_tok(e, "else")
@@ -340,7 +347,16 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     sole_calls: &[k::METHOD_CALL_EXPR],
     arrow: Some(k::CLOSURE_EXPR),
     wrappers: PEEL,
+    chain_links: &[],
+    root_width: 0,
 };
+
+const CHAIN_LINKS: &[SyntaxKind] = &[
+    k::METHOD_CALL_EXPR,
+    k::FIELD_EXPR,
+    k::TRY_EXPR,
+    k::AWAIT_EXPR,
+];
 
 /// What hugs in the arguments of a macro: a chain of calls too.
 const MACRO_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
@@ -357,6 +373,8 @@ const MACRO_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
         k::STRUCT_EXPR,
         k::METHOD_CALL_EXPR,
     ],
+    chain_links: CHAIN_LINKS,
+    root_width: CALL_WIDTH,
     ..HUG
 };
 
@@ -367,6 +385,8 @@ const PAT_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     sole_calls: &[],
     arrow: None,
     wrappers: &[],
+    chain_links: &[],
+    root_width: 0,
 };
 
 const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
@@ -444,6 +464,7 @@ fn arrow(
             &[]
         },
         always: &[k::MATCH_EXPR, k::LOOP_EXPR],
+        statement: &[k::IF_EXPR],
         hug_chains: &[
             k::METHOD_CALL_EXPR,
             k::FIELD_EXPR,
@@ -480,6 +501,7 @@ fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             complex: &['(', '{', '[', '@', '\n'],
             not_first: &['&'],
             flush_in: &[k::MATCH_ARM],
+            reserve: 5,
         },
         &|e| el(cx, e),
     )
@@ -623,6 +645,8 @@ const META_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     sole_calls: &[],
     arrow: None,
     wrappers: &[],
+    chain_links: &[],
+    root_width: 0,
 };
 
 /// The tokens of an attribute: on one line, a blank after each comma and none before it, the

@@ -89,6 +89,9 @@ pub struct BracedStyle {
     /// A kept body of one of these kinds (a chain) prints behind the head on its line: its short
     /// head stays alone ([`FormatCtx::with_hugged`]).
     pub hug_chains: &'static [SyntaxKind],
+    /// A body of one of these kinds (an `if` that has an `else`) prints as the statement of the
+    /// block when it moves into braces ([`FormatCtx::with_statement`]).
+    pub statement: &'static [SyntaxKind],
 }
 
 /// An arrow with a body that is laid out two ways.
@@ -146,12 +149,25 @@ pub fn braced_arrow(
         ]),
         _ => print(head)?,
     };
-    let unwrapped = match style.keep_block {
-        Some(k) if els.iter().any(|e| e.kind() == k) => None,
-        _ => sole_expression(cx, body, style.bare),
-    };
+    let sole = sole_expression(cx, body, style.bare);
+    let keeps = style
+        .keep_block
+        .is_some_and(|k| els.iter().any(|e| e.kind() == k));
+    let unwrapped = if keeps { None } else { sole.clone() };
     let body = unwrapped.as_ref().unwrap_or(body);
-    let printed = print(std::slice::from_ref(body))?;
+    let mut printed = print(std::slice::from_ref(body))?;
+    if let (true, Some(SyntaxElement::Node(expr))) = (keeps, &sole) {
+        // (a kept block that holds one expression stays on the line when the expression fits)
+        let inner = cx.with_statement(expr.text_range(), || {
+            print(std::slice::from_ref(&SyntaxElement::Node(expr.clone())))
+        })?;
+        printed = doc::group(doc::concat(vec![
+            doc::lit("{"),
+            doc::indent(doc::concat(vec![doc::line(), inner])),
+            doc::line(),
+            doc::lit("}"),
+        ]));
+    }
     let sep = match style.separator {
         Some(sep) => match rest.iter().find(|e| seq::is_tok(e, sep)) {
             Some(t) => print(std::slice::from_ref(t))?,
@@ -201,6 +217,13 @@ pub fn braced_arrow(
         }
         _ => printed.clone(),
     };
+    let as_statement = style.statement.contains(&body.kind());
+    let inner = match body {
+        SyntaxElement::Node(n) if as_statement => {
+            cx.with_statement(n.text_range(), || print(std::slice::from_ref(body)))?
+        }
+        _ => printed.clone(),
+    };
     let one_line = printed.clone().try_flattened();
     let with = |body: Doc| doc::concat(vec![head.clone(), doc::lit(" "), body, sep.clone()]);
     let braced = |body: Doc| {
@@ -216,7 +239,7 @@ pub fn braced_arrow(
     let block = if always {
         with(printed.clone())
     } else {
-        braced(printed.clone())
+        braced(inner.clone())
     };
     // (a body that is not kept on the head's line stays there only when it is one line)
     let hug = if always {
@@ -230,7 +253,7 @@ pub fn braced_arrow(
     } else {
         block.clone()
     };
-    let moved = match (&one_line, style.next_line_first) {
+    let moved = match (&one_line, style.next_line_first && !as_statement) {
         (Some(flat), true) => {
             let width = flat.flat_width().unwrap_or(usize::MAX);
             doc::fits_below(1, width, braced(flat.clone()), hug)
@@ -255,12 +278,12 @@ pub fn braced_arrow(
             doc::conditional_group(vec![
                 tail(on_head.clone().broken_tail()),
                 tail(doc::group_broken(on_head.clone())),
-                braced_tail(printed.clone()),
+                braced_tail(inner.clone()),
             ])
         } else {
-            braced_tail(printed.clone())
+            braced_tail(inner.clone())
         };
-        let moved = match (&one_line, style.next_line_first) {
+        let moved = match (&one_line, style.next_line_first && !as_statement) {
             (Some(flat), true) => {
                 let width = flat.flat_width().unwrap_or(usize::MAX);
                 doc::fits_below(1, width, braced_tail(flat.clone()), hug)
@@ -283,7 +306,7 @@ pub fn braced_arrow(
                 doc::concat(vec![
                     doc::hardline(),
                     doc::lit("{"),
-                    doc::indent(doc::concat(vec![doc::hardline(), printed.clone()])),
+                    doc::indent(doc::concat(vec![doc::hardline(), inner.clone()])),
                     doc::hardline(),
                     doc::lit("}"),
                 ]),

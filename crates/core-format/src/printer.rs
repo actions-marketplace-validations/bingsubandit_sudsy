@@ -670,7 +670,25 @@ impl<'a> Printer<'a> {
         let (orig, next) = (&one, &self.out[start..]);
         let (orig_first, next_first) = (first_line(orig), first_line(next));
         let ends = |l: &str, c: char| l.ends_with(c);
+        // (a hugged first line keeps room for the closer: 4 columns, 7 with a `?`)
+        let snug = lines(orig) > 0
+            && orig_first.ends_with('{')
+            && orig
+                .trim_end()
+                .lines()
+                .last()
+                .is_some_and(|l| l.trim_start().starts_with("})"))
+            && {
+                let last = orig.trim_end().lines().last().unwrap_or("").trim_end();
+                let tail = last.trim_end_matches(';');
+                let reserve = if tail.ends_with('?') { 7 } else { 4 };
+                str_width(orig.lines().next().unwrap_or(""), self.opts.indent_width)
+                    + self.pos_of(start)
+                    + reserve
+                    > self.opts.line_width
+            };
         let prefer_next = lines(next) == 1
+            || snug
             || lines(orig) > lines(next)
             || ['(', '{', '[']
                 .iter()
@@ -707,6 +725,12 @@ impl<'a> Printer<'a> {
     }
 
     /// Is a line of the output from `start` on wider than the limit?
+    /// The column at which `start` (a byte offset of the output) lies.
+    fn pos_of(&self, start: usize) -> usize {
+        let from = self.out[..start].rfind('\n').map_or(0, |i| i + 1);
+        str_width(&self.out[from..start], self.opts.indent_width)
+    }
+
     fn too_wide(&self, start: usize) -> bool {
         let from = self.out[..start].rfind('\n').map_or(0, |i| i + 1);
         let mut at = from;
@@ -982,6 +1006,14 @@ impl<'a> Printer<'a> {
                             Mode::Flat
                         }
                     }
+                    Some(id) if doc::near_line_start_columns(*id).is_some() => {
+                        let k = doc::near_line_start_columns(*id).unwrap_or(0);
+                        if self.pos <= self.indents.levels[self.line_level].width + k {
+                            Mode::Break
+                        } else {
+                            Mode::Flat
+                        }
+                    }
                     Some(id) => self.group_mode(*id),
                     None => mode,
                 };
@@ -1167,7 +1199,12 @@ impl<'a> Printer<'a> {
         }
         let remaining = cmd(mode, Item::Fill(rest));
         let first_two = cmd(Mode::Flat, Item::Seq(&parts[..3]));
-        let gap = isize::from(matches!(whitespace, Doc::Label(doc::FILL_GAP, _)));
+        let mut gap = 0;
+        let mut ws_doc = whitespace;
+        while let Doc::Label(doc::FILL_GAP, inner) = ws_doc {
+            gap += 1;
+            ws_doc = &**inner;
+        }
         let first_two_fit = fits(
             &mut self.measure,
             first_two,
@@ -1328,6 +1365,9 @@ fn fits<'a>(
                 group,
             } => {
                 let gm = group.map_or(mode, |id| {
+                    if doc::near_line_start_columns(id).is_some() {
+                        return Mode::Flat;
+                    }
                     if id == doc::LINE_START {
                         return if fresh && width == start_width {
                             Mode::Break

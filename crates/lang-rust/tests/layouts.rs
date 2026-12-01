@@ -68,7 +68,7 @@ fn a_blank_line_after_an_attribute_stays() {
 fn a_comment_under_a_trailing_comment_continues_it() {
     check(
         "fn f() {\n    let x = 1; // first part\n               // second part\n}\n",
-        "fn f() {\n    let x = 1; // first part\n    // second part\n}\n",
+        "fn f() {\n    let x = 1; // first part\n               // second part\n}\n",
     );
 }
 
@@ -88,5 +88,176 @@ fn a_block_arm_after_a_broken_guard_takes_no_comma() {
     check(
         "fn f() {\n    match q {\n        Choice\n            if aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && ssssssssssssssssssssssssssssssssssssssssssssssss =>\n        {\n            foo();\n        }\n    }\n}\n",
         "fn f() {\n    match q {\n        Choice\n            if aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n                && ssssssssssssssssssssssssssssssssssssssssssssssss =>\n        {\n            foo();\n        }\n    }\n}\n",
+    );
+}
+
+/// shared: core-format bracket_list HugKinds root_width
+#[test]
+fn a_sole_chain_argument_of_a_macro_wider_than_the_call_width_is_not_hugged() {
+    check(
+        "fn f() {\n    assert!(some_object.some_method_with_long_name(first_argument).another_method_name().third_method_name());\n}\n",
+        "fn f() {\n    assert!(some_object\n        .some_method_with_long_name(first_argument)\n        .another_method_name()\n        .third_method_name());\n}\n",
+    );
+}
+
+/// shared: core-format arrow with_statement
+#[test]
+fn an_if_else_in_a_wrapped_closure_body_is_a_statement() {
+    check(
+        "fn f() {\n    let handler = move |request: Request| if request.is_authenticated() { process_the_request(request) } else { reject_the_request(request) };\n}\n",
+        "fn f() {\n    let handler = move |request: Request| {\n        if request.is_authenticated() {\n            process_the_request(request)\n        } else {\n            reject_the_request(request)\n        }\n    };\n}\n",
+    );
+}
+
+/// shared: core-format compound conditional_chain
+#[test]
+fn a_binary_condition_that_breaks_puts_the_brace_below() {
+    check(
+        "fn f() {\n    if first_condition_is_quite_long(argument) && second_condition_is_quite_long(argument) && third(x) {\n        body();\n    }\n}\n",
+        "fn f() {\n    if first_condition_is_quite_long(argument)\n        && second_condition_is_quite_long(argument)\n        && third(x)\n    {\n        body();\n    }\n}\n",
+    );
+}
+
+/// shared: core-format fill reserve
+#[test]
+fn an_or_pattern_with_a_comment_and_reserved_columns_breaks_per_alternative() {
+    check(
+        "fn f() {\n    match x {\n        Aaaaaaaaaaaaaaaaaaaa | Bbbbbbbbbbbbbbbbbbbbbbbbb | Cccccccccccccccccccccccc | Dddddddddddddd => 1,\n        _ => 2,\n    }\n}\n",
+        "fn f() {\n    match x {\n        Aaaaaaaaaaaaaaaaaaaa\n        | Bbbbbbbbbbbbbbbbbbbbbbbbb\n        | Cccccccccccccccccccccccc\n        | Dddddddddddddd => 1,\n        _ => 2,\n    }\n}\n",
+    );
+}
+
+/// shared: lang-rust SKIP_ATTRS
+#[test]
+fn rustfmt_skip_keeps_an_item_as_written() {
+    check(
+        "#[rustfmt::skip]\nfn f() { let  x  =  1 ; }\nfn g() { let  x  =  1 ; }\n",
+        "#[rustfmt::skip]\nfn f() { let  x  =  1 ; }\nfn g() {\n    let x = 1;\n}\n",
+    );
+}
+
+/// shared: lang-rust format.rules `::` rows
+#[test]
+fn a_path_after_a_keyword_keeps_its_leading_colons_spaced() {
+    check(
+        "fn f() { let a = <T as ::core::default::Default>::default(); let b = match x { _ => ::std::mem::take(&mut y) }; }\n",
+        "fn f() {\n    let a = <T as ::core::default::Default>::default();\n    let b = match x {\n        _ => ::std::mem::take(&mut y),\n    };\n}\n",
+    );
+}
+
+/// shared: lang-rust variant list sibling rule
+#[test]
+fn a_variant_with_a_doc_comment_is_judged_alone() {
+    check(
+        "enum E {\n    /// d\n    A { a: usize },\n    /// d\n    B { width: u32, height: u32, wh: usize, pc: usize },\n}\nenum F {\n    A { a: usize },\n    B { width: u32, height: u32, wh: usize, pc: usize },\n}\n",
+        "enum E {\n    /// d\n    A { a: usize },\n    /// d\n    B {\n        width: u32,\n        height: u32,\n        wh: usize,\n        pc: usize,\n    },\n}\nenum F {\n    A {\n        a: usize,\n    },\n    B {\n        width: u32,\n        height: u32,\n        wh: usize,\n        pc: usize,\n    },\n}\n",
+    );
+}
+
+/// shared: lang-rust verbatim [x; n] with comments
+#[test]
+fn a_vec_repeat_with_comments_is_kept() {
+    check(
+        "fn f() { let v = vec![0u8; /* n */ 4]; }\n",
+        "fn f() {\n    let v = vec![0u8; /* n */ 4];\n}\n",
+    );
+}
+
+/// shared: core-format printer prefer_run snug
+#[test]
+fn a_hugged_closure_first_line_keeps_room_for_its_closer() {
+    check(
+        "fn f() {\n    let file = cloth_file(&settings.game_romfs, Some(&settings), maaaaaaaaaaaaaaa).ok_or_else(|| {\n        Error(format!(\"{}: the game has no cloth for this model\", crate::project::model_name(model)))\n    })?;\n}\n",
+        "fn f() {\n    let file =\n        cloth_file(&settings.game_romfs, Some(&settings), maaaaaaaaaaaaaaa).ok_or_else(|| {\n            Error(format!(\n                \"{}: the game has no cloth for this model\",\n                crate::project::model_name(model)\n            ))\n        })?;\n}\n",
+    );
+}
+
+/// shared: core-format arrow keep_block
+#[test]
+fn a_closure_with_a_return_type_keeps_a_one_expression_block_on_a_line() {
+    check(
+        "fn f() {\n    let a = |x: u8| -> u8 { x + 1 };\n    let b = |x: u8| -> u8 { let y = x; y + 1 };\n    let c = |x: u8| -> u8 { match x {} };\n    let d = |x: u8| -> u8 { if x > 1 { 1 } else { 2 } };\n}\n",
+        "fn f() {\n    let a = |x: u8| -> u8 { x + 1 };\n    let b = |x: u8| -> u8 {\n        let y = x;\n        y + 1\n    };\n    let c = |x: u8| -> u8 { match x {} };\n    let d = |x: u8| -> u8 {\n        if x > 1 {\n            1\n        } else {\n            2\n        }\n    };\n}\n",
+    );
+}
+
+/// shared: core-format bracket_list rest_inline
+#[test]
+fn a_rest_pattern_counts_its_dots_in_the_one_line_width() {
+    check(
+        "fn f() {\n    let S { a, b, .. } = x;\n    let S { job_id, outcom, .. } = x;\n    let S { job_id, outcome, .. } = x;\n}\n",
+        "fn f() {\n    let S { a, b, .. } = x;\n    let S { job_id, outcom, .. } = x;\n    let S {\n        job_id, outcome, ..\n    } = x;\n}\n",
+    );
+}
+
+/// shared: lang-rust format.rules
+#[test]
+fn a_macro_rules_with_parentheses_keeps_its_name_against_them() {
+    check(
+        "macro_rules! a(\n    () => { 1 };\n);\n",
+        "macro_rules! a(\n    () => { 1 };\n);\n",
+    );
+}
+
+/// shared: lang-rust format.rules
+#[test]
+fn a_negative_literal_in_a_range_pattern_has_no_blank() {
+    check(
+        "fn f() { match x { ..=-5 => 1, -3..=-1 => 2, i128::MIN..=-151 | 151..=200 => 3, _ => 4 } }\n",
+        "fn f() {\n    match x {\n        ..=-5 => 1,\n        -3..=-1 => 2,\n        i128::MIN..=-151 | 151..=200 => 3,\n        _ => 4,\n    }\n}\n",
+    );
+}
+
+/// shared: core-format assignment BelowIfFits fits_alone
+#[test]
+fn a_type_alias_moves_its_value_below_before_breaking_its_generics() {
+    check(
+        "pub type FxIndexMap<K, V> = indexmap::IndexMap<K, V, std::hash::BuildHasherDefault<rustc_hash::FxHasher>>;\n",
+        "pub type FxIndexMap<K, V> =\n    indexmap::IndexMap<K, V, std::hash::BuildHasherDefault<rustc_hash::FxHasher>>;\n",
+    );
+}
+
+/// shared: core-format signature generics
+#[test]
+fn generics_that_break_take_the_parameters_with_them() {
+    check(
+        "pub fn run_scenes<SR: Clone + PartialEq + Debug + 'static, SN: Clone + PartialEq + Debug + 'static>(width: usize) {\n    a();\n}\n",
+        "pub fn run_scenes<\n    SR: Clone + PartialEq + Debug + 'static,\n    SN: Clone + PartialEq + Debug + 'static,\n>(\n    width: usize,\n) {\n    a();\n}\n",
+    );
+}
+
+/// shared: core-format call_chain_fitted near_line_start
+#[test]
+fn a_short_head_after_an_operator_keeps_its_first_link() {
+    check(
+        "fn f() {\n    let full_path = ctx.book_config.src.to_str().unwrap_or_default().to_owned()\n        + ch.source_path.clone().unwrap_or_default().to_str().unwrap_or_default();\n}\n",
+        "fn f() {\n    let full_path = ctx.book_config.src.to_str().unwrap_or_default().to_owned()\n        + ch.source_path\n            .clone()\n            .unwrap_or_default()\n            .to_str()\n            .unwrap_or_default();\n}\n",
+    );
+}
+
+/// shared: core-format call_chain_fitted head_spans_lines
+#[test]
+fn a_chain_below_a_multi_line_string_head_stays_at_its_indent() {
+    check(
+        "fn f() {\n    let s = \"line one\nline two\".to_string().replace(\"a\", \"b\").trim().to_owned().chars().rev().collect::<String>();\n}\n",
+        "fn f() {\n    let s = \"line one\nline two\"\n        .to_string()\n        .replace(\"a\", \"b\")\n        .trim()\n        .to_owned()\n        .chars()\n        .rev()\n        .collect::<String>();\n}\n",
+    );
+}
+
+/// shared: core-rules imports segments cmp_path
+#[test]
+fn a_use_list_orders_an_alias_after_the_shorter_path() {
+    check(
+        "use language::{semantics::ProtocolSemantics, semantics as traits};\n",
+        "use language::{semantics as traits, semantics::ProtocolSemantics};\n",
+    );
+}
+
+/// shared: core-format context continues_trailing
+#[test]
+fn an_own_line_comment_under_a_trailing_comment_stays_under_it() {
+    check(
+        "fn f() {\n    let a = 1; // first\n                 // second\n    let b = 2;\n}\n",
+        "fn f() {\n    let a = 1; // first\n               // second\n    let b = 2;\n}\n",
     );
 }

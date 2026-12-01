@@ -85,11 +85,19 @@ pub fn conditional_chain(
         let after_else = i > 0 && is(&els[i - 1], otherwise);
         match e {
             _ if is(e, head) && i + 2 < els.len() => {
+                // (a condition of operators puts the brace below even behind closing brackets)
+                let operators = els[i + 1]
+                    .as_node()
+                    .is_some_and(|n| cx.grammar.has_tag(n.kind(), "binary-chain"));
                 parts.push(condition_head_with(
                     print(e)?,
                     print(&els[i + 1])?,
                     print(&els[i + 2])?,
-                    doc::closer_break(),
+                    if operators {
+                        doc::hardline()
+                    } else {
+                        doc::closer_break()
+                    },
                 ));
                 i += 2;
             }
@@ -152,7 +160,7 @@ fn moved(printed: Doc, join: Join) -> Doc {
 
 /// A blank before a body, or a line break when a line comment ends the line of the keyword in
 /// front of it (`else // c`).
-fn gap_before(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Doc {
+pub(super) fn gap_before(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Doc {
     let prev = first(cx, body)
         .and_then(|t| t.prev_token())
         .and_then(|mut t| {

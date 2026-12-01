@@ -374,6 +374,8 @@ pub struct FormatCtx<'a> {
     any_held_leading: std::sync::atomic::AtomicBool,
     /// The chain printed behind the head of an arm or a closure (see [`FormatCtx::with_hugged`]).
     hugged: Mutex<Option<TextRange>>,
+    /// The body printed as the statement of a block it was wrapped into (see [`FormatCtx::with_statement`]).
+    statement: Mutex<Option<TextRange>>,
     /// A provider's per-run data derived from the options (see [`FormatCtx::cached`]).
     cache: std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>,
     /// The widths for `align_comments` (see [`crate::align`]), measured when first asked for.
@@ -420,6 +422,7 @@ impl<'a> FormatCtx<'a> {
             consumed: Mutex::new(HashMap::new()),
             any_held_leading: std::sync::atomic::AtomicBool::new(false),
             hugged: Mutex::new(None),
+            statement: Mutex::new(None),
             cache: std::sync::OnceLock::new(),
             comment_align: std::sync::OnceLock::new(),
             pointer_net: std::sync::OnceLock::new(),
@@ -895,6 +898,24 @@ impl<'a> FormatCtx<'a> {
         *self.hugged.lock().expect("hugged lock") == Some(range)
     }
 
+    /// Prints `f` with the node at `range` marked as the statement of a block that wraps it (the
+    /// body of an arm or a closure moved into braces): see [`FormatCtx::is_statement`].
+    pub fn with_statement<T>(&self, range: TextRange, f: impl FnOnce() -> T) -> T {
+        let before = self
+            .statement
+            .lock()
+            .expect("statement lock")
+            .replace(range);
+        let out = f();
+        *self.statement.lock().expect("statement lock") = before;
+        out
+    }
+
+    /// Is the node at `range` the one [`FormatCtx::with_statement`] marked?
+    pub fn is_statement(&self, range: TextRange) -> bool {
+        *self.statement.lock().expect("statement lock") == Some(range)
+    }
+
     /// Holds back the leading comments of `tok` for the rest of the run, so that a shape can
     /// print them in front of a layout that the comments' line breaks must not break: print them
     /// with [`FormatCtx::held_leading`].
@@ -1251,6 +1272,53 @@ impl<'a> FormatCtx<'a> {
         }
     }
 
+    /// The node as written when it has a direct token of kind `token` and a comment anywhere
+    /// inside (`[value; length]` with comments).
+    pub fn verbatim_if_commented(
+        &self,
+        node: &SyntaxNode,
+        token: core_syntax::SyntaxKind,
+    ) -> Option<Doc> {
+        let has = node
+            .children_with_tokens()
+            .any(|e| matches!(&e, SyntaxElement::Token(t) if t.kind() == token));
+        (has && node.descendants_with_tokens().any(|e| {
+            matches!(&e, SyntaxElement::Token(t)
+                if self.grammar.is_trivia(t.kind()) && !t.text().trim().is_empty())
+        }))
+        .then(|| self.verbatim_node(node))
+    }
+
+    /// Does an attribute of `node` (of kind `attr`), or one at the start of its child `body`
+    /// (an inner attribute of a module), read as one of `marks` (its tokens without blanks and
+    /// comments)? What it marks is kept as written.
+    pub fn marked_as_written(
+        &self,
+        node: &SyntaxNode,
+        attr: core_syntax::SyntaxKind,
+        body: core_syntax::SyntaxKind,
+        marks: &[&str],
+    ) -> bool {
+        let text = |a: &SyntaxNode| -> String {
+            a.descendants_with_tokens()
+                .filter_map(|e| e.into_token())
+                .map(|t| t.text().to_string())
+                .filter(|t| !t.starts_with("//") && !t.starts_with("/*"))
+                .flat_map(|t| t.split_whitespace().map(str::to_string).collect::<Vec<_>>())
+                .collect()
+        };
+        let has = |n: &SyntaxNode| {
+            n.children()
+                .take_while(|c| c.kind() == attr)
+                .any(|a| marks.contains(&text(&a).as_str()))
+        };
+        has(node)
+            || node
+                .children()
+                .find(|c| c.kind() == body)
+                .is_some_and(|b| has(&b))
+    }
+
     /// The source text from `from` to the end of `last`, as written.
     fn raw_text(&self, from: &SyntaxToken, last: &SyntaxToken) -> String {
         // Sliced from the nearest node that holds both tokens: slicing the root walks the file.
@@ -1557,14 +1625,17 @@ pub fn leading_comments_doc_with(cs: &[Comment], st: &CommentStyle) -> Doc {
         return Doc::Nil;
     }
     let mut parts = Vec::new();
+    let mut continued = false;
     for (i, c) in cs.iter().enumerate() {
         // A comment that was on its own line starts one, wherever the formatter put the code
         // before it (a later one is on the line of the comment before it, or that comment ended
         // the line already).
-        if i == 0
+        let under = (i == 0
             && (st.keep_gap || st.align_lines || st.continue_trailing)
-            && continues_trailing(c)
-        {
+            && continues_trailing(c, st.continue_any_column))
+            || (i > 0 && continued && c.kind == CommentKind::Line && cs[i - 1].breaks_after == 1);
+        continued = under && st.continue_any_column;
+        if under {
             // The next line of a comment that began after code stays under it.
             parts.push(continuing_comment_doc(c, st));
         } else {
@@ -1612,7 +1683,7 @@ pub(crate) fn continuing_comment_doc(c: &Comment, st: &CommentStyle) -> Doc {
 }
 
 /// Is `c` a line comment on its own line right under a trailing `//` comment, in its column?
-pub(crate) fn continues_trailing(c: &Comment) -> bool {
+pub(crate) fn continues_trailing(c: &Comment, any_column: bool) -> bool {
     let SyntaxElement::Token(t) = &c.element else {
         return false;
     };
@@ -1643,7 +1714,7 @@ pub(crate) fn continues_trailing(c: &Comment) -> bool {
     let after_code = before.is_some_and(|x| !ws(&x));
     // (a doc comment `///` does not continue a plain `//` one)
     after_code
-        && comments::column(&p) == comments::column(t)
+        && (any_column || comments::column(&p) == comments::column(t))
         && p.text().starts_with("///") == t.text().starts_with("///")
 }
 

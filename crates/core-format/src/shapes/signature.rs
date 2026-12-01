@@ -111,6 +111,9 @@ pub struct DeclarationKinds<'a> {
     pub clause: SyntaxKind,
     pub params: SyntaxKind,
     pub ret: SyntaxKind,
+    /// The generic parameters of a function: they break when their line, with the `(` after
+    /// them and three columns more, does not fit.
+    pub generics: Option<SyntaxKind>,
     /// The kinds of node that hold the body.
     pub bodies: &'a [SyntaxKind],
 }
@@ -149,6 +152,8 @@ pub fn declaration(
         .unwrap_or(els.len());
     let (pre, post) = els.split_at(stop);
     let params_id = doc::new_group_id();
+    // (the group of the generic parameters of a function: broken, the parameters break too)
+    let generics_id = doc::new_group_id();
     let print = |e: &SyntaxElement| match e {
         // (no parameters: the parentheses part when the header is too long)
         SyntaxElement::Node(p)
@@ -159,7 +164,25 @@ pub fn declaration(
                 doc::concat(vec![doc::lit("("), doc::softline(), doc::lit(")")]),
             ))
         }
-        SyntaxElement::Node(p) if p.kind() == kinds.params => (hooks.params)(p, params_id),
+        SyntaxElement::Node(p) if p.kind() == kinds.params => {
+            let d = (hooks.params)(p, params_id)?;
+            Ok(if is_fn && kinds.generics.is_some() {
+                doc::if_break_in(generics_id, d.clone().broken_tail(), d)
+            } else {
+                d
+            })
+        }
+        SyntaxElement::Node(g) if is_fn && Some(g.kind()) == kinds.generics => {
+            let d = (hooks.print)(e)?;
+            Ok(match (d.flat_width(), d.clone().try_flattened()) {
+                (Some(w), Some(flat)) => doc::fits_at_cursor_line(
+                    w + 4,
+                    flat,
+                    doc::group_broken_with_id(generics_id, d.broken_tail()),
+                ),
+                _ => d,
+            })
+        }
         // (flat as long as the parameters are, so that they break before the type does)
         SyntaxElement::Node(r) if r.kind() == kinds.ret => {
             let d = (hooks.ret)(r)?;
@@ -237,7 +260,7 @@ pub fn declaration(
         } else if !body.is_empty() {
             if clause.is_none() {
                 parts.push(if is_fn || !broken {
-                    doc::lit(" ")
+                    super::compound::gap_before(cx, &body[0])
                 } else {
                     doc::hardline()
                 });

@@ -262,9 +262,13 @@ fn render(layout: AssignLayout, left: Doc, op: Doc, right: Doc, levels: usize) -
             doc::lit(" "),
             right,
         ])),
+        // (the left side is laid out for itself: it breaks only when it does not fit alone)
         BelowIfFits => doc::concat(vec![
-            left,
-            op,
+            if left.has_break_point() {
+                doc::fits_alone(doc::concat(vec![left, op]))
+            } else {
+                doc::concat(vec![left, op])
+            },
             doc::prefer_below(
                 doc::concat(vec![doc::lit(" "), right.clone()]),
                 indented(levels, doc::concat(vec![doc::hardline(), right])),

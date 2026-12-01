@@ -144,10 +144,30 @@ pub fn at_line_start(yes: Doc, no: Doc) -> Doc {
     }
 }
 
+/// [`at_line_start`] for a document that starts at most `columns` columns after the
+/// indentation of its line (`+ a.b`): `yes` then, else `no`.
+pub fn near_line_start(columns: usize, yes: Doc, no: Doc) -> Doc {
+    Doc::IfBreak {
+        broken: Box::new(yes),
+        flat: Box::new(no),
+        group: Some(GroupId(u32::MAX - columns.min(15) as u32)),
+    }
+}
+
+/// The columns after the line's indentation that a group id of [`near_line_start`] allows.
+pub fn near_line_start_columns(id: GroupId) -> Option<usize> {
+    (id.0 > u32::MAX - 16 && id != LINE_START).then(|| (u32::MAX - id.0) as usize)
+}
+
 /// The whitespace of a [`fill`] in front of an item that another follows: the pair needs one
 /// column more than the line has.
 pub fn fill_gap(ws: Doc) -> Doc {
     Doc::Label(FILL_GAP, Box::new(ws))
+}
+
+/// [`fill_gap`] asking `columns` more than the line has.
+pub fn fill_gap_by(ws: Doc, columns: usize) -> Doc {
+    (0..columns).fold(ws, |d, _| fill_gap(d))
 }
 
 pub(crate) const FILL_GAP: &str = "fill-gap";
@@ -798,8 +818,19 @@ impl Doc {
             Doc::Indent(d) | Doc::Align(_, d) | Doc::LineSuffix(d) => d.propagate_breaks(),
             // (either may be chosen: a break forces the parent when both have one)
             Doc::FitsBelow(f) => f.fits.propagate_breaks() & f.otherwise.propagate_breaks(),
-            Doc::IfBreak { broken, flat, .. } => {
-                broken.propagate_breaks() | flat.propagate_breaks()
+            Doc::IfBreak {
+                broken,
+                flat,
+                group,
+            } => {
+                // (a branch that waits for the break of another group, which is the head of a
+                // condition, does not force this one)
+                let (b, f) = (broken.propagate_breaks(), flat.propagate_breaks());
+                if group.is_some_and(|id| id.0 <= u32::MAX - 16) {
+                    f
+                } else {
+                    b | f
+                }
             }
             Doc::Group(g) => {
                 let forced = g.contents.propagate_breaks();
@@ -969,6 +1000,16 @@ pub fn group_broken_if(broken: bool, contents: Doc) -> Doc {
     } else {
         group(contents)
     }
+}
+
+/// A group that is broken, with an id the documents after it can ask about.
+pub fn group_broken_with_id(id: GroupId, contents: Doc) -> Doc {
+    Doc::Group(Box::new(Group {
+        contents,
+        states: Vec::new(),
+        broken: true,
+        id: Some(id),
+    }))
 }
 
 pub fn group_broken(contents: Doc) -> Doc {
