@@ -16,11 +16,14 @@ pub struct Flags {
     pub agents: bool,
     pub vscode: bool,
     pub ci: bool,
+    /// `--enable`: languages to turn on, also those off by default.
+    pub enable: Vec<String>,
 }
 
 pub fn ask(world: &World, flags: &Flags, p: &mut dyn Prompter) -> Result<Answers> {
     let mut a = Answers::default();
     found(world, p);
+    enable(world, flags, p, &mut a)?;
     style(world, flags, p, &mut a)?;
     lint(world, flags, p, &mut a)?;
     agents(world, flags, p, &mut a)?;
@@ -40,9 +43,41 @@ fn found(world: &World, p: &mut dyn Prompter) {
         .map(|l| format!("{} {}", l.name, l.files))
         .collect();
     p.say(&format!("Found: {}", list.join(", ")));
+    let off: Vec<&str> = (world.langs.iter())
+        .filter(|l| l.off)
+        .map(|l| l.name.as_str())
+        .collect();
+    if !off.is_empty() {
+        p.say(&format!(
+            "Off by default until released: {}; `languages: {{ {} }}` in sudsy.yaml turns them on.",
+            off.join(", "),
+            off.iter()
+                .map(|l| format!("{l}: on"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
     if world.capped {
         p.say("The scan stopped early; the counts are partial.");
     }
+}
+
+/// The languages off by default that were found: each is asked about (default No; `--yes` keeps
+/// them off); `--enable` names them up front.
+fn enable(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
+    a.enable = flags.enable.clone();
+    for lang in world.langs.iter().filter(|l| l.off) {
+        if a.enable.contains(&lang.name) {
+            continue;
+        }
+        if p.confirm(
+            &format!("Turn on {} ({} files)?", lang.name, lang.files),
+            false,
+        )? {
+            a.enable.push(lang.name.clone());
+        }
+    }
+    Ok(())
 }
 
 /// The style preset a detected tool's config maps to for `language`.

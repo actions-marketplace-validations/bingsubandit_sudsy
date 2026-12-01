@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [graphql]
 grammar-crate: tree-sitter-graphql
 grammar-path: grammars/tree-sitter-graphql

@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [sql]
 extensions: [sql]
 formatter: SqlFormatter

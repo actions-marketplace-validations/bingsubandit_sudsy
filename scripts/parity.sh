@@ -10,6 +10,8 @@
 # Sudsy also reports (docs/ai/development/parity.md). Prints every mismatch; exit 1 on any. The tools, their versions' catalogs
 # and how they are installed are the entries of scripts/parity_tools.json (docs/ai/development/parity.md).
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.."
 . scripts/lib/slot.sh
 tdir=${CARGO_TARGET_DIR:-$PWD/target}

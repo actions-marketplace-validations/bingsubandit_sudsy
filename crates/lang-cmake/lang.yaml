@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [cmake]
 extensions: [cmake]
 file-names: [CMakeLists.txt]

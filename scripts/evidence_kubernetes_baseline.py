@@ -5,6 +5,10 @@ The Sudsy run is `sudsy lint --format json` over copies of the corpus (`<project
 taste findings of kubeconform and kube-linter (evidence_kubernetes_rules.py); the numbers are raw per tool and pooled, for the deciding and the held-out projects.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import json
 import sys
 from collections import Counter, defaultdict

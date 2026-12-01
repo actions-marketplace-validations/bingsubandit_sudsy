@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [mako]
 extensions: [mako]
 formatter: FORMAT

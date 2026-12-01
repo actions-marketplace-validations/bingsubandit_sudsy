@@ -5,6 +5,10 @@ Usage: evidence_jupyter_cells.py stats
 The corpus list and the project split come from scripts/evidence.py and scripts/evidence_jupyter.py; nothing here is product code.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import ast
 import warnings
 import json

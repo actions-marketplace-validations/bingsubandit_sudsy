@@ -104,6 +104,27 @@ pub struct InitArgs {
     /// Write `.github/workflows/sudsy.yml`, a job that runs `sudsy check`.
     #[arg(long)]
     ci: bool,
+    /// Turn a language on in the config (`languages: { rust: on }`), also one that is off by
+    /// default; repeat for several. `init` only asks about those it found.
+    #[arg(long = "enable", value_name = "LANGUAGE")]
+    enable: Vec<String>,
+}
+
+/// `--enable` names known languages.
+fn check_enable(
+    names: &[String],
+    providers: &[Box<dyn provider_api::LanguageProvider>],
+) -> Result<()> {
+    let known: Vec<&str> = providers.iter().map(|p| p.language()).collect();
+    for name in names {
+        if !known.contains(&name.as_str()) {
+            bail!(
+                "unknown language `{name}` for --enable; known languages: {}",
+                known.join(", ")
+            );
+        }
+    }
+    Ok(())
 }
 
 /// Questions are asked only when a person is there: both ends are terminals and no CI variable
@@ -194,7 +215,9 @@ fn interactive(args: InitArgs) -> Result<()> {
     } else {
         Box::new(prompt::Terminal::new())
     };
+    check_enable(&args.enable, &providers)?;
     let flags = ask::Flags {
+        enable: args.enable.clone(),
         presets: args.presets.clone(),
         from: args.from.clone(),
         agents: args.agents,
@@ -410,7 +433,8 @@ fn init(args: InitArgs) -> Result<()> {
             .flat_map(|p| p.option_schema().presets())
             .map(|p| p.name.clone())
             .collect();
-        let text = starter(args.presets, &presets)?;
+        check_enable(&args.enable, &providers)?;
+        let text = plan::with_languages(starter(args.presets, &presets)?, &args.enable);
         std::fs::write(&path, text)?;
         eprintln!("wrote {}", path.display());
         return Ok(());
@@ -432,7 +456,9 @@ fn init(args: InitArgs) -> Result<()> {
         world.tools.push(detect_tool(tool, run)?);
     }
     let all: Vec<usize> = (0..world.tools.len()).collect();
+    check_enable(&args.enable, &providers)?;
     let mut answers = Answers {
+        enable: args.enable.clone(),
         tools: all.clone(),
         lint_tools: all,
         ..Answers::default()

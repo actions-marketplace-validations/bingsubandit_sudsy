@@ -21,6 +21,10 @@ agreement on the held-out half, the comparison with the tool (equal files, the 1
 files and the check of the rows against what the formatter changes.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import importlib
 import random
 import subprocess

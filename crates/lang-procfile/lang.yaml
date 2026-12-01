@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [procfile]
 file-names: [Procfile, "Procfile.*"]
 formatter: FORMAT

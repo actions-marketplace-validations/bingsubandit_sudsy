@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [php]
 extensions: [php, phtml, inc]
 formatter: PhpFormatter

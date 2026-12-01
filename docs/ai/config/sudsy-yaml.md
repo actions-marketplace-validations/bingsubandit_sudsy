@@ -15,7 +15,7 @@ format:
   { line_width: 100 } # shared: every language
 lint: { rules: { max-line-length: warn } }
 languages:
-  { toml: required, markdown: ignored } # see below
+  { toml: required, markdown: off, rust: on } # see below
 plugins: { patterns: ["rules/*.yaml"], wasm: ["rules/team.wasm"] }
 csharp: # also json:, yaml:, toml:
   format: { line_width: 120, brace_newline: all, preprocessor_symbols: [DEBUG] }
@@ -47,7 +47,13 @@ A language whose provider names a config base (`LanguageProvider::config_base`: 
 
 ## `languages`
 
-Maps a language name (a provider's grammar name; others are errors with a suggestion) to `required` or `ignored`. Both are accepted and change nothing in the released builds, which contain every language; they matter only in pack mode ([../architecture/language-packs.md](../architecture/language-packs.md)), where files of a language that is not installed are skipped (with a warning and exit status 3 unless it is `ignored`). The file closest to the user wins across `extends`.
+Maps a language name (a provider's grammar name; others are errors with a suggestion) to `on`, `off`, `required` or `ignored`. The file closest to the user wins across `extends`.
+
+- **On or off.** Each language's `lang.yaml` has `enabled_by_default` (the table `crates/languages/src/enabled.txt`, `languages::enabled_by_default`; the README support table says "off by default" with the line to add in Status). `on` turns on a language that is off by default; `off` turns off one that is on; `required` also turns it on. A dialect (SCSS on CSS, `c` on `cpp`, Vue on HTML) follows its base unless the project names the dialect. `Project::enablement` (`crates/languages/src/project.rs`) decides; `Session::open` (`commands::enabled::skip`: format, lint, check, fix, the hooks, MCP and pattern search) and the LSP workspace (`language_enabled`: no diagnostics, no formatting, no background scan) skip the files of a language that is not on, as they skip an excluded file, including a file named on the command line. A language that is off by default adds one stderr `note:` per run, naming the skipped languages with their file counts and the line to add (`languages: { rust: on }`); the exit status does not change. `off` written by the project skips silently.
+- **Why.** A language that is not safe yet must not start changing files on an upgrade. It is turned on by a commit that flips `enabled_by_default` when its README row is Ready (or "Lint only: Ready") and `docs/ai/bugs.md` has no open P0 or P1 row for it; the user or the lead decides.
+- **Measuring.** `SUDSY_ENABLE_ALL_LANGUAGES=1` (`core_config::ENABLE_ALL_ENV`) turns on every language the project does not turn `off`; the parity, speed, first-use and conformance scripts set it, so they measure all languages. `.cargo/config.toml` sets it for the test runs (the tests of the default itself remove it); `perf-bench` uses the providers directly.
+- **Pack mode.** `required` and `ignored` matter in pack mode ([../architecture/language-packs.md](../architecture/language-packs.md)), where files of a language that is not installed are skipped (with a warning and exit status 3 unless it is `ignored`); the released builds contain every language and they change nothing there.
+- `sudsy init` lists the languages it found that are off by default with the line to add and asks about each (default No; `--yes` keeps them off; `--enable <language>`, repeatable, writes `on` for it).
 
 ## Presets and `extends`
 

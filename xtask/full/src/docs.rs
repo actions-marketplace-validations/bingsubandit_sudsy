@@ -101,10 +101,17 @@ pub fn generate(providers: &[Box<dyn LanguageProvider>]) -> Result<Vec<(PathBuf,
         &in_order,
         &rule_count,
     )?);
-    let support = crate::support::render(
+    // The languages that work only when the project turns them on.
+    let off: Vec<String> = providers
+        .iter()
+        .filter(|p| !languages::enabled_by_default(p.crate_name()))
+        .map(|p| p.language().to_string())
+        .collect();
+    let support = crate::support::render_with(
         &xtask::repo_root(),
         include_str!("../support.yaml"),
         &rule_count,
+        &off,
     )?;
     out.extend(crate::discover::generate(
         providers,
@@ -112,6 +119,7 @@ pub fn generate(providers: &[Box<dyn LanguageProvider>]) -> Result<Vec<(PathBuf,
         include_str!("../support.yaml"),
         &support,
         &rule_count,
+        &off,
     )?);
     out.push(splice(
         "README.md",

@@ -24,6 +24,25 @@ pub struct Answers {
     pub vscode: bool,
     pub format_on_save: bool,
     pub ci: bool,
+    /// Languages turned on in the config (`languages: { rust: on }`), also those off by default.
+    pub enable: Vec<String>,
+}
+
+/// `languages: { a: on, b: on }` for the config, empty for no language.
+fn languages_line(enable: &[String]) -> String {
+    if enable.is_empty() {
+        return String::new();
+    }
+    let items: Vec<String> = enable.iter().map(|l| format!("{l}: on")).collect();
+    format!("languages: {{ {} }}\n", items.join(", "))
+}
+
+/// `text` with the `languages:` line of `enable` at its end.
+pub fn with_languages(mut text: String, enable: &[String]) -> String {
+    if !enable.is_empty() && !text.ends_with('\n') {
+        text.push('\n');
+    }
+    text + &languages_line(enable)
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -125,6 +144,7 @@ pub fn plan(
         .map(|p| (p.name.as_str(), p.text))
         .collect();
     let (text, mut report) = out.render(header, &known);
+    let text = with_languages(text, &a.enable);
     report.not_migrated.extend(dropped);
     let sources: Vec<&str> = used
         .iter()

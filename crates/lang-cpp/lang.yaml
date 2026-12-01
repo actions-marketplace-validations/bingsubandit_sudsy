@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [c, cpp]
 options:
   - line_width: 80

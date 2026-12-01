@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [json, jsonc]
 options:
   - line_width: 80

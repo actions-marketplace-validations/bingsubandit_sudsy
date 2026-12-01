@@ -253,8 +253,8 @@ pub fn json_schema(languages: &[(&str, &OptionSchema)], rules: &[RuleSchema]) ->
         json!({
             "type": "object",
             "propertyNames": { "enum": languages.iter().map(|(l, _)| *l).collect::<Vec<_>>() },
-            "additionalProperties": { "enum": ["required", "ignored"] },
-            "description": "Languages the project needs (`required`) or can do without (`ignored`). Both only matter in a build where a language can be missing; the released builds contain every language."
+            "additionalProperties": { "enum": ["on", "off", "required", "ignored"] },
+            "description": "Turns a language `on` (also one that is off by default) or `off`. `required` also turns it on; `required` and `ignored` say whether a build where a language can be missing needs it or can do without it (the released builds contain every language)."
         }),
     );
     properties.insert("format".into(), options_object(shared_defs(languages)));

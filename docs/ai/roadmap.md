@@ -41,6 +41,7 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 
 ## Small tasks
 
+- Once the pinned release of the repo's own `sudsy check` (`scripts/gate.sh`, `ci.yml` job `self-check`) reads `languages: { x: on }`, add that line to `sudsy.yaml` for the languages the repository has and that are off by default (markdown, js, csharp, powershell today); until then the pinned 0.0.4 would refuse the key.
 - Move the if / else chain walks of Java (`lang-java/src/format/stmt.rs:95-107`) and JS (`lang-js/src/format/stmt.rs:145-158`) onto `shapes::conditional_chain`, and give the `compound` path of `layout.rs` the same chain code.
 - Move Protobuf's adjacent-string layout (`lang-protobuf/src/format.rs` `element_doc`: one piece per line, indented, leading comments inside the indent) to a shared shape; C, Python and JS adjacent literals can use it.
 - SQL `bits.rs:166` list onto core-syntax comma_list once it grows a no-closer form.

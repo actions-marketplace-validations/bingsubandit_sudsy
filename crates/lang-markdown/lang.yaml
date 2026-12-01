@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [markdown]
 grammar-crate: tree-sitter-md
 grammar-path: grammars/tree-sitter-md

@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [go]
 grammar-crate: tree-sitter-go
 grammar-path: grammars/tree-sitter-go

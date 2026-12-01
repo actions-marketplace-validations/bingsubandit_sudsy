@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [ruby]
 extensions: [rb, rake, gemspec, ru]
 file-names: [Gemfile, Rakefile, Guardfile, Capfile]

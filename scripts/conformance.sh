@@ -4,6 +4,8 @@
 # -- --ignored` without the measurements. Usage: scripts/conformance.sh lang-<language>
 # (docs/ai/development/parity.md, "Nightly").
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.."
 crate=${1:?usage: scripts/conformance.sh lang-<language>}
 lang=${crate#lang-}

@@ -10,6 +10,10 @@ file (exit status 0: the text parsed):
   length (newlines kept), so the line count and the columns of the YAML text do not move.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor

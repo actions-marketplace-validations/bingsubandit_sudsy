@@ -14030,11 +14030,13 @@
     "languages": {
       "additionalProperties": {
         "enum": [
+          "on",
+          "off",
           "required",
           "ignored"
         ]
       },
-      "description": "Languages the project needs (`required`) or can do without (`ignored`). Both only matter in a build where a language can be missing; the released builds contain every language.",
+      "description": "Turns a language `on` (also one that is off by default) or `off`. `required` also turns it on; `required` and `ignored` say whether a build where a language can be missing needs it or can do without it (the released builds contain every language).",
       "propertyNames": {
         "enum": [
           "json",

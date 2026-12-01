@@ -28,6 +28,16 @@ pub fn vscode_languages(crate_name: &str) -> Vec<&'static str> {
         .collect()
 }
 
+/// Whether the language crate `crate_name` works on a project that does not name it: its
+/// `enabled_by_default` in `lang.yaml`. A crate without a `lang.yaml` is on.
+pub fn enabled_by_default(crate_name: &str) -> bool {
+    include_str!("enabled.txt")
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .find(|(k, _)| *k == crate_name)
+        .is_none_or(|(_, state)| state == "on")
+}
+
 /// The providers of the languages Sudsy handles. The C# worker is started on the first C# file
 /// only; when it cannot be found, the C# files fail with the reason and the rest are processed.
 pub fn providers() -> Vec<Box<dyn LanguageProvider>> {

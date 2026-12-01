@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [editorconfig]
 grammar-crate: konomanoasa-tree-sitter-editorconfig
 grammar-version: "0.9"

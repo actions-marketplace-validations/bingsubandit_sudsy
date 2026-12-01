@@ -5,6 +5,8 @@
 # best of 5 wall seconds and the peak memory of that run. Writes bench/speed.json (a partial run keeps the other rows);
 # `cargo xtask codegen` turns it into the README table. Installs the tools into <target>/parity/ and fetches the corpora.
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.."
 . scripts/lib/slot.sh
 tdir=${CARGO_TARGET_DIR:-$PWD/target}

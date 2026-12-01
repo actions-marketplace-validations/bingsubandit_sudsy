@@ -21,7 +21,7 @@ analysis: standard # fast | standard (default) | deep
 skip_minified: true # default; false also handles minified files
 format:
   { line_width: 100 } # shared by every language
-languages: { toml: required, markdown: ignored }
+languages: { rust: on, markdown: off }
 plugins: { patterns: ["rules/*.yaml"], wasm: ["rules/team.wasm"] }
 python:
   format: { quote_style: single }
@@ -36,6 +36,7 @@ overrides:
 
 - Unknown keys, unknown rule ids and invalid values are errors. The message gives file, line and column.
 - Booleans are only `true` and `false`. `off` is a plain string.
+- `languages:` turns a language `on` or `off`. A language that is not released yet is off until you turn it on: its files are skipped with one `note:` line naming it and the line to add (`languages: { rust: on }`). The support table in the README marks these languages "off by default". `sudsy init --enable rust` writes the line.
 - Explicit file arguments bypass `include` and `exclude`.
 - A walk leaves minified files out (a `.min.` name, or lines of more than 500 bytes on average in files over 4 KB that do not start with `{` or `[`) and says how many on one `note:` line. `skip_minified: false` handles them; files named on the command line always are.
 - Config files over 1 MiB and plugin `.wasm` files over 32 MiB are refused.

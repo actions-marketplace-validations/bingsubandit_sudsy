@@ -5,6 +5,8 @@
 # and `sudsy lint FILE` (no `--new`). Default: the optimized dev build of the slot.
 #   scripts/hook-latency.sh [--sudsy PATH] [FILE...]
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.."
 slot=${CARGO_TARGET_DIR:-$(cat .cargo/tmp/SLOT)}
 sudsy=$slot/debug/sudsy

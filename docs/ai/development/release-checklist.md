@@ -31,6 +31,11 @@ State of what a release needs beyond the code. `done` is a file in the repositor
 - open: `tree-sitter-xml` 0.7.0 ships no license file upstream, so `grammars/tree-sitter-xml/` has none; the notices cite its Cargo license field (MIT) and authors. Decides: the owner, whether to ask upstream.
 - open: `AGENTS.md` and `CLAUDE.md` in the root are agent rules, visible to everyone. Decides: whether to keep them in the root.
 
+## Languages on by default
+
+- done: each `lang.yaml` has `enabled_by_default`; a language that is off is skipped with a note until the project writes `languages: { x: on }` ([../config/sudsy-yaml.md](../config/sudsy-yaml.md) `languages`).
+- rule: a language is flipped to `true` in a commit when its README row says Ready (or "Lint only: Ready") and `docs/ai/bugs.md` has no open P0 or P1 row for it. Decides: the user or the lead; the parity, speed and first-use scripts set `SUDSY_ENABLE_ALL_LANGUAGES=1` and keep measuring every language.
+
 ## Human pages
 
 - done: README, `docs/README.md` and `packaging/meta.json` give 38 languages (32 ready, 6 early); the support tables are generated (`cargo xtask codegen`).

@@ -3,6 +3,8 @@
 # csharp/stylecop), once as it is and once with the named rules off: the cost of those rules.
 # Needs the dogfood build (scripts/dogfood.sh). Usage: rule-time.sh DIR RULE [RULE...]
 set -uo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.." || exit 1
 . scripts/lib/slot.sh
 bin=${CARGO_TARGET_DIR:-$PWD/target}/dogfood

@@ -139,6 +139,21 @@ impl Workspace {
             })
     }
 
+    /// Whether the project handles the language of `path` (`languages:` over the language's
+    /// `enabled_by_default`); without a project, the defaults.
+    fn language_enabled(&self, path: &Path) -> bool {
+        let Some(index) = self.db.provider_index(path) else {
+            return false;
+        };
+        let provider = self.db.providers()[index].as_ref();
+        match &self.project {
+            Some(project) => project.enablement(provider).1 == core_config::Enablement::On,
+            None => {
+                languages::enabled_by_default(provider.crate_name()) || core_config::enable_all()
+            }
+        }
+    }
+
     /// `(language, why)` when `path` is a known language that is not installed.
     pub fn missing_language(&self, path: &Path) -> Option<(String, String)> {
         let (language, why) = Checker::new(self.db.providers()).missing(path)?;
@@ -187,7 +202,9 @@ impl Workspace {
     pub fn open(&mut self, path: PathBuf, version: i32, text: String) -> bool {
         // A file the config excludes (a package cache, generated code) gets no diagnostics and no
         // formatting, though the editor opened it.
-        if !self.db.supports(&path) || self.project.as_ref().is_some_and(|p| p.is_excluded(&path)) {
+        if !self.language_enabled(&path)
+            || self.project.as_ref().is_some_and(|p| p.is_excluded(&path))
+        {
             return false;
         }
         let skipped = self.missing_language(&path).is_some();
@@ -360,7 +377,7 @@ impl Workspace {
         let mut checker = Checker::new(self.db.providers());
         let mut background = HashMap::new();
         for path in paths {
-            if !self.db.supports(&path) || self.docs.contains_key(&path) {
+            if !self.language_enabled(&path) || self.docs.contains_key(&path) {
                 continue;
             }
             let kept = old.get(&path).copied().filter(|_| !changed.contains(&path));
@@ -398,7 +415,7 @@ impl Workspace {
         let mut background = HashMap::new();
         let mut checker = Checker::new(self.db.providers());
         for path in paths {
-            if self.db.supports(&path)
+            if self.language_enabled(&path)
                 && checker.missing(&path).is_none()
                 && !self.docs.contains_key(&path)
                 && let Some(file) = self.read(&path)

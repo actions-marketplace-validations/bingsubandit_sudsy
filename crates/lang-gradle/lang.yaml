@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [groovy]
 grammar-crate: tree-sitter-groovy
 grammar-path: grammars/tree-sitter-groovy

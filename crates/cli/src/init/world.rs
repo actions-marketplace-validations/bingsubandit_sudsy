@@ -18,6 +18,8 @@ const MAX_TIME: Duration = Duration::from_secs(2);
 pub struct Lang {
     pub name: String,
     pub files: usize,
+    /// Off until the project names it (`languages: { <name>: on }`).
+    pub off: bool,
     /// VS Code language ids of its crate.
     pub vscode: Vec<String>,
 }
@@ -193,6 +195,11 @@ fn scan(dir: &Path, providers: &[Box<dyn LanguageProvider>]) -> Result<Scanned> 
                 langs.push(Lang {
                     name: name.to_string(),
                     files: 0,
+                    off: core_config::Need::enablement(
+                        None,
+                        languages::enabled_by_default(providers[i].crate_name()),
+                        core_config::enable_all(),
+                    ) != core_config::Enablement::On,
                     vscode: crate_ids(providers, name),
                 });
                 langs.len() - 1

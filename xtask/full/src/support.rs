@@ -117,6 +117,16 @@ impl Row {
             .unwrap_or_else(|| demand(None, None))
     }
 
+    /// Every language id of the row is off by default.
+    pub fn off_by_default(&self, off: &[String]) -> bool {
+        !self.ids.is_empty() && self.ids.iter().all(|id| off.contains(id))
+    }
+
+    /// The `sudsy.yaml` line that turns the row's language on.
+    pub fn enable_line(&self) -> String {
+        format!("languages: {{ {}: on }}", self.ids[0])
+    }
+
     /// Popularity 0.1-1 of the row.
     pub fn popularity(&self) -> V {
         self.most_popular().1
@@ -194,14 +204,29 @@ pub fn render(
     support_yaml: &str,
     rule_count: &dyn Fn(&[String]) -> usize,
 ) -> Result<Support> {
+    render_with(root, support_yaml, rule_count, &[])
+}
+
+/// [`render`] with the language ids that are off by default (`languages::enabled_by_default`): a row
+/// whose ids are all off says in its status how to turn it on.
+pub fn render_with(
+    root: &Path,
+    support_yaml: &str,
+    rule_count: &dyn Fn(&[String]) -> usize,
+    off: &[String],
+) -> Result<Support> {
     let rows = rows(support_yaml)?;
     let mut out = String::from("| Language | Format | Lint | Status |\n|---|---|---|---|\n");
     let mut measured = Vec::new();
     let in_order = ordered(root, &rows)?;
     for m in &in_order {
         let (row, status) = (m.row, m.status);
+        let shown = match row.off_by_default(off) {
+            true => format!("{status}, off by default (`{}`)", row.enable_line()),
+            false => status.to_string(),
+        };
         let line = format!(
-            "| {} | {} | {} | {status} |\n",
+            "| {} | {} | {} | {shown} |\n",
             row.language,
             cell(&row.format, &m.format).unwrap_or_else(|| match m.format.first() {
                 Some(p) if !row.stability.is_empty() => match m.no_tool.0 {

@@ -5,6 +5,10 @@ Copies the corpus files (scripts/evidence.py: Ansible kinds, 60 per project) to 
 that are byte-equal (all, deciding, held out), each tool's second-format change count (Sudsy only), and the first differing line of a sample.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import shutil
 import subprocess
 import sys

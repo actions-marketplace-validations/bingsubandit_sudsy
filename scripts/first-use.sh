@@ -7,6 +7,8 @@
 # unstable and refused file, read from git). The clone is deleted after its run. The table prints at the end.
 # A repo with its own sudsy.yaml is skipped.
 set -uo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.." || exit 1
 . scripts/lib/slot.sh
 BIN="$CARGO_TARGET_DIR/release/sudsy"

@@ -7,6 +7,10 @@ statement before Sudsy sees them (nbQA and black do the same) and put back after
 separates what is notebook-specific from what is the Python formatter's own gap.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import difflib
 import json
 import pickle

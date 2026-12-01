@@ -5,6 +5,7 @@
 
 pub mod atomic;
 pub mod check;
+mod enabled;
 pub mod fix;
 mod human;
 pub mod lint;

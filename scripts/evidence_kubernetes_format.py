@@ -5,6 +5,10 @@ Copies the corpus files (scripts/evidence.py: manifests, 60 per project) to <wor
 byte-equal (all, deciding, held out) for each pair, the second-format change count of Sudsy, the time of Sudsy format and lint over the files, and the most common first differences.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import shutil
 import subprocess
 import sys

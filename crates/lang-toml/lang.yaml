@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [toml]
 grammar-crate: tree-sitter-toml-ng
 grammar-version: "0.7"

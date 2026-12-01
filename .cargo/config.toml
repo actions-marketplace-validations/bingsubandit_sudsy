@@ -15,3 +15,6 @@ rustflags = ["-C", "target-feature=+crt-static"]
 TEMP = { value = ".cargo/tmp", relative = true, force = true }
 TMP = { value = ".cargo/tmp", relative = true, force = true }
 TMPDIR = { value = ".cargo/tmp", relative = true, force = true }
+# Tests handle every language, also those that are off by default; the tests of the default itself
+# (crates/cli/tests/enabled.rs) remove it.
+SUDSY_ENABLE_ALL_LANGUAGES = "1"

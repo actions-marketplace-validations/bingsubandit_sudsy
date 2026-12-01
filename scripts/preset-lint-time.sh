@@ -3,6 +3,8 @@
 #   scripts/preset-lint-time.sh PRESET FOLDER [SUDSY]    e.g. batch/blinter bench/inputs/bat
 # Best of 5 runs each, in a scratch copy of FOLDER with a sudsy.yaml; SUDSY defaults to the optimized dev build of the slot.
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 preset=$1 folder=$2
 root=$(cd "$(dirname "$0")/.." && pwd)
 sudsy=${3:-$(cd "$root" && . scripts/lib/slot.sh && echo "${CARGO_TARGET_DIR:-$root/target}")/debug/sudsy}

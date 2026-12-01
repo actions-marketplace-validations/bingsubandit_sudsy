@@ -71,6 +71,7 @@ pub fn generate() -> Result<Vec<(PathBuf, String)>> {
     let langs = lang_crate::load(&root)?;
     files.extend(lang_crate::generate(&langs)?);
     files.push(options::ids(&root, &langs)?);
+    files.push(lang_crate::enabled_table(&langs)?);
     files.extend(registry::generate(
         &lang_crate::tree_sitter(&langs),
         &lang_crate::generated(&langs),

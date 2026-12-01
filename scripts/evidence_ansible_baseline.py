@@ -4,6 +4,10 @@ Usage: evidence_ansible_baseline.py <work-dir of evidence_lint.py> <sudsy lint -
 A finding of ansible-lint is covered when the mapped Sudsy rule reports the same file and line. The target is the keep and taste rules of evidence_ansible_rules.py.
 """
 
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import json
 import sys
 from collections import Counter, defaultdict

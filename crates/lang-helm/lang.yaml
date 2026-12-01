@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [helm]
 grammar-crate: tree-sitter-gotmpl
 grammar-path: grammars/tree-sitter-gotmpl

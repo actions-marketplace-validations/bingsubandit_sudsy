@@ -4,6 +4,7 @@ mod background;
 mod common;
 mod csharp;
 mod directory;
+mod enabled;
 mod index_rules;
 #[cfg(feature = "pack-mode")]
 mod languages;

@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [ignore]
 grammar-crate: konomanoasa-tree-sitter-gitignore
 grammar-version: "0.7"

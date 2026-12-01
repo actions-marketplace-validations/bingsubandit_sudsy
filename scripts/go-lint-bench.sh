@@ -2,6 +2,8 @@
 # Wall time of `sudsy lint` over a folder of the Go corpus with one rule on at a time (best of 7).
 # Usage: scripts/go-lint-bench.sh [DIR] [RULE...]   (needs release/sudsy in the build slot and the Go corpus)
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 cd "$(dirname "$0")/.."
 slot=${CARGO_TARGET_DIR:-$(cat .cargo/tmp/SLOT)}
 exe=$slot/release/sudsy

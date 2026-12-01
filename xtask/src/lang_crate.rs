@@ -85,6 +85,29 @@ pub fn generated(langs: &[Lang]) -> Vec<&Lang> {
     langs.iter().filter(has).collect()
 }
 
+/// `enabled_by_default` of a `lang.yaml`: whether the language works on a project that does not
+/// name it. Every `lang.yaml` states it.
+fn enabled(l: &Lang) -> Result<bool> {
+    match l.yaml.get("enabled_by_default").and_then(Value::as_bool) {
+        Some(on) => Ok(on),
+        None => anyhow::bail!(
+            "{}/lang.yaml: `enabled_by_default: true|false` is missing",
+            l.krate
+        ),
+    }
+}
+
+/// `crates/languages/src/enabled.txt`: one `<crate> on|off` line per language crate, which
+/// `languages::enabled_by_default` reads.
+pub fn enabled_table(langs: &[Lang]) -> Result<(PathBuf, String)> {
+    let mut out = String::new();
+    for l in langs {
+        let state = if enabled(l)? { "on" } else { "off" };
+        out += &format!("{} {state}\n", l.krate);
+    }
+    Ok(("crates/languages/src/enabled.txt".into(), out))
+}
+
 pub fn generate(langs: &[Lang]) -> Result<Vec<(PathBuf, String)>> {
     let mut files = Vec::new();
     for l in langs {
@@ -484,6 +507,17 @@ mod tests {
             krate: krate.into(),
             yaml: serde_saphyr::from_str(yaml).unwrap(),
         }
+    }
+
+    #[test]
+    fn enabled_by_default_is_required() {
+        let err = enabled_table(&[lang("lang-a", "extensions: [x]")]).unwrap_err();
+        assert!(err.to_string().contains("enabled_by_default"), "{err}");
+        let both = [
+            lang("lang-a", "enabled_by_default: true"),
+            lang("lang-b", "enabled_by_default: false"),
+        ];
+        assert_eq!(enabled_table(&both).unwrap().1, "lang-a on\nlang-b off\n");
     }
 
     #[test]

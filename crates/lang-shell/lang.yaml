@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [shellscript]
 grammar-crate: tree-sitter-bash
 grammar-path: grammars/tree-sitter-bash

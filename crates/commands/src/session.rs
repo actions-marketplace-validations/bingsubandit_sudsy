@@ -121,10 +121,11 @@ impl Session {
         let filter = project.filter();
         let found = core_workspace::discover_files(&roots, &filter)?;
         db.open_project(&roots, &found);
-        let mut paths: Vec<PathBuf> = core_workspace::discover_files(args, &filter)?
+        let paths: Vec<PathBuf> = core_workspace::discover_files(args, &filter)?
             .into_iter()
             .filter(|path| db.supports(path))
             .collect();
+        let mut paths = crate::enabled::skip(&db, &project, paths, &sink);
         // Minified files are left out of a walk, not when named on the command line.
         if project.chain.skip_minified() {
             let named: Vec<PathBuf> = args

@@ -20,6 +20,7 @@ pub(crate) fn generate(
     support_yaml: &str,
     support: &support::Support,
     rule_count: &dyn Fn(&[String]) -> usize,
+    off: &[String],
 ) -> Result<Vec<(PathBuf, String)>> {
     let root = xtask::repo_root();
     let rows = support::rows(support_yaml)?;
@@ -47,6 +48,7 @@ pub(crate) fn generate(
             "name": row.language,
             "ids": row.ids,
             "status": m.status,
+            "enable": row.off_by_default(off).then(|| row.enable_line()),
             "format": tool(&row.format, &m.format),
             "lint": tool(&row.lint, &m.lint),
             "requires": row.requires,
