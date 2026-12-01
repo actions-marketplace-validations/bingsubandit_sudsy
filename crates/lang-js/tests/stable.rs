@@ -73,3 +73,11 @@ fn a_comment_after_the_paren_of_a_jsx_branch_stays_a_comment() {
         "x = p ? null : (\n  // c\n  <S a=\"b\">\n    <A />\n  </S>\n);\n"
     );
 }
+
+#[test]
+fn a_comment_after_the_comma_of_a_hugged_first_argument_is_kept() {
+    assert_eq!(
+        fmt("a.js", "c(() => {}, // ms\n[]);\n"),
+        "c(\n  () => {}, // ms\n  [],\n);\n"
+    );
+}

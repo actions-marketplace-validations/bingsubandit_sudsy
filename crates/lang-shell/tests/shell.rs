@@ -158,6 +158,14 @@ fn redirects_before_the_command() {
     assert_eq!(fmt("<< EOF  cat > f\nhi\nEOF\n"), "<<EOF cat >f\nhi\nEOF\n");
 }
 
+/// The parser reads `c` + line break + `d > o` after a three-stage pipeline as one command of
+/// the pipeline with a redirect: the line break stays.
+#[test]
+fn a_redirect_on_the_line_after_a_long_pipeline() {
+    assert_eq!(fmt("a | b | c\nd > o\n"), "a | b | c\nd >o\n");
+    assert_eq!(fmt("a | b | c\nd 2>&1\n"), "a | b | c\nd 2>&1\n");
+}
+
 /// Formats with the options of the `shfmt` preset.
 #[track_caller]
 fn shfmt_style(input: &str) -> String {

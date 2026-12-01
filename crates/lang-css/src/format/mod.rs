@@ -715,9 +715,20 @@ impl Pr<'_, '_> {
             n -= 2;
         }
         flags.reverse();
-        let vitems = &vitems[..n];
+        let mut vitems = &vitems[..n];
+        // (a comma in front of a flag is not trailing: `--a: in oklab, !important`)
+        let comma = !flags.is_empty() && vitems.last().is_some_and(|i| i.tok(k::COMMA).is_some());
+        if comma {
+            vitems = &vitems[..n - 1];
+        }
         let value = self.list(vitems, st);
-        doc::concat(vec![value, doc::text(flags.concat()), doc::text(end)])
+        let comma = if comma { "," } else { "" };
+        doc::concat(vec![
+            value,
+            doc::text(comma),
+            doc::text(flags.concat()),
+            doc::text(end),
+        ])
     }
 
     /// A stray `;` with comments: they stay around it.

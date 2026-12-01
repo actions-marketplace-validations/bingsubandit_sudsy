@@ -381,6 +381,10 @@ fn rules_values_comments_and_ignore() {
             "a[href=\"x\"]:nth-child(2n + 1):not(.b, .c) {\n  color: #fff !important;\n}\n",
         ),
         (
+            "a{--a:in oklab,!important}\n",
+            "a {\n  --a: in oklab, !important;\n}\n",
+        ),
+        (
             "@media (min-width:100px) and (max-width:200px){a{b:c}}\n@import url('a.css') screen;\n",
             "@media (min-width: 100px) and (max-width: 200px) {\n  a {\n    b: c;\n  }\n}\n@import url(\"a.css\") screen;\n",
         ),
