@@ -111,6 +111,7 @@ e3b0c44298fc1c14 cpp/linux/tools/lib/bpf/bpf_helpers.h
 e3b0c44298fc1c14 cpp/linux/tools/lib/perf/include/perf/mmap.h
 e3b0c44298fc1c14 cpp/linux/tools/lib/perf/tests/test-evlist.c
 e3b0c44298fc1c14 cpp/linux/tools/lib/str_error_r.c
+b540aa34bf48981e cpp/linux/tools/lib/subcmd/exec-cmd.c
 e3b0c44298fc1c14 cpp/linux/tools/lib/subcmd/subcmd-config.c
 e3b0c44298fc1c14 cpp/linux/tools/lib/thermal/sampling.c
 e3b0c44298fc1c14 cpp/linux/tools/lib/zalloc.c
@@ -147,5 +148,4 @@ e3b0c44298fc1c14 cpp/sqlite/src/pager.h
 e3b0c44298fc1c14 cpp/sqlite/src/test_multiplex.c
 e3b0c44298fc1c14 cpp/sqlite/src/test_quota.h
 e3b0c44298fc1c14 cpp/sqlite/src/tokenize.c
-e3b0c44298fc1c14 cpp/sqlite/src/whereInt.h
 e3b0c44298fc1c14 cpp/sqlite/src/wherecode.c

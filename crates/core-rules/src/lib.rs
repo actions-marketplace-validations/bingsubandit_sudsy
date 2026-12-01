@@ -107,6 +107,7 @@ pub mod unique;
 pub mod unit_doc;
 pub mod unknown_reference;
 pub mod unused_opener;
+pub mod value_rules;
 pub mod word_case;
 pub mod word_names;
 pub mod word_table;

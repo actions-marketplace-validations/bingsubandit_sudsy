@@ -8583,6 +8583,40 @@
     },
     {
       "category": "correctness",
+      "default_level": "off",
+      "description": "Reports a pointer that is null on every path to its use and is dereferenced there (`p = NULL; *p`, or `if (!p) { p->x; }`).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "void direct() {\n  int *p = nullptr;\n  *p = 1;\n}\nvoid assigned(int *q) {\n  int *p = q;\n  *p = 1;\n}\nvoid checked_null(int *q) {\n  int *p = q;\n  if (!p) {\n    p->x = 1;\n  }\n}\nvoid checked_nonnull(int *q) {\n  int *p = q;\n  if (p == NULL) return;\n  p->x = 1;\n}\nvoid maybe(int c) {\n  int *p = 0;\n  if (c) p = &c;\n  *p = 1;\n}\nvoid after_macro_loop(int n) {\n  int *p = 0;\n  each_item(n) { p = &n; break; }\n  if (p) *p = 1;\n}\n",
+        "language": "cpp",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 4,
+            "length": 1,
+            "line": 3
+          },
+          {
+            "column": 5,
+            "length": 1,
+            "line": 12
+          }
+        ]
+      },
+      "fix": null,
+      "id": "null-dereference",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "Dereferencing a null pointer is undefined behaviour and usually a crash.\n\nTo fix, check the pointer before the use, or do not assign null where the use follows."
+    },
+    {
+      "category": "correctness",
       "default_level": "warn",
       "description": "Reports a left shift of the literal `1` (or `1L`, `1LL`) by the width of its type minus one or more, as in `1 << 31` or `1LL << 63`.",
       "example": {
@@ -8629,6 +8663,88 @@
         }
       ],
       "why": "Shifting a signed value into the sign bit overflows `int` (before C++20 and in C) and the result is not defined, so a compiler may drop the code that depends on it.\n\nTo fix, give the constant an unsigned suffix (`1U << 31`, `1ULL << 63`)."
+    },
+    {
+      "category": "correctness",
+      "default_level": "off",
+      "description": "Reports a pointer that holds the result of an allocation function (`malloc`, `calloc`, ...) and is dereferenced before it was compared with null.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "void unchecked() {\n  int *p = (int *)malloc(4);\n  p[0] = 1;\n  *p = 2;\n}\nvoid checked() {\n  int *p = (int *)malloc(4);\n  if (!p) return;\n  *p = 2;\n}\nvoid checked_other_way() {\n  int *p = malloc(4);\n  if (p != NULL) {\n    *p = 2;\n  }\n}\nvoid exits() {\n  int *p = malloc(4);\n  if (p == NULL) exit(1);\n  *p = 2;\n}\nvoid in_condition() {\n  int *p;\n  if ((p = malloc(4)) == NULL) return;\n  *p = 2;\n}\nvoid reassigned(int *q) {\n  int *p = malloc(4);\n  p = q;\n  *p = 2;\n}\nvoid macro_checked() {\n  int *p = malloc(4);\n  TEST_ASSERT(p != NULL);\n  *p = 2;\n}\n",
+        "language": "cpp",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 3,
+            "length": 1,
+            "line": 3
+          },
+          {
+            "column": 4,
+            "length": 1,
+            "line": 4
+          }
+        ]
+      },
+      "fix": null,
+      "id": "unchecked-allocation",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "options": [],
+      "presets": [
+        "cpp/cppcheck"
+      ],
+      "upstream": [
+        {
+          "id": "nullPointerOutOfMemory",
+          "note": "67 findings, the result of malloc/calloc/realloc dereferenced with no NULL check",
+          "partial": true,
+          "tool": "cppcheck"
+        }
+      ],
+      "why": "An allocation fails by returning null; using the result unchecked turns an out-of-memory condition into undefined behaviour.\n\nTo fix, compare the result with null and handle the failure before the first use."
+    },
+    {
+      "category": "correctness",
+      "default_level": "off",
+      "description": "Reports a local variable that is read where no assignment reaches it on any path (`int n; return n;`). Variables of class types, `static` ones and names passed on by address are left out.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "struct S { int a; int b; };\nint plain() {\n  int n;\n  return n;\n}\nint assigned(int c) {\n  int n;\n  if (c) n = 1;\n  return n;\n}\nint by_address() {\n  int n;\n  fill(&n);\n  return n;\n}\nint member() {\n  struct S s;\n  return s.a;\n}\nint member_written() {\n  struct S s;\n  s.a = 1;\n  return s.a;\n}\nint loop(int k) {\n  int sum;\n  for (int i = 0; i < k; i++) sum += i;\n  return sum;\n}\nint loop_init(int k) {\n  int sum = 0;\n  for (int i = 0; i < k; i++) sum += i;\n  return sum;\n}\nint switched(int c) {\n  int r;\n  switch (c) {\n    case 1: r = 1; break;\n    default: r = 2; break;\n  }\n  return r;\n}\nint skipped() {\n  static int n;\n  extern int m;\n  return n + m;\n}\nint class_type() {\n  std::string s;\n  return s.size();\n}\nint unevaluated() {\n  int n;\n  return sizeof(n);\n}\nint for_init(int n, int *a) { int i, j; for (i = 0, j = 0; i < n; i++) a[i] = j; return i; }\nint comma_test(int n) { int c, d; for (; c = n, (d = c) < n;) n--; return d; }\n",
+        "language": "cpp",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 10,
+            "length": 1,
+            "line": 4
+          },
+          {
+            "column": 10,
+            "length": 1,
+            "line": 18
+          },
+          {
+            "column": 31,
+            "length": 3,
+            "line": 27
+          }
+        ]
+      },
+      "fix": null,
+      "id": "uninitialized-read",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "The value of a variable that was never assigned is whatever the stack held, and reading it is undefined behaviour in C and C++.\n\nTo fix, give the variable a value where it is declared."
     },
     {
       "category": "suspicious",

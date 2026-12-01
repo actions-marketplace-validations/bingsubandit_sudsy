@@ -198,6 +198,11 @@ concept unwrapped-line-structure # users: cpp
 concept use-lambda # users: csharp
 concept use-literal-suffix # users: csharp
 concept useless-echo # users: shell
+concept value-flow # users: cpp (shared)
+concept value-flow-expressions # users: cpp (shared)
+concept value-flow-facts # users: cpp (shared)
+concept value-flow-rules # users:  (shared)
+concept value-flow-statements # users: cpp (shared)
 concept word-names # users: sql (shared)
 concept word-table # users: sql (shared)
 concept word-table-rows # users: sql (shared)

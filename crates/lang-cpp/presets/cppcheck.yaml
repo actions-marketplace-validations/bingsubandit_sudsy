@@ -3,3 +3,4 @@ cpp:
   lint:
     rules:
       shift-overflow: error
+      unchecked-allocation: warn

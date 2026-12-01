@@ -6297,6 +6297,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a `-eq` or `-ne` comparison (or a case variant, as `-ceq`) with `$null` on the right."
             },
+            "null-dereference": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a pointer that is null on every path to its use and is dereferenced there (`p = NULL; *p`, or `if (!p) { p->x; }`)."
+            },
             "nullable-shorthand": {
               "$ref": "#/definitions/rule",
               "description": "Reports `Nullable<int>` or `System.Nullable<int>`, which is `int?`."
@@ -8561,6 +8565,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a lower case variable that the file reads and never assigns, reads with `read`, `getopts`, `local` or a `for` loop, or guards with a default (`${name:-x}`)."
             },
+            "unchecked-allocation": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a pointer that holds the result of an allocation function (`malloc`, `calloc`, ...) and is dereferenced before it was compared with null."
+            },
             "unchecked-command": {
               "description": "Reports a command listed in the option `commands` that starts a line and has no text of the option `checks` (compared ignoring case) on its line or the lines after it, as many as the option `window` says (an entry `word:N` of `commands` says N for that command).",
               "oneOf": [
@@ -8681,6 +8689,10 @@
             "unicode-literal": {
               "$ref": "#/definitions/rule",
               "description": "Reports a string with the `u` prefix."
+            },
+            "uninitialized-read": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a local variable that is read where no assignment reaches it on any path (`int n; return n;`)."
             },
             "union-annotation": {
               "$ref": "#/definitions/rule",
