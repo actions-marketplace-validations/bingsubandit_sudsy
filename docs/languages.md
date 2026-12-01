@@ -506,7 +506,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-procfile -->
 - **Measured:** Ready.
-  - Format, stable: 100% of the files format stably, by the rules of the formatter (839 of 839 files).
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (835 of 835 files).
   - Lint: 37 rules, no reference tool to compare with.
 <!-- /generated -->
 

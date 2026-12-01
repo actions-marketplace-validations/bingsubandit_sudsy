@@ -1,9 +1,9 @@
 ratchet:
-  procfile: 839
+  procfile: 835
   batchfile: 719
   gradle: 6442
   dockerfile: 554
-  makefile: 1008
+  makefile: 1020
   github-actions: 393
   ini: 8
   editorconfig: 3
@@ -11,7 +11,7 @@ ratchet:
   mako: 1034
   helm: 3014
 target-files:
-  procfile: 839
+  procfile: 835
   batchfile: 719
   gradle: 6481
   dockerfile: 563
