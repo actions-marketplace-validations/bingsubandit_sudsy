@@ -17,24 +17,24 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | android-compose-samples                         | c7a01f04d | 725    | 606    | 16       | 0.38    | 85.3     | 0.7      | 87.3      | 0.28       | 2             | 0        | 0       |
 | android-nowinandroid                            | 2982e63cb | 534    | 379    | 31       | 0.34    | 83.4     | 0.56     | 77.6      | 0.22       | 2             | 0        | 0       |
 | ansible-ansible-examples                        | b50586543 | 194    | 289    | 56       | 0.08    | 70.7     | 0.11     | 57.7      | 0.04       | 12            | 0        | 0       |
-| apache-commons-lang                             | 102eeb642 | 694    | 577    | 9        | 0.47    | 158.6    | 0.85     | 183.5     | 0.35       | 3             | 1        | 0       |
+| apache-commons-lang                             | 102eeb642 | 694    | 577    | 9        | 0.47    | 158.6    | 0.85     | 183.5     | 0.35       | 3             | 0        | 0       |
 | apollographql-apollo-server                     | 89486b20b | 237    | 81     | 6        | 0.4     | 162.8    | 0.36     | 151.2     | 0.28       | 0             | 0        | 0       |
 | App-vNext-Polly                                 | b00fab782 | 968    | 702    | 4        | 10.05   | 152.1    | 2.77     | 154.9     | 2.31       | 0             | 0        | 0       |
 | argoproj-argocd-example-apps                    | 8088f4c0d | 83     | 63     | 0        | 0.07    | 52.0     | 0.05     | 40.5      | 0.02       | 8             | 0        | 0       |
 | AutoMapper-AutoMapper                           | 79d10deec | 589    | 464    | 4        | 7.5     | 119.8    | 1.8      | 123.3     | 1.6        | 0             | 0        | 0       |
 | axios-axios                                     | a13830481 | 501    | 347    | 32       | 0.59    | 174.1    | 0.68     | 170.8     | 0.48       | 0             | 0        | 0       |
-| bufbuild-protovalidate                          | 804b60872 | 304    | 116    | 1        | 0.21    | 140.3    | 0.22     | 137.4     | 0.16       | 2             | 7        | 0       |
+| bufbuild-protovalidate                          | 804b60872 | 304    | 116    | 1        | 0.21    | 140.3    | 0.22     | 137.4     | 0.16       | 2             | 0        | 0       |
 | BurntSushi-ripgrep                              | 3e85c6c14 | 51     | 38     | 9        | 0.13    | 83.1     | 0.12     | 76.2      | 0.1        | 2             | 0        | 0       |
 | charmbracelet-bubbletea                         | f510168f1 | 184    | 8      | 0        | 0.11    | 73.9     | 0.07     | 73.6      | 0.06       | 0             | 0        | 0       |
 | coreybutler-nvm-windows                         | 6421542e8 | 46     | 30     | 4        | 0.1     | 86.8     | 0.05     | 75.6      | 0.04       | 0             | 0        | 0       |
 | dahlbyk-posh-git                                | bbc5ac380 | 47     | 25     | 31       | 0.13    | 85.4     | 0.1      | 83.3      | 0.06       | 0             | 0        | 0       |
 | datacharmer-test_db                             | 56a76a99e | 24     | 23     | 70       | 15.11   | 351.0    | 14.8     | 346.1     | 1.28       | 0             | 0        | 0       |
 | dbt-labs-jaffle-shop                            | 5beb145b0 | 40     | 36     | 0        | 0.07    | 68.2     | 0.03     | 40.3      | 0.03       | 30            | 0        | 0       |
-| django-django                                   | c896b3e53 | 3618   | 736    | 386      | 2.51    | 186.6    | 2.29     | 202.0     | 1.92       | 114           | 1        | 0       |
+| django-django                                   | c896b3e53 | 3618   | 736    | 386      | 2.51    | 186.6    | 2.29     | 202.0     | 1.92       | 114           | 0        | 0       |
 | docker-awesome-compose                          | 503c0dcef | 354    | 307    | 32       | 1.82    | 169.2    | 0.79     | 174.9     | 0.64       | 4             | 0        | 0       |
 | docker-library-golang                           | e98a74d1f | 29     | 53     | 9        | 0.07    | 64.9     | 0.03     | 43.6      | 0.02       | 2             | 0        | 0       |
 | docker-library-postgres                         | 431640c75 | 72     | 74     | 106      | 0.09    | 73.4     | 0.07     | 50.1      | 0.05       | 2             | 0        | 0       |
-| elk-zone-elk                                    | dd8bd81de | 496    | 418    | 105      | 0.33    | 116.0    | 0.53     | 124.7     | 0.23       | 0             | 1        | 0       |
+| elk-zone-elk                                    | dd8bd81de | 496    | 418    | 105      | 0.33    | 116.0    | 0.53     | 124.7     | 0.23       | 0             | 0        | 0       |
 | encode-httpx                                    | e347fb5e9 | 100    | 34     | 141      | 0.18    | 106.7    | 0.15     | 91.0      | 0.11       | 0             | 0        | 0       |
 | expressjs-express                               | 43fca52d2 | 169    | 166    | 7        | 0.34    | 122.8    | 0.39     | 105.3     | 0.18       | 4             | 0        | 0       |
 | facebook-react                                  | edae846a9 | 6941   | 5615   | 618      | 3.71    | 311.1    | 4.67     | 304.2     | 2.7        | 1834          | 0        | 0       |
@@ -42,11 +42,11 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | fmtlib-fmt                                      | eff23ba49 | 124    | 110    | 58       | 0.37    | 198.0    | 0.4      | 169.0     | 0.3        | 2             | 0        | 0       |
 | geerlingguy-ansible-for-devops                  | 86e1bf800 | 189    | 68     | 23       | 0.08    | 71.0     | 0.07     | 49.6      | 0.04       | 0             | 0        | 0       |
 | geerlingguy-ansible-role-docker                 | 5daab4957 | 24     | 9      | 5        | 0.06    | 62.2     | 0.03     | 37.3      | 0.02       | 0             | 0        | 0       |
-| Genymobile-scrcpy                               | c939183a7 | 357    | 320    | 51       | 0.23    | 80.2     | 0.34     | 82.4      | 0.13       | 2             | 1        | 0       |
+| Genymobile-scrcpy                               | c939183a7 | 357    | 320    | 51       | 0.23    | 80.2     | 0.34     | 82.4      | 0.13       | 2             | 0        | 0       |
 | gin-gonic-gin                                   | eb4d4b52e | 122    | 8      | 1        | 0.2     | 108.8    | 0.13     | 102.2     | 0.12       | 0             | 0        | 0       |
 | golang-example                                  | 7f05d2178 | 55     | 16     | 4        | 0.23    | 82.1     | 0.17     | 68.5      | 0.11       | 0             | 0        | 0       |
 | google-googletest                               | 29c6d6314 | 237    | 212    | 55       | 0.47    | 154.7    | 0.51     | 149.5     | 0.35       | 2             | 0        | 0       |
-| google-gson                                     | 2bc8b5ea5 | 310    | 321    | 18       | 0.22    | 86.3     | 0.35     | 80.5      | 0.15       | 2             | 1        | 0       |
+| google-gson                                     | 2bc8b5ea5 | 310    | 321    | 18       | 0.22    | 86.3     | 0.35     | 80.5      | 0.15       | 2             | 0        | 0       |
 | googleapis-googleapis                           | fc38bc195 | 8628   | 4750   | 17       | 5.02    | 341.0    | 4.3      | 411.0     | 2.52       | 8             | 0        | 0       |
 | GoogleCloudPlatform-microservices-demo          | c7cb6d5bf | 305    | 301    | 343      | 2.26    | 106.3    | 0.71     | 119.3     | 0.59       | 28            | 0        | 0       |
 | gothinkster-angular-realworld-example-app       | a7a19c511 | 79     | 47     | 5        | 0.1     | 100.4    | 0.08     | 70.1      | 0.04       | 0             | 0        | 0       |
@@ -60,16 +60,16 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | heroku-node-js-getting-started                  | d33649d5e | 13     | 8      | 0        | 0.09    | 63.7     | 0.04     | 57.8      | 0.02       | 0             | 0        | 0       |
 | heroku-python-getting-started                   | 561bc55e4 | 28     | 4      | 1        | 0.06    | 55.0     | 0.02     | 41.4      | 0.02       | 0             | 0        | 0       |
 | heroku-ruby-getting-started                     | ca4d54f40 | 61     | 12     | 0        | 0.06    | 59.4     | 0.03     | 45.6      | 0.02       | 0             | 0        | 0       |
-| huntabyte-shadcn-svelte                         | 23daf0e26 | 6066   | 5046   | 434      | 1.09    | 187.3    | 4.32     | 182.6     | 0.74       | 2             | 5        | 0       |
+| huntabyte-shadcn-svelte                         | 23daf0e26 | 6066   | 5046   | 434      | 1.09    | 187.3    | 4.32     | 182.6     | 0.74       | 2             | 0        | 0       |
 | InsertKoinIO-koin                               | d486a5e87 | 720    | 655    | 109      | 0.79    | 87.1     | 0.97     | 82.9      | 0.54       | 3             | 0        | 1       |
 | jakevdp-PythonDataScienceHandbook               | d66231454 | 171    | 143    | 14       | 0.36    | 254.4    | 0.43     | 306.0     | 0.19       | 2             | 0        | 0       |
 | JamesNK-Newtonsoft.Json                         | 52fa3aef1 | 1003   | 947    | 65       | 11.44   | 370.2    | 3.36     | 355.3     | 2.82       | 1             | 2        | 0       |
 | jbogard-MediatR                                 | 1fad4c7a3 | 212    | 168    | 4        | 4.38    | 83.3     | 0.98     | 76.4      | 0.89       | 0             | 0        | 0       |
 | jekyll-jekyll                                   | 97c3bdc82 | 657    | 340    | 32       | 0.47    | 145.4    | 0.61     | 131.7     | 0.34       | 30            | 0        | 0       |
 | jessfraz-dockerfiles                            | 8ff991327 | 250    | 246    | 176      | 0.1     | 64.0     | 0.17     | 49.1      | 0.04       | 4             | 0        | 0       |
-| jqlang-jq                                       | 5c001b18d | 125    | 107    | 32       | 0.47    | 250.6    | 0.35     | 259.9     | 0.31       | 2             | 10       | 0       |
+| jqlang-jq                                       | 5c001b18d | 125    | 107    | 32       | 0.47    | 250.6    | 0.35     | 259.9     | 0.31       | 2             | 0        | 0       |
 | junegunn-fzf                                    | ed173e71e | 138    | 26     | 21       | 0.31    | 170.8    | 0.27     | 149.3     | 0.19       | 0             | 0        | 0       |
-| Kotlin-kotlinx.coroutines                       | 7f4d6cf24 | 1190   | 1047   | 3829     | 1.24    | 129.3    | 1.85     | 121.1     | 0.87       | 4             | 4        | 0       |
+| Kotlin-kotlinx.coroutines                       | 7f4d6cf24 | 1190   | 1047   | 3829     | 1.24    | 129.3    | 1.85     | 121.1     | 0.87       | 4             | 0        | 0       |
 | kubernetes-examples                             | 22934a040 | 429    | 305    | 219      | 0.25    | 77.0     | 0.31     | 63.6      | 0.14       | 4             | 0        | 0       |
 | kubernetes-sigs-kustomize                       | 046e4a161 | 1370   | 494    | 253      | 0.7     | 129.5    | 0.88     | 141.0     | 0.51       | 10            | 0        | 0       |
 | laravel-laravel                                 | f32d7019c | 58     | 19     | 2        | 0.08    | 76.1     | 0.05     | 60.2      | 0.03       | 0             | 0        | 0       |
@@ -78,7 +78,7 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | microsoft-vscode-extension-samples              | ea85cf901 | 1073   | 892    | 6        | 0.47    | 161.3    | 0.91     | 173.5     | 0.28       | 2             | 0        | 0       |
 | mybatis-mybatis-3                               | 6738ef988 | 2078   | 1673   | 3        | 0.68    | 128.9    | 1.78     | 139.7     | 0.54       | 10            | 0        | 0       |
 | nestjs-nest                                     | 50e2c1928 | 2791   | 869    | 27       | 1.17    | 184.7    | 1.55     | 169.1     | 0.82       | 2             | 0        | 0       |
-| nlohmann-json                                   | 322063822 | 1272   | 1085   | 203      | 1.79    | 295.0    | 2.29     | 264.0     | 1.29       | 10            | 4        | 0       |
+| nlohmann-json                                   | 322063822 | 1272   | 1085   | 203      | 1.79    | 295.0    | 2.29     | 264.0     | 1.29       | 10            | 1        | 0       |
 | nvm-sh-nvm                                      | 585b6ec91 | 53     | 45     | 149      | 0.3     | 90.4     | 0.18     | 81.1      | 0.15       | 10            | 0        | 0       |
 | ohmyzsh-ohmyzsh                                 | f8277e504 | 456    | 316    | 83       | 0.41    | 96.5     | 0.51     | 98.2      | 0.29       | 16            | 0        | 0       |
 | pallets-click                                   | 08b803cf3 | 163    | 59     | 139      | 0.28    | 109.5    | 0.21     | 97.3      | 0.16       | 0             | 0        | 0       |
@@ -89,7 +89,7 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | psf-black                                       | 573c81eb4 | 543    | 433    | 9571     | 0.63    | 230.3    | 0.6      | 246.2     | 0.35       | 15            | 0        | 0       |
 | psf-requests                                    | 3c7baaa05 | 77     | 25     | 33       | 0.17    | 108.0    | 0.13     | 78.1      | 0.09       | 0             | 0        | 0       |
 | pytest-dev-pytest                               | 83fd69e14 | 338    | 50     | 79       | 0.35    | 125.6    | 0.24     | 116.8     | 0.25       | 0             | 0        | 0       |
-| reddit-archive-reddit                           | 753b17407 | 769    | 4437   | 650      | 0.62    | 250.3    | 0.76     | 226.7     | 0.42       | 540           | 1        | 0       |
+| reddit-archive-reddit                           | 753b17407 | 769    | 4437   | 650      | 0.62    | 250.3    | 0.76     | 226.7     | 0.42       | 540           | 0        | 0       |
 | redis-redis                                     | 15d19442c | 1586   | 1513   | 669      | 1.36    | 255.7    | 2.09     | 249.7     | 0.95       | 3             | 0        | 0       |
 | rubocop-rubocop                                 | aeecee7ea | 2176   | 365    | 171      | 1.12    | 231.3    | 1.22     | 232.8     | 0.93       | 0             | 0        | 0       |
 | rust-lang-mdBook                                | 656301c92 | 562    | 133    | 38       | 0.41    | 166.4    | 0.34     | 143.2     | 0.28       | 2             | 0        | 0       |
@@ -100,26 +100,26 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | sindresorhus-got                                | c196ad006 | 217    | 207    | 12       | 0.52    | 208.0    | 0.47     | 202.1     | 0.33       | 0             | 0        | 0       |
 | spf13-cobra                                     | adbc88139 | 60     | 17     | 2        | 0.15    | 95.6     | 0.11     | 85.0      | 0.08       | 0             | 0        | 0       |
 | spf13-viper                                     | 528f7416c | 53     | 8      | 0        | 0.1     | 82.4     | 0.07     | 63.9      | 0.05       | 0             | 0        | 0       |
-| spring-projects-spring-petclinic                | 6b2ad3e46 | 98     | 85     | 4        | 0.31    | 148.6    | 0.29     | 145.3     | 0.23       | 2             | 1        | 0       |
+| spring-projects-spring-petclinic                | 6b2ad3e46 | 98     | 85     | 4        | 0.31    | 148.6    | 0.29     | 145.3     | 0.23       | 2             | 0        | 0       |
 | sqlalchemy-alembic                              | a10b6da89 | 155    | 113    | 67       | 0.19    | 108.0    | 0.18     | 101.7     | 0.13       | 0             | 0        | 0       |
 | sqlalchemy-mako                                 | 14889bc0f | 115    | 93     | 237      | 0.11    | 77.6     | 0.07     | 64.3      | 0.05       | 24            | 0        | 0       |
 | sqlfluff-sqlfluff                               | 7b0270317 | 6539   | 6422   | 344      | 2.82    | 238.9    | 5.05     | 251.0     | 2.29       | 722           | 0        | 0       |
 | square-moshi                                    | 889013ec2 | 170    | 96     | 160      | 0.24    | 92.6     | 0.22     | 82.0      | 0.13       | 0             | 0        | 0       |
 | square-okhttp                                   | 0d4911ee3 | 788    | 614    | 56       | 0.95    | 142.7    | 1.28     | 130.5     | 0.68       | 4             | 0        | 0       |
-| sveltejs-kit                                    | cc9f767c5 | 3176   | 1261   | 126      | 1.03    | 189.0    | 1.7      | 196.5     | 0.78       | 4             | 7        | 0       |
+| sveltejs-kit                                    | cc9f767c5 | 3176   | 1261   | 126      | 1.03    | 189.0    | 1.7      | 196.5     | 0.78       | 4             | 0        | 0       |
 | sveltejs-realworld                              | df7967080 | 53     | 49     | 11       | 0.07    | 63.4     | 0.07     | 53.3      | 0.03       | 0             | 0        | 0       |
 | symfony-demo                                    | f42980c69 | 136    | 97     | 8        | 0.08    | 80.2     | 0.09     | 74.4      | 0.05       | 0             | 0        | 0       |
 | terraform-aws-modules-terraform-aws-eks         | 25c846a38 | 161    | 40     | 26       | 0.44    | 128.0    | 0.36     | 118.3     | 0.28       | 0             | 0        | 0       |
-| terraform-aws-modules-terraform-aws-vpc         | de96717ff | 110    | 25     | 13       | 0.29    | 102.0    | 0.26     | 111.9     | 0.2        | 0             | 1        | 0       |
+| terraform-aws-modules-terraform-aws-vpc         | de96717ff | 110    | 25     | 13       | 0.29    | 102.0    | 0.26     | 111.9     | 0.2        | 0             | 0        | 0       |
 | tiangolo-fastapi                                | 05e6df7e9 | 3058   | 1389   | 2646     | 4.52    | 210.3    | 5.44     | 195.4     | 3.46       | 0             | 0        | 0       |
 | tomastrajan-angular-ngrx-material-starter       | 3d95daa95 | 234    | 156    | 7        | 0.14    | 106.5    | 0.19     | 111.1     | 0.09       | 0             | 0        | 0       |
 | toml-lang-toml                                  | beacf5736 | 8      | 4      | 1        | 0.08    | 54.5     | 0.05     | 40.8      | 0.04       | 0             | 0        | 0       |
 | twbs-bootstrap                                  | ace67b724 | 505    | 398    | 39       | 0.58    | 205.3    | 0.59     | 192.9     | 0.4        | 0             | 0        | 0       |
-| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 6        | 0       |
+| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 3        | 0       |
 | vuejs-core                                      | 6a04291c8 | 648    | 591    | 37       | 0.81    | 225.5    | 1.02     | 195.9     | 0.66       | 4             | 0        | 0       |
 | vuejs-pinia                                     | 855b71be1 | 319    | 242    | 19       | 0.34    | 119.2    | 0.36     | 102.7     | 0.25       | 8             | 0        | 0       |
 | vuejs-vitepress                                 | 40b2e0907 | 668    | 550    | 53       | 0.95    | 150.2    | 1.23     | 151.4     | 0.69       | 6             | 0        | 0       |
-| **total**                                       | 109 repos | 114734 | 88583  | 29042    | 130.2   | max 483  | 115.0    | max 428   | 57.3       | 6976          | 74       | 1       |
+| **total**                                       | 109 repos | 114734 | 88583  | 29042    | 130.2   | max 483  | 115.0    | max 428   | 57.3       | 6976          | 27       | 1       |
 
 No repo was skipped. The first 29 repositories are the first sweep; 80 more were added so that every language of the README support table has about three real-world repositories (more for JavaScript/TypeScript, Python, Go, Java and C#): lodash, axios, prettier, nest, vue core; click, httpx, pytest, scrapy; fzf, viper, bubbletea; gson, commons-lang, mybatis; Newtonsoft.Json, serilog, AutoMapper; fmt, nlohmann/json, googletest, redis, jq; three Terraform modules; three Ansible repos; three Angular apps; laravel, symfony demo, guzzle; mako, alembic, reddit (Mako templates); pinia, vitepress, elk (Vue); svelte realworld, kit, shadcn-svelte; microservices-demo, argocd example apps, kustomize (Kubernetes); Pester, posh-git, PSScriptAnalyzer; sidekiq, rubocop, devise; coroutines, moshi, koin; nowinandroid, architecture-samples, compose-samples (Gradle); googleapis, grpc-gateway, protovalidate; graphql-js, apollo-server, swapi-graphql; three Heroku getting-started apps (Procfile); jaffle-shop, sqlfluff, test_db; nvm-windows, Microsoft-Activation-Scripts, scrcpy (Batch); PythonDataScienceHandbook, handson-ml3, fastbook (Notebook); docker-library postgres and golang, jessfraz/dockerfiles. Swapped in for size: psf/black (for pandas), square/okhttp (guava), jbogard/MediatR (dotnet/runtime), App-vNext/Polly (aspnetcore-docs-samples), sinatra/sinatra (rails). Run with the branch's release build (the formatter fixes of the second-format bugs are in it).
 
@@ -168,10 +168,10 @@ Meaning change and second format, measured with the safety check on (build `-p c
 
 | Language     | (a) parse error | (b) meaning | (c) second format |
 | ------------ | --------------- | ----------- | ----------------- |
-| JS / TS      | 1061            | 11          | 17                |
-| HTML         | 233             | 10          | 2                 |
+| JS / TS      | 1061            | 11          | 16                |
+| HTML         | 233             | 10          | 0                 |
 | SQL          | 328             | 1           | 0                 |
-| Markdown     | 3               | 102         | 19                |
+| Markdown     | 3               | 102         | 6                 |
 | JSON         | 52              | 0           | 0                 |
 | XML          | 16              | 0           | 0                 |
 | GraphQL      | 10              | 0           | 0                 |
@@ -180,10 +180,10 @@ Meaning change and second format, measured with the safety check on (build `-p c
 | Vue / Svelte | 7               | 0           | 0                 |
 | Shell        | 5               | 1           | 0                 |
 | Rust         | 4               | 0           | 0                 |
-| C / C++      | 1               | 2           | 11                |
-| PowerShell   | 3               | 1           | 0                 |
-| Java         | 1               | 0           | 3                 |
-| Kotlin       | 0               | 0           | 3                 |
+| C / C++      | 1               | 2           | 1                 |
+| PowerShell   | 3               | 1           | 1                 |
+| Java         | 1               | 0           | 0                 |
+| Kotlin       | 0               | 0           | 0                 |
 | C#           | 0               | 0           | 2                 |
 | other        | 7               | 0           | 0                 |
 
@@ -233,7 +233,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 7. **fixed** (the tuple of a `yield` is laid out like a `return` value) · Python · a tuple `yield` with calls, one line: `def g():rst,econd=(yield get_first.asynq(first_argument),get_second.asynq(second_argument))`. Hits: 1 (black `preview_redundant_yield_parentheses.py`).
 
-8. **mostly fixed, rest in `bugs.md`** (the first sweep had 23 unstable files; the second run of the 29 repositories has 8 left, the 80 new ones 66, 19 of them prettier's own test inputs): fixed are the comments before a leading `;`, a hugged first argument that leaves no room for the others, a hugged last arrow argument in an expanded chain, a JSX element after a comment in parentheses and a line comment after the `(` of a JSX branch (that one turned the comment into JSX text). Open: a comment after the dot of a member chain (django `xregexp.js`), a comment after the `(` of a branch that is not JSX, a comment chain after a call in Java (petclinic), Markdown list fences.
+8. **mostly fixed, rest in `bugs.md`** (the first sweep had 23 unstable files, the 109 repositories 39; 27 are left, 19 of them prettier's own test inputs): fixed are the comments before a leading `;`, a hugged first or last argument that leaves no room, a JSX element or line comment after a `(`, a comment after the dot of a member chain, the test of a nested conditional after a line comment, wrapped rows of an array table, a list that ends the file, a tab in a fence of a block quote, a `<pre>` after a CRLF break, a script template literal and an unparsed Svelte expression. Open: JS comment placement (lodash, next.js, prettier tests, Markdown fences of them), C# `#if` inside a call chain, PowerShell backtick-blank, C++ lambda in a nested macro.
 
 ### Parse errors (exit 2)
 
@@ -306,7 +306,7 @@ The inputs are the smallest found; "not reduced" means the evidence file in `$CA
 
 Not reduced but listed: Dockerfile with a `RUN [[ "${ARCH}" = "ppc64le" ]] || { ... && \` block (ageron `docker/Dockerfile.gpu`, `63:9: syntax error`; fixed: a command that starts with `[` and continues over lines is shell text); PHP files of ansible-examples with template markup (2); a UTF-16 and an unknown-encoding `.ps1` file refused as not text (PSScriptAnalyzer test files, by design); redis `deps/tre/tests/retest.c` not UTF-8 (by design).
 
-Unstable on a second format, new in this sweep (not reduced, evidence kept; 45 outside prettier): Protobuf `examples/cel_map_exists.proto` of protovalidate (a line comment before a concatenated string in an option gets one more blank line at every format, 7 files), Java `CameraFacing.java` of scrcpy (an enum constant with an annotation and a trailing `//` comment wraps on the second format), C `src/lexer.c` and `parser.c` of jq (a macro body `if (...) {}` breaks on the second format), `json.hpp` and doctest of nlohmann, HCL code in Markdown fences (the comment column after `"${aws_eip.nat.*.id}"` moves by one: terraform-aws-vpc `README.md`; also `README.md` of gson), kit's `packages/kit/src/exports/*.js` (4), kotlinx.coroutines `.kt` files (4).
+Unstable on a second format after the fixes: the 27 files of finding 8 (Newtonsoft 2, PSScriptAnalyzer 1, lodash 1, nlohmann 1, prettier 19, next.js 3); every other repository is stable.
 
 ## Lint sample verdicts
 

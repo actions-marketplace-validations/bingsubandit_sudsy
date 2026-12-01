@@ -418,15 +418,43 @@ impl<'a> Walk<'a> {
 
     /// The text of a link.
     fn link_text(&self, link: &Link, last: bool, in_head: bool) -> Result<Doc, FormatError> {
+        self.link_text_with(link, last, in_head, false)
+    }
+
+    /// The text of a link; `lift`: the comments after its dot are left out (the caller prints
+    /// them at the end of the line of the link before).
+    fn link_text_with(
+        &self,
+        link: &Link,
+        last: bool,
+        in_head: bool,
+        lift: bool,
+    ) -> Result<Doc, FormatError> {
         if let Some(d) = self.hooks.link(&link.node, last) {
             return d.map(|d| d.0);
         }
         let parts = link
             .elems
             .iter()
-            .map(|e| self.element(e, in_head))
+            .map(|e| match e {
+                SyntaxElement::Token(t) if lift && is_dot(t) => Ok(doc::concat(vec![
+                    self.cx.leading_comments_doc(t),
+                    self.cx.token_text(t),
+                ])),
+                _ => self.element(e, in_head),
+            })
             .collect::<Result<Vec<_>, _>>()?;
         Ok(doc::concat(parts))
+    }
+
+    /// The comments after the dot of a link that starts with one.
+    fn dot_comments(&self, link: &Link) -> Option<Doc> {
+        link.elems
+            .iter()
+            .filter_map(|e| e.as_token())
+            .find(|t| is_dot(t))
+            .filter(|t| !comments::trailing_comments(self.cx.grammar, t).is_empty())
+            .map(|t| self.cx.trailing_comments_doc(t))
     }
 
     /// The text of a link, and whether a comment or a blank line follows it.
@@ -466,6 +494,10 @@ fn has_line_comment(cx: &FormatCtx<'_>, links: &[Link]) -> bool {
             }
         })
     })
+}
+
+fn is_dot(t: &SyntaxToken) -> bool {
+    matches!(t.text(), "." | "?.")
 }
 
 /// The name a call link calls, or an access link reads.
@@ -884,6 +916,13 @@ fn prettier(
         let (d, c) = w.link_doc(l, i + 1 == n, false)?;
         docs.push(d);
         commented.push(c);
+    }
+    // A comment after the dot of a link ends the line of the link before it.
+    for i in 1..n {
+        if let Some(c) = w.dot_comments(&links[i]) {
+            docs[i] = w.link_text_with(&links[i], i + 1 == n, false, true)?;
+            docs[i - 1] = doc::concat(vec![docs[i - 1].clone(), c]);
+        }
     }
     let head_commented = head_call
         && head

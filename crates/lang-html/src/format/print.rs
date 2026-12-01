@@ -646,7 +646,12 @@ impl P<'_> {
                 return doc::concat(vec![s(prefix), verbatim_text(&n.value), s(suffix)]);
             }
             let body = dedent(trim_preserve_indentation(&n.value));
-            let lines: Vec<Doc> = body.split('\n').map(s).collect();
+            // (a script's template literal keeps its lines: they are the string)
+            let lines: Vec<Doc> = if p.name == "script" {
+                vec![embed_text::lines(&body, TEMPLATE)]
+            } else {
+                body.split('\n').map(s).collect()
+            };
             return doc::concat(vec![
                 s(prefix),
                 doc::join(&doc::hardline(), lines),

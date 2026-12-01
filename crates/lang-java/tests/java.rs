@@ -295,3 +295,11 @@ fn role_fields_resolve() {
 fn corpus_fits_the_grammar() {
     provider_api::format_testing::check_corpus_shapes(lang_java::provider(), "java", &["java"]);
 }
+
+#[test]
+fn wrapped_rows_of_an_array_table_are_read_back_as_rows() {
+    // The rows of the source are too wide at their depth: a row continues on an indented line.
+    fmt(
+        "class A {\n  void t() {\n    g(new UUID(1,2), C.f(new byte[] {\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff,\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff,\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff}, 0));\n  }\n}\n",
+    );
+}

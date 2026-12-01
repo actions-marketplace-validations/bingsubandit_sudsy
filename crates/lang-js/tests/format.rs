@@ -568,3 +568,17 @@ fn a_type_cast_after_return_keeps_its_parentheses() {
     let src = "function f() {\n  return /** @type {A} */ (/** @type {B} */ (x));\n}\n";
     assert_eq!(fmt(src), src);
 }
+
+#[test]
+fn comment_after_the_dot_of_a_chain_link_ends_the_line_before() {
+    fmt(
+        "function f() {\n  return String(x).\n    replace(/a/g, 'b'). // c1\n    replace(/c/g, function (m) {\n      return 1;\n    });\n}\n",
+    );
+}
+
+#[test]
+fn nested_conditional_after_a_line_comment_indents_its_test_once() {
+    fmt(
+        "a({x: [function () {\nmodule.exports = T ? classofRaw : function (it) {\n  return it === undefined ? 'Undefined' : it === null ? 'Null'\n    // @@toStringTag case\n    : typeof (tag = tryGet(O = Object(it), TO_STRING_TAG)) == 'string' ? tag\n    // builtinTag case\n    : CORRECT_ARGUMENTS ? classofRaw(O)\n    // ES3 arguments fallback\n    : (result = classofRaw(O)) == 'Object' && isCallable(O.callee) ? 'Arguments' : result;\n};\n}]});\n",
+    );
+}

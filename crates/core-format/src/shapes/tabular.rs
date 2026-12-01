@@ -128,7 +128,7 @@ pub fn rows_of(
 }
 
 /// The elements (each with its comma, when it has one) in rows of `columns`: one row per line,
-/// the elements of a row separated by `sep` (a row that is too wide wraps like a fill).
+/// the elements of a row separated by `sep` (a row that is too wide wraps like a fill, its continuation indented).
 pub fn rows(items: Vec<Doc>, columns: usize, sep: &Doc) -> Doc {
     let mut out = Vec::new();
     let mut row = Vec::new();
@@ -150,5 +150,6 @@ fn filled(row: Vec<Doc>, sep: &Doc) -> Doc {
         }
         parts.push(item);
     }
-    doc::fill(parts)
+    // A wrapped part of a row is indented, so that the next format still reads it as part of the row.
+    doc::indent(doc::fill(parts))
 }

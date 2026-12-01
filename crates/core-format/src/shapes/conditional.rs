@@ -411,7 +411,12 @@ fn chained(
         });
     let test_doc = {
         let d = operand(cx, hooks, &p.test)?;
-        if is_alt_of_parent { align(2, d) } else { d }
+        // (after a line comment the parent's branch is aligned already)
+        if is_alt_of_parent && !after_comment {
+            align(2, d)
+        } else {
+            d
+        }
     };
     let around = hooks.around(cx, node);
     let closing = !wrap_mode && around.member_operand && !around.indent;

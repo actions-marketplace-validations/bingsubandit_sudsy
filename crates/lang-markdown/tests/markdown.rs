@@ -306,3 +306,16 @@ fn parses_what_the_first_use_sweep_refused() {
 fn a_backslash_break_in_a_list_item_is_stable() {
     assert_eq!(fmt("- a\\\n  b\n"), "- a\\\n  b\n");
 }
+
+#[test]
+fn list_without_a_final_line_break_is_laid_out() {
+    assert_eq!(fmt("- a\n    - b"), "- a\n  - b\n");
+}
+
+#[test]
+fn tab_in_a_fence_of_a_block_quote_keeps_the_block_laid_out() {
+    assert_eq!(
+        fmt("> A\n> ```\n> \tx\n> ```\n>\n> B\n"),
+        "> A\n>\n> ```\n> \tx\n> ```\n>\n> B\n"
+    );
+}
