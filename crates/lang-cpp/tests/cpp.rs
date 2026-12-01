@@ -1553,3 +1553,11 @@ fn a_comment_behind_an_empty_loop_body_is_kept() {
     assert_eq!(fmt(&out), out);
     assert!(out.contains("// c"), "{out}");
 }
+
+/// A `//` comment ends before the `\r` of a CRLF break: the line break after it is one break (no
+/// blank line appears under a trailing comment), and the next own-line comment keeps its place.
+#[test]
+fn a_line_comment_ends_before_a_crlf_break() {
+    let src = "void f() {\r\n  int a; // t\r\n  // x\r\n  int c;\r\n}\r\n";
+    assert_eq!(fmt(src), src);
+}

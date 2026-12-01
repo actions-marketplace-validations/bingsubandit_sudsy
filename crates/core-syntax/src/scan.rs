@@ -102,7 +102,7 @@ impl TriviaRow {
             if continued {
                 let b = s.as_bytes();
                 let mut i = 0;
-                while i < b.len() && b[i] != b'\n' {
+                while i < b.len() && b[i] != b'\n' && !b[i..].starts_with(b"\r\n") {
                     let n = match &b[i + 1..] {
                         _ if b[i] != b'\\' => 0,
                         [b'\n', ..] => 1,
@@ -302,6 +302,21 @@ mod tests {
         };
         assert_eq!(row.block_end("/* é /* ü */ */ x"), Some(17));
         assert_eq!(row.block_end("/* /* */"), None);
+    }
+
+    #[test]
+    fn a_continued_line_comment_ends_before_the_cr_of_a_crlf_break() {
+        let row = TriviaRow {
+            line: vec!["//".into()],
+            ..TriviaRow::default()
+        };
+        let src = "// a \\\r\nb\r\nx";
+        assert_eq!(
+            row.scan(src, src, 0, true),
+            Some(src.find("\r\nx").unwrap())
+        );
+        let src = "// a\r\nx";
+        assert_eq!(row.scan(src, src, 0, true), Some(4));
     }
 
     #[test]

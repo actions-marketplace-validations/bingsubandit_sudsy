@@ -398,3 +398,25 @@ fn unit_body_template_braces_tight_comments_and_enum_semicolon() {
         "enum class E {\n    A,\n    B,\n}\n"
     );
 }
+
+/// A one-call chain whose call ends in a lambda block wraps before the call (ktlint).
+#[test]
+fn a_one_call_chain_with_a_lambda_block_wraps() {
+    assert_eq!(
+        fmt("fun f() {\n    w.execute(T.S, { a }) {\n        g(it)\n    }.result\n}\n"),
+        "fun f() {\n    w\n        .execute(T.S, { a }) {\n            g(it)\n        }.result\n}\n"
+    );
+}
+
+/// A chain of one call whose arguments break (a trailing comma follows) stays hugged on the
+/// second format: the broken argument list of the output must not make the chain wrap.
+#[test]
+fn a_one_call_chain_with_broken_arguments_is_stable() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = format!(
+        "val x = zzz.providers.gradleProperty(\"{}\").orNull\n",
+        "k".repeat(78)
+    );
+    let out = Subject::format(&formatting, &src).unwrap();
+    assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
+}
