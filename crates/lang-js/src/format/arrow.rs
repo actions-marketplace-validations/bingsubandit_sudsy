@@ -234,7 +234,7 @@ fn arrow(node: &SyntaxNode, cx: &FormatCtx<'_>, flags: u32) -> R {
         .ok_or_else(|| shape_error("arrow without body"))?;
     let body_u = un(&body);
     let is_chain = sigs.len() > 1;
-    let comments = has_comment(cx, &body);
+    let comments = has_comment(cx, &body) || !after_arrow.is_empty();
     let same_line = !super::ast::has_leading_comment(cx, &body)
         && after_arrow.is_empty()
         && (matches!(

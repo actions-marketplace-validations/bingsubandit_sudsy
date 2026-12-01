@@ -25,8 +25,11 @@ use core_syntax::{SyntaxNode, SyntaxToken};
 pub(crate) fn format(node: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<Option<Doc>, FormatError> {
     Ok(Some(match node.kind() {
         k::JSX_ELEMENT | k::JSX_FRAGMENT => {
-            let elem = element(node, cx)?;
-            wrap_in_parens(node, cx, elem)
+            // (a line comment after the `<` goes after the element)
+            cx.with_line_comment_after_held(cx.first_token(node), || {
+                let elem = element(node, cx)?;
+                Ok::<Doc, FormatError>(wrap_in_parens(node, cx, elem))
+            })?
         }
         k::JSX_OPENING_ELEMENT => opening(node, cx)?,
         k::JSX_ATTRIBUTE => attribute(node, cx)?,

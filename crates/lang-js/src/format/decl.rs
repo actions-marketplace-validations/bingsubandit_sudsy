@@ -67,7 +67,7 @@ fn variable_declaration(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
                     .any(|c| matches!(&c, SyntaxElement::Token(t) if t.text() == "="));
                 declarators.push((comma.take(), cx.format(n)?));
             }
-            SyntaxElement::Token(t) if t.kind() == k::COMMA => comma = Some(cx.token(t)),
+            SyntaxElement::Token(t) if t.kind() == k::COMMA => comma = Some(cx.separator(t)),
             _ => {}
         }
     }
@@ -242,6 +242,12 @@ pub(crate) fn parameters_in(
     elems: &[SyntaxElement],
     ungrouped: Option<bool>,
 ) -> R {
+    cx.with_line_comment_after_held(elems.last().and_then(token_of).cloned(), || {
+        parameters_of(cx, elems, ungrouped)
+    })
+}
+
+fn parameters_of(cx: &FormatCtx<'_>, elems: &[SyntaxElement], ungrouped: Option<bool>) -> R {
     let (Some(open), Some(close)) = (
         elems.first().and_then(token_of),
         elems.last().and_then(token_of),

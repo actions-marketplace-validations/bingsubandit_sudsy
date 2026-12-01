@@ -64,7 +64,9 @@ pub(crate) fn rewrite(
             && let Some(decl) = node.parent()
         {
             // The node starts with the trivia in front of its first token: those are not header.
-            let Some(start) = first_token(grammar, &decl).map(|t| t.text_range().start()) else {
+            // (`export // c` in front of a decorator belongs to the header of the class)
+            let held = comments::wrapped_by(grammar, &decl, "export");
+            let Some(start) = first_token(grammar, &held).map(|t| t.text_range().start()) else {
                 continue;
             };
             let mut header = Vec::new();
@@ -229,8 +231,9 @@ pub(crate) fn rewrite(
                     .children_with_tokens()
                     .filter_map(|e| e.into_token())
                     .find(|t| t.kind() == k::SEMICOLON);
+                // (block comments after the `;` stay on the line, in front of what follows)
                 if let Some(semi) = semi
-                    && comments::trailing_comments(grammar, &semi).is_empty()
+                    && !comments::has_line_comment_after(grammar, &semi)
                 {
                     let mut prev = semi.prev_token();
                     while let Some(t) = prev.clone().filter(|t| grammar.is_trivia(t.kind())) {
