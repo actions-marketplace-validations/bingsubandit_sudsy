@@ -11,6 +11,7 @@ mod arrow;
 mod assignment;
 mod binary_chain;
 mod block;
+mod bracket_list;
 mod call_arguments;
 mod call_chain;
 mod chain;
@@ -37,7 +38,7 @@ mod section;
 mod signature;
 pub mod tabular;
 
-pub use arrow::{ArrowStyle, arrow_body};
+pub use arrow::{ArrowStyle, Braced, BracedStyle, arrow_body, braced_arrow};
 pub use assignment::{
     Assign, AssignHooks, AssignLayout, AssignPolicy, AssignStyle, NoAssignHooks, assignment,
     attached, complex_type_args, is_assign_op,
@@ -49,8 +50,13 @@ pub use binary_chain::{
 pub use block::{
     BlockStyle, Continuations, LabelStyle, annotation_line, blank_before, block, block_between,
     block_open_inside, braces, document, empty_braces, headed_braces, labeled, labeled_statement,
-    open_comments, opens_inside, single_line_body, source_blank_lines, spread_cases_style,
-    statement_sequence, statement_sequence_with, statements_after_break,
+    one_statement_block, one_statement_or_block, open_comments, opens_inside, single_line_body,
+    source_blank_lines, spread_cases_style, statement_sequence, statement_sequence_with,
+    statements_after_break, terminator_when_broken,
+};
+pub use bracket_list::{
+    BracketStyle, HugKinds, Item as ListItem, Print, bracket_list, bracket_list_hugging,
+    items as list_items, overflow as list_overflow,
 };
 pub use call_arguments::{
     Args, CallStyle, Expanded, HugLast, Item, Plan, call_arguments, can_hug, expression_of,
@@ -62,19 +68,25 @@ pub use call_chain::{
 };
 pub use chain::{MemberChain, ends_in_line_comment, gap_after_operator, member_chain};
 pub use commands::{Commands, command_list};
-pub use compound::{Join, body as compound_body, continuation as compound_continuation};
+pub use compound::{
+    Join, Part, body as compound_body, condition_head, conditional_chain,
+    continuation as compound_continuation, one_line_compound,
+};
 pub use conditional::{
     Around, ConditionalHooks, ConditionalPolicy, NoConditionalHooks, conditional, marked_branch,
 };
 pub use declaration::{
     Annotations, Clause, HeaderStyle, Printer, annotated, annotations_above, enum_body,
-    has_arguments, has_doc_comment, header, lead_annotations, members, modifiers, type_declaration,
+    has_arguments, has_doc_comment, header, lead_annotations, lead_annotations_or_none,
+    lead_annotations_sep, members, modifiers, type_declaration,
 };
 pub use for_header::{
     ForTokens, breaks_between as for_header_breaks, full_for_header,
     header_close as for_header_close,
 };
-pub use heritage::{ClauseBreak, HeritageLayout, clause_break, clause_list, heritage};
+pub use heritage::{
+    ClauseBreak, HeritageLayout, clause_break, clause_lines, clause_list, heritage,
+};
 pub use inline_list::{InlineItem, InlineStyle, inline_list};
 pub use key_value::{KeyValueStyle, key_value};
 pub use list::{
@@ -105,6 +117,56 @@ use core_syntax::{Grammar, SyntaxElement, SyntaxKind, SyntaxNode, SyntaxToken};
 /// Source text of a node exactly as written (plus its outer comments).
 pub fn verbatim(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Doc {
     raw_string::reindent(cx, node).unwrap_or_else(|| cx.verbatim_node(node))
+}
+
+/// What separates the tokens of [`spaced_tokens`], as token texts.
+pub struct TokenSpacing<'a> {
+    /// No blank before these.
+    pub closers: &'a [&'a str],
+    /// No blank after these.
+    pub openers: &'a [&'a str],
+    /// A blank after these, also where the source has none.
+    pub blank_after: &'a [&'a str],
+    /// A blank around these, also where the source has none.
+    pub blank_around: &'a [&'a str],
+}
+
+/// The tokens of `node` on one line: a blank where the source has one or the spacing says so;
+/// `None` for a node on several lines, with a comment or in braces (it stays as written).
+pub fn spaced_tokens(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    spacing: &TokenSpacing<'_>,
+) -> Option<Doc> {
+    let text = node.text().to_string();
+    let comment = node
+        .descendants_with_tokens()
+        .any(|e| matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment")));
+    if text.contains('\n') || text.starts_with('{') || comment {
+        return None;
+    }
+    let mut out = String::new();
+    let mut prev: Option<SyntaxToken> = None;
+    for e in node.descendants_with_tokens() {
+        let SyntaxElement::Token(t) = e else { continue };
+        if cx.grammar.is_trivia(t.kind()) || t.text().is_empty() {
+            continue;
+        }
+        if let Some(p) = prev.as_ref() {
+            let has = |set: &[&str], s: &str| set.contains(&s);
+            let gap = p.text_range().end() != t.text_range().start();
+            let forced = has(spacing.blank_after, p.text())
+                || has(spacing.blank_around, p.text())
+                || has(spacing.blank_around, t.text());
+            if !has(spacing.closers, t.text()) && !has(spacing.openers, p.text()) && (gap || forced)
+            {
+                out.push(' ');
+            }
+        }
+        out.push_str(t.text());
+        prev = Some(t);
+    }
+    Some(doc::text(out))
 }
 
 /// Decides whether a blank line must stand between two items (the previous item's last node and

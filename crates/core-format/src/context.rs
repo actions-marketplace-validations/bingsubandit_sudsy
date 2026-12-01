@@ -386,7 +386,7 @@ pub struct FormatCtx<'a> {
     /// The source ranges copied through as written (start to end), see [`FormatCtx::mostly_copied`].
     copied: Mutex<Vec<TextRange>>,
     /// The option `max_blank_lines`, read once (all the blank lines of the source without it).
-    pub(crate) max_blank_lines: usize,
+    pub max_blank_lines: usize,
 }
 
 impl<'a> FormatCtx<'a> {
@@ -837,6 +837,43 @@ impl<'a> FormatCtx<'a> {
         held.insert(at);
         self.any_held_leading
             .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Ends the hold of [`FormatCtx::hold_leading`] once the document that needed it is built (the
+    /// same node formatted again, as a second layout of a hugged argument, holds anew).
+    pub fn release_leading(&self, tok: &SyntaxToken) {
+        let at = tok.text_range().start();
+        self.held_leading
+            .lock()
+            .expect("held leading lock")
+            .remove(&at);
+    }
+
+    /// Builds the document of `node` with the leading comments of its first token held back when
+    /// `active` (a node that starts with a group: the comments' line breaks must not break it),
+    /// and prints them in front of the result.
+    pub fn with_held_leading(
+        &self,
+        node: &SyntaxNode,
+        active: bool,
+        build: impl FnOnce() -> Result<Doc, crate::FormatError>,
+    ) -> Result<Doc, crate::FormatError> {
+        let held = if active {
+            self.first_token(node).filter(|t| !self.is_held_leading(t))
+        } else {
+            None
+        };
+        if let Some(t) = &held {
+            self.hold_leading(t);
+        }
+        let d = build()?;
+        Ok(match held {
+            Some(t) => {
+                self.release_leading(&t);
+                crate::doc::concat(vec![self.held_leading(&t), d])
+            }
+            None => d,
+        })
     }
 
     /// Were the leading comments of `tok` held back?

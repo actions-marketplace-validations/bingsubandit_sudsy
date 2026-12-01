@@ -150,6 +150,39 @@ pub fn clause_list(
     Ok(doc::group(doc::concat(parts)))
 }
 
+/// A clause of a keyword and its items (`where A: B, C: D`) on lines of its own: the keyword (the
+/// first child) on a line, the items below it indented, one per line, each with a comma (the
+/// source's, or one added); `tail` follows.
+pub fn clause_lines(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    print: &dyn Fn(&SyntaxElement) -> Result<Doc, FormatError>,
+    tail: Doc,
+) -> Result<Doc, FormatError> {
+    let els = seq::kids(cx, node);
+    let Some(keyword) = els.first() else {
+        return Ok(Doc::Nil);
+    };
+    let mut items = Vec::new();
+    for (i, e) in els.iter().enumerate().skip(1) {
+        if seq::is_tok(e, ",") {
+            continue;
+        }
+        let comma = match els.get(i + 1) {
+            Some(c) if seq::is_tok(c, ",") => print(c)?,
+            _ => doc::lit(","),
+        };
+        items.push(doc::concat(vec![print(e)?, comma]));
+    }
+    let lines = doc::join(&doc::hardline(), items);
+    Ok(doc::concat(vec![
+        doc::hardline(),
+        print(keyword)?,
+        doc::indent(doc::concat(vec![doc::hardline(), lines])),
+        tail,
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

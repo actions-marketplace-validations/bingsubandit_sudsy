@@ -26,6 +26,9 @@ pub const INDENT: core_config::OptId = core_config::opt::MEMBER_CHAIN_INDENT;
 pub const STYLE: core_config::OptId = core_config::opt::MEMBER_CHAIN_STYLE;
 pub const FORCE_LINKS: core_config::OptId = core_config::opt::MEMBER_CHAIN_FORCE_LINKS;
 pub const MIN_GROUPS: core_config::OptId = core_config::opt::MEMBER_CHAIN_MIN_GROUPS;
+pub const WIDTH: core_config::OptId = core_config::opt::MEMBER_CHAIN_WIDTH;
+#[path = "call_chain_fitted.rs"]
+mod fitted;
 #[path = "call_chain_wrapped.rs"]
 mod wrapped;
 /// The label of the document of a chain printed in the `grouped` style.
@@ -42,6 +45,8 @@ pub enum Style {
     Fluent,
     Grouped,
     Wrapped,
+    /// rustfmt: the links within a width on the head's line, else one per line.
+    Fitted,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -93,6 +98,8 @@ pub struct ChainPolicy {
     /// The comments in front of the chain go before it: their line breaks decide nothing
     /// (`member_chain_hold_comments`).
     pub hold_comments: bool,
+    /// The links on one line are at most this many columns wide (`fitted`; 0: no limit).
+    pub width: usize,
 }
 
 impl ChainPolicy {
@@ -106,8 +113,10 @@ impl ChainPolicy {
                 "grouped" => Style::Grouped,
                 "wrapped" => Style::Wrapped,
                 "soft" => Style::Soft,
+                "fitted" => Style::Fitted,
                 _ => Style::Fluent,
             },
+            width: int(WIDTH, 0),
             force_links: int(FORCE_LINKS, 0),
             min_groups: int(MIN_GROUPS, 0),
             flat_below: if text(STYLE) == "wrapped" {
@@ -714,6 +723,9 @@ fn chain_doc(
     let head_call = head
         .as_node()
         .is_some_and(|n| w.tag(n, "call") && !(w.is_new(Some(n)) && w.has_body(n)));
+    if policy.style == Style::Fitted {
+        return fitted::fitted(&w, node, &head, lead, &links, policy, hooks);
+    }
     if policy.style == Style::Wrapped {
         return wrapped::wrapped(&w, node, &head, lead, &links, policy, hooks);
     }

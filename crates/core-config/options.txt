@@ -66,6 +66,7 @@ member_chain_min_calls
 member_chain_min_groups
 member_chain_short_head
 member_chain_style
+member_chain_width
 open_comment_inside_parents
 paren_line_end_parents
 raw_string_calls

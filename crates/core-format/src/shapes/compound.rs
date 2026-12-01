@@ -13,7 +13,7 @@ use crate::FormatCtx;
 use crate::comments::{self, CommentKind};
 use crate::doc::{self, Doc};
 use crate::seq::{first, last};
-use core_syntax::{SyntaxElement, SyntaxToken};
+use core_syntax::{SyntaxElement, SyntaxKind, SyntaxNode, SyntaxToken};
 
 /// Where a body that is not a block goes (a language option such as `short_ifs`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -44,6 +44,93 @@ pub fn body(
         doc::concat(vec![gap_before(cx, body), printed])
     } else {
         moved(printed, join)
+    }
+}
+
+/// `keyword condition body` with a braced body: the keyword and the condition form a group, and the
+/// body (its opening brace) goes on a line of its own when that group breaks, else after a blank.
+pub fn condition_head(keyword: Doc, condition: Doc, body: Doc) -> Doc {
+    let id = doc::new_group_id();
+    doc::concat(vec![
+        doc::group_with_id(id, doc::concat(vec![keyword, doc::lit(" "), condition])),
+        doc::if_break_in(id, doc::hardline(), doc::lit(" ")),
+        body,
+    ])
+}
+
+/// The elements of a conditional chain `if cond body else body` (the `else` followed by a body or
+/// another chain, `head` and `otherwise` the texts of the two keywords): each `head` keyword with
+/// its condition and braced body as [`condition_head`], the `else` joined to the `}` of a block
+/// ([`continuation`]), and the body after it ([`body`], inline, joining the line when it fits).
+/// Any other element follows after a blank. `print` lays out one element.
+pub fn conditional_chain(
+    cx: &FormatCtx<'_>,
+    els: &[SyntaxElement],
+    head: &str,
+    otherwise: &str,
+    print: &dyn Fn(&SyntaxElement) -> Result<Doc, crate::FormatError>,
+) -> Result<Doc, crate::FormatError> {
+    let is =
+        |e: &SyntaxElement, text: &str| matches!(e, SyntaxElement::Token(t) if t.text() == text);
+    let mut parts = Vec::new();
+    let mut i = 0;
+    while i < els.len() {
+        let e = &els[i];
+        let after_else = i > 0 && is(&els[i - 1], otherwise);
+        match e {
+            _ if is(e, head) && i + 2 < els.len() => {
+                parts.push(condition_head(
+                    print(e)?,
+                    print(&els[i + 1])?,
+                    print(&els[i + 2])?,
+                ));
+                i += 2;
+            }
+            SyntaxElement::Token(kw) if i > 0 && kw.text() == otherwise => {
+                parts.push(continuation(cx, &els[i - 1], kw));
+                parts.push(print(e)?);
+            }
+            _ if after_else => {
+                parts.push(body(cx, e, print(e)?, true, Join::Fits));
+            }
+            _ => {
+                if i > 0 {
+                    parts.push(doc::lit(" "));
+                }
+                parts.push(print(e)?);
+            }
+        }
+        i += 1;
+    }
+    Ok(doc::concat(parts))
+}
+
+/// A piece of a compound statement on one line: printed text, or a braced body.
+pub enum Part {
+    Text(Doc),
+    Block(SyntaxNode),
+}
+
+/// The compound statement of `parts` on one line (`if c { a } else { b }`) when every text piece
+/// is flat, every body is a one-statement block of a kind of `kinds`
+/// ([`super::one_statement_block`]) and it fits within `width` columns; else `normal`.
+pub fn one_line_compound(
+    cx: &FormatCtx<'_>,
+    parts: Vec<Part>,
+    kinds: &[SyntaxKind],
+    width: usize,
+    normal: Doc,
+) -> Doc {
+    let flat: Option<Vec<Doc>> = parts
+        .into_iter()
+        .map(|p| match p {
+            Part::Text(d) => d.flat_width().map(|_| d),
+            Part::Block(b) => super::one_statement_block(cx, &b, kinds),
+        })
+        .collect();
+    match flat {
+        Some(f) => doc::one_line_within(width, doc::concat(f), normal),
+        None => normal,
     }
 }
 
@@ -125,6 +212,43 @@ mod tests {
     fn render(join: Join) -> String {
         let mut d = doc::concat(vec![doc::lit("if (a)"), moved(doc::lit("b();"), join)]);
         print(&mut d, &PrintOptions::default())
+    }
+
+    #[test]
+    fn the_brace_moves_below_a_head_that_breaks() {
+        let render = |cond: &'static str| {
+            let mut d = condition_head(doc::lit("if"), doc::lit(cond), doc::lit("{}"));
+            print(
+                &mut d,
+                &PrintOptions {
+                    line_width: 12,
+                    ..PrintOptions::default()
+                },
+            )
+        };
+        assert_eq!(render("a"), "if a {}");
+        assert_eq!(render("aaaaaaaaaaaa"), "if aaaaaaaaaaaa\n{}");
+    }
+
+    #[test]
+    fn a_compound_stays_on_one_line_within_its_width() {
+        use crate::{DefaultFormatter, DirectiveTable, ResolvedOptions};
+        let g = core_syntax::grammars::json();
+        let (options, table) = (ResolvedOptions::default(), DirectiveTable::default());
+        let cx = FormatCtx::new(g, &options, &table, &DefaultFormatter);
+        let render = |width, text: Doc| {
+            let mut d = one_line_compound(
+                &cx,
+                vec![Part::Text(text), Part::Text(doc::lit(" b"))],
+                &[],
+                width,
+                doc::lit("normal"),
+            );
+            print(&mut d, &PrintOptions::default())
+        };
+        assert_eq!(render(10, doc::lit("a")), "a b");
+        assert_eq!(render(2, doc::lit("a")), "normal");
+        assert_eq!(render(10, doc::hardline()), "normal");
     }
 
     #[test]

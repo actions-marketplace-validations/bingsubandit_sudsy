@@ -61,3 +61,81 @@ pub fn arrow_body(
     let body = (0..style.levels).fold(moved, |d, _| doc::indent(d));
     Ok(Some(doc::group(doc::concat(vec![head, body]))))
 }
+
+/// The options of [`braced_arrow`].
+pub struct BracedStyle {
+    /// Bodies of these kinds stay on the head's line as they are (they lay out their own lines).
+    pub keep: &'static [SyntaxKind],
+    /// A separator printed after a body that stays on the head's line (the source's token is
+    /// kept, one is added when the source has none): the `,` after a match arm.
+    pub separator: Option<&'static str>,
+}
+
+/// An arrow with a body that is laid out two ways.
+pub struct Braced {
+    /// The arrow as it stands: the body moves into braces when it does not fit.
+    pub plain: Doc,
+    /// The body in braces on lines of its own (what a last argument that hugs prints).
+    pub block: Doc,
+}
+
+/// `head arrow body` where a body that does not fit goes into braces instead of the next line:
+/// `head {` the body indented `}`. `arrow`: the kind of the arrow token, or `None` when the last
+/// child is the body (a closure). A body that is a block follows the head as it is. `None`: the
+/// node has no body.
+pub fn braced_arrow(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    print: &dyn Fn(&[SyntaxElement]) -> Result<Doc, FormatError>,
+    arrow: Option<SyntaxKind>,
+    style: &BracedStyle,
+) -> Result<Option<Braced>, FormatError> {
+    let els = seq::kids(cx, node);
+    let (head, body, rest) = match arrow {
+        Some(a) => {
+            let Some(at) = els.iter().position(|e| e.kind() == a) else {
+                return Ok(None);
+            };
+            let Some(body) = els.get(at + 1) else {
+                return Ok(None);
+            };
+            (&els[..=at], body, &els[at + 2..])
+        }
+        None => {
+            let Some((body, head)) = els.split_last() else {
+                return Ok(None);
+            };
+            (head, body, &[][..])
+        }
+    };
+    let head = print(head)?;
+    let printed = print(std::slice::from_ref(body))?;
+    if cx.grammar.has_tag(body.kind(), "block") {
+        let d = doc::concat(vec![head, doc::lit(" "), printed]);
+        return Ok(Some(Braced {
+            plain: d.clone(),
+            block: d,
+        }));
+    }
+    let mut flat = vec![head.clone(), doc::lit(" "), printed.clone()];
+    if let Some(sep) = style.separator {
+        flat.push(match rest.iter().find(|e| seq::is_tok(e, sep)) {
+            Some(t) => print(std::slice::from_ref(t))?,
+            None => doc::lit(sep),
+        });
+    }
+    let flat = doc::concat(flat);
+    let block = doc::concat(vec![
+        head,
+        doc::lit(" {"),
+        doc::indent(doc::concat(vec![doc::hardline(), printed])),
+        doc::hardline(),
+        doc::lit("}"),
+    ]);
+    let plain = if style.keep.contains(&body.kind()) {
+        flat
+    } else {
+        doc::conditional_group(vec![flat, block.clone()])
+    };
+    Ok(Some(Braced { plain, block }))
+}

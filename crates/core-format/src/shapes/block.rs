@@ -276,6 +276,76 @@ pub fn single_line_body(
     Some(all.map(|d| doc::join(&doc::lit(" "), d)))
 }
 
+/// A statement `stmt` (printed as `d`) of one child node of a kind of `kinds` ends in `;` when
+/// the lines of its block break and stays as it is on one line (`{ return x }`, `{ return x; }`
+/// below each other). A block that is the body of a node of `except_in` (a match arm) never gets
+/// one.
+pub fn terminator_when_broken(
+    cx: &FormatCtx<'_>,
+    stmt: &SyntaxNode,
+    d: Doc,
+    kinds: &[SyntaxKind],
+    except_in: &[SyntaxKind],
+) -> Doc {
+    let ks = crate::seq::kids(cx, stmt);
+    let [SyntaxElement::Node(e)] = ks.as_slice() else {
+        return d;
+    };
+    let in_body = stmt
+        .parent()
+        .and_then(|b| b.parent())
+        .is_some_and(|a| except_in.contains(&a.kind()));
+    if in_body || !kinds.contains(&e.kind()) {
+        return d;
+    }
+    doc::concat(vec![d, doc::if_break(doc::lit(";"), doc::nil())])
+}
+
+/// `{ stmt }`: a block (its first `{` to its last `}`) of one statement of a kind of `kinds` that
+/// has one child (no terminator) and no comment, and prints on one line; `None` for any other.
+pub fn one_statement_block(
+    cx: &FormatCtx<'_>,
+    block: &SyntaxNode,
+    kinds: &[core_syntax::SyntaxKind],
+) -> Option<Doc> {
+    let all = crate::seq::kids(cx, block);
+    let from = all.iter().position(|e| crate::seq::is_tok(e, "{"))?;
+    let [open, SyntaxElement::Node(st), close] = &all[from..] else {
+        return None;
+    };
+    if !crate::seq::is_tok(open, "{")
+        || !crate::seq::is_tok(close, "}")
+        || !kinds.contains(&st.kind())
+        || crate::seq::kids(cx, st).len() != 1
+    {
+        return None;
+    }
+    let comment = block
+        .descendants_with_tokens()
+        .any(|e| matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment")));
+    if comment {
+        return None;
+    }
+    let d = cx.format(st).ok()?;
+    d.flat_width()?;
+    Some(doc::concat(vec![doc::lit("{ "), d, doc::lit(" }")]))
+}
+
+/// `head { stmt }` on one line when `block` is a [`one_statement_block`] and it fits, else
+/// `normal` (the head and the block on lines of their own).
+pub fn one_statement_or_block(
+    cx: &FormatCtx<'_>,
+    block: &SyntaxNode,
+    kinds: &[core_syntax::SyntaxKind],
+    head: Doc,
+    normal: Doc,
+) -> Doc {
+    match one_statement_block(cx, block, kinds) {
+        Some(b) => doc::conditional_group(vec![doc::concat(vec![head, doc::lit(" "), b]), normal]),
+        None => normal,
+    }
+}
+
 /// Comments in front of or after an opening delimiter, which move to the first body line
 /// (`if (c) // x` newline `{`).
 pub fn open_comments(cx: &FormatCtx<'_>, open: &SyntaxToken) -> Vec<Comment> {

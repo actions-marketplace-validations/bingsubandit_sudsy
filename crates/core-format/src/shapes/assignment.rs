@@ -43,6 +43,9 @@ pub enum AssignStyle {
     Break,
     /// As `Break`, but a value with no place to break a line stays on the operator's line.
     Multiline,
+    /// It stays on the operator's line, and moves below the operator when it fits there on one line
+    /// and does not fit on the operator's line (a value that cannot print flat stays).
+    Below,
 }
 
 /// The layouts of an assignment, in Prettier's names.
@@ -50,6 +53,8 @@ pub enum AssignStyle {
 pub enum AssignLayout {
     BreakAfterOperator,
     NeverBreakAfterOperator,
+    /// Below the operator when the whole value fits there on one line (`AssignStyle::Below`).
+    BelowIfFits,
     Fluid,
     BreakLhs,
     Chain,
@@ -86,6 +91,7 @@ impl AssignPolicy {
                 "fluid" => AssignStyle::Fluid,
                 "break" => AssignStyle::Break,
                 "multiline" => AssignStyle::Multiline,
+                "below" => AssignStyle::Below,
                 _ => AssignStyle::Compact,
             },
             conditional_always: text(CONDITIONAL) == "always",
@@ -251,6 +257,26 @@ fn render(layout: AssignLayout, left: Doc, op: Doc, right: Doc, levels: usize) -
             doc::lit(" "),
             right,
         ])),
+        BelowIfFits => match right.flat_width() {
+            Some(w) => {
+                let id = doc::new_group_id();
+                let flat = doc::concat(vec![op.clone(), doc::lit(" "), right.clone()]);
+                let below = doc::fits_below(
+                    levels,
+                    w,
+                    indented(levels, doc::concat(vec![doc::line(), right.clone()])),
+                    doc::concat(vec![doc::lit(" "), right]),
+                );
+                doc::concat(vec![
+                    left,
+                    doc::group_with_id(
+                        id,
+                        doc::if_break_in(id, doc::concat(vec![op, below]), flat),
+                    ),
+                ])
+            }
+            None => doc::concat(vec![left, op, doc::lit(" "), right]),
+        },
         Fluid => {
             let id = doc::new_group_id();
             let mut tail = right;
@@ -496,6 +522,7 @@ fn choose(
     }
     match policy.style {
         AssignStyle::Compact => NeverBreakAfterOperator,
+        AssignStyle::Below => BelowIfFits,
         AssignStyle::Fluid => Fluid,
         AssignStyle::Break | AssignStyle::Multiline => BreakAfterOperator,
     }

@@ -6,6 +6,7 @@
 // Format: see crates/core-syntax/src/grammar/mod.rs. Bodies are loose: they name the parts, not every order.
 
 language rust 33 "Rust"
+imports keywords "use" alias-after "as"
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
 precedence 1 left "||"
 precedence 2 left "&&"
@@ -118,8 +119,8 @@ token Unknown #error
 
 node SourceFile #opaque = items:#child* Eof
 // `#[...]` and `#![...]`.
-node Attr #child #opaque = #child*
-node Visibility #child #opaque = #child*
+node Attr #child #opaque #import-affix #annotation = #child*
+node Visibility #child #opaque #import-affix = #child*
 node Abi #child #opaque = #child*
 
 // Items.
@@ -131,7 +132,7 @@ node TraitItem #child #opaque = #child*
 node TraitAlias #child #opaque = #child*
 node ImplItem #child #opaque = #child*
 node ModItem #child #opaque = #child*
-node UseItem #child #opaque = #child*
+node UseItem #child #opaque #import = #child*
 node UseTree #child #opaque = #child*
 node UseTreeList #child #opaque = #child*
 node ExternCrate #child #opaque = #child*
@@ -200,22 +201,22 @@ node ConstBlockPat #child #opaque = #child*
 node MacroPat #child #opaque = #child*
 
 // Statements and expressions.
-node Block #child #opaque = #child*
+node Block #child #opaque #transparent #block = #child*
 node LetStmt #child #opaque = #child*
 node LetElse #child #opaque = #child*
-node ExprStmt #child #opaque = #child*
-node BinaryExpr #child #opaque = #child*
+node ExprStmt #child #opaque #transparent = #child*
+node BinaryExpr #child #opaque #binary-chain = left:#child? left_token=left:#operand? operator:#operator right:#child? right_token=right:#operand?
 node UnaryExpr #child #opaque = #child*
 node RefExpr #child #opaque = #child*
 node CastExpr #child #opaque = #child*
 node AssignExpr #child #opaque = #child*
 node RangeExpr #child #opaque = #child*
 node CallExpr #child #opaque = #child*
-node MethodCallExpr #child #opaque = #child*
-node FieldExpr #child #opaque = #child*
+node MethodCallExpr #child #opaque #call = object:#child? object_token=object:#operand? #child*
+node FieldExpr #child #opaque #member-access = object:#child? object_token=object:#operand? #child*
 node IndexExpr #child #opaque = #child*
-node TryExpr #child #opaque = #child*
-node AwaitExpr #child #opaque = #child*
+node TryExpr #child #opaque #unary = operand:#child? operand_token=operand:#operand? #child*
+node AwaitExpr #child #opaque #call = object:#child? object_token=object:#operand? #child*
 node ParenExpr #child #opaque = #child*
 node TupleExpr #child #opaque = #child*
 node ArrayExpr #child #opaque = #child*

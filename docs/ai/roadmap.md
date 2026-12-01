@@ -41,6 +41,7 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 
 ## Small tasks
 
+- Move the if / else chain walks of Java (`lang-java/src/format/stmt.rs:95-107`) and JS (`lang-js/src/format/stmt.rs:145-158`) onto `shapes::conditional_chain`, and give the `compound` path of `layout.rs` the same chain code.
 - Move Protobuf's adjacent-string layout (`lang-protobuf/src/format.rs` `element_doc`: one piece per line, indented, leading comments inside the indent) to a shared shape; C, Python and JS adjacent literals can use it.
 - SQL `bits.rs:166` list onto core-syntax comma_list once it grows a no-closer form.
 - Move the number scans of the lang-css, lang-json and lang-sql lexers onto the shared scanner (`core_syntax::number::scan_number`, a `NumberSpec` of facts).

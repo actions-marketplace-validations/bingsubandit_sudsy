@@ -40,8 +40,9 @@ Options declared by more than one language, generated from the option schemas; p
 | `align_with_tabs` | bool | cpp `false`, c `false` |
 | `array_bracket_spacing` | bool | json `false`, toml `false`, yaml `false`, github-actions `false`, jupyter `false` |
 | `assignment_conditional` | `always`, `binary_test` | java `always`, js `binary_test`, kotlin `always`, csharp `always` |
+| `assignment_hug_kinds` | list of words | kotlin `[CollectionLiteralExpression, LabeledExpression, LambdaExpression]`, rust `[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr, ClosureExpr]` |
 | `assignment_indent` | int 1-4 | java `2`, js `1`, kotlin `1`, csharp `1` |
-| `assignment_layout` | `compact`, `fluid`, `break`, `multiline` | java `break`, js `fluid`, kotlin `compact`, csharp `compact` |
+| `assignment_layout` | `compact`, `fluid`, `break`, `multiline`, `below` | java `break`, js `fluid`, kotlin `compact`, rust `below`, csharp `compact` |
 | `attach_case_block` | bool | cpp `true`, c `true` |
 | `bin_pack_arguments` | bool | cpp `true`, c `true` |
 | `bin_pack_parameters` | bool | cpp `true`, c `true` |
@@ -106,8 +107,8 @@ Options declared by more than one language, generated from the option schemas; p
 | `member_chain_indent` | int 0-4 | java `2`, js `1`, kotlin `1`, python `0`, csharp `1` |
 | `member_chain_keep_accesses` | `never`, `head`, `always` | java `head`, python `always`, csharp `never` |
 | `member_chain_min_calls` | int 1-1000 | java `2`, js `3`, kotlin `2`, csharp `3` |
-| `member_chain_short_head` | int 0-100 | java `4`, js `2`, csharp `4` |
-| `member_chain_style` | `fluent`, `grouped`, `wrapped`, `soft` | js `grouped`, kotlin `wrapped`, python `soft`, csharp `fluent` |
+| `member_chain_short_head` | int 0-100 | java `4`, js `2`, rust `4`, csharp `4` |
+| `member_chain_style` | `fluent`, `grouped`, `wrapped`, `soft`, `fitted` | js `grouped`, kotlin `wrapped`, python `soft`, rust `fitted`, csharp `fluent` |
 | `namespace_indentation` | `none`, `inner`, `all` | cpp `none`, c `none` |
 | `penalty_return_type` | int 0-1000 | cpp `60`, c `60` |
 | `pointer_alignment` | `right`, `left`, `middle` | cpp `left`, c `left` |
