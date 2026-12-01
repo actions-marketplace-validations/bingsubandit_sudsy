@@ -1,6 +1,6 @@
 # Rust lint plan
 
-Reference tool: clippy, default set (user decision 2026-12-01): the groups correctness, suspicious, style, complexity and perf (`clippy::all`), plus the rustc lints that are on by default. Catalog: [../parity/clippy.yaml](../parity/clippy.yaml) (508 lints of `cargo clippy -- -W help`: 66 `planned`, the rest `deferred`; no `rule` status yet). Preset when rules land: `rust/clippy`, off by default (Rust is off by default).
+Reference tool: clippy, default set (user decision 2026-12-01): the groups correctness, suspicious, style, complexity and perf (`clippy::all`), plus the rustc lints that are on by default. Catalog: [../parity/clippy.yaml](../parity/clippy.yaml) (508 lints of `cargo clippy -- -W help`: 66 `planned`, the rest `deferred`; no `rule` status yet). Preset when rules land: `rust/clippy`, off by default (Rust ships format-only).
 
 Decision (user, 2026-12-01): Rust lint stays off for the release; Rust ships format-only. This page and the catalog are evidence for later; no preset is built.
 

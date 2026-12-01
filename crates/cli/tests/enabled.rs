@@ -54,10 +54,31 @@ fn a_language_that_is_off_by_default_is_skipped_with_one_note() {
     let err = stderr(&out);
     assert_eq!(err.matches("note: ").count(), 1, "{err}");
     assert!(
-        err.contains("1 php, 1 rust file(s) skipped")
-            && err.contains("languages: { php: on, rust: on }"),
+        err.contains("1 php file(s) skipped") && err.contains("languages: { php: on }"),
         "{err}"
     );
+}
+
+#[test]
+fn rust_is_on_by_default_and_formats_without_lint_findings() {
+    let t = tempfile::tempdir().unwrap();
+    let src = "fn  main( ){ let x = 1 as u32;   \n  let y: &'static str = \"a\"; }\n";
+    write(t.path(), "a.rs", src);
+    let no_findings = |command: &str| {
+        let out = sudsy(t.path(), &[command]);
+        let text = String::from_utf8_lossy(&out.stdout).into_owned() + &stderr(&out);
+        assert_eq!(out.status.code(), Some(0), "{command}: {text}");
+        assert!(
+            text.contains("1 file(s) checked, no findings"),
+            "{command}: {text}"
+        );
+    };
+    no_findings("lint");
+    let out = sudsy(t.path(), &["format"]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert_ne!(read(t.path(), "a.rs"), src, "the Rust file is formatted");
+    no_findings("lint");
+    no_findings("check");
 }
 
 #[test]
@@ -92,7 +113,7 @@ fn on_turns_a_language_on() {
     assert_ne!(read(t.path(), "a.php"), PHP, "the PHP file is formatted");
     let err = stderr(&out);
     assert!(!err.contains("php"), "no note for php: {err}");
-    assert!(err.contains("1 rust file(s) skipped"), "{err}");
+    assert!(!err.contains("skipped"), "{err}");
 }
 
 #[test]
@@ -104,7 +125,7 @@ fn required_turns_a_language_on_too() {
 
 #[test]
 fn off_turns_a_language_that_is_on_off_without_a_note() {
-    let t = project(Some("languages: { json: off, php: off, rust: off }\n"));
+    let t = project(Some("languages: { json: off, php: off }\n"));
     let out = sudsy(t.path(), &["format"]);
     assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
     assert_eq!(read(t.path(), "c.json"), JSON, "JSON is untouched");
@@ -149,11 +170,7 @@ fn init_lists_the_languages_it_found_that_are_off_and_keeps_them_off_with_yes() 
     let out = sudsy(t.path(), &["init", "--yes"]);
     assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
     let err = stderr(&out);
-    assert!(
-        err.contains("Off by default until released: php, rust")
-            || err.contains("Off by default until released: rust, php"),
-        "{err}"
-    );
+    assert!(err.contains("Off by default until released: php"), "{err}");
     assert!(err.contains("`languages: {"), "{err}");
     assert!(!read(t.path(), "sudsy.yaml").contains("languages"));
 }

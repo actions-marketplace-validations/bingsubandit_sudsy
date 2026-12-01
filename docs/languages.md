@@ -390,7 +390,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- /generated -->
 - Files: `*.rs`.
 - **Formatter:** rustfmt's default style, with the style of the file's edition (`style_edition`). rustfmt is the reference.
-- **Linter:** off for now; Rust ships format-only.
+- **Linter:** off for now; Rust is on by default and ships format-only.
 
 ## Go
 

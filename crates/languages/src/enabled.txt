@@ -26,7 +26,7 @@ lang-procfile on
 lang-protobuf on
 lang-python on
 lang-ruby on
-lang-rust off
+lang-rust on
 lang-shell on
 lang-sql on
 lang-toml on
