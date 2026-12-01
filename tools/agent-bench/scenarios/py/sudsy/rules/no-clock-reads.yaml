@@ -1,0 +1,11 @@
+id: no-clock-reads
+language: python
+message: read the clock through `shopkit.clock.today()`, which the tests can freeze
+severity: error
+category: correctness
+rule:
+  any:
+    - pattern: date.today()
+    - pattern: datetime.date.today()
+    - pattern: datetime.now($$$ARGS)
+    - pattern: datetime.datetime.now($$$ARGS)

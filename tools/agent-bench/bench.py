@@ -245,8 +245,8 @@ def main():
     )
     ap.add_argument(
         "--pairs",
-        default=",".join(arms.pairs()),
-        help="pairs of pairs.toml (default: all)",
+        default=",".join(lk["default_pairs"]),
+        help="pairs of pairs.toml (default: bench.lock.toml default_pairs)",
     )
     ap.add_argument(
         "--tasks", help="comma-separated task ids (default: the mode's set)"
@@ -265,6 +265,10 @@ def main():
     )
     ap.add_argument("--label", default="", help="appended to the data file name")
     ap.add_argument(
+        "--task-set",
+        help="tasks/ folder to run (default: the lock's task_set; `sanity`: the small real-repo check, never quoted)",
+    )
+    ap.add_argument(
         "--keep-runs",
         action="store_true",
         help="keep each run's tree after it is verified (default: only its transcript and META files)",
@@ -276,7 +280,7 @@ def main():
     )
     a = ap.parse_args()
     m = "full" if a.full else "smoke"
-    version = lk["task_set"]
+    version = a.task_set or lk["task_set"]
     selected = a.pairs.split(",")
     known = arms.pairs()
     for p in selected:
@@ -308,6 +312,11 @@ def main():
     if a.dry_run:
         for j in jobs:
             print(*j)
+        est = len(jobs) * lk["cost_per_run_usd"][m]
+        print(
+            f"plan: {len(runs)} (task, arm) runs x {reps} reps = {len(jobs)} runs on {a.model or lk['model'][m]}, "
+            f"about ${est:.0f} at ${lk['cost_per_run_usd'][m]} per run (no run was started)"
+        )
         for t, c in runs:
             print(
                 f"--- {t} {c}\n" + arms.instructions(load_task(version, t)["repo"], c)

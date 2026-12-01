@@ -1,0 +1,127 @@
+repo = "scn-py"
+kind = "lint-debt"
+pairs = ["B", "B-hooks", "E1", "E7", "E3"]
+tests = "python -m pytest -q -p no:cacheprovider"
+scope = ["shopkit/*"]
+clean = ["shopkit/cart.py", "shopkit/pricing.py", "shopkit/inventory.py", "shopkit/report.py"]
+formatted = ["shopkit/cart.py", "shopkit/pricing.py", "shopkit/inventory.py", "shopkit/report.py"]
+seed_edits = [
+  [
+    "shopkit/cart.py",
+    '''
+from dataclasses import dataclass, field
+''',
+    '''
+import os
+from dataclasses import dataclass, field
+''',
+  ],
+  [
+    "shopkit/pricing.py",
+    '''
+    discounts = {"HALF": 50, "TENOFF": 10}
+''',
+    '''
+    discounts = dict(HALF=50, TENOFF=10)
+''',
+  ],
+  ["shopkit/pricing.py", "def split_evenly(cents: int, parts: int) -> list[int]:", "def split_evenly (cents: int, parts: int)->list[int]:"],
+  [
+    "shopkit/inventory.py",
+    '''
+        self.stock = dict(stock or {})
+''',
+    '''
+        self.stock = dict(stock) if stock != None else {}
+''',
+  ],
+  [
+    "shopkit/inventory.py",
+    '''
+    def low(self, threshold: int = 3) -> list[str]:
+        return sorted(sku for sku, n in self.stock.items() if n <= threshold)
+''',
+    '''
+    def low(self, threshold: int = 3, skip: list[str] = []) -> list[str]:
+        return sorted(
+            sku for sku, n in self.stock.items() if n <= threshold and sku not in skip
+        )
+''',
+  ],
+  [
+    "shopkit/report.py",
+    '''
+    return {"lines": len(cart.lines), "total": cart.total()}
+''',
+    '''
+    count = len(cart.lines)
+    return {"lines": len(cart.lines), "total": cart.total()}
+''',
+  ],
+]
+solution_edits = [
+  [
+    "shopkit/cart.py",
+    '''
+import os
+from dataclasses import dataclass, field
+''',
+    '''
+from dataclasses import dataclass, field
+''',
+  ],
+  [
+    "shopkit/pricing.py",
+    '''
+    discounts = dict(HALF=50, TENOFF=10)
+''',
+    '''
+    discounts = {"HALF": 50, "TENOFF": 10}
+''',
+  ],
+  ["shopkit/pricing.py", "def split_evenly (cents: int, parts: int)->list[int]:", "def split_evenly(cents: int, parts: int) -> list[int]:"],
+  [
+    "shopkit/inventory.py",
+    '''
+        self.stock = dict(stock) if stock != None else {}
+''',
+    '''
+        self.stock = dict(stock or {})
+''',
+  ],
+  [
+    "shopkit/inventory.py",
+    '''
+    def low(self, threshold: int = 3, skip: list[str] = []) -> list[str]:
+        return sorted(
+            sku for sku, n in self.stock.items() if n <= threshold and sku not in skip
+        )
+''',
+    '''
+    def low(self, threshold: int = 3) -> list[str]:
+        return sorted(sku for sku, n in self.stock.items() if n <= threshold)
+''',
+  ],
+  [
+    "shopkit/report.py",
+    '''
+    count = len(cart.lines)
+    return {"lines": len(cart.lines), "total": cart.total()}
+''',
+    '''
+    return {"lines": len(cart.lines), "total": cart.total()}
+''',
+  ],
+]
+feedback = [
+  "shopkit/pricing.py",
+  '''
+def with_tax(cents: int, rate: float = TAX_RATE) -> int:
+''',
+  '''
+def with_tax(cents: int, rate: float = TAX_RATE) -> int:
+    leftover = 1
+''',
+]
+rationale = "Six findings in four files, a mix the tools fix on their own (an unused import, a `dict()` call, spacing) and ones that need an edit (a comparison to `None`, a mutable default argument, an unused variable). The agent has to run the fix commands, read what is left and edit it. This is the loop the tools exist for: it shows how many commands each stack needs and how much of the report is actionable."
+text = "`shopkit/` has check findings and formatting left from older code. Make the project's checks pass on it (no finding left, files formatted) without changing behaviour."

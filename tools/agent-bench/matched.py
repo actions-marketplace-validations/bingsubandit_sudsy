@@ -8,6 +8,7 @@ import argparse
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -15,6 +16,7 @@ import yaml
 
 from common import CACHE, HERE, REPO_ROOT, repos, run_env
 from fetch import export
+from setup_run import merge
 
 PARITY = REPO_ROOT / "docs" / "ai" / "parity"
 OUT = HERE / "configs"
@@ -136,15 +138,67 @@ def python_repo(repo, sudsy, tree, env, probe, include, exclude, test_ignores=()
     )
 
 
+class Indented(yaml.SafeDumper):
+    """Lists indented under their key, as the yamllint default config asks."""
+
+    def increase_indent(self, flow=False, indentless=False):
+        return super().increase_indent(flow, False)
+
+
+def scenarios(sudsy):
+    """scenarios/<stack>/sudsy/sudsy.yaml of every scenario stack: `sudsy init` with the stack's
+    `matched_init` arguments (it migrates the native overlay's config) in a copy of tree + native overlay,
+    merged with the stack's sudsy.extra.yaml (the policy rule, languages that are off by default)."""
+    for name, cfg in repos()["repo"].items():
+        if not cfg.get("scenario"):
+            continue
+        base = HERE / "scenarios" / cfg["scenario"]
+        env = run_env({**cfg, "name": name})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for src in (base / "tree", base / "native"):
+                shutil.copytree(src, root, dirs_exist_ok=True)
+            if "node" in cfg:
+                (root / "node_modules").symlink_to(
+                    CACHE / "node" / name / "node_modules"
+                )
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(
+                [sudsy, "init", "-y", *cfg["matched_init"]],
+                cwd=root,
+                env=env,
+                check=True,
+                capture_output=True,
+            )
+            out = yaml.safe_load((root / "sudsy.yaml").read_text())
+        extra = base / "sudsy.extra.yaml"
+        if extra.exists():
+            merge(out, yaml.safe_load(extra.read_text()))
+        (base / "sudsy").mkdir(exist_ok=True)
+        with open(base / "sudsy" / "sudsy.yaml", "w", newline="\n") as f:
+            f.write(
+                f"---\n# {name}: matched.py --scenarios, from repos.toml matched_init (do not edit)\n"
+            )
+            f.write(yaml.dump(out, Dumper=Indented, sort_keys=False))
+        print(f"{name}: sudsy.yaml written")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sudsy", required=True)
     ap.add_argument(
+        "--scenarios",
+        action="store_true",
+        help="the scenario stacks' configs instead of the repos'",
+    )
+    ap.add_argument(
         "repos",
         nargs="*",
-        default=["click", "humanize", "jinja", "werkzeug", "ufo", "pathe"],
+        default=["click", "humanize", "ufo", "pathe"],
     )
     a = ap.parse_args()
+    if a.scenarios:
+        return scenarios(a.sudsy)
     for repo in a.repos:
         cfg = {**repos()["repo"][repo], "name": repo}
         env = run_env(cfg)
@@ -175,26 +229,6 @@ def main():
                     ["**/*.py"],
                     [],
                     test_ignores=("D", "DTZ"),
-                )
-            elif repo == "jinja":
-                python_repo(
-                    repo,
-                    a.sudsy,
-                    tree,
-                    env,
-                    "src/jinja2/environment.py",
-                    ["**/*.py"],
-                    ["examples/**"],
-                )
-            elif repo == "werkzeug":
-                python_repo(
-                    repo,
-                    a.sudsy,
-                    tree,
-                    env,
-                    "src/werkzeug/wrappers/request.py",
-                    ["**/*.py"],
-                    ["examples/**"],
                 )
             elif repo == "ufo":
                 sel = eslint_selected(tree, env, "src/utils.ts")

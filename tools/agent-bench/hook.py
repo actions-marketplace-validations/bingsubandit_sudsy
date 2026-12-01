@@ -47,7 +47,13 @@ if mode == "post":
         sys.exit(0)
     log(rel)
     pkg = "./" + (str(pathlib.PurePosixPath(rel).parent) if "/" in rel else ".")
-    r = sh(cfg["hook_lint"].format(file=rel, package=pkg))
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from common import hook_lint_cmd
+
+    cmd = hook_lint_cmd(cfg["hook_lint"], rel)
+    if cmd is None:
+        sys.exit(0)
+    r = sh(cmd.format(file=rel, package=pkg))
     out = (r.stdout + r.stderr).strip()
     # a finding is a failing exit or a `path:line:col:` line (Sudsy exits 0 on warnings)
     if out and (r.returncode != 0 or re.search(r":\d+:\d+:", out)):
@@ -64,5 +70,5 @@ if mode == "stop":
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     from common import fix_changed
 
-    fix_changed(cfg["fix"], cfg["exts"], run)
+    fix_changed(cfg["fix"], cfg["exts"], run, tool_exts=cfg.get("tool_exts"))
     sys.exit(0)

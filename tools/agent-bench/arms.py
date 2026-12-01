@@ -48,9 +48,8 @@ def family(repo_name, name):
     a = arms().get(name, {"family": name})
     if a["family"] == "native":
         f = dict(r["native"])
-        f["format_check"] = (
-            [{**f["format_check"], "exts": f["exts"]}] if "format_check" in f else []
-        )
+        fc = f.get("format_check", [])
+        f["format_check"] = [{**fc, "exts": f["exts"]}] if isinstance(fc, dict) else fc
     else:
         f = dict(cfg["sudsy"])
         extra = r.get("sudsy_extra", {})
@@ -109,6 +108,14 @@ def code_list(cmds):
     return ", ".join(f"`{c}`" for c in cmds)
 
 
+def hook_lint_text(hook_lint):
+    """The post-edit lint command as the instructions name it (one per file type for a table)."""
+    cmds = [hook_lint] if isinstance(hook_lint, str) else list(hook_lint.values())
+    return "` / `".join(
+        c.replace(" {file}", " FILE").replace(" {package}", " PACKAGE") for c in cmds
+    )
+
+
 def instructions(repo_name, name):
     """The instruction block: one template, only the tool names differ between arms."""
     text = (HERE / "instructions.md").read_text()
@@ -121,9 +128,7 @@ def instructions(repo_name, name):
         "hook_fix": code_list(f.get("hook_stop", f["hook_fix"])),
         "test": code_list([repos()["repo"][repo_name]["test"]]),
         "allowed": code_list(allowed_commands(repo_name, name) + READ_ONLY),
-        "hook_lint": f["hook_lint"]
-        .replace(" {file}", " FILE")
-        .replace(" {package}", " PACKAGE"),
+        "hook_lint": hook_lint_text(f["hook_lint"]),
     }
     vals["hooks"] = ("\n" + hook_line.format(**vals)) if arm(name).get("hooks") else ""
     return re.sub(r"\n{3,}", "\n\n", body.format(**vals)).rstrip() + "\n"

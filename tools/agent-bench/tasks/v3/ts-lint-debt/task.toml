@@ -1,0 +1,107 @@
+repo = "scn-ts"
+kind = "lint-debt"
+pairs = ["B", "B-hooks", "E1", "E7", "E3"]
+tests = "npm test"
+scope = ["src/*"]
+clean = ["src/cart.ts", "src/pricing.ts", "src/inventory.ts", "src/report.ts"]
+formatted = ["src/cart.ts", "src/pricing.ts", "src/inventory.ts", "src/report.ts"]
+seed_edits = [
+  [
+    "src/cart.ts",
+    '''
+    return this.lines.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
+''',
+    '''
+    let total = this.lines.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
+    return total;
+''',
+  ],
+  ["src/pricing.ts", "export function withTax(cents: number, rate: number = TAX_RATE): number {", "export function withTax(cents: any, rate: number = TAX_RATE): number {"],
+  [
+    "src/inventory.ts",
+    '''
+    this.stock.set(sku, this.available(sku) + qty);
+  }
+
+  low''',
+    '''
+    var next = this.available(sku) + qty;
+    this.stock.set(sku, next);
+  }
+
+  low''',
+  ],
+  [
+    "src/report.ts",
+    '''
+  return { lines: cart.lines.length, total: cart.total() };
+''',
+    '''
+  if (!!cart.lines.length) {
+    return { lines: cart.lines.length, total: cart.total() };
+  }
+  return { lines: 0, total: 0 };
+''',
+  ],
+  [
+    "src/report.ts",
+    "  return rows.join(\"\\n\");\n",
+    "  if (rows.length > 100) {\n  }\n  return rows.join(\"\\n\");\n",
+  ],
+]
+solution_edits = [
+  [
+    "src/cart.ts",
+    '''
+    let total = this.lines.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
+    return total;
+''',
+    '''
+    return this.lines.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
+''',
+  ],
+  ["src/pricing.ts", "export function withTax(cents: any, rate: number = TAX_RATE): number {", "export function withTax(cents: number, rate: number = TAX_RATE): number {"],
+  [
+    "src/inventory.ts",
+    '''
+    var next = this.available(sku) + qty;
+    this.stock.set(sku, next);
+  }
+
+  low''',
+    '''
+    this.stock.set(sku, this.available(sku) + qty);
+  }
+
+  low''',
+  ],
+  [
+    "src/report.ts",
+    '''
+  if (!!cart.lines.length) {
+    return { lines: cart.lines.length, total: cart.total() };
+  }
+  return { lines: 0, total: 0 };
+''',
+    '''
+  return { lines: cart.lines.length, total: cart.total() };
+''',
+  ],
+  [
+    "src/report.ts",
+    "  if (rows.length > 100) {\n  }\n  return rows.join(\"\\n\");\n",
+    "  return rows.join(\"\\n\");\n",
+  ],
+]
+feedback = [
+  "src/pricing.ts",
+  '''
+export function bulkDiscount(qty: number, cents: number): number {
+''',
+  '''
+export function bulkDiscount(qty: number, cents: number): number {
+  let leftover = 1;
+''',
+]
+rationale = "Five findings in four files: a `let` that should be `const`, a `var`, a redundant `!!`, an `any` and an empty block. The first three have an automatic fix in ESLint; the other two need an edit. The agent has to run the fix commands, read what is left and edit it. Shows how many commands each stack needs and how much of the report is actionable."
+text = "`src/` has check findings and formatting left from older code. Make the project's checks pass on it (no finding left, files formatted) without changing behaviour."

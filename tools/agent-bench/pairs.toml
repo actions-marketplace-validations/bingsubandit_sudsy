@@ -27,16 +27,6 @@ feature = "a long report collapsed by rule instead of listed in full"
 on = "sudsy"
 off = "sudsy-full"
 
-[pair.E3C]
-feature = "fix ids with fix --apply instead of editing each fix by hand"
-on = "sudsy"
-off = "sudsy-noids-provisional"
-
-[pair.E10]
-feature = "a project policy enforced by a pre-written rule instead of stated in CLAUDE.md only"
-on = "sudsy"
-off = "sudsy-norule"
-
 [pair.B]
 feature = "Sudsy instead of the repository's own tools, same rules selected on both sides"
 on = "sudsy-matched"

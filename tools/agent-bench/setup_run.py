@@ -15,6 +15,8 @@ from common import (
     CACHE,
     HERE,
     apply_edits,
+    apply_ops,
+    copy_scenario,
     bare,
     git,
     load_task,
@@ -113,16 +115,16 @@ def add_sudsy_parts(root, parts):
         yaml.safe_dump(cfg, f, sort_keys=False)
 
 
-def prepare_tree(task, arm, run, sudsy):
+def prepare_tree(task, arm, run, sudsy, seed=True):
     """Everything the start tree needs before its commit: the seed, the repo's setup, node_modules, the
     policy text, for the sudsy arms their sudsy.yaml (presets or the matched config, the task's
     project rules, its policy rule unless the arm leaves it out) and the tree formatted by Sudsy, then
-    the task's `seed_edits`."""
+    the task's `seed_edits` and `seed_ops` (not with seed=False: the clean start of a scenario)."""
     repo = {**repos()["repo"][task["repo"]], "name": task["repo"]}
     env = run_env(repo)
-    seed = task_dir(task["version"], task["id"]) / "seed.patch"
-    if seed.exists():
-        r = sh(["git", "apply", str(seed)], cwd=run)
+    seed_patch = task_dir(task["version"], task["id"]) / "seed.patch"
+    if seed_patch.exists():
+        r = sh(["git", "apply", str(seed_patch)], cwd=run)
         if r.returncode != 0:
             raise RuntimeError(f"seed.patch does not apply: {r.stderr}")
     for c in repo.get("setup", []):
@@ -133,20 +135,23 @@ def prepare_tree(task, arm, run, sudsy):
         (run / "node_modules").symlink_to(
             CACHE / "node" / task["repo"] / "node_modules"
         )
-    policy = task.get("policy")
-    if policy:
-        # stated in both arms of E10, in the file Claude Code reads as project instructions
+    if task.get("claude_md"):
         with open(run / "CLAUDE.md", "a", newline="\n") as f:
-            f.write(policy["text"].strip() + "\n")
+            f.write(task["claude_md"].strip() + "\n")
     a = arms.arm(arm)
     if a["family"] == "sudsy":
-        sudsy_tree(task, a, repo, run, sudsy, env, policy)
+        sudsy_tree(a, repo, run, sudsy, env, task)
+    else:
+        for c in arms.family(task["repo"], arm).get("format_all", []):
+            sh(c, cwd=run, env=env)
     # seeded edits go in last, on the tree as each arm's tools left it, so they stay unformatted
-    apply_edits(run, task.get("seed_edits", []))
+    if seed:
+        apply_edits(run, task.get("seed_edits", []))
+        apply_ops(run, task.get("seed_ops", []))
 
 
-def sudsy_tree(task, a, repo, run, sudsy, env, policy):
-    if a.get("config") == "matched":
+def sudsy_tree(a, repo, run, sudsy, env, task):
+    if a.get("config") == "matched" and not repo.get("scenario"):
         shutil.copy(HERE / "configs" / f"{task['repo']}.sudsy.yaml", run / "sudsy.yaml")
     elif not (run / "sudsy.yaml").exists():
         r = sh(
@@ -155,10 +160,6 @@ def sudsy_tree(task, a, repo, run, sudsy, env, policy):
         if r.returncode != 0:
             raise RuntimeError(f"sudsy init failed: {r.stderr}")
     parts = [{"config": repo["sudsy_config"]}] if repo.get("sudsy_config") else []
-    if task.get("project"):
-        parts.append(task["project"])
-    if policy and a.get("policy", True):
-        parts.append(policy)
     if parts:
         add_sudsy_parts(run, parts)
     # a project that uses Sudsy is formatted by it, as the native start trees are by their tools
@@ -180,7 +181,7 @@ def write_shim(meta, arm, sudsy):
         (b / "sudsy").symlink_to(sudsy)
 
 
-def setup(version, task_id, arm, rep, root, sudsy):
+def setup(version, task_id, arm, rep, root, sudsy, seed=True):
     task = load_task(version, task_id)
     root = pathlib.Path(root)
     run = root / f"{task_id}-{arm}-{rep}"
@@ -189,8 +190,12 @@ def setup(version, task_id, arm, rep, root, sudsy):
         shutil.rmtree(d, ignore_errors=True)
     meta.mkdir(parents=True)
     subprocess.run(["git", "init", "-q", "-b", "main", str(run)], check=True)
-    export(task["repo"], start_rev(task), run)
-    prepare_tree(task, arm, run, sudsy)
+    cfg = repos()["repo"][task["repo"]]
+    if cfg.get("scenario"):
+        copy_scenario(cfg["scenario"], arms.family_name(arm), task_id, version, run)
+    else:
+        export(task["repo"], start_rev(task), run)
+    prepare_tree(task, arm, run, sudsy, seed)
     git(run, *GIT_ID, "add", "-A")
     git(run, *GIT_ID, "commit", "-q", "--no-verify", "-m", f"start of {task_id}")
     git(run, "tag", "bench-base")
@@ -216,6 +221,7 @@ def setup(version, task_id, arm, rep, root, sudsy):
             "hook_lint": fam["hook_lint"],
             "exts": fam["exts"],
             "fix": fam["hook_fix"],
+            "tool_exts": fam.get("tool_exts"),
         },
     )
     write_json(meta / "settings.json", arms.settings(arm, meta))

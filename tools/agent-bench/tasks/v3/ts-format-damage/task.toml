@@ -1,0 +1,28 @@
+repo = "scn-ts"
+kind = "format-damage"
+pairs = ["B", "B-hooks", "E1", "E7"]
+tests = "npm test"
+scope = ["src/*", "test/*"]
+formatted = ["src/cart.ts", "src/pricing.ts", "src/inventory.ts", "src/report.ts", "test/cart.test.ts", "test/pricing.test.ts"]
+seed_ops = [
+  ["indent-double", "src/*.ts"],
+  ["indent-double", "test/*.ts"],
+  ["single-quotes", "src/*.ts"],
+  ["single-quotes", "test/*.ts"],
+  ["drop-semicolons", "src/*.ts"],
+  ["drop-semicolons", "test/*.ts"],
+]
+solution_cmds_native = ["node_modules/.bin/prettier --write src test"]
+solution_cmds_sudsy = ["sudsy format"]
+feedback = [
+  "src/pricing.ts",
+  '''
+export function withTax(cents: number, rate: number = TAX_RATE): number {
+''',
+  '''
+export function withTax(cents: number, rate: number = TAX_RATE): number {
+    let leftover = 1
+''',
+]
+rationale = "A bad editor setup left a small TypeScript package with doubled indentation, single quotes and no semicolons across ten files. Nothing but format is wrong and the formatter fixes all of it. Both stacks have one: Prettier is a separate command from the linter, `sudsy fix` is one command for both."
+text = "The files of `src/` and `test/` lost their formatting (a bad editor setup). Restore the project's formatting on them without changing any behaviour."

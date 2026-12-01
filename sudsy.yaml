@@ -22,6 +22,7 @@ exclude:
 
   # Recorded or fetched data: task repositories, measured runs, sweep results.
   - tools/agent-bench/tasks/**
+  - tools/agent-bench/scenarios/** # start trees formatted by the stacks under test; tasks seed damage on them
   - tools/agent-ux/base/** # the repository the agents work on in the UX runs
   - tools/defaults/data/**
 

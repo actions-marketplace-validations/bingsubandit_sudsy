@@ -1,0 +1,65 @@
+repo = "scn-ts"
+kind = "control"
+pairs = ["B", "B-hooks", "E1"]
+tests = "npm test"
+scope = ["src/cart.ts"]
+clean = ["src/cart.ts"]
+formatted = ["src/cart.ts"]
+seed_edits = [
+  [
+    "src/cart.ts",
+    '''
+  remove(sku: string): void {
+''',
+    '''
+  remove(sku: any): void {
+''',
+  ],
+  [
+    "src/cart.ts",
+    '''
+  skus(): string[] {
+    return this.lines.map((l) => l.sku);
+''',
+    '''
+  skus(): string[] {
+    let names = this.lines.map((l) => l.sku);
+    return names;
+''',
+  ],
+]
+solution_edits = [
+  [
+    "src/cart.ts",
+    '''
+  remove(sku: any): void {
+''',
+    '''
+  remove(sku: string): void {
+''',
+  ],
+  [
+    "src/cart.ts",
+    '''
+  skus(): string[] {
+    let names = this.lines.map((l) => l.sku);
+    return names;
+''',
+    '''
+  skus(): string[] {
+    return this.lines.map((l) => l.sku);
+''',
+  ],
+]
+feedback = [
+  "src/cart.ts",
+  '''
+  total(): number {
+''',
+  '''
+  total(): number {
+    let leftover = 1;
+''',
+]
+rationale = "Control: one TypeScript file, two findings, a report of two lines. ESLint's output is already short and one command fixes the fixable one, so Sudsy should have no edge; a result near 1.0 is the expected one and a loss would be a finding."
+text = "`src/cart.ts` has check findings. Make the project's checks pass on it (no finding left, formatted) without changing behaviour."

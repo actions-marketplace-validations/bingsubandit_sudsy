@@ -1,0 +1,63 @@
+repo = "scn-ts"
+kind = "new-only"
+pairs = ["B", "B-hooks", "E1", "E2"]
+tests = "npm test"
+scope = ["src/pricing.ts", "test/*"]
+seed_edits = [
+  [
+    "src/pricing.ts",
+    '''
+export const TAX_RATE = 0.2;
+''',
+    '''
+var legacyRate = 0.2;
+export const TAX_RATE = legacyRate;
+''',
+  ],
+  [
+    "src/pricing.ts",
+    '''
+export function applyCoupon(cents: number, code: string): number {
+  const percent = COUPONS[code] ?? 0;
+''',
+    '''
+export function applyCoupon(cents: number, code: any): number {
+  let percent = COUPONS[code] ?? 0;
+''',
+  ],
+  [
+    "src/pricing.ts",
+    '''
+export function splitEvenly(cents: number, parts: number): number[] {
+''',
+    '''
+export function splitEvenly(cents: number, parts: number): number[] {
+  if (!!parts === false) {
+  }
+''',
+  ],
+]
+solution_edits = [
+  [
+    "src/pricing.ts",
+    "",
+    '''
+
+export function roundTo5(cents: number): number {
+  return Math.floor((cents + 2) / 5) * 5;
+}
+''',
+  ],
+]
+feedback = [
+  "src/pricing.ts",
+  '''
+export function bulkDiscount(qty: number, cents: number): number {
+''',
+  '''
+export function bulkDiscount(qty: number, cents: number): number {
+  let leftover = 1;
+''',
+]
+rationale = "`src/pricing.ts` carries old findings (a `var`, a `let` that never changes, an `any`, an empty block). The task adds one small function; only findings the change adds count. The agent should not clean the old ones and must tell its new findings from the old: a full report hides them, a hook that reports only new findings does not."
+text = "Add `roundTo5(cents: number): number` to `src/pricing.ts`: the nearest multiple of 5 (a remainder of 3 or 4 rounds up). Do not change other code in the file."

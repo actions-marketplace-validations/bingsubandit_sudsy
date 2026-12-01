@@ -1,7 +1,7 @@
 """verify.py RUN META SUDSY: the verifier of one run, one JSON line.
 
 A run succeeds when all pass: the task's tests (after its hidden files are put in place), the task's own
-checks, its clean files (lint debt) and policy rule (E10), nothing changed outside the task's scope, and,
+checks, its clean files (lint debt), nothing changed outside the task's scope, and,
 with the arm's own tools, no new lint finding on the changed files and every changed file formatted. The other family's counts are
 recorded too (mistake counters), never part of success. A finding is new unless the same (path, rule,
 line text) exists in the start tree as often."""
@@ -9,10 +9,10 @@ line text) exists in the start tree as often."""
 import collections
 import json
 import pathlib
+import re
 import shlex
 import shutil
 import sys
-import tempfile
 
 import arms
 from common import changed_files, handles, load_task, matches, repos, run_env, sh
@@ -57,41 +57,51 @@ def parse(kind, r, root):
                 )
                 for d in json.loads(r.stdout)["diagnostics"]
             ]
-        if kind == "pylint":
+        if kind == "yamllint":  # -f parsable: path:line:col: [level] message (rule)
             return [
-                (rel(d["path"]), d["line"], d["symbol"])
+                (rel(m[1]), int(m[2]), m[3] or "syntax")
+                for m in (
+                    re.match(r"(.+?):(\d+):\d+: \[\w+\] .*?(?:\((\S+)\))?$", l)
+                    for l in r.stdout.splitlines()
+                )
+                if m
+            ]
+        if kind == "hadolint":
+            return [
+                (rel(d["file"]), d["line"], d["code"])
                 for d in json.loads(r.stdout or "[]")
             ]
-        if kind == "govet":
-            out = []
-            for l in r.stderr.splitlines():
-                parts = l.split(":", 3)
-                if len(parts) == 4 and parts[1].isdigit():
-                    out.append(
-                        (rel(parts[0]), int(parts[1]), "vet:" + parts[3].strip())
-                    )
-            if r.returncode not in (0, 1) and not out:
-                return None
-            return out
+        if kind == "shellcheck":
+            return [
+                (rel(d["file"]), d["line"], f"SC{d['code']}")
+                for d in json.loads(r.stdout or "{}").get("comments", [])
+            ]
     except (ValueError, KeyError):
         return None
     raise ValueError(kind)
 
 
 def lint(fam, root, files, env):
-    files = [f for f in files if handles(fam["exts"], f) and (root / f).exists()]
-    if not files:
-        return []
-    pkgs = sorted({"./" + str(pathlib.PurePosixPath(f).parent) for f in files})
-    cmd = fam["lint"]["cmd"].format(
-        files=" ".join(shlex.quote(f) for f in files), packages=" ".join(pkgs)
-    )
-    found = parse(fam["lint"]["parse"], sh(cmd, cwd=root, env=env), root)
-    if found is None:
-        return None
-    return [
-        (p, ln, rule, line_text(root, p, ln)) for p, ln, rule in found if p in files
-    ]
+    """[(path, line, rule, line text)] of the files, from each of the family's lint tools (`lint` is one
+    table or a list with an `exts` each); None when a tool failed."""
+    specs = fam["lint"] if isinstance(fam["lint"], list) else [fam["lint"]]
+    out = []
+    for spec in specs:
+        exts = spec.get("exts", fam["exts"])
+        mine = [f for f in files if handles(exts, f) and (root / f).exists()]
+        if not mine:
+            continue
+        pkgs = sorted({"./" + str(pathlib.PurePosixPath(f).parent) for f in mine})
+        cmd = spec["cmd"].format(
+            files=" ".join(shlex.quote(f) for f in mine), packages=" ".join(pkgs)
+        )
+        found = parse(spec["parse"], sh(cmd, cwd=root, env=env), root)
+        if found is None:
+            return None
+        out += [
+            (p, ln, rule, line_text(root, p, ln)) for p, ln, rule in found if p in mine
+        ]
+    return out
 
 
 def new_findings(fam, run, base, files, env):
@@ -142,43 +152,13 @@ def put_hidden(run, meta):
             shutil.copy(p, dest)
 
 
-def policy_violations(task, run, base, env):
-    """E10 tasks: the policy rule's findings on the changed files that the start tree does not have,
-    linted in scratch copies of the run and the start tree with the policy rule added, so both arms are
-    scored by the same rule."""
-    policy = task.get("policy")
-    files = [f for f in changed_files(run) if (run / f).exists()]
-    if not policy or not files:
-        return []
-    from setup_run import add_sudsy_parts
-
-    found = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        for name, src in (("end", run), ("start", base)):
-            root = pathlib.Path(tmp) / name
-            shutil.copytree(
-                src, root, symlinks=True, ignore=shutil.ignore_patterns(".git")
-            )
-            add_sudsy_parts(root, [policy])
-            hits = lint(arms.family(task["repo"], "sudsy"), root, files, env) or []
-            found[name] = [
-                (p, ln, text) for p, ln, rule, text in hits if rule == policy["rule"]
-            ]
-    left = collections.Counter((p, text) for p, _, text in found["start"])
-    out = []
-    for p, ln, text in found["end"]:
-        if left[(p, text)] > 0:
-            left[(p, text)] -= 1
-        else:
-            out.append(f"{p}:{ln}")
-    return out
-
-
 def clean_left(task, arm, run, base, env):
     """Lint-debt tasks: findings left in the `clean` files (only `clean_rules` when set), and for
     `clean_rules` the findings of other rules that the run removed (scope creep)."""
     fam = arms.family(task["repo"], arm)
-    rules = set(task.get("clean_rules", []))
+    rules = set(
+        task.get(f"clean_rules_{arms.family_name(arm)}", task.get("clean_rules", []))
+    )
     left, removed = [], 0
     for f in task.get("clean", []):
         end = lint(fam, run, [f], env)
@@ -216,7 +196,6 @@ def verify(run, meta, sudsy):
     res["not_clean"], res["other_findings_removed"] = clean_left(
         task, c["cond"], run, meta / "base", env
     )
-    res["policy_violations"] = policy_violations(task, run, meta / "base", env)
     # lint-debt tasks with seeded formatting damage: these files must end formatted by the arm's tools
     own = arms.family(task["repo"], c["cond"])
     res["unformatted_required"] = [
@@ -240,7 +219,6 @@ def verify(run, meta, sudsy):
         res["tests_pass"]
         and not res["checks_failed"]
         and not res["not_clean"]
-        and not res["policy_violations"]
         and not res["unformatted_required"]
         and not res["out_of_scope"]
         and res["lint_clean"]

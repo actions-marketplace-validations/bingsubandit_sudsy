@@ -7,12 +7,9 @@
 #             hook.py with the repo's lint after an edit and its fix commands at stop (the pilot's protocol)
 #   shim      the `sudsy` the subject calls is wrap.py in this mode instead of the binary:
 #             concise (adds the real `--format concise`), full (adds the real `--rule` with every rule
-#             present, so the report never collapses), noids (removes fix ids and `--apply`; provisional:
-#             Sudsy has no flag for it)
-#   policy    false: the task's pre-written policy rule is left out of the start tree (E10)
+#             present, so the report never collapses)
 #   config    preset (the repo's `sudsy_init` presets, default) | matched (configs/<repo>.sudsy.yaml: the
 #             rules the native config selects; the stack comparison)
-# An arm whose name ends in -provisional is a shim with no Sudsy flag behind it.
 
 [arm.native]
 family = "native"
@@ -40,18 +37,9 @@ shim = "concise"
 family = "sudsy"
 shim = "full"
 
-[arm.sudsy-noids-provisional]
-family = "sudsy"
-shim = "noids"
-fix = ["sudsy fix", "sudsy fix --unsafe"]
-
 [arm.sudsy-new]
 family = "sudsy"
 check = ["sudsy check --new"]
-
-[arm.sudsy-norule]
-family = "sudsy"
-policy = false
 
 [arm.sudsy-matched]
 family = "sudsy"

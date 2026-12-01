@@ -5,10 +5,12 @@ import shutil
 import subprocess
 import sys
 
-from common import CACHE, bare, git, repos, run_env, sh
+from common import CACHE, SCENARIOS, bare, git, repos, run_env, sh
 
 
 def clone(name, cfg):
+    if cfg.get("scenario"):  # a committed tree, nothing to clone
+        return
     b = bare(name)
     if not b.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
@@ -64,7 +66,11 @@ def node_env(name, cfg):
     if (root / "node_modules").exists():
         return
     shutil.rmtree(root, ignore_errors=True)
-    export(name, cfg["pin"], root)
+    if cfg.get("scenario"):
+        root.mkdir(parents=True)
+        shutil.copy(SCENARIOS / cfg["scenario"] / "tree" / "package.json", root)
+    else:
+        export(name, cfg["pin"], root)
     r = sh(cfg["node"], cwd=root, env=run_env({"name": name}), timeout=1200)
     if r.returncode != 0:
         raise RuntimeError(
@@ -81,7 +87,7 @@ def main(names):
             python_env(name, cfg)
         if "node" in cfg:
             node_env(name, cfg)
-        print(f"{name}: ready at {cfg['pin'][:12]}")
+        print(f"{name}: ready at {cfg.get('pin', 'scenario')[:12]}")
 
 
 if __name__ == "__main__":

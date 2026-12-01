@@ -4,19 +4,21 @@
 #
 # Per family (`native`, `sudsy`):
 #   check, fix   the commands the instructions name (run from the repository root, no arguments added)
+#   fix_safe, fix_unsafe  the fix commands static.py runs (safe fixes only; unsafe ones too); default: fix
 #   hook_fix     what the stop hook runs on the changed files (default: fix)
-#   lint         machine-readable lint of a file list for the verifier: cmd + parser (ruff, eslint, govet, sudsy)
+#   lint         machine-readable lint of a file list for the verifier: cmd + parser (ruff, eslint, yamllint, hadolint, shellcheck, sudsy)
 #   format_check a command that exits non-zero (or, with `output_fails`, prints something) when {file} is not formatted
 #   hook_lint    what the post-edit hook runs on the edited file (native: through hook.py)
 #   hook_stop    the stop hook's command, when the family has its own (sudsy); else hook.py runs hook_fix
 #   exts         the files the family's tools handle
-# [sudsy] below is the default of every repo; a repo's `sudsy_extra` adds the tools Sudsy does not
-# replace there (gofmt for Go, which Sudsy lints but does not format).
+# [sudsy] below is the default of every repo.
 
 [sudsy]
 check = ["sudsy check"]
 fix = ["sudsy fix", "sudsy fix --unsafe", "sudsy fix --apply ID"]
 hook_fix = ["sudsy fix"]
+fix_safe = ["sudsy fix"]
+fix_unsafe = ["sudsy fix --unsafe"]
 lint = { cmd = "sudsy lint --format json {files}", parse = "sudsy" }
 format_check = { cmd = "sudsy format --check {file}" }
 hook_lint = "sudsy hook post-edit"
@@ -47,50 +49,6 @@ env = { PYTHONPATH = "src" }
 test = "python -m pytest"
 sudsy_init = "--preset python/ruff"
 [repo.click.native]
-check = ["ruff check", "ruff format --check"]
-fix = ["ruff check --fix", "ruff format"]
-lint = { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff" }
-format_check = { cmd = "ruff format --check {file}" }
-hook_lint = "ruff check --no-fix --output-format concise {file}"
-exts = [".py"]
-
-[repo.jinja]
-url = "https://github.com/pallets/jinja"
-pin = "5ef70112a1ff19c05324ff889dd30405b1002044"
-language = "python"
-python = ["ruff==0.11.11", "pytest==8.3.5", "markupsafe==3.0.2", "trio==0.30.0"] # jinja's uv.lock
-env = { PYTHONPATH = "src" }
-# test_debug fails on Python 3.13 at the pin (traceback format), before any change
-test = "python -m pytest --ignore=tests/test_debug.py"
-sudsy_init = "--preset python/ruff"
-[repo.jinja.native]
-check = ["ruff check", "ruff format --check"]
-fix = ["ruff check --fix", "ruff format"]
-lint = { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff" }
-format_check = { cmd = "ruff format --check {file}" }
-hook_lint = "ruff check --no-fix --output-format concise {file}"
-exts = [".py"]
-
-[repo.werkzeug]
-url = "https://github.com/pallets/werkzeug"
-pin = "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f"
-language = "python"
-# werkzeug's uv.lock
-python = [
-    "ruff==0.17.4",
-    "markupsafe==3.0.4",
-    "pytest==9.2.0",
-    "pytest-timeout==2.4.0",
-    "ephemeral-port-reserve==1.1.4",
-    "watchdog==7.1.0",
-    "cryptography==50.0.2",
-    "cffi==2.1.1",
-]
-env = { PYTHONPATH = "src" }
-# the dev-server and debugger tests hang or fail without a network and a terminal
-test = "python -m pytest --timeout=20 --ignore=tests/test_serving.py --ignore=tests/live_apps --ignore=tests/test_debug.py --ignore=tests/middleware/test_http_proxy.py --deselect tests/test_routing.py::test_long_build"
-sudsy_init = "--preset python/ruff"
-[repo.werkzeug.native]
 check = ["ruff check", "ruff format --check"]
 fix = ["ruff check --fix", "ruff format"]
 lint = { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff" }
@@ -132,29 +90,6 @@ format_check = { cmd = "node_modules/.bin/prettier -c {file}" }
 hook_lint = "node_modules/.bin/eslint {file}"
 exts = [".ts", ".mjs", ".js"]
 
-[repo.chi]
-url = "https://github.com/go-chi/chi"
-pin = "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d"
-language = "go"
-test = "go test ./..."
-sudsy_init = "--preset go/revive"
-sudsy_config = { overrides = [
-    { files = [
-        "**/*_test.go",
-    ], go = { lint = { rules = { unused-parameter = "off" } } } },
-] }
-[repo.chi.native]
-check = ["go vet ./...", "gofmt -l ."]
-fix = ["gofmt -w ."]
-lint = { cmd = "go vet {packages}", parse = "govet" }
-format_check = { cmd = "gofmt -l {file}", output_fails = true }
-hook_lint = "go vet {package}"
-exts = [".go"]
-[repo.chi.sudsy_extra]
-check = ["gofmt -l ."]
-fix = ["gofmt -w ."]
-format_check = { cmd = "gofmt -l {file}", output_fails = true, exts = [".go"] }
-
 [repo.pathe]
 url = "https://github.com/unjs/pathe"
 pin = "bc7477a01f0bd60ada017add8142c9f9d69ccdc5"
@@ -171,32 +106,99 @@ format_check = { cmd = "node_modules/.bin/oxfmt --check {file}" }
 hook_lint = "node_modules/.bin/oxlint {file}"
 exts = [".ts", ".mjs", ".js"]
 
-# the mixed repository: Python, Dockerfile, docker-compose, Prometheus and Grafana YAML, GitHub workflows,
-# Markdown issue templates. Its own lint is pylint (tox's lint env); it has no formatter.
-[repo.flower]
-url = "https://github.com/mher/flower"
-pin = "15d22672a3a71415fffc868d0f1befb936baed6d"
+# The scenario stacks of task set v3 (docs/ai/design/agent-integration.md): `scenario` names the folder
+# of tools/agent-bench/scenarios/ whose `tree/` is the start tree, with the family's overlay (`native/`
+# config files, `sudsy/` sudsy.yaml and rules) on top. `format_all` formats the native start tree (the
+# sudsy one is formatted by Sudsy); `matched_init` are the `sudsy init` arguments that matched.py
+# --scenarios turns the native overlay into sudsy/sudsy.yaml with. A `lint` list has one entry per
+# extension set; `tool_exts` limits a fix command to the files its program handles.
+[repo.scn-py]
+scenario = "py"
+language = "python"
+python = ["ruff==0.15.9", "pytest==9.0.2"]
+test = "python -m pytest -q -p no:cacheprovider"
+matched_init = ["--from", "ruff"]
+[repo.scn-py.native]
+check = ["ruff check --output-format concise", "ruff format --check"]
+fix = ["ruff check --fix", "ruff format"]
+fix_unsafe = ["ruff check --fix --unsafe-fixes", "ruff format"]
+format_all = ["ruff format ."]
+lint = { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff" }
+format_check = { cmd = "ruff format --check {file}" }
+hook_lint = "ruff check --no-fix --output-format concise {file}"
+exts = [".py"]
+
+[repo.scn-ts]
+scenario = "ts"
+language = "typescript"
+node = "npm install --no-audit --no-fund --no-package-lock"
+test = "npm test"
+matched_init = ["--run-tools", "--from", "eslint", "--from", "prettier"]
+[repo.scn-ts.native]
+check = ["npx eslint .", "npx prettier --check ."]
+fix = ["npx eslint --fix .", "npx prettier --write ."]
+format_all = ["node_modules/.bin/prettier --write ."]
+lint = { cmd = "node_modules/.bin/eslint -f json {files}", parse = "eslint" }
+format_check = { cmd = "node_modules/.bin/prettier -c {file}" }
+hook_lint = "node_modules/.bin/eslint {file}"
+exts = [".ts"]
+
+[repo.scn-multi]
+scenario = "multi"
 language = "python"
 python = [
-    "celery==5.7.0",
-    "tornado==6.6.1",
-    "prometheus-client==0.26.0",
-    "humanize==4.17.0",
-    "pytz==2026.6",
-    "redis==8.2.0",
-    "pylint==4.1.4",
+    "ruff==0.15.9",
+    "pytest==9.0.2",
+    "pyyaml==6.0.4",
+    "yamllint==1.38.0",
+    "shellcheck-py==0.11.0.1",
+    "hadolint-py==2.15.1.3",
+    "shfmt-py==4.2.0",
 ]
-test = "python -m unittest"
-sudsy_init = "--preset python/ruff --preset dockerfile/hadolint --preset github-actions/actionlint"
-# Tornado templates and the bundled static files are not HTML or JS for a formatter to touch
-sudsy_config = { exclude = [
-    "flower/templates/**",
-    "flower/static/**",
-    "docs/**",
-] }
-[repo.flower.native]
-check = ["pylint flower --rcfile .pylintrc"]
-fix = []
-lint = { cmd = "pylint --rcfile .pylintrc --output-format=json {files}", parse = "pylint" }
-hook_lint = "pylint --rcfile .pylintrc --score=n {file}"
-exts = [".py"]
+test = "python -m pytest -q -p no:cacheprovider"
+matched_init = [
+    "--from",
+    "ruff",
+    "--from",
+    "yamllint",
+    "--preset",
+    "dockerfile/hadolint",
+    "--preset",
+    "shell/shellcheck",
+    "--preset",
+    "shell/shfmt",
+]
+[repo.scn-multi.native]
+check = [
+    "ruff check --output-format concise",
+    "ruff format --check",
+    "yamllint -f parsable .",
+    "hadolint Dockerfile",
+    "shellcheck -f gcc scripts/*.sh",
+    "shfmt -l .",
+]
+fix = ["ruff check --fix", "ruff format", "shfmt -w ."]
+fix_unsafe = ["ruff check --fix --unsafe-fixes", "ruff format", "shfmt -w ."]
+format_all = ["ruff format .", "shfmt -w ."]
+lint = [
+    { cmd = "ruff check --no-fix --output-format json {files}", parse = "ruff", exts = [
+        ".py",
+    ] },
+    { cmd = "yamllint -f parsable {files}", parse = "yamllint", exts = [
+        ".yaml",
+        ".yml",
+    ] },
+    { cmd = "hadolint -f json {files}", parse = "hadolint", exts = [
+        "Dockerfile",
+    ] },
+    { cmd = "shellcheck -f json1 {files}", parse = "shellcheck", exts = [
+        ".sh",
+    ] },
+]
+format_check = [
+    { cmd = "ruff format --check {file}", exts = [".py"] },
+    { cmd = "shfmt -l {file}", output_fails = true, exts = [".sh"] },
+]
+hook_lint = { ".py" = "ruff check --no-fix --output-format concise {file}", ".yaml" = "yamllint -f parsable {file}", "Dockerfile" = "hadolint {file}", ".sh" = "shellcheck -f gcc {file}" }
+exts = [".py", ".yaml", ".yml", "Dockerfile", ".sh"]
+tool_exts = { ruff = [".py"], shfmt = [".sh"] }

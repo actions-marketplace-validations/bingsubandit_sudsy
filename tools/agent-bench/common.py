@@ -5,6 +5,7 @@ import json
 import os
 import pathlib
 import shlex
+import shutil
 import subprocess
 import tomllib
 
@@ -12,6 +13,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 CACHE = HERE / "cache"  # gitignored: bare clones, tool environments, node_modules
 TASKS = HERE / "tasks"
+SCENARIOS = HERE / "scenarios"
 
 
 def work_root():
@@ -45,8 +47,6 @@ def load_task(version, task_id):
     t = load_toml(task_dir(version, task_id) / "task.toml")
     t["id"] = task_id
     t["version"] = version
-    if isinstance(t.get("policy"), str):  # the policy of another task (several tasks tempt the same rule)
-        t["policy"] = load_toml(task_dir(version, t["policy"]) / "task.toml")["policy"]
     return t
 
 
@@ -125,9 +125,17 @@ def handles(exts, path):
     return p.suffix in exts or p.name in exts
 
 
-def fix_changed(fix_cmds, exts, run, env=None):
+def hook_lint_cmd(hook_lint, path):
+    """The post-edit lint command for a file: a string, or a table of extension -> command."""
+    if isinstance(hook_lint, str):
+        return hook_lint
+    return next((c for e, c in hook_lint.items() if handles([e], path)), None)
+
+
+def fix_changed(fix_cmds, exts, run, env=None, tool_exts=None):
     """The family's fix commands on the changed files only (the stop hook; the reference check): a
-    trailing ` .` becomes the file list, `npm run` scripts run as they are, others get the files appended."""
+    trailing ` .` becomes the file list, `npm run` scripts run as they are, others get the files appended;
+    `tool_exts` ({program: extensions}) limits a command to the files its program handles."""
     files = [
         f
         for f in changed_files(run)
@@ -135,8 +143,13 @@ def fix_changed(fix_cmds, exts, run, env=None):
     ]
     if not files:
         return
-    args = " ".join(shlex.quote(f) for f in files)
     for c in fix_cmds:
+        mine = [
+            f for f in files if handles((tool_exts or {}).get(c.split()[0], exts), f)
+        ]
+        if not mine:
+            continue
+        args = " ".join(shlex.quote(f) for f in mine)
         cmd = (
             c
             if c.startswith("npm run")
@@ -162,6 +175,61 @@ def apply_edits(root, edits):
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "w", newline="\n") as f:
             f.write(s)
+
+
+def copy_scenario(stack, family, task_id, version, dest):
+    """The start tree of a scenario task: the stack's tree, the family's overlay (native: the tools'
+    config files; sudsy: sudsy.yaml and its rules) and the task's own `tree/` files on top."""
+    base = SCENARIOS / stack
+    for src in (base / "tree", base / family, task_dir(version, task_id) / "tree"):
+        if src.exists():
+            shutil.copytree(src, dest, dirs_exist_ok=True)
+
+
+def _indent(line, f):
+    n = len(line) - len(line.lstrip(" "))
+    return " " * f(n) + line[n:]
+
+
+def _single_quotes(line):
+    if "'" in line or '"""' in line or "\\" in line or "`" in line:
+        return line
+    return line.replace('"', "'")
+
+
+def _drop_semicolon(line):
+    s = line.rstrip()
+    return (
+        s[:-1] + "\n"
+        if s.endswith(";") and not s.lstrip().startswith(("//", "*"))
+        else line
+    )
+
+
+SEED_OPS = {
+    "indent-half": lambda l: _indent(l, lambda n: n // 2),
+    "indent-double": lambda l: _indent(l, lambda n: n * 2),
+    "single-quotes": _single_quotes,
+    "drop-semicolons": _drop_semicolon,
+}
+
+
+def apply_ops(root, ops):
+    """Seeded formatting damage: ops [[name, glob], ...] rewrite line by line every file of the tree the glob
+    matches (SEED_OPS): halved or doubled indentation, single quotes, no semicolons."""
+    root = pathlib.Path(root)
+    for name, glob in ops:
+        fn = SEED_OPS[name]
+        for p in sorted(root.rglob("*")):
+            rel = p.relative_to(root).as_posix()
+            if (
+                p.is_file()
+                and not rel.startswith("node_modules")
+                and fnmatch.fnmatch(rel, glob)
+            ):
+                lines = p.read_text().splitlines(keepends=True)
+                with open(p, "w", newline="\n") as f:
+                    f.write("".join(fn(l) for l in lines))
 
 
 def write_json(path, obj):

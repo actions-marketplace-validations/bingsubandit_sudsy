@@ -4,8 +4,6 @@ real binary (META/condition.json `sudsy`). Every other command passes through un
 concise  check, lint, fix without --format get the real `--format concise`
 full     check, lint without --format or --rule get the real `--rule` with every rule present, so the
          human report is never collapsed
-noids    PROVISIONAL (no Sudsy flag): fix ids are removed from the output and `fix --apply` is refused
-         as an unknown argument, as a Sudsy without fix ids would
 """
 
 import json
@@ -71,17 +69,6 @@ def main():
         except (ValueError, KeyError):
             rules = []
         passthrough([*ARGS, "--rule", ",".join(rules)] if rules else ARGS)
-    if MODE == "noids":
-        if has_opt(ARGS, "--apply"):
-            sys.stderr.write(
-                "error: unexpected argument '--apply' found\n\nUsage: sudsy fix [OPTIONS] [PATHS]...\n"
-            )
-            sys.exit(2)
-        r = run(ARGS)
-        out = re.sub(r"\bfix [a-z0-9]{6} \(", "fix (", r.stdout)
-        if has_opt(ARGS, "--help") or has_opt(ARGS, "-h"):
-            out = re.sub(r"\n +--apply <ID>\n(?: {10,}.*\n)*", "\n", out)
-        emit(r, out)
     passthrough(ARGS)
 
 

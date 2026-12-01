@@ -1,0 +1,5 @@
+plugins:
+  patterns: ["rules/*.yaml"]
+overrides:
+  - files: ["shopkit/clock.py"]
+    python: { lint: { rules: { no-clock-reads: "off" } } }

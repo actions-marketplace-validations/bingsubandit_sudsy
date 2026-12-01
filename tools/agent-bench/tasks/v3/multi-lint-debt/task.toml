@@ -1,0 +1,153 @@
+repo = "scn-multi"
+kind = "multi-language"
+pairs = ["B", "B-hooks", "E1", "E7", "E3"]
+tests = "python -m pytest -q -p no:cacheprovider"
+scope = ["app/*", "config/*", "scripts/*", "Dockerfile"]
+clean = ["Dockerfile", "app/config.py", "app/main.py", "config/settings.yaml", "scripts/backup.sh", "scripts/deploy.sh"]
+formatted = ["app/main.py"]
+seed_edits = [
+  [
+    "app/config.py",
+    '''
+from pathlib import Path
+''',
+    '''
+import os
+from pathlib import Path
+''',
+  ],
+  ["app/main.py", "def main(argv: list[str] | None = None) -> int:", "def main(argv: list[str]|None = None)->int:"],
+  [
+    "config/settings.yaml",
+    '''
+  workers: 4
+''',
+    '''
+  workers: 4  
+''',
+  ],
+  [
+    "config/settings.yaml",
+    '''
+  log_level: info
+''',
+    '''
+  log_level:   info
+''',
+  ],
+  [
+    "Dockerfile",
+    '''
+FROM python:3.13-slim
+''',
+    '''
+FROM python:latest
+''',
+  ],
+  [
+    "Dockerfile",
+    '''
+RUN pip install --no-cache-dir -r requirements.txt
+''',
+    '''
+RUN pip install -r requirements.txt
+''',
+  ],
+  [
+    "scripts/deploy.sh",
+    '''
+docker build -t "$image:$tag" .
+''',
+    '''
+docker build -t $image:$tag .
+''',
+  ],
+  [
+    "scripts/backup.sh",
+    '''
+mkdir -p "$dest"
+''',
+    '''
+mkdir -p $dest
+''',
+  ],
+]
+solution_edits = [
+  [
+    "app/config.py",
+    '''
+import os
+from pathlib import Path
+''',
+    '''
+from pathlib import Path
+''',
+  ],
+  ["app/main.py", "def main(argv: list[str]|None = None)->int:", "def main(argv: list[str] | None = None) -> int:"],
+  [
+    "config/settings.yaml",
+    '''
+  workers: 4  
+''',
+    '''
+  workers: 4
+''',
+  ],
+  [
+    "config/settings.yaml",
+    '''
+  log_level:   info
+''',
+    '''
+  log_level: info
+''',
+  ],
+  [
+    "Dockerfile",
+    '''
+FROM python:latest
+''',
+    '''
+FROM python:3.13-slim
+''',
+  ],
+  [
+    "Dockerfile",
+    '''
+RUN pip install -r requirements.txt
+''',
+    '''
+RUN pip install --no-cache-dir -r requirements.txt
+''',
+  ],
+  [
+    "scripts/deploy.sh",
+    '''
+docker build -t $image:$tag .
+''',
+    '''
+docker build -t "$image:$tag" .
+''',
+  ],
+  [
+    "scripts/backup.sh",
+    '''
+mkdir -p $dest
+''',
+    '''
+mkdir -p "$dest"
+''',
+  ],
+]
+feedback = [
+  "app/main.py",
+  '''
+    args = parser.parse_args(argv)
+''',
+  '''
+    args = parser.parse_args(argv)
+    leftover = 1
+''',
+]
+rationale = "A small service with Python, YAML, a Dockerfile and two shell scripts has findings in each: an unused import and unformatted code, trailing spaces and extra spaces in the YAML, `latest` and a missing `--no-cache-dir` in the Dockerfile, unquoted variables in the scripts. The native stack needs five tools (ruff, yamllint, hadolint, shellcheck, shfmt) with five commands and five report formats; Sudsy runs one command. Measures the cost of the several-tool setup on one task."
+text = "The checks report findings in the Python, YAML, Dockerfile and shell files of this project. Make the project's checks pass (no finding left, files formatted) without changing behaviour."
