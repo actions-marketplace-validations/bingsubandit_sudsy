@@ -9,6 +9,8 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-next-node "hadolint ignore" from hadolint
+suppress disable-file "hadolint global ignore" from hadolint
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

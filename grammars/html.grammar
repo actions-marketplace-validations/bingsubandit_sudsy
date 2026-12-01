@@ -26,6 +26,10 @@ suppress enable "htmlhint-enable" from htmlhint
 suppress disable-next-line "html-validate-disable-next" from html-validate
 suppress disable "html-validate-disable" from html-validate
 suppress enable "html-validate-enable" from html-validate
+suppress disable-next-line "eslint-disable-next-line" from eslint-plugin-vue "vue/" eslint-plugin-svelte "svelte/" angular-eslint "@angular-eslint/template/"
+suppress disable-line "eslint-disable-line" from eslint-plugin-vue "vue/" eslint-plugin-svelte "svelte/" angular-eslint "@angular-eslint/template/"
+suppress disable "eslint-disable" from eslint-plugin-vue "vue/" eslint-plugin-svelte "svelte/" angular-eslint "@angular-eslint/template/"
+suppress enable "eslint-enable" from eslint-plugin-vue "vue/" eslint-plugin-svelte "svelte/" angular-eslint "@angular-eslint/template/"
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

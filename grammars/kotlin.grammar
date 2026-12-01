@@ -17,6 +17,7 @@ suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress ignore-start "sudsy-ignore-start"
 suppress ignore-end "sudsy-ignore-end"
+suppress disable-annotated "Suppress" from ktlint
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline
@@ -129,7 +130,7 @@ node ValueParameter #declaration =
 node ClassBody #block =
     Lbrace items:#item* Rbrace
 node ImportList #opaque
-node FileAnnotationList #opaque
+node FileAnnotationList #annotation #opaque
 node ImportDirective #import =
     Keyword path:#expression Dot? Mul? ImportAlias?
 node ImportAlias #opaque

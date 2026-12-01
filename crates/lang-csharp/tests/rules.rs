@@ -93,3 +93,40 @@ enum E { }
     element_order: [accessibility]";
     assert_snapshot!(report(text, access_only));
 }
+
+/// StyleCop's names in `[SuppressMessage]` and `#pragma warning disable` / `restore` silence the
+/// mapped rule (`SA1124` is `no-regions`) for the declaration or the lines they cover.
+#[test]
+fn suppress_message_and_pragma_warning_silence_the_mapped_rule() {
+    let count = |text: &str| {
+        lint(&csharp(), "a.cs", text, "no-regions: error")
+            .iter()
+            .filter(|d| d.rule == "no-regions")
+            .count()
+    };
+    let region = "#region R\n#endregion\n";
+    let class = |name: &str| format!("class {name} {{\n{region}}}\n");
+    let attr = "[System.Diagnostics.CodeAnalysis.SuppressMessage(\"StyleCop\", \"SA1124:DoNotUseRegions\", Justification = \"x\")]\n";
+    assert_eq!(count(&class("A")), 1);
+    assert_eq!(
+        count(&format!("{attr}{}{attr}{}", class("A"), class("B"))),
+        0
+    );
+    assert_eq!(count(&format!("{}{attr}{}", class("A"), class("B"))), 1);
+    let off = "#pragma warning disable SA1124\n";
+    assert_eq!(count(&format!("{off}{}", class("A"))), 0);
+    let restore = "#pragma warning restore SA1124\n";
+    assert_eq!(
+        count(&format!("{off}{}{restore}{}", class("A"), class("B"))),
+        1
+    );
+    // every warning, or another warning: the rule stays on only for another one
+    assert_eq!(
+        count(&format!("#pragma warning disable\n{}", class("A"))),
+        0
+    );
+    assert_eq!(
+        count(&format!("#pragma warning disable CS0168\n{}", class("A"))),
+        1
+    );
+}

@@ -40,7 +40,7 @@ fn rules_of(tool: &str, name: &str) -> impl Iterator<Item = &'static str> {
 /// catalogs with the prefix their names carry in a comment. A name is a word; the separators are
 /// blanks, commas and the punctuation tools put around a list (`:`, `=`, `[`, `]`, `(`, `)`), and
 /// `--` starts a free-text reason.
-pub fn resolve(from: &[(String, String)], tail: &str) -> Option<Vec<&'static str>> {
+pub fn resolve(from: &[(&str, &str)], tail: &str) -> Option<Vec<&'static str>> {
     let words = tail
         .split(|c: char| c.is_whitespace() || ",:=[]()".contains(c))
         .filter(|w| !w.is_empty())
@@ -53,7 +53,7 @@ pub fn resolve(from: &[(String, String)], tail: &str) -> Option<Vec<&'static str
             return Some(Vec::new());
         }
         for (tool, prefix) in from {
-            let Some(name) = word.strip_prefix(prefix.as_str()) else {
+            let Some(name) = word.strip_prefix(*prefix) else {
                 continue;
             };
             for rule in rules_of(tool, name) {
@@ -70,8 +70,8 @@ pub fn resolve(from: &[(String, String)], tail: &str) -> Option<Vec<&'static str
 mod tests {
     use super::resolve;
 
-    fn from(tool: &str, prefix: &str) -> Vec<(String, String)> {
-        vec![(tool.to_string(), prefix.to_string())]
+    fn from<'a>(tool: &'a str, prefix: &'a str) -> Vec<(&'a str, &'a str)> {
+        vec![(tool, prefix)]
     }
 
     #[test]

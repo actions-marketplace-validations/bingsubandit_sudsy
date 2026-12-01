@@ -27,6 +27,7 @@ suppress ignore "sudsy-ignore"
 suppress disable-all "CHECKSTYLE:OFF" from checkstyle
 suppress enable-all "CHECKSTYLE:ON" from checkstyle
 suppress disable-line "SUPPRESS CHECKSTYLE" from checkstyle
+suppress disable-annotated "SuppressWarnings" from checkstyle
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

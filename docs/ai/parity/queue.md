@@ -144,7 +144,7 @@ Lint: target 89.7% (2119 of 2362, 243 missed, measured on 2a570ae8); rules by mi
 
 ## checkstyle
 
-Lint: target 88.6% (53144 of 59979, 6835 missed, measured on f29ba2f0); rules by missed findings:
+Lint: target 88.6% (53092 of 59966, 6874 missed, measured on 9129483d); rules by missed findings:
 1. `Indentation` (4344 missed)
 2. `EmptyLineSeparator` (658 missed)
 3. `VariableDeclarationUsageDistance` (632 missed) Fix: cause: no rule. Scope family: statements between a local's declaration and its first use
@@ -154,14 +154,14 @@ Lint: target 88.6% (53144 of 59979, 6835 missed, measured on f29ba2f0); rules by
 7. `OverloadMethodsDeclarationOrder` (72 missed)
 8. `OperatorWrapNL` (71 missed)
 9. `LocalFinalVariableName` (56 missed)
-10. `MissingJavadocMethod` (38 missed) Fix: cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)
-11. `JavadocLeadingAsteriskAlign` (33 missed)
-12. `JavadocMissingLeadingAsterisk` (29 missed) Fix: cause: no rule. Check on the shared doc-comment parser
-13. `SummaryJavadoc` (29 missed) Fix: cause: no rule. `doc-summary` check on the shared doc-comment parser: first sentence ends with a period, no forbidden fragment
-14. `LocalVariableName` (28 missed)
-15. `PatternVariableName` (28 missed)
+10. `NonConstantFieldName` (43 missed) Fix: cause: no rule. Naming rows: Google's pattern for non-constant fields (`static` non-final)
+11. `MissingJavadocMethod` (38 missed) Fix: cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)
+12. `JavadocLeadingAsteriskAlign` (33 missed)
+13. `SummaryJavadoc` (30 missed) Fix: cause: no rule. `doc-summary` check on the shared doc-comment parser: first sentence ends with a period, no forbidden fragment
+14. `JavadocMissingLeadingAsterisk` (29 missed) Fix: cause: no rule. Check on the shared doc-comment parser
+15. `LocalVariableName` (28 missed)
 
-39 more rules: 304 missed.
+41 more rules: 327 missed.
 
 ## clang-format
 

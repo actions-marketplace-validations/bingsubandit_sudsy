@@ -12,7 +12,8 @@
 //! suppress disable-next-line "sudsy-disable-next-line"   // role, marker; roles: disable-next-line,
 //!                                                        // disable-line, disable, enable, disable-file, ignore*,
 //!                                                        // and for other tools' forms disable-line-or-next,
-//!                                                        // disable-line-or-block, disable-all, enable-all
+//!                                                        // disable-line-or-block, disable-all, enable-all,
+//!                                                        // disable-next-node[-or-file], disable-annotated
 //!                                                        // `directive` marks the comments of another tool
 //!                                                        // (`"rubocop:"`), `directive-group` lists the groups
 //!                                                        // its rule names may start with; a row takes several markers
@@ -43,6 +44,8 @@
 //! concept: none (infrastructure: grammar model)
 
 mod parse;
+#[path = "suppress_rows.generated.rs"]
+mod suppress_rows;
 
 use crate::containers::ContainerRow;
 use crate::embed_rows::EmbedRow;
@@ -107,13 +110,16 @@ pub struct CommentSyntax {
     pub block: Option<(String, String)>,
 }
 
+/// The catalogs of a `suppress` row's `from` part, with their name prefixes.
+pub type SuppressFrom = &'static [(&'static str, &'static str)];
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Suppression {
-    pub role: String,
-    pub marker: String,
+    pub role: &'static str,
+    pub marker: &'static str,
     /// The parity catalogs (and the prefix their entries carry in a comment) whose rule names
     /// follow a marker of another tool; empty for Sudsy's own markers.
-    pub from: Vec<(String, String)>,
+    pub from: SuppressFrom,
 }
 
 /// A `rule` row: the language's level and option values of a shared rule (`level`; each option's
@@ -223,7 +229,9 @@ pub struct Grammar {
     /// The language's name for people (`C#`); the `language` name when the grammar gives none.
     pub title: String,
     pub comments: CommentSyntax,
-    pub suppressions: Vec<Suppression>,
+    /// The `suppress` rows, read on first use.
+    suppressions: OnceLock<&'static [Suppression]>,
+    suppress_source: Box<str>,
     /// The grammar declared `roles`: [`Grammar::check_roles`] applies.
     pub requires_roles: bool,
     /// Operator text to operator kind (`operators` lines).
@@ -782,6 +790,34 @@ impl Grammar {
 
     pub fn parse(source: &str) -> Result<Grammar, GrammarError> {
         parse::parse(source)
+    }
+
+    /// The `suppress` rows; a grammar that [`Grammar::check_suppressions`] accepts reads them.
+    pub fn suppressions(&self) -> &'static [Suppression] {
+        self.suppressions.get_or_init(|| {
+            // A checked-in grammar has its rows in a generated table; any other text is read.
+            suppress_rows::rows(&self.language, &self.suppress_source).unwrap_or_else(|| {
+                let rows = self
+                    .read_suppressions()
+                    .expect("a checked grammar's rows parse");
+                Box::leak(rows.into_boxed_slice())
+            })
+        })
+    }
+
+    /// The rows read from the grammar text (codegen writes them as the generated table).
+    pub fn read_suppressions(&self) -> Result<Vec<Suppression>, GrammarError> {
+        parse::parse_suppress(&self.suppress_source)
+    }
+
+    /// The grammar's `suppress` lines, as written.
+    pub fn suppress_source(&self) -> &str {
+        &self.suppress_source
+    }
+
+    /// Reads the `suppress` rows; the error of a bad row (codegen and tests call this).
+    pub fn check_suppressions(&self) -> Result<(), GrammarError> {
+        parse::parse_suppress(&self.suppress_source).map(|_| ())
     }
 
     /// Content hash (hex SHA-256); the grammar's version.

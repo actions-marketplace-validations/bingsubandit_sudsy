@@ -303,12 +303,136 @@ fn parse_body<'a>(c: &mut Cursor<'a>) -> Result<Vec<RawItem<'a>>, GrammarError> 
     Ok(items)
 }
 
-pub(super) fn parse(source: &str) -> Result<Grammar, GrammarError> {
+/// The roles of a `suppress` row (read by `core-rules/src/suppress.rs`).
+const SUPPRESS_ROLES: [&str; 18] = [
+    "disable-next-line",
+    "disable-line",
+    "disable",
+    "enable",
+    "disable-file",
+    "ignore",
+    "ignore-start",
+    "ignore-end",
+    "ignore-line",
+    "disable-line-or-next",
+    "disable-line-or-block",
+    "disable-all",
+    "enable-all",
+    "disable-next-node",
+    "disable-next-node-or-file",
+    "disable-annotated",
+    "directive",
+    "directive-group",
+];
+
+/// The source without its `suppress` lines (each left as an empty line, so the line numbers of
+/// errors stay), and those lines apart.
+fn split_suppress(source: &str) -> (Cow<'_, str>, String) {
+    let mut starts: Vec<usize> = Vec::new();
+    if source.starts_with("suppress ") {
+        starts.push(0);
+    }
+    starts.extend(source.match_indices("\nsuppress ").map(|(i, _)| i + 1));
+    if starts.is_empty() {
+        return (Cow::Borrowed(source), String::new());
+    }
+    let (mut rest, mut rows, mut at) = (String::with_capacity(source.len()), String::new(), 0);
+    for s in starts {
+        let end = source[s..].find('\n').map_or(source.len(), |i| s + i);
+        rest.push_str(&source[at..s]);
+        rows.push_str(&source[s..end]);
+        rows.push('\n');
+        at = end;
+    }
+    rest.push_str(&source[at..]);
+    (Cow::Owned(rest), rows)
+}
+
+/// The `suppress` rows of a grammar ([`split_suppress`]).
+pub(super) fn parse_suppress(source: &str) -> Result<Vec<Suppression>, GrammarError> {
+    // The strings live as long as the process, like the generated tables' (`suppress_rows`).
+    let leak = |s: &str| -> &'static str { Box::leak(s.to_string().into_boxed_str()) };
     let lexed = split_decls(source)?;
+    let mut suppressions = Vec::new();
+    let mut last_from: Option<(&[Lexeme<'_>], SuppressFrom)> = None;
+    for d in &lexed.decls {
+        let mut c = Cursor {
+            line: d.line,
+            rest: lexed.of(d),
+        };
+        c.ident("a declaration keyword")?;
+        {
+            let role = c.ident("suppression role")?;
+            let Some(role) = SUPPRESS_ROLES.iter().find(|r| **r == role) else {
+                return err(d.line, format!("unknown suppression role `{role}`"));
+            };
+            // the markers stay lexemes until the row is read: no list of them is built
+            let markers = c.rest;
+            let count = markers
+                .iter()
+                .take_while(|l| matches!(l, Lexeme::Str(_)))
+                .count();
+            if count == 0 {
+                return err(d.line, "expected a suppression marker".to_string());
+            }
+            c.rest = &markers[count..];
+            // `from <catalog> ["prefix"] ...`: the markers are another tool's, and its rule
+            // names (written with the prefix, when there is one) are the catalogs' entries.
+            // Rows of one tool repeat the same list: it is read once and shared.
+            let key = c.rest;
+            let from = match &last_from {
+                _ if key.is_empty() => &[],
+                Some((k, shared)) if *k == key => *shared,
+                _ => {
+                    let mut from: Vec<(String, String)> = Vec::new();
+                    if let Some(Lexeme::Ident("from")) = c.peek() {
+                        c.next();
+                        loop {
+                            match c.peek() {
+                                Some(Lexeme::Ident(tool)) => {
+                                    from.push((tool.to_string(), String::new()));
+                                    c.next();
+                                }
+                                Some(Lexeme::Str(prefix)) if !from.is_empty() => {
+                                    from.last_mut().expect("a tool").1 = prefix.to_string();
+                                    c.next();
+                                }
+                                _ => break,
+                            }
+                        }
+                        if from.is_empty() {
+                            return err(d.line, "expected a catalog name after `from`".to_string());
+                        }
+                    }
+                    let from: Vec<(&'static str, &'static str)> =
+                        from.iter().map(|(t, p)| (leak(t), leak(p))).collect();
+                    let from: SuppressFrom = Box::leak(from.into_boxed_slice());
+                    last_from = Some((key, from));
+                    from
+                }
+            };
+            for marker in &markers[..count] {
+                let Lexeme::Str(marker) = marker else {
+                    continue;
+                };
+                suppressions.push(Suppression {
+                    role,
+                    marker: leak(marker),
+                    from,
+                });
+            }
+        }
+    }
+    Ok(suppressions)
+}
+
+pub(super) fn parse(source: &str) -> Result<Grammar, GrammarError> {
+    // The `suppress` rows are read when a file first looks for a suppression comment.
+    let (rest, suppress_source) = split_suppress(source);
+    let lexed = split_decls(&rest)?;
 
     let mut language: Option<(String, LanguageId, String)> = None;
     let mut comments = CommentSyntax::default();
-    let mut suppressions = Vec::new();
     let mut requires_roles = false;
     let mut operators: HashMap<String, String> = HashMap::new();
     let mut hoisted: Vec<String> = Vec::new();
@@ -489,42 +613,6 @@ pub(super) fn parse(source: &str) -> Result<Grammar, GrammarError> {
                 let name = c.string("the operator or method name")?.to_string();
                 formats.push(FormatRow { flavor, via, name });
             }
-            "suppress" => {
-                let role = c.ident("suppression role")?;
-                let mut markers = vec![c.string("suppression marker")?.to_string()];
-                while let Some(Lexeme::Str(_)) = c.peek() {
-                    markers.push(c.string("suppression marker")?.to_string());
-                }
-                // `from <catalog> ["prefix"] ...`: the markers are another tool's, and its rule
-                // names (written with the prefix, when there is one) are the catalogs' entries.
-                let mut from: Vec<(String, String)> = Vec::new();
-                if let Some(Lexeme::Ident("from")) = c.peek() {
-                    c.next();
-                    loop {
-                        match c.peek() {
-                            Some(Lexeme::Ident(tool)) => {
-                                from.push((tool.to_string(), String::new()));
-                                c.next();
-                            }
-                            Some(Lexeme::Str(prefix)) if !from.is_empty() => {
-                                from.last_mut().expect("a tool").1 = prefix.to_string();
-                                c.next();
-                            }
-                            _ => break,
-                        }
-                    }
-                    if from.is_empty() {
-                        return err(d.line, "expected a catalog name after `from`".to_string());
-                    }
-                }
-                for marker in markers {
-                    suppressions.push(Suppression {
-                        role: role.to_string(),
-                        marker,
-                        from: from.clone(),
-                    });
-                }
-            }
             "token" | "node" => {
                 let is_token = keyword == "token";
                 let name = c.ident("a kind name")?;
@@ -566,7 +654,7 @@ pub(super) fn parse(source: &str) -> Result<Grammar, GrammarError> {
         language_id,
         title,
         comments,
-        suppressions,
+        suppress_source,
         requires_roles,
         operators,
         hoisted,
@@ -911,7 +999,7 @@ fn resolve(
     language_id: LanguageId,
     title: String,
     comments: CommentSyntax,
-    suppressions: Vec<Suppression>,
+    suppress_source: String,
     requires_roles: bool,
     operators: HashMap<String, String>,
     hoisted: Vec<String>,
@@ -1010,7 +1098,8 @@ fn resolve(
         language_id,
         title,
         comments,
-        suppressions,
+        suppress_source: suppress_source.into(),
+        suppressions: OnceLock::new(),
         requires_roles,
         operators,
         hoisted,
@@ -1095,14 +1184,14 @@ node Long =
             "suppress disable-next-line \"a\" \"b\" from eslint ts \"@ts/\"",
         );
         let g = Grammar::parse(&text).unwrap();
-        assert_eq!(g.suppressions.len(), 2);
-        let want = vec![
-            ("eslint".to_string(), String::new()),
-            ("ts".into(), "@ts/".into()),
-        ];
-        assert!(g.suppressions.iter().all(|s| s.from == want));
+        assert_eq!(g.suppressions().len(), 2);
+        let want = [("eslint", ""), ("ts", "@ts/")];
+        assert!(g.suppressions().iter().all(|s| s.from == want));
         assert!(
-            Grammar::parse(&SAMPLE.replace("\"sudsy-disable-next-line\"", "\"x\" from")).is_err()
+            Grammar::parse(&SAMPLE.replace("\"sudsy-disable-next-line\"", "\"x\" from"))
+                .unwrap()
+                .check_suppressions()
+                .is_err()
         );
     }
 
@@ -1113,7 +1202,7 @@ node Long =
         assert_eq!(g.language_id, LanguageId::new(7));
         assert_eq!(g.comments.line.as_deref(), Some("//"));
         assert_eq!(g.comments.block, Some(("/*".into(), "*/".into())));
-        assert_eq!(g.suppressions.len(), 1);
+        assert_eq!(g.suppressions().len(), 1);
         assert_eq!(g.tokens().len(), 3);
         assert_eq!(g.nodes().len(), 4);
         let comma = g.kind_by_name("Comma").unwrap();

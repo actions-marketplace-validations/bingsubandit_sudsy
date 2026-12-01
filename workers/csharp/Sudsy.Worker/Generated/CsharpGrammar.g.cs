@@ -5,7 +5,7 @@ namespace Sudsy.Worker.Generated;
 
 public static class CsharpGrammar
 {
-    public const string Hash = "54a9309f39b987feba5251215b66a14ca39237c63886b7c409f725cf9d766fb9";
+    public const string Hash = "b0847ddd87817a1693e9e9fd3b53322f4f6c22d7cef235e06def3b90253e0c90";
     public const byte LanguageId = 2;
 
     /// <summary>Kind id by grammar name; tokens carry bit 11.</summary>

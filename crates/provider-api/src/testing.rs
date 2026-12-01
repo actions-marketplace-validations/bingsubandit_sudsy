@@ -397,3 +397,13 @@ pub fn sample_plugin() -> std::path::PathBuf {
     })
     .clone()
 }
+
+#[cfg(test)]
+mod tests {
+    /// A test run builds the sample plugin; without `--locked` cargo rewrites the tracked
+    /// `tests/plugins/sample/Cargo.lock` when it is stale (a dirty tree after the cli tests).
+    #[test]
+    fn the_sample_plugin_builds_with_a_locked_lock_file() {
+        assert!(super::SAMPLE_BUILD.contains(&"--locked"));
+    }
+}

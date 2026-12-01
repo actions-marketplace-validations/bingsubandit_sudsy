@@ -36,6 +36,9 @@ suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress ignore-start "sudsy-ignore-start"
 suppress ignore-end "sudsy-ignore-end"
+suppress disable "#pragma warning disable" from stylecop roslynator
+suppress enable "#pragma warning restore" from stylecop roslynator
+suppress disable-annotated "SuppressMessage" from stylecop roslynator
 
 token TildeToken "~" #punctuation #prefix-unary-operator #operator-declaration-operator #operator-member-cref-operator
 token ExclamationToken "!" #punctuation #prefix-unary-operator #postfix-unary-operator #operator-declaration-operator #operator-member-cref-operator

@@ -239,7 +239,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-java -->
 - **Measured:** Ready.
   - Format, google-java-format: 91% of the files identical (4,898 of 5,337 files).
-  - Lint, Checkstyle: 88% of its findings also reported (53,144 of 59,979 findings).
+  - Lint, Checkstyle: 88% of its findings also reported (53,092 of 59,966 findings).
 <!-- /generated -->
 
 - **Formatter:** google-java-format 2.0.0, run with `--skip-javadoc-formatting --skip-removing-unused-imports --skip-reflowing-long-strings`. Corpus: Guava, Gson, Error Prone, Commons Lang.

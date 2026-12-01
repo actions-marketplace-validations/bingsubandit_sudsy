@@ -84,3 +84,171 @@ fn rubocop_directives_are_a_block_on_their_own_line_and_one_line_after_code() {
         0
     );
 }
+
+#[test]
+fn shellcheck_and_hadolint_comments_silence_the_next_command_or_instruction() {
+    let n = |text: &str| count("a.sh", text, "no-backticks: error", "no-backticks");
+    assert_eq!(n("y=1\nx=`date`\nz=`date`\n"), 2);
+    assert_eq!(
+        n("y=1\n# shellcheck disable=SC2006\nx=`date`\nz=`date`\n"),
+        1
+    );
+    // a compound command is one next command; another code silences nothing
+    assert_eq!(
+        n("y=1\n# shellcheck disable=SC2006\nif true; then\n  x=`date`\nfi\nz=`date`\n"),
+        1
+    );
+    assert_eq!(
+        n("y=1\n# shellcheck disable=SC2086\nx=`date`\nz=`date`\n"),
+        2
+    );
+    // before any command: the whole file; after code on its line: nothing
+    assert_eq!(
+        n("#!/bin/sh\n# shellcheck disable=SC2006\ny=1\nx=`date`\nz=`date`\n"),
+        0
+    );
+    assert_eq!(n("y=1\nx=`date` # shellcheck disable=SC2006\n"), 1);
+
+    let rule = "duplicate-stage-name";
+    let d = |text: &str| count("Dockerfile", text, "duplicate-stage-name: error", rule);
+    assert_eq!(d("FROM a AS x\nFROM b AS x\nFROM c AS x\n"), 2);
+    assert_eq!(
+        d("FROM a AS x\n# hadolint ignore=DL3024\nFROM b AS x\nFROM c AS x\n"),
+        1
+    );
+    assert_eq!(
+        d("FROM a AS x\nFROM b AS x\n# hadolint global ignore=DL3024\n"),
+        0
+    );
+}
+
+#[test]
+fn annotations_silence_the_declaration_they_stand_on() {
+    // Checkstyle's `@SuppressWarnings("checkstyle:Name")`, with or without the prefix
+    let j = |text: &str| count("A.java", text, "no-empty-catch: error", "no-empty-catch");
+    let body = "void f() { try { g(); } catch (Exception e) { } }\n";
+    let java = |attr: &str| format!("class A {{\n  {attr}\n  {body}  {body}}}\n");
+    assert_eq!(j(&java("")), 2);
+    assert_eq!(
+        j(&java("@SuppressWarnings(\"checkstyle:EmptyCatchBlock\")")),
+        1
+    );
+    assert_eq!(
+        j(&java(
+            "@SuppressWarnings({\"unchecked\", \"EmptyCatchBlock\"})"
+        )),
+        1
+    );
+    assert_eq!(j(&java("@SuppressWarnings(\"unchecked\")")), 2);
+    assert_eq!(j(&java("@SuppressWarnings(value = \"all\")")), 1);
+
+    // ktlint's `@Suppress("ktlint:standard:name")`, on a declaration or on the file
+    let k = |text: &str| count("a.kt", text, "function-naming: error", "function-naming");
+    let funs = "fun Bad_Name() {}\nfun Other_Bad() {}\n";
+    assert_eq!(k(funs), 2);
+    let on = "@Suppress(\"ktlint:standard:function-naming\")\n";
+    assert_eq!(k(&format!("{on}{funs}")), 1);
+    assert_eq!(
+        k(&format!(
+            "@file:Suppress(\"ktlint:standard:function-naming\")\n{funs}"
+        )),
+        0
+    );
+}
+
+#[test]
+fn biome_comments_name_biome_rules_with_their_group_path() {
+    let dup = "let a = { x: 1, x: 2 };\n";
+    let n = |text: &str| {
+        count(
+            "a.js",
+            text,
+            "no-duplicate-keys: error",
+            "no-duplicate-keys",
+        )
+    };
+    assert_eq!(n(dup), 1);
+    let rule = "lint/suspicious/noDuplicateObjectKeys";
+    assert_eq!(n(&format!("// biome-ignore {rule}: why\n{dup}{dup}")), 1);
+    assert_eq!(
+        n(&format!("// biome-ignore lint/style/useConst: why\n{dup}")),
+        1
+    );
+    assert_eq!(
+        n(&format!("// biome-ignore-all {rule}: why\n{dup}{dup}")),
+        0
+    );
+    let range =
+        format!("// biome-ignore-start {rule}: why\n{dup}// biome-ignore-end {rule}\n{dup}");
+    assert_eq!(n(&range), 1);
+}
+
+#[test]
+fn eslint_comments_work_in_jsonc_and_in_vue_svelte_and_angular_templates() {
+    let json = |text: &str| {
+        count(
+            "a.jsonc",
+            text,
+            "no-duplicate-keys: error",
+            "no-duplicate-keys",
+        )
+    };
+    assert_eq!(json("{ \"a\": 1, \"a\": 2 }\n"), 1);
+    assert_eq!(
+        json("// eslint-disable-next-line jsonc/no-dupe-keys\n{ \"a\": 1, \"a\": 2 }\n"),
+        0
+    );
+    let vue = |text: &str| {
+        count(
+            "a.vue",
+            text,
+            "no-duplicate-keys: error",
+            "no-duplicate-keys",
+        )
+    };
+    let div = "<template><div a=\"1\" a=\"2\"></div></template>\n";
+    assert_eq!(vue(div), 1);
+    assert_eq!(
+        vue(&format!(
+            "<!-- eslint-disable-next-line vue/no-duplicate-attributes -->\n{div}"
+        )),
+        0
+    );
+    assert_eq!(
+        vue(&format!(
+            "<!-- eslint-disable-next-line vue/valid-v-for -->\n{div}"
+        )),
+        1
+    );
+    let ng = |text: &str| {
+        count(
+            "a.component.html",
+            text,
+            "no-implicit-button-type: error",
+            "no-implicit-button-type",
+        )
+    };
+    let button = "<button>x</button>\n";
+    assert_eq!(ng(button), 1);
+    assert_eq!(
+        ng(&format!(
+            "<!-- eslint-disable-next-line @angular-eslint/template/button-has-type -->\n{button}"
+        )),
+        0
+    );
+    let svelte = |text: &str| {
+        count(
+            "a.svelte",
+            text,
+            "no-implicit-button-type: error",
+            "no-implicit-button-type",
+        )
+    };
+    assert_eq!(svelte(button), 1);
+    assert_eq!(
+        svelte(&format!(
+            "<!-- eslint-disable-next-line svelte/button-has-type -->\n{button}"
+        )),
+        0
+    );
+}

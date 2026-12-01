@@ -47,7 +47,6 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 - Move Protobuf's adjacent-string layout (`lang-protobuf/src/format.rs` `element_doc`: one piece per line, indented, leading comments inside the indent) to a shared shape; C, Python and JS adjacent literals can use it.
 - SQL `bits.rs:166` list onto core-syntax comma_list once it grows a no-closer form.
 - Move the number scans of the lang-css, lang-json and lang-sql lexers onto the shared scanner (`core_syntax::number::scan_number`, a `NumberSpec` of facts).
-- Other tools' suppressions still unread ([rules/engine.md](rules/engine.md#suppressions)): comments that apply to the next statement (shellcheck `# shellcheck disable=`, hadolint `# hadolint ignore=`, RuboCop `disable-next` is read as the next line), attribute and annotation forms (`@Suppress`, `@SuppressWarnings("checkstyle:..")`, `[SuppressMessage]`, PSScriptAnalyzer), C# `#pragma warning disable`, ktlint, biome and eslint-plugin-jsonc (forms unverified), and the ESLint comments in the HTML templates of Vue, Svelte and Angular.
 - C# `preserve_single_line_blocks` width-aware (a one-line block that does not fit expands; [bugs.md](bugs.md)), then its default turns to `true` (sweep 3.6%).
 - `finish.yml` runs no Windows tests, so a Windows-only failure (the stop hook's verbatim `\\?\` paths) reaches main and is first seen in CI's `windows` job: run that job in finish too, or for changes to `core-workspace` and `cli`.
 - Procfile: `empty-command` has no corpus finding (kept for the runners' source); the final newline and the blank after `#` stay as written (under 80% of the corpus).
@@ -68,7 +67,6 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 - Pattern rules capture a string label (`variable "$NAME"`), then name the variable in the `typed-variables` message (`crates/lang-hcl/rules/declarations.yaml`).
 - Human docs (docs/*.md, README.md) carry numbers copied from docs/ai; refresh them when a parity or performance number changes.
 - The 13 pattern rules of `lang-shell/rules/words.yaml` cost +194% shell lint (6.5 M to 19.2 M instructions) when on: measure the matching cost of pattern rules (regexes on the text of every `Command`, `deep` token scans of the whole program) before any of them goes default-on.
-- Honour `# shellcheck disable=SC....` comments as a shared suppress-alias that a preset maps to its rules, so the shellcheck preset stays quiet where the file silences shellcheck.
 - Profile the `core_format::spacing` row lookup (kt.format +6.4%, java.format +4% at F2) once a profiler runs on the agent host.
 - Scope family: JS `unused-import` is still part of `unused-variable` (split it as Java, Kotlin and PHP have it); Python's `F401`/`F841` rows move on the family in L3.
 - Flow family modeling gaps (`unreachable-code`, `no-fallthrough`; [rules/semantics.md](rules/semantics.md#flow-family-core_rulesflow_rules)): JS static blocks and TS module blocks are not units of their own; PHP file level and `if`/`else` bodies (opaque wrappers); Java arrow `switch` arms and `for` heads; Ruby `begin`/`rescue`; Python `with` and `try`/`else`.

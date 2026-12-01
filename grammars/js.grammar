@@ -37,6 +37,10 @@ suppress disable-next-line "eslint-disable-next-line" from eslint typescript-esl
 suppress disable-line "eslint-disable-line" from eslint typescript-eslint "@typescript-eslint/"
 suppress disable "eslint-disable" from eslint typescript-eslint "@typescript-eslint/"
 suppress enable "eslint-enable" from eslint typescript-eslint "@typescript-eslint/"
+suppress disable-next-line "biome-ignore" from biome "lint/"
+suppress disable-file "biome-ignore-all" from biome "lint/"
+suppress disable "biome-ignore-start" from biome "lint/"
+suppress enable "biome-ignore-end" from biome "lint/"
 keys static accessors "get" "set"
 
 token Whitespace #trivia #whitespace

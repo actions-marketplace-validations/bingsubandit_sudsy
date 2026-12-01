@@ -17,6 +17,10 @@ suppress disable-next-line "stylelint-disable-next-line" from stylelint stylelin
 suppress disable-line "stylelint-disable-line" from stylelint stylelint-scss
 suppress disable "stylelint-disable" from stylelint stylelint-scss
 suppress enable "stylelint-enable" from stylelint stylelint-scss
+suppress disable-next-line "biome-ignore" from biome "lint/"
+suppress disable-file "biome-ignore-all" from biome "lint/"
+suppress disable "biome-ignore-start" from biome "lint/"
+suppress enable "biome-ignore-end" from biome "lint/"
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

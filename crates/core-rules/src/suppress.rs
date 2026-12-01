@@ -44,6 +44,15 @@ enum Act {
     OwnLine(Kind, Kind),
     /// The words after the marker are no rule names (`CHECKSTYLE:OFF`): every rule.
     Every(Kind),
+    /// On a line of its own the comment silences the next node of the tree (a shell command, a
+    /// Dockerfile instruction); with the flag, a comment before any code silences the file.
+    NextNode {
+        header_file: bool,
+    },
+    /// The marker names an annotation or attribute (`@SuppressWarnings("..")`,
+    /// `[SuppressMessage("..")]`); the strings of its arguments are the rule names and the
+    /// annotated declaration is the scope.
+    Annotated,
 }
 
 /// What a directive role does; `None` for the roles that are not directives (`ignore*`, ...).
@@ -58,6 +67,9 @@ fn act_of(role: &str) -> Option<Act> {
         "disable-line-or-block" => Act::OwnLine(Kind::Disable, Kind::Line),
         "disable-all" => Act::Every(Kind::Disable),
         "enable-all" => Act::Every(Kind::Enable),
+        "disable-next-node" => Act::NextNode { header_file: false },
+        "disable-next-node-or-file" => Act::NextNode { header_file: true },
+        "disable-annotated" => Act::Annotated,
         _ => return None,
     })
 }
@@ -72,11 +84,11 @@ const STEMS: usize = 8;
 fn stems(g: &Grammar) -> ([&str; STEMS], usize) {
     let mut out = [""; STEMS];
     let mut n = 0;
-    for s in &g.suppressions {
-        if act_of(&s.role).is_none() {
+    for s in g.suppressions() {
+        if act_of(s.role).is_none() {
             continue;
         }
-        let marker = s.marker.as_str();
+        let marker = s.marker;
         let shared = |stem: &str| {
             let len = stem
                 .bytes()
@@ -164,12 +176,28 @@ impl Suppressions {
                 continue;
             };
             let start = usize::from(token.text_range().start());
+            let is_comment = g.has_tag(token.kind(), "comment");
             // a comment is looked at once, however many stems it holds
-            if start < done_to || !g.has_tag(token.kind(), "comment") {
+            if is_comment && start < done_to {
                 continue;
             }
-            done_to = usize::from(token.text_range().end());
-            let body = g.comment_body(token.text());
+            // a comment, or a preprocessor directive (`#pragma warning disable`) that is a node
+            let (range, text) = if is_comment {
+                (token.text_range(), std::borrow::Cow::Borrowed(token.text()))
+            } else if let Some(n) = token
+                .parent_ancestors()
+                .find(|n| g.has_tag(n.kind(), "directive"))
+            {
+                (
+                    n.text_range(),
+                    std::borrow::Cow::Owned(n.text().to_string()),
+                )
+            } else {
+                Self::annotation(file, &token, i, &mut out);
+                continue;
+            };
+            done_to = usize::from(range.end());
+            let body = g.comment_body(&text);
             let Some((row, act, rest)) = Self::marker(g, body) else {
                 continue;
             };
@@ -181,6 +209,19 @@ impl Suppressions {
             };
             let kind = match act {
                 Act::Plain(k) | Act::Every(k) => k,
+                Act::NextNode { header_file } => {
+                    if !is_comment || !alone() {
+                        continue;
+                    }
+                    if header_file && Self::in_header(file, &token) {
+                        Kind::File
+                    } else if let Some(next) = Self::next_node(g, &token) {
+                        Kind::Span(next)
+                    } else {
+                        continue;
+                    }
+                }
+                Act::Annotated => continue,
                 Act::OwnLine(own_line, trailing) => {
                     if alone() {
                         own_line
@@ -198,14 +239,14 @@ impl Suppressions {
                         .collect(),
                     Vec::new(),
                 ),
-                (_, false) => match resolve(&row.from, rest) {
+                (_, false) => match resolve(row.from, rest) {
                     Some(named) => (Vec::new(), named),
                     None => continue,
                 },
             };
-            let end = token.text_range().end();
+            let end = range.end();
             // A comment that ends with its line break ends on the next line's start.
-            let ends_line = token.text().ends_with(['\n', '\r']);
+            let ends_line = text.ends_with(['\n', '\r']);
             let line = file.lines.line(end) - usize::from(ends_line);
             out.push(Directive {
                 kind,
@@ -217,6 +258,91 @@ impl Suppressions {
         out
     }
 
+    /// Is only trivia (comments, blanks) before the comment `token`: a header comment.
+    fn in_header(file: &FileContext<'_>, token: &core_syntax::SyntaxToken) -> bool {
+        let g = file.grammar;
+        let mut t = file.root.first_token();
+        while let Some(cur) = t {
+            if cur == *token {
+                return true;
+            }
+            if !g.has_tag(cur.kind(), "trivia") {
+                return false;
+            }
+            t = cur.next_token();
+        }
+        false
+    }
+
+    /// The range of the statement after the comment `token`: the largest node (below the root)
+    /// that starts with the first token after the comment that is not trivia. A parser may
+    /// attach the comment to that node, so the node's text range can start at the comment.
+    fn next_node(g: &Grammar, token: &core_syntax::SyntaxToken) -> Option<TextRange> {
+        let not_trivia = |t: &core_syntax::SyntaxToken| !g.has_tag(t.kind(), "trivia");
+        let first =
+            std::iter::successors(token.next_token(), |t| t.next_token()).find(not_trivia)?;
+        let mut node = first.parent()?;
+        if node.parent().is_none() {
+            return Some(first.text_range());
+        }
+        while let Some(p) = node.parent().filter(|p| p.parent().is_some()) {
+            let lead = std::iter::successors(p.first_token(), |t| t.next_token()).find(not_trivia);
+            if lead.as_ref() != Some(&first) {
+                break;
+            }
+            node = p;
+        }
+        Some(node.text_range())
+    }
+
+    /// An annotation or attribute row whose marker starts at `at` inside an annotation node: the
+    /// rule names are the strings of its arguments, the scope is the annotated declaration.
+    fn annotation(
+        file: &FileContext<'_>,
+        token: &core_syntax::SyntaxToken,
+        at: usize,
+        out: &mut Vec<Directive>,
+    ) {
+        let g = file.grammar;
+        let before = file.text[..at].chars().next_back();
+        if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
+            return;
+        }
+        for row in g.suppressions() {
+            if !matches!(act_of(row.role), Some(Act::Annotated))
+                || !file.text[at..].starts_with(row.marker)
+            {
+                continue;
+            }
+            let Some(names) = annotation_strings(&file.text[at + row.marker.len()..]) else {
+                continue;
+            };
+            let Some(node) = token
+                .parent_ancestors()
+                .find(|n| g.has_tag(n.kind(), "annotation"))
+            else {
+                continue;
+            };
+            // the declaration: past the modifier list and the annotation lists around it
+            let mut scope = node.parent();
+            while let Some(p) = scope
+                .clone()
+                .filter(|p| g.has_tag(p.kind(), "annotation") || g.has_tag(p.kind(), "modifiers"))
+            {
+                scope = p.parent();
+            }
+            let Some(named) = resolve(row.from, &names) else {
+                continue;
+            };
+            out.push(Directive {
+                kind: Kind::Span(scope.unwrap_or(node).text_range()),
+                line: 0,
+                rules: Vec::new(),
+                named,
+            });
+        }
+    }
+
     /// The row whose marker starts the comment, or a part of it that another tool's comment
     /// separates by the line comment's prefix (`# pylint: disable=x  # noqa`), as a whole word:
     /// the longest marker wins. The text after the marker comes with it.
@@ -224,15 +350,18 @@ impl Suppressions {
         let mut best: Option<(&Suppression, Act, &str)> = None;
         let mut try_part = |first: bool, part: &'a str| {
             let part = part.trim().trim_start_matches('*').trim_start();
-            for row in &g.suppressions {
-                let Some(act) = act_of(&row.role) else {
+            for row in g.suppressions() {
+                let Some(act) = act_of(row.role) else {
                     continue;
                 };
+                if matches!(act, Act::Annotated) {
+                    continue;
+                }
                 // Only another tool's marker may follow other text in the comment.
                 if !first && row.from.is_empty() {
                     continue;
                 }
-                let Some(rest) = part.strip_prefix(row.marker.as_str()) else {
+                let Some(rest) = part.strip_prefix(row.marker) else {
                     continue;
                 };
                 let word_ends = match rest.chars().next() {
@@ -280,11 +409,58 @@ impl Suppressions {
     }
 }
 
+/// The strings of the argument list that follows an annotation's name (`("a", "b")`, `({"a"})`,
+/// `('a', '', Justification = 'x')`), joined by blanks; the list ends at the closing parenthesis
+/// or at the first named argument other than `value`. `None` for a name that goes on (a longer
+/// word), a list that is missing or holds no string.
+fn annotation_strings(after: &str) -> Option<String> {
+    // C#'s `Attribute` suffix is part of the name
+    let after = after.strip_prefix("Attribute").unwrap_or(after);
+    if after.starts_with(|c: char| c.is_alphanumeric() || c == '_') {
+        return None;
+    }
+    let args = after.trim_start().strip_prefix('(')?;
+    let mut chars = args.char_indices().peekable();
+    let (mut depth, mut out) = (1, String::new());
+    let mut word_from = None;
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '"' | '\'' => {
+                let end = args[i + 1..].find(c)? + i + 1;
+                out.push_str(&args[i + 1..end]);
+                out.push(' ');
+                while chars.next_if(|(j, _)| *j <= end).is_some() {}
+            }
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    break;
+                }
+            }
+            c if c.is_alphanumeric() || c == '_' => {
+                word_from.get_or_insert(i);
+                continue;
+            }
+            c if c.is_whitespace() => continue,
+            '=' => {
+                let named = word_from.is_some_and(|w| args[w..i].trim() != "value");
+                if named && !args[i + 1..].starts_with('=') {
+                    break;
+                }
+            }
+            _ => {}
+        }
+        word_from = None;
+    }
+    (!out.trim().is_empty()).then_some(out)
+}
+
 /// The comment that suppresses `rule` on the next line, in the grammar's comment syntax; `None`
 /// when the grammar has no marker or no comments.
 pub fn directive_comment(grammar: &Grammar, rule: &str) -> Option<String> {
     let marker = &grammar
-        .suppressions
+        .suppressions()
         .iter()
         .find(|s| s.role == ROLE && s.from.is_empty())?
         .marker;
@@ -313,9 +489,9 @@ crate::rule! {
 
     fn check_file(&self, file: &FileContext<'_>, ctx: &mut crate::rule::RuleContext<'_>) {
         let g = file.grammar;
-        let rows = |role: &'static str| g.suppressions.iter().filter(move |s| s.role == role);
-        let groups: Vec<&str> = rows("directive-group").map(|s| s.marker.as_str()).collect();
-        for marker in rows("directive").map(|s| s.marker.as_str()) {
+        let rows = |role: &'static str| g.suppressions().iter().filter(move |s| s.role == role);
+        let groups: Vec<&str> = rows("directive-group").map(|s| s.marker).collect();
+        for marker in rows("directive").map(|s| s.marker) {
             if !file.text.contains(marker) {
                 continue;
             }
@@ -361,14 +537,14 @@ mod tests {
             }
             let g = Grammar::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
             let rows = g
-                .suppressions
+                .suppressions()
                 .iter()
-                .filter(|s| act_of(&s.role).is_some())
+                .filter(|s| act_of(s.role).is_some())
                 .count();
             let (stems, n) = stems(&g);
             assert!(n < STEMS || rows <= STEMS, "{}: {n} stems", path.display());
             // every marker starts with one of the stems
-            for s in g.suppressions.iter().filter(|s| act_of(&s.role).is_some()) {
+            for s in g.suppressions().iter().filter(|s| act_of(s.role).is_some()) {
                 assert!(
                     stems[..n].iter().any(|t| s.marker.starts_with(t)),
                     "{}: `{}` is not searched",
