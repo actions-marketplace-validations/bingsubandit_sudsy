@@ -32,6 +32,7 @@ done
 # A step's output goes to the log, not to the caller: a pass prints nothing, a failure the summary of
 # scripts/lib/failsum.sh (failing file:line and test names) and the log's path.
 . scripts/lib/failsum.sh
+. scripts/lib/selfcheck.sh
 glog=$PWD/.cargo/tmp/gate.log
 gate() {
   local name=$1 t=$SECONDS from
@@ -99,9 +100,11 @@ gate "cargo fmt" cargo fmt --all -- --check
 has codegen && gate "cargo xtask codegen --check" cargo xtask codegen --check
 has codegen && gate "cargo xtask dupes --check" cargo xtask dupes --check
 # The repo checks itself (sudsy.yaml) with the release CI uses (ci.yml, job self-check).
-has codegen && gate "sudsy check" npx --yes @sudsylint/sudsy@0.0.4 check --format concise
+has codegen && gate "sudsy check" bash -c '. scripts/lib/selfcheck.sh && sudsy_check --format concise'
 has codegen && gate "parity runner tests" bash scripts/parity.sh --test
 has codegen && gate "clean-slots test" bash scripts/test-clean-slots.sh
+has codegen && gate "selfcheck test" bash scripts/test-selfcheck.sh
+has codegen && gate "tarball retry test" bash scripts/test-tarball-retry.sh
 if [ ${#ws[@]} -gt 0 ]; then
   gate "cargo clippy" cargo clippy "${ws[@]}" --all-targets -- -D warnings
   # nextest runs the tests of all binaries in parallel (cargo test runs one binary after another);
@@ -113,10 +116,10 @@ if [ ${#ws[@]} -gt 0 ]; then
   # Crates whose tests share one C# worker per process: nextest's process per test starts a worker
   # for each, which takes 3x as long (docs/ai/performance/numbers.md), so cargo test runs them.
   shared=(lang-csharp)
-  gate "cargo nextest" cargo nextest run "${ws[@]}" --no-fail-fast --no-tests=pass \
+  gate "cargo nextest" "${NO_WORKER[@]}" cargo nextest run "${ws[@]}" --no-fail-fast --no-tests=pass \
     -E "not ($(printf 'package(%s) | ' "${shared[@]}" | sed 's/ | $//'))"
   for c in "${shared[@]}"; do
-    case " ${ws[*]} " in *" --workspace "* | *" $c "*) gate "cargo test -p $c" cargo test -p "$c" --tests --no-fail-fast ;; esac
+    case " ${ws[*]} " in *" --workspace "* | *" $c "*) gate "cargo test -p $c" "${NO_WORKER[@]}" cargo test -p "$c" --tests --no-fail-fast ;; esac
   done
   # Doctests need a library target: -p of a binary-only crate fails.
   doc=()

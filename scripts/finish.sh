@@ -150,6 +150,13 @@ if [ "$mode" != wait ]; then
     echo "FINISH FAILED: gate (cargo fmt --all)"
     exit 1
   }
+  # The gate's `sudsy check` step (6 of 8 first runs failed on an unformatted doc).
+  . scripts/lib/selfcheck.sh
+  sudsy_check --format concise >.cargo/tmp/selfcheck.log 2>&1 || {
+    cat .cargo/tmp/selfcheck.log
+    echo "FINISH FAILED: gate (sudsy check; fix: $(sudsy_fix_cmd), then commit)"
+    exit 1
+  }
 
   # --- snapshot of the working tree, pushed and checked in CI --------------------------------------
   head=$(git rev-parse HEAD)
