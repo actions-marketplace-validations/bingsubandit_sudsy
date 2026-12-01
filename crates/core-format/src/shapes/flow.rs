@@ -615,7 +615,15 @@ impl Flow<'_> {
                             })
                             && !comments::trailing_comments(cx.grammar, &a).is_empty()
                         {
-                            Some(line_indent(&a, tab).saturating_sub(base(&els[0]).unwrap_or(0)))
+                            // (a comment behind a `)` ends a head like `template(...)(...)`: the
+                            // name is a continuation of it)
+                            let at =
+                                line_indent(&a, tab).saturating_sub(base(&els[0]).unwrap_or(0));
+                            Some(if a.text() == ")" {
+                                cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize
+                            } else {
+                                at
+                            })
                         } else {
                             delta
                         };

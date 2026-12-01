@@ -88,13 +88,49 @@ sets:
   - "spacing Comma|Ident in Call: +8 files, 110 equal after it"
   - "spacing Comma|Ident in InitList: +7 files, 117 equal after it"
   - "brace-placement Rbrace|Keyword in IfStatement: +7 files, 124 equal after it"
+  - "statement-join Lbrace|Ident in Directive: +6 files, 130 equal after it"
+  - "spacing Star|Ident in Binary: +6 files, 136 equal after it"
+  - "comment-gap Semi|Comment in ExpressionStatement: +6 files, 142 equal after it"
+  - "brace-placement Rbrace|Rpar in Arguments: +6 files, 148 equal after it"
+  - "comment-gap Greater|Comment in TemplateArguments: +5 files, 153 equal after it"
+  - "comment-gap Rpar|Comment in ParameterList: +16 files, 169 equal after it"
+  - "comment-gap Comment|Rbrace in Block: +5 files, 174 equal after it"
+  - "spacing Keyword|Lpar in DeclaratorGroup: +5 files, 179 equal after it"
+  - "statement-join Colon|Semi in EmptyStatement: +5 files, 184 equal after it"
+  - "comment-gap Comment|Lbrace in InitList: +5 files, 189 equal after it"
+  - "comment-gap Semi|Comment in SimpleDeclaration: +4 files, 193 equal after it"
+  - "comment-gap Comment|Rpar in Condition: +5 files, 198 equal after it"
+  - "spacing Ident|Lpar in Arguments: +4 files, 202 equal after it"
+  - "brace-placement String|Lbrace in Block: +4 files, 206 equal after it"
+  - "comment-gap Comment|Question in Ternary: +4 files, 210 equal after it"
+  - "comment-gap Lpar|Comment in Arguments: +4 files, 214 equal after it"
+  - "spacing Greater|Rbrace in Arguments: +4 files, 218 equal after it"
+  - "comment-gap Comment|Ident in FunctionDeclaration: +4 files, 222 equal after it"
+  - "comment-gap Lbrace|Comment in Block: +4 files, 226 equal after it"
+  - "blank-lines Rbrace|Rbrace in Block: +4 files, 230 equal after it"
+  - "comment-gap Keyword|Comment in FunctionDeclaration: +4 files, 234 equal after it"
+  - "brace-placement Rbrace|Rbrace in InitList: +4 files, 238 equal after it"
+  - "spacing Number|Question in Ternary: +4 files, 242 equal after it"
+  - "statement-join Lbrace|Number in Directive: +4 files, 246 equal after it"
+  - "spacing Rpar|Lbrace in Block: +4 files, 250 equal after it"
+  - "statement-join Rpar|Lbrace in BraceGroup: +4 files, 254 equal after it"
+  - "spacing Number|Rbrace in Line: +4 files, 258 equal after it"
+  - "comment-gap Comment|Keyword in ParenGroup: +3 files, 261 equal after it"
+  - "spacing Arrow|Ident in FunctionDeclaration: +7 files, 268 equal after it"
+  - "spacing Amp|Ident in ParenGroup: +5 files, 273 equal after it"
+  - "comment-gap Comment|Lbrace in Block: +5 files, 278 equal after it"
+  - "comment-gap Comment|Ident in QualifiedName: +4 files, 282 equal after it"
+  - "spacing Star|Ident in ParenGroup: +3 files, 285 equal after it"
+  - "spacing Keyword|Star in ParenGroup: +4 files, 289 equal after it"
+  - "comment-gap Comment|Ident in Call: +3 files, 292 equal after it"
+  - "comment-gap Comment|Comment in InitList: +4 files, 296 equal after it"
 unclassified: 0
 # Comparison change (not a formatter gain): a one-line against a multi-line short body is a wrap where the style's
 # AllowShort...OnASingleLine value permits the join (scripts/parity_wrap.py, docs/ai/development/parity.md): 4,668 -> 4,827 equal (+159).
 ratchet:
   llvm: 355
   fmt: 46
-  range-v3: 409
+  range-v3: 410
   folly: 1980
   linux: 2400
   sqlite: 158

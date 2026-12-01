@@ -485,6 +485,16 @@ fn trailing_comments_directives_and_template_headers() {
 }
 
 #[test]
+fn a_name_behind_a_comment_on_a_continuation_line_is_stable() {
+    // the comment ends a wrapped `template(...)(` head: the name stands one continuation in, also on a second format
+    let once = fmt(
+        "template(typename Rng)(\n    requires (!common_range<Rng>)) //\n    common_view(Rng &&)\n        ->common_view<Rng>;\n",
+    );
+    assert_eq!(fmt(&once), once);
+    assert!(once.contains("\n    common_view(Rng &&)"), "{once}");
+}
+
+#[test]
 fn extern_c_function_body_is_indented_and_a_no_break_space_ends_a_comment() {
     // a linkage specification in front of a function does not make its body a scope
     let src = "extern \"C\" int f(int a) {\n  g();\n  return 1;\n}\n";
