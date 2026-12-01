@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The job matrix of .github/workflows/nightly.yml as JSON: one entry per parity tool
+"""The job matrix of .github/workflows/nightly.yml as JSON (`--list`: one line per job): one entry per parity tool
 (scripts/parity_tools.json) and per crate with ignored conformance tests (not measurements)."""
 
 import json
@@ -39,8 +39,10 @@ for crate in sorted((root / "crates").glob("lang-*")):
 # workflow_dispatch input: parity tools by name
 only = os.environ.get("ONLY", "").split()
 if only:
-    include = [
-        e for e in include if e["name"] in [f"parity-coverage-{t}" for t in only]
-    ]
-json.dump({"include": include}, sys.stdout)
-print()
+    include = [e for e in include if any(e["name"].endswith(f"-{t}") for t in only)]
+if "--list" in sys.argv:  # a dry run: one `name<TAB>command` line per job
+    for e in include:
+        print(f"{e['name']}\t{e['cmd']}")
+else:
+    json.dump({"include": include}, sys.stdout)
+    print()

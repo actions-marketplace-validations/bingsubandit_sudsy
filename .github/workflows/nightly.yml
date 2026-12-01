@@ -3,6 +3,9 @@ name: nightly
 # Every parity ratchet (tests/parity/*/differences.yaml) and every ignored conformance test, run
 # nightly and on demand; a broken ratchet fails the job that names the tool or crate. The matrix is
 # computed by scripts/ci-nightly-matrix.py from scripts/parity_tools.json and the `#[ignore]`d tests.
+# Each leg runs through scripts/ci-nightly-run.sh: a drop fails the job and lands in the run summary and
+# an annotation (leg, measured vs ratchet), a rate limit or network error is retried and then reported as
+# `infra:` (warning, green), so only ratchets drop. scripts/nightly-parity-report.sh prints the latest result.
 # Tools (target/parity) and corpora (tests/conformance/corpus) are cached on their pins.
 on:
   schedule:
@@ -38,7 +41,7 @@ jobs:
     name: ${{ matrix.name }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
@@ -69,11 +72,12 @@ jobs:
       - name: ${{ matrix.cmd }}
         env:
           CMD: ${{ matrix.cmd }}
+          NAME: ${{ matrix.name }}
           COVERAGE_WRITE: ${{ inputs.tools != '' && '1' || '' }}
         run: |
           # $CMD is a script and its arguments
           # sudsy-disable-next-line quote-variable
-          bash $CMD
+          bash scripts/ci-nightly-run.sh "$NAME" bash $CMD
       # A run of named tools writes the landing samples: print what changed (the log is the way out).
       - name: written samples
         if: ${{ always() && inputs.tools != '' }}
