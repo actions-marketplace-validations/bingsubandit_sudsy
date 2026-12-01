@@ -62,6 +62,8 @@ impl Render<'_> {
             out.push(words(&text));
         } else if kind == k::TASK_MARKER {
             out.push(text.to_lowercase());
+        } else if kind == k::FRONT_MATTER {
+            out.push(text.trim_end().to_string());
         } else if kind == k::THEMATIC_BREAK {
             out.push("---".into());
         } else if kind == k::INDENTED_CODE {

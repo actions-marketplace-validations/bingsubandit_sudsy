@@ -198,7 +198,7 @@ impl Containers<'_> {
                 if l.len() - t.len() < 4
                     && t.len() >= flen
                     && t.chars().take_while(|c| *c == fch).count() >= flen
-                    && t.trim_end_matches(fch).trim().is_empty()
+                    && t.trim_end().trim_end_matches(fch).is_empty()
                 {
                     closed = true;
                     break;

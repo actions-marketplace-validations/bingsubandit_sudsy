@@ -102,7 +102,11 @@ impl Render<'_> {
         let inner_src = &self.src[end(open)..start(close).max(end(open))];
         let before = self.src[..a].chars().next_back();
         let after = self.src[b..].chars().next();
-        let plain = |c: Option<char>| !word_char(c) && !matches!(c, Some('*' | '_'));
+        // Only a blank or ASCII punctuation next to `_` is certain to let it open or close:
+        // the parser does not know Unicode punctuation (`、*a*、`).
+        let plain = |c: Option<char>| {
+            c.is_none_or(|c| c.is_whitespace() || (c.is_ascii_punctuation() && !"*_".contains(c)))
+        };
         let edge = |c: Option<char>| !matches!(c, Some('*' | '_'));
         // Labels of reference links are matched as written.
         let in_link = n

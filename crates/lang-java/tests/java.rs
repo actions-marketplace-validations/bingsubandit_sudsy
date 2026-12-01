@@ -17,6 +17,15 @@ fn fmt(input: &str) -> String {
 /// formats with the same tokens (the safety check) and idempotently.
 ///
 /// `cargo test --profile corpus -p lang-java --test integration -- --ignored --nocapture conformance`
+/// A module declaration lays out like a class body: one directive per line, comments kept.
+#[test]
+fn module_directives_stand_on_their_own_lines() {
+    assert_eq!(
+        fmt("module m {\n    requires static a; // x.*\n    requires b; // y\n}\n"),
+        "module m {\n  requires static a; // x.*\n  requires b; // y\n}\n"
+    );
+}
+
 #[test]
 #[ignore]
 fn conformance() {

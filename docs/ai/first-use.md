@@ -164,7 +164,40 @@ Tracked files per language (`files_by_ext` of each summary, grouped by extension
 
 Crash, as the sweep defines it: exit above 1, or a panic-like line. The run has no panic, fatal, stack overflow or abort text in any output. All crash entries are exit 2 on a named file: parse errors on input the parser refuses (findings 9 to 14) and safety refusals (findings 1 to 3). Exit 2 is the documented "a file could not be processed" status (`docs/configuration.md`).
 
-Meaning change: not measured. The sweep has no reference output; the formatter's safety check was the only guard, and it refused 1 file (finding 3 of the first sweep went away; the Kotlin file of koin, a one-line function body `List<P>{ return a }` rewritten to `List<P>= a`, is fixed).
+Meaning change and second format, measured with the safety check on (build `-p cli --profile corpus`: release speed with debug assertions; the release build skips the check). `.cargo/tmp/sweep.sh` of the sweep agent is `scripts/first-use.sh` with that binary. Files per language of the same 109 repositories, after the fixes of findings 46 to 51: (a) refused as not valid input (parse error), (b) refused by the safety check (the output would change the meaning; the file stays as it is), (c) changed by a second format. Test inputs of prettier (JS, HTML) and sqlfluff (SQL) are most of (a).
+
+| Language     | (a) parse error | (b) meaning | (c) second format |
+| ------------ | --------------- | ----------- | ----------------- |
+| JS / TS      | 1061            | 11          | 17                |
+| HTML         | 233             | 10          | 2                 |
+| SQL          | 328             | 1           | 0                 |
+| Markdown     | 3               | 102         | 19                |
+| JSON         | 52              | 0           | 0                 |
+| XML          | 16              | 0           | 0                 |
+| GraphQL      | 10              | 0           | 0                 |
+| Python       | 11              | 1           | 0                 |
+| Ruby         | 9               | 0           | 0                 |
+| Vue / Svelte | 7               | 0           | 0                 |
+| Shell        | 5               | 1           | 0                 |
+| Rust         | 4               | 0           | 0                 |
+| C / C++      | 1               | 2           | 11                |
+| PowerShell   | 3               | 1           | 0                 |
+| Java         | 1               | 0           | 3                 |
+| Kotlin       | 0               | 0           | 3                 |
+| C#           | 0               | 0           | 2                 |
+| other        | 7               | 0           | 0                 |
+
+Of the 102 Markdown files in (b), 76 are fastapi translations and 16 fastbook: `*x*` next to a CJK punctuation mark was restyled to `_x_`, which the parser does not read as emphasis (finding 52, fixed after this run). The rest of (b): prettier's own test inputs (JS comments, instantiation expressions, CData in HTML) and the singles of the open rows in `bugs.md`.
+
+Findings of this run (all fixed, each with a test):
+
+46. **fixed** (the grammar's digit run no longer takes a trailing `_`) · Markdown · `*1*` and `*a1*` restyled to `_1_`, read back as text, refused by the safety check. Hits: fastapi, fastbook, mybatis, nvm, redis, fzf.
+47. **fixed** (the closing `---` of front matter may end the file) · Markdown · `---` / `a: 1` / `---` without a final line break read as a thematic break and a heading: refused (kustomize, vscode-extension-samples).
+48. **fixed** (a closing fence may end in blanks) · Markdown · `` ``` `` followed by a blank was no closing fence: the fenced block swallowed the rest of the item (kotlinx.coroutines docs).
+49. **fixed** (a list of thematic breaks uses `+`, not `*`) · Markdown · `- * * *` / `+ - - -` became `* ***`, one thematic break (prettier test).
+50. **fixed** (a `;` between fields of a message literal stays) · Protobuf · `{ c: 1; }` lost its `;`, a token of the tree (protovalidate, 12 files).
+51. **fixed** (a comment after a comma makes every argument stand on its own line) · JavaScript · `c(() => {}, 10, // ms` / `);` lost the comment on the second format (next.js, kit); Java `module-info.java` lays out as a body (it was one line with the comments moved); CSS: the blank closing an escape (`\32 `) is not trimmed at a line end, and a trailing comma of a value (`--a: red,;`, `var(--f,)`) stays.
+52. **fixed** (only a blank or ASCII punctuation next to `_` lets it open or close) · Markdown · `、*a b*、c` restyled to `_a b_`, not read as emphasis because the parser knows ASCII punctuation only (fastapi ja/zh, 90 files).
 
 ## Findings
 

@@ -167,9 +167,9 @@ node MethodName #child #opaque = #child*
 node MethodReference #child #expression #opaque = #child*
 node MethodReferenceName #child #opaque = #child*
 node Modifiers #child #opaque #modifiers = #child*
-node ModuleBody #child #opaque = #child*
-node ModuleDeclaration #child #opaque = #child*
-node ModuleDirective #child #opaque = #child*
+node ModuleBody #child #block = LBrace items:#member* RBrace
+node ModuleDeclaration #child #scope = #annotation* Keyword* Identifier? ScopedIdentifier? ModuleBody
+node ModuleDirective #child #member #opaque = #child*
 node ObjectCreationExpression #child #expression #call = object:#expression? object_token=object:#operand? Dot? Keyword TypeArguments? callee:CreatedClassType arguments:ArgumentList ClassBody?
 node PackageDeclaration #child #opaque #namespace = #child*
 node ParenthesizedExpression #child #expression #opaque = #child*

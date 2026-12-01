@@ -735,14 +735,15 @@ static bool parse_plus(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
                            lexer->lookahead == '\t') {
                         advance(s, lexer);
                     }
-                    if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
+                    if (lexer->lookahead == '\r' || lexer->lookahead == '\n' ||
+                        lexer->eof(lexer)) {
                         // if so also consume newline
                         if (lexer->lookahead == '\r') {
                             advance(s, lexer);
                             if (lexer->lookahead == '\n') {
                                 advance(s, lexer);
                             }
-                        } else {
+                        } else if (!lexer->eof(lexer)) {
                             advance(s, lexer);
                         }
                         mark_end(s, lexer);
@@ -964,14 +965,15 @@ static bool parse_minus(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
                            lexer->lookahead == '\t') {
                         advance(s, lexer);
                     }
-                    if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
+                    if (lexer->lookahead == '\r' || lexer->lookahead == '\n' ||
+                        lexer->eof(lexer)) {
                         // if so also consume newline
                         if (lexer->lookahead == '\r') {
                             advance(s, lexer);
                             if (lexer->lookahead == '\n') {
                                 advance(s, lexer);
                             }
-                        } else {
+                        } else if (!lexer->eof(lexer)) {
                             advance(s, lexer);
                         }
                         mark_end(s, lexer);

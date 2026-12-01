@@ -73,6 +73,14 @@ fn message_literals_and_strings() {
 }
 
 #[test]
+fn a_semicolon_between_literal_fields_stays() {
+    assert_eq!(
+        fmt("option (a) = { x: 1; y: 2, z: 3 };\n"),
+        "option (a) = {\n  x: 1;\n  y: 2\n  z: 3\n};\n"
+    );
+}
+
+#[test]
 fn a_comment_before_adjacent_strings_stands_with_them() {
     assert_eq!(
         fmt("message M {\n  option (foo) =\n    // c\n    \"abc\"\n    \"def\";\n}\n"),

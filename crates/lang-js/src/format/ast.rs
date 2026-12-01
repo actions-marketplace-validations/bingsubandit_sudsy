@@ -92,9 +92,7 @@ fn is_prefix(n: &SyntaxNode, arg: &SyntaxNode) -> bool {
 
 /// Does any of the tokens of `n` (its own, not its children's) have a comment next to it?
 pub(crate) fn token_comments(cx: &FormatCtx<'_>, t: &SyntaxToken) -> bool {
-    use core_format::comments;
-    !comments::leading_comments(cx.grammar, t).is_empty()
-        || !comments::trailing_comments(cx.grammar, t).is_empty()
+    core_format::comments::token_has_comments(cx.grammar, t)
 }
 
 /// Does `n` have a comment in front of its first token?

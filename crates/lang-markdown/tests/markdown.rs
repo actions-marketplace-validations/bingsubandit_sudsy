@@ -19,6 +19,34 @@ fn restyles_headings_emphasis_lists_and_fences() {
     ));
 }
 
+/// `_` after a digit closes emphasis: the formatted `_1_` must parse as emphasis again (the
+/// safety check refused `*1*` and `*a1*` when the parser read the digit run with its `_`).
+#[test]
+fn emphasis_ending_in_a_digit_is_restyled() {
+    assert_eq!(fmt("*1* and *a1* x\n"), "_1_ and _a1_ x\n");
+    assert_eq!(fmt("snake_1_x and 1_a\n"), "snake_1_x and 1_a\n");
+}
+
+#[test]
+fn a_second_list_of_thematic_breaks_does_not_use_star() {
+    assert_eq!(fmt("- * * *\n+ - - -\n"), "- ***\n\n+ ***\n");
+}
+
+#[test]
+fn emphasis_next_to_unicode_punctuation_keeps_its_stars() {
+    assert_eq!(fmt("、*a b*、c\n"), "、*a b*、c\n");
+}
+
+#[test]
+fn a_closing_fence_may_end_in_blanks() {
+    assert_eq!(fmt("```\nx\n``` \n"), "```\nx\n```\n");
+}
+
+#[test]
+fn front_matter_may_end_the_file() {
+    assert_eq!(fmt("---\ntitle: \"B\"\n---"), "---\ntitle: \"B\"\n---\n");
+}
+
 #[test]
 fn containers_keep_their_prefixes() {
     insta::assert_snapshot!(fmt(

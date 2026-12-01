@@ -260,6 +260,10 @@ fn literal(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Result<Doc, FormatError> {
         let mut d = vec![element_doc(cx, &f.name)?, doc::lit(": ")];
         d.push(value(cx, node, &f.value)?);
         if let Some(s) = &f.sep {
+            // A `,` is dropped (a separator of the tree); a `;` is a token of it and stays.
+            if s.text() == ";" {
+                d.push(cx.token_text(s));
+            }
             d.push(cx.trailing_comments_doc(s));
         }
         docs.push(doc::concat(d));

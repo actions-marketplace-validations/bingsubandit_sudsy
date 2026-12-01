@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 pin=0.25.10
 lang=${1:?usage: scripts/grammar-regen.sh <lang>}
 dir=grammars/tree-sitter-$lang
-[ -f "$dir/grammar.js" ] || {
+ls "$dir"/grammar.js "$dir"/*/grammar.js >/dev/null 2>&1 || {
   echo "grammar-regen.sh: no fork in $dir" >&2
   exit 2
 }

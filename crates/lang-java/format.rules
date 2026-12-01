@@ -32,8 +32,8 @@ text={ / * : no
 # A blank line between two members unless both are fields without a doc comment or annotation
 # arguments (syntax: crates/core-format/src/blank.rs).
 [blank]
-kind!=FieldDeclaration|ConstantDeclaration / *
-* / kind!=FieldDeclaration|ConstantDeclaration
+kind!=FieldDeclaration|ConstantDeclaration|ModuleDirective / *
+* / kind!=FieldDeclaration|ConstantDeclaration|ModuleDirective
 * / * : doc=yes
 * / * : prev.doc=yes
 * / * : annotated=args

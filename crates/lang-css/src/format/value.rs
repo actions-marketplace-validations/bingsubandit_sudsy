@@ -468,8 +468,8 @@ impl Pr<'_, '_> {
 
     pub fn list(&self, items: &[Item], st: St) -> Doc {
         let (segs, trailing) = split_commas(items);
-        // A top-level trailing comma has no use.
-        let trailing = trailing && !(st.top && !st.params);
+        // A top-level trailing comma has no use in SCSS and Less; in CSS it is a token of the value.
+        let trailing = trailing && (self.dialect == Dialect::Css || !(st.top && !st.params));
         let inner = St { top: false, ..st };
         let mut docs: Vec<Doc> = segs.iter().map(|s| self.segment(s, inner)).collect();
         if trailing {
@@ -886,7 +886,12 @@ impl Pr<'_, '_> {
                     .map_or(0, |p| p + 1);
                 let (head, tail) = g.items.split_at(at);
                 let body = match head.split_last() {
-                    Some((last, rest)) if last.tok(k::COMMA).is_some() => rest,
+                    // (in CSS an empty last argument is one: `var(--a,)` has an empty fallback)
+                    Some((last, rest))
+                        if last.tok(k::COMMA).is_some() && self.dialect != Dialect::Css =>
+                    {
+                        rest
+                    }
                     _ => head,
                 };
                 // In the arguments of `@include`, a comment after a comma has a line of its own.

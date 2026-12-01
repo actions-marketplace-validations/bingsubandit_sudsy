@@ -20,6 +20,17 @@ fn comments_before_a_leading_semicolon_stay_on_their_lines() {
 }
 
 #[test]
+fn a_line_comment_after_the_trailing_comma_of_a_call_with_a_hugging_function_stays() {
+    assert_eq!(
+        fmt(
+            "a.ts",
+            "c(() => {}, 10, // ms\n);\nc(d, () => {}, // ms\n);\nc(() => {}, // ms\n1);\n"
+        ),
+        "c(\n  () => {},\n  10, // ms\n);\nc(\n  d,\n  () => {}, // ms\n);\nc(\n  () => {}, // ms\n  1,\n);\n"
+    );
+}
+
+#[test]
 fn a_first_argument_that_hugs_leaves_room_for_the_others() {
     assert_eq!(
         fmt(

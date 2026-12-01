@@ -1072,6 +1072,19 @@ pub fn leading_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
     out
 }
 
+/// A comment in front of `tok` or after it on its line.
+pub fn token_has_comments(g: &Grammar, tok: &SyntaxToken) -> bool {
+    !leading_comments(g, tok).is_empty() || !trailing_comments(g, tok).is_empty()
+}
+
+/// A comment next to any of the tokens (the separator commas of a list).
+pub fn any_token_has_comments<'a>(
+    g: &Grammar,
+    toks: impl IntoIterator<Item = &'a SyntaxToken>,
+) -> bool {
+    toks.into_iter().any(|t| token_has_comments(g, t))
+}
+
 pub fn has_trailing_comment(g: &Grammar, tok: &SyntaxToken) -> bool {
     comment_follows(g, tok)
 }
@@ -1376,6 +1389,22 @@ mod tests {
             .filter_map(|e| e.into_token())
             .find(|t| t.text() == text)
             .unwrap()
+    }
+
+    #[test]
+    fn a_comment_next_to_a_separator_comma_is_found() {
+        let g = grammars::json();
+        let with = tree(&[
+            ("Number", "1"),
+            ("Comma", ","),
+            ("Whitespace", " "),
+            ("BlockComment", "/* c */"),
+            ("Number", "2"),
+        ]);
+        let without = tree(&[("Number", "1"), ("Comma", ","), ("Number", "2")]);
+        assert!(any_token_has_comments(g, [&token(&with, ",")]));
+        assert!(!any_token_has_comments(g, [&token(&without, ",")]));
+        assert!(!any_token_has_comments(g, []));
     }
 
     #[test]

@@ -294,7 +294,8 @@ pub struct Args {
     trailing: Doc,
     dangling: Doc,
     hug_close: bool,
-    trailing_kept: bool,
+    /// A comment stands after a comma of the list: only the broken-out layout prints it.
+    comma_comment: bool,
 }
 
 impl Args {
@@ -312,7 +313,7 @@ impl Args {
             trailing,
             dangling,
             hug_close: false,
-            trailing_kept: false,
+            comma_comment: false,
         };
         for (i, it) in items.into_iter().enumerate() {
             let doc = doc::shared(it.doc);
@@ -332,16 +333,20 @@ impl Args {
         a
     }
 
-    /// The `)` follows the last argument when the list breaks.
-    pub fn hug_close(mut self, on: bool) -> Args {
-        self.hug_close = on;
+    /// `commas`: the separator tokens of the list (the trailing one too). A comment next to one of
+    /// them puts every argument on a line of its own: the hugged layouts would lose it.
+    pub fn comma_comment<'a>(
+        mut self,
+        g: &core_syntax::Grammar,
+        commas: impl IntoIterator<Item = &'a core_syntax::SyntaxToken>,
+    ) -> Args {
+        self.comma_comment = comments::any_token_has_comments(g, commas);
         self
     }
 
-    /// A comment sits at the trailing comma of the source: the list stays broken out, or the hugged
-    /// layouts (which print no trailing comma) would lose the comment.
-    pub fn trailing_kept(mut self, on: bool) -> Args {
-        self.trailing_kept = on;
+    /// The `)` follows the last argument when the list breaks.
+    pub fn hug_close(mut self, on: bool) -> Args {
+        self.hug_close = on;
         self
     }
 
@@ -408,7 +413,7 @@ impl Args {
     /// list, a composition, or a hugged argument next to one that breaks.
     fn forced(&self, plan: &Plan) -> bool {
         self.any_blank
-            || self.trailing_kept
+            || self.comma_comment
             || self.has_dangling()
             || plan.broken
             || plan.hug.is_some_and(|(_, first)| {

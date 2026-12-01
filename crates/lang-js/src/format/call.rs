@@ -287,8 +287,8 @@ fn arguments_inner(
         None if dynamic_import => Doc::Nil,
         None => super::util::trailing_comma(cx, true),
     };
-    let list =
-        shapes::Args::new(open, close, items, trailing, dangling).trailing_kept(kept.is_some());
+    let list = shapes::Args::new(open, close, items, trailing, dangling)
+        .comma_comment(cx.grammar, args.iter().filter_map(|a| a.1.as_ref()));
     let plan = shapes::plan(cx, rules, node, uns, &super::util::style(cx).call);
     let expanded = match list.hug_target(&plan) {
         Some((at, first)) => {

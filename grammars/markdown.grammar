@@ -30,7 +30,7 @@ token Text #restyle
 token CodeText #restyle
 token IndentedCode #restyle
 token HtmlBlock #restyle
-token FrontMatter
+token FrontMatter #restyle
 token HtmlComment #comment #restyle
 token Fence #restyle
 token Info

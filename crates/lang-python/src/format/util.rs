@@ -101,8 +101,7 @@ pub(crate) fn shape_error(what: &str) -> FormatError {
 }
 
 pub(crate) fn has_comments(cx: &FormatCtx<'_>, t: &SyntaxToken) -> bool {
-    !comments::leading_comments(cx.grammar, t).is_empty()
-        || !comments::trailing_comments(cx.grammar, t).is_empty()
+    comments::token_has_comments(cx.grammar, t)
 }
 
 pub(crate) fn parenthesized(open: Doc, inner: Doc, close: Doc) -> Doc {

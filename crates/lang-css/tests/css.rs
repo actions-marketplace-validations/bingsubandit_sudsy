@@ -249,6 +249,35 @@ fn signs_join_and_split() {
     );
 }
 
+/// The blank that closes an escape (`\32 `) stays when the selector breaks at the next blank.
+#[test]
+fn an_escape_blank_survives_a_line_break() {
+    let text = "@c (w) {\n  .\\32    xl\\:list-group-horizontal > .list-group-item:first-child:not(:last-child) {\n  }\n}\n";
+    let out = assert_formats(lang_css::provider(Dialect::Css), "a.css", text);
+    assert!(out.contains("\\32 \n") || out.contains("\\32  xl"), "{out}");
+}
+
+/// A comma that ends a value is a token of it (`var(--a,)` has an empty fallback).
+#[test]
+fn a_trailing_comma_of_a_value_stays() {
+    let text = "a {\n  --a: red,;\n  --b: var(--f,);\n  --c: ,;\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Css), "a.css", text),
+        text
+    );
+}
+
+/// A trailing comma of an SCSS list or variable has no use and goes.
+#[test]
+fn an_scss_trailing_comma_goes() {
+    let out = assert_formats(
+        lang_css::provider(Dialect::Scss),
+        "a.scss",
+        "$a: 1px, 2px,;\na {\n  margin: 1px, 2px,;\n}\n",
+    );
+    assert_eq!(out, "$a: 1px, 2px;\na {\n  margin: 1px, 2px;\n}\n");
+}
+
 /// Less inline JavaScript with its own `//` comments and braces is kept as written.
 #[test]
 fn less_inline_javascript_is_kept() {
