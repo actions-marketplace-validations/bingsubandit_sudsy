@@ -8,6 +8,7 @@
 use super::P;
 use super::ty::Mode;
 use crate::generated::kind as k;
+use crate::lexer::lex;
 use core_syntax::grammars;
 use core_syntax::parse::{self, Operator, Pratt, climb};
 use core_syntax::{Checkpoint, SyntaxKind};
@@ -121,8 +122,12 @@ impl P<'_> {
 
     /// An expression with attributes in front of it.
     pub(super) fn expr_attrs(&mut self) {
+        let (cp, had) = (self.cp(), self.at(k::POUND));
         self.attrs();
         self.expr();
+        if had {
+            self.wrap(cp, k::ATTR_EXPR);
+        }
     }
 
     /// An expression that started at `cp`: the operator chain, then a range, then an assignment.
@@ -426,7 +431,16 @@ impl P<'_> {
         if self.at(k::BANG) && self.nth_open(1) {
             self.bump();
             let brace = self.at(k::L_BRACE);
-            self.token_tree();
+            if !brace && self.macro_args_are_exprs() {
+                // (the arguments read as expressions: they are laid out as a call's or an array's)
+                if self.at(k::L_PAREN) {
+                    self.arg_list();
+                } else {
+                    self.array_expr();
+                }
+            } else {
+                self.token_tree();
+            }
             if brace {
                 self.brace_macro_end = self.p.pos;
             }
@@ -435,6 +449,48 @@ impl P<'_> {
             self.struct_fields();
             self.wrap(cp, k::STRUCT_EXPR);
         }
+    }
+
+    /// Whether the tokens between the delimiters of the group at the cursor are a comma separated
+    /// list of expressions (a `;` between two is the `[value; length]` form): a trial parse of
+    /// them on a tree that is thrown away.
+    fn macro_args_are_exprs(&self) -> bool {
+        let (mut i, mut depth) = (self.p.pos, 0usize);
+        loop {
+            match self.p.kind_at(i) {
+                k::L_PAREN | k::L_BRACKET | k::L_BRACE => depth += 1,
+                k::R_PAREN | k::R_BRACKET | k::R_BRACE => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                k::EOF => return false,
+                _ => {}
+            }
+            i += 1;
+        }
+        let (open, close) = (self.p.tok(self.p.pos), self.p.tok(i));
+        let bracket = self.at(k::L_BRACKET);
+        let sub = &self.p.src[open.end..close.start];
+        let (tokens, errors) = lex(sub);
+        if !errors.is_empty() {
+            return false;
+        }
+        let mut q = P {
+            p: parse::Parser::new(sub, (tokens, errors), k::TRIVIA_MASK, k::EOF),
+            no_struct: false,
+            pre: None,
+            brace_macro_end: usize::MAX,
+        };
+        q.p.start(k::SOURCE_FILE);
+        parse::comma_list(&mut q, k::EOF, |p| {
+            p.expr_attrs();
+            if bracket && p.eat(k::SEMI) {
+                p.expr_attrs();
+            }
+        });
+        q.at_eof() && q.p.errors.is_empty()
     }
 
     fn struct_fields(&mut self) {
@@ -818,9 +874,109 @@ impl P<'_> {
         self.bump();
         self.eat(k::BANG);
         if self.at(k::L_BRACKET) {
-            self.token_tree();
+            if self.meta_ahead() {
+                self.meta_tree();
+            } else {
+                self.token_tree();
+            }
         } else {
             self.error("expected `[` after `#`");
+        }
+        self.finish();
+    }
+
+    /// Does the `[..]` at the cursor hold one meta item (`name`, `name = literal`, `name(items)`)
+    /// and no comment? Such an attribute is laid out as a list.
+    fn meta_ahead(&self) -> bool {
+        let mut n = 1;
+        if !self.meta_scan(&mut n) || self.nth(n) != k::R_BRACKET {
+            return false;
+        }
+        // (nothing but blanks stands between two tokens)
+        (0..n).all(|j| {
+            let (a, b) = (self.p.tok(self.p.pos + j), self.p.tok(self.p.pos + j + 1));
+            self.p.src[a.end..b.start].trim().is_empty()
+        })
+    }
+
+    fn meta_name(&self, n: usize) -> bool {
+        self.nth_text(n)
+            .starts_with(|c: char| c.is_alphabetic() || c == '_')
+            && self.nth(n) != k::BOOLEAN
+    }
+
+    fn meta_literal(&self, n: usize) -> bool {
+        matches!(
+            self.nth(n),
+            k::STRING | k::RAW_STRING | k::INTEGER | k::FLOAT | k::BOOLEAN | k::CHAR
+        )
+    }
+
+    fn meta_scan(&self, n: &mut usize) -> bool {
+        if !self.meta_name(*n) {
+            return false;
+        }
+        *n += 1;
+        while self.nth(*n) == k::COLON_COLON && self.meta_name(*n + 1) {
+            *n += 2;
+        }
+        match self.nth(*n) {
+            k::ASSIGN => {
+                *n += 1;
+                if !self.meta_literal(*n) {
+                    return false;
+                }
+                *n += 1;
+            }
+            k::L_PAREN => {
+                *n += 1;
+                while self.nth(*n) != k::R_PAREN {
+                    if self.meta_literal(*n) {
+                        *n += 1;
+                    } else if !self.meta_scan(n) {
+                        return false;
+                    }
+                    match self.nth(*n) {
+                        k::COMMA => *n += 1,
+                        k::R_PAREN => {}
+                        _ => return false,
+                    }
+                }
+                *n += 1;
+            }
+            _ => {}
+        }
+        true
+    }
+
+    /// `[name(items)]`: the bracket group of an attribute whose meta item is parsed.
+    fn meta_tree(&mut self) {
+        self.start(k::TOKEN_TREE);
+        let open = self.p.pos;
+        self.bump();
+        self.meta_item();
+        self.close(open, k::R_BRACKET);
+        self.finish();
+    }
+
+    fn meta_item(&mut self) {
+        self.start(k::META_ITEM);
+        self.bump();
+        while self.at(k::COLON_COLON) {
+            self.bump();
+            self.bump();
+        }
+        if self.at(k::ASSIGN) {
+            self.bump();
+            self.bump();
+        } else if self.at(k::L_PAREN) {
+            self.list(k::META_LIST, k::R_PAREN, |p| {
+                if p.meta_literal(0) {
+                    p.bump();
+                } else {
+                    p.meta_item();
+                }
+            });
         }
         self.finish();
     }

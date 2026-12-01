@@ -50,10 +50,16 @@ pub fn body(
 /// `keyword condition body` with a braced body: the keyword and the condition form a group, and the
 /// body (its opening brace) goes on a line of its own when that group breaks, else after a blank.
 pub fn condition_head(keyword: Doc, condition: Doc, body: Doc) -> Doc {
+    condition_head_with(keyword, condition, body, doc::hardline())
+}
+
+/// [`condition_head`] where the brace of a head that broke follows `brace_break`
+/// ([`doc::closer_break`]: it stays on the line of a condition that ends in closing brackets).
+pub fn condition_head_with(keyword: Doc, condition: Doc, body: Doc, brace_break: Doc) -> Doc {
     let id = doc::new_group_id();
     doc::concat(vec![
         doc::group_with_id(id, doc::concat(vec![keyword, doc::lit(" "), condition])),
-        doc::if_break_in(id, doc::hardline(), doc::lit(" ")),
+        doc::if_break_in(id, brace_break, doc::lit(" ")),
         body,
     ])
 }
@@ -79,10 +85,11 @@ pub fn conditional_chain(
         let after_else = i > 0 && is(&els[i - 1], otherwise);
         match e {
             _ if is(e, head) && i + 2 < els.len() => {
-                parts.push(condition_head(
+                parts.push(condition_head_with(
                     print(e)?,
                     print(&els[i + 1])?,
                     print(&els[i + 2])?,
+                    doc::closer_break(),
                 ));
                 i += 2;
             }
@@ -211,6 +218,91 @@ fn blank_before_first_comment(cx: &FormatCtx<'_>, tok: &SyntaxToken) -> bool {
         .map(|t| comments::count_breaks(t.text()))
         .sum::<usize>()
         > 1
+}
+
+/// A block of kind `block` with no statement and no comment, as an element of a conditional chain
+/// with an `else`: its closing brace stands on a line of its own.
+pub fn empty_block_apart(cx: &FormatCtx<'_>, e: &SyntaxElement, block: SyntaxKind) -> Option<Doc> {
+    let SyntaxElement::Node(b) = e else {
+        return None;
+    };
+    (b.kind() == block && crate::seq::kids(cx, b).len() == 2 && {
+        let text = b.text().to_string();
+        !text.contains("//") && !text.contains("/*")
+    })
+    .then(|| doc::concat(vec![doc::lit("{"), doc::hardline(), doc::lit("}")]))
+}
+
+/// What a `let` with an `else` needs to know of its grammar.
+pub struct LetElse<'a> {
+    /// The kind of the `else` part (a word and a block).
+    pub kind: SyntaxKind,
+    /// The kinds of statement a one-line form may hold in its block.
+    pub statements: &'a [SyntaxKind],
+    /// The most columns of the one-line form.
+    pub width: usize,
+}
+
+/// The tokens after the initializer of a `let` (`els`, from the one after the `=`), `assigned`
+/// the printed `lhs = init`: the `else` stays behind a head that ends in closing brackets only, or
+/// on a head of one line; else it stands on a line of its own, as the brace of an `if`. The whole
+/// statement goes on one line when it fits `style.width`.
+pub fn let_else(
+    cx: &FormatCtx<'_>,
+    els: &[SyntaxElement],
+    init: usize,
+    assigned: Doc,
+    style: &LetElse<'_>,
+    print: &dyn Fn(&SyntaxElement) -> Result<Doc, crate::FormatError>,
+    print_all: &dyn Fn(&[SyntaxElement]) -> Result<Doc, crate::FormatError>,
+) -> Result<Doc, crate::FormatError> {
+    let else_parts = els
+        .iter()
+        .position(|e| e.kind() == style.kind)
+        .and_then(|le| {
+            let SyntaxElement::Node(l) = &els[le] else {
+                return None;
+            };
+            let lk = crate::seq::kids(cx, l);
+            let [w, SyntaxElement::Node(b)] = lk.as_slice() else {
+                return None;
+            };
+            let mut parts = vec![
+                Part::Text(print_all(&els[..le]).ok()?),
+                Part::Text(doc::lit(" ")),
+                Part::Text(print(w).ok()?),
+                Part::Text(doc::lit(" ")),
+                Part::Block(b.clone()),
+            ];
+            for e in &els[le + 1..] {
+                parts.push(Part::Text(print(e).ok()?));
+            }
+            Some(parts)
+        });
+    let id = doc::new_group_id();
+    let mut head = vec![assigned];
+    let mut tail = Vec::new();
+    for e in &els[init + 1..] {
+        let part = print(e)?;
+        if e.kind() == style.kind {
+            tail.push(doc::if_break_in(id, doc::hardline(), doc::lit(" ")));
+        } else if !crate::seq::is_tok(e, ";") {
+            head.push(doc::lit(" "));
+        }
+        if tail.is_empty() {
+            head.push(part);
+        } else {
+            tail.push(part);
+        }
+    }
+    let d = doc::concat(vec![
+        doc::group_with_id(id, doc::concat(head)),
+        doc::concat(tail),
+    ]);
+    Ok(match else_parts {
+        Some(p) => one_line_compound(cx, p, style.statements, style.width, d),
+        None => d,
+    })
 }
 
 #[cfg(test)]

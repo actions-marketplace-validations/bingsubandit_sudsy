@@ -55,8 +55,8 @@ pub use block::{
     statements_after_break, terminator_when_broken,
 };
 pub use bracket_list::{
-    BracketStyle, HugKinds, Item as ListItem, Print, bracket_list, bracket_list_hugging,
-    items as list_items, overflow as list_overflow,
+    BracketStyle, HugKinds, Item as ListItem, Print, Short, Simplicity, bracket_list,
+    bracket_list_hugging, items as list_items, overflow as list_overflow,
 };
 pub use call_arguments::{
     Args, CallStyle, Expanded, HugLast, Item, Plan, call_arguments, can_hug, expression_of,
@@ -64,13 +64,14 @@ pub use call_arguments::{
 };
 pub use call_chain::{
     CHAIN_LABEL, ChainHooks, ChainPolicy, NoHooks, is_flat as flat_chain,
-    member_chain as call_chain, soft_group_count as chain_soft_groups,
+    member_chain as call_chain, postfix_counted, soft_group_count as chain_soft_groups,
 };
 pub use chain::{MemberChain, ends_in_line_comment, gap_after_operator, member_chain};
 pub use commands::{Commands, command_list};
 pub use compound::{
-    Join, Part, body as compound_body, condition_head, conditional_chain,
-    continuation as compound_continuation, one_line_compound,
+    Join, LetElse, Part, body as compound_body, condition_head, condition_head_with,
+    conditional_chain, continuation as compound_continuation, empty_block_apart, let_else,
+    one_line_compound,
 };
 pub use conditional::{
     Around, ConditionalHooks, ConditionalPolicy, NoConditionalHooks, conditional, marked_branch,
@@ -105,7 +106,9 @@ pub use parens::{
     unwrap, wrap,
 };
 pub use section::section;
-pub use signature::{Signature, parameter_list, signature};
+pub use signature::{
+    DeclarationHooks, DeclarationKinds, Signature, declaration, parameter_list, signature,
+};
 
 use crate::FormatCtx;
 use crate::comments::{self, Comment, CommentKind};
@@ -754,4 +757,149 @@ pub fn dangling_comments_in(
         parts.push(crate::context::comment_doc_in(c, st));
     }
     doc::concat(parts)
+}
+
+/// Is the only argument of `args` a node of kind `call` with a `tree` child whose text (after its
+/// opening parenthesis) starts with `{`? Such an argument (`json!({..})`) cannot be read as
+/// expressions, stays as written and has no width of its own.
+pub fn sole_object_call(args: &SyntaxNode, call: SyntaxKind, tree: SyntaxKind) -> bool {
+    let mut nodes = args.children();
+    matches!((nodes.next(), nodes.next()), (Some(m), None)
+    if m.kind() == call && m.children().any(|c| {
+        c.kind() == tree
+            && c.first_token().is_some_and(|t| {
+                let mut t = Some(t);
+                if t.as_ref().is_some_and(|t| t.text() == "(") {
+                    t = t.and_then(|t| t.next_token());
+                }
+                while t.as_ref().is_some_and(|t| t.text().trim().is_empty()) {
+                    t = t.and_then(|t| t.next_token());
+                }
+                t.is_some_and(|t| t.text().starts_with('{'))
+            })
+    }))
+}
+
+/// A language that leaves a statement as the source has it when it cannot fit the line width: `d`
+/// of a statement of at least `min` bytes gets the source text as its fallback (`lead_apart`: the
+/// comments in front of the first token print on their own and are not part of it).
+pub fn source_if_unfitting(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    d: Doc,
+    lead_apart: bool,
+    min: usize,
+) -> Doc {
+    if usize::from(node.text_range().len()) < min {
+        return d;
+    }
+    let text = node.text().to_string();
+    let skip = cx.first_token(node).filter(|_| lead_apart).map_or(0, |t| {
+        usize::from(t.text_range().start() - node.text_range().start())
+    });
+    doc::fallback(text[skip..].trim(), d)
+}
+
+/// The first text of `node` that is not a comment (a macro's or callee's name).
+pub fn first_word(node: &SyntaxNode) -> Option<String> {
+    node.children_with_tokens()
+        .map(|c| c.to_string().trim().to_string())
+        .find(|t| !t.is_empty() && !t.starts_with("//") && !t.starts_with("/*"))
+}
+
+/// The kinds of the nodes that own an argument list.
+pub struct ArgumentOwners {
+    pub macro_call: SyntaxKind,
+    pub method_call: SyntaxKind,
+    pub call: SyntaxKind,
+    /// The token between a receiver and the method name.
+    pub dot: SyntaxKind,
+}
+
+/// The name the arguments `node` belong to: `name!` of a macro, `.name` of a method, the callee
+/// text of a call.
+pub fn argument_owner(node: &SyntaxNode, owners: &ArgumentOwners) -> Option<String> {
+    let parent = node.parent()?;
+    let kind = parent.kind();
+    if kind == owners.macro_call {
+        Some(format!("{}!", first_word(&parent)?))
+    } else if kind == owners.method_call {
+        let mut prev = node.prev_sibling_or_token();
+        while let Some(p) = &prev
+            && p.kind() != owners.dot
+        {
+            prev = p.prev_sibling_or_token();
+        }
+        let dot = prev?;
+        let mut text = String::new();
+        let mut cur = dot.next_sibling_or_token();
+        while let Some(c) = cur {
+            if c.text_range().start() >= node.text_range().start() {
+                break;
+            }
+            text.push_str(&c.to_string());
+            cur = c.next_sibling_or_token();
+        }
+        Some(format!(".{}", text.trim()))
+    } else if kind == owners.call {
+        first_word(&parent)
+    } else {
+        None
+    }
+}
+
+/// Is `node` an argument of a macro (of kind `call`) whose separators the formatter keeps? The
+/// contents of a macro named in `plain` (`vec!`) that is no argument of another macro are laid out
+/// as plain code.
+pub fn inside_macro(node: &SyntaxNode, call: SyntaxKind, plain: &[&str]) -> bool {
+    let calls: Vec<SyntaxNode> = node.ancestors().filter(|p| p.kind() == call).collect();
+    let mut inside = false;
+    for c in calls.iter().rev() {
+        let forced = first_word(c).is_some_and(|n| plain.contains(&n.as_str()));
+        inside = !(forced && !inside);
+    }
+    inside
+}
+
+/// The places where a path is a type, for [`type_path_without_colons`].
+pub struct TypePaths<'a> {
+    /// Parents of a path in the place of a type.
+    pub in_type: &'a [SyntaxKind],
+    /// Parents where the path is a type only after one of the `colon` tokens.
+    pub after_colon: &'a [SyntaxKind],
+    pub colon: &'a [SyntaxKind],
+    /// The `::` before generic arguments, and the arguments.
+    pub colons: SyntaxKind,
+    pub args: SyntaxKind,
+}
+
+/// A path in the place of a type loses the `::` before its generic arguments (`Option::<u8>` is
+/// `Option<u8>`); `None` for any other path. `print` lays out the remaining elements.
+pub fn type_path_without_colons(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    places: &TypePaths<'_>,
+    print: &dyn Fn(&[SyntaxElement]) -> Result<Doc, FormatError>,
+) -> Option<Result<Doc, FormatError>> {
+    let parent = node.parent()?;
+    let kind = parent.kind();
+    let after_colon = node
+        .prev_sibling_or_token()
+        .is_some_and(|p| places.colon.contains(&p.kind()));
+    let in_type =
+        places.in_type.contains(&kind) || places.after_colon.contains(&kind) && after_colon;
+    let els = crate::seq::kids(cx, node);
+    let at = els.len().checked_sub(2)?;
+    if !(in_type && els[at].kind() == places.colons && els[at + 1].kind() == places.args) {
+        return None;
+    }
+    let mut kept = els.clone();
+    kept.remove(at);
+    Some(print(&kept))
+}
+
+/// Is the callee's text shorter than an indentation? The arguments of such a call combine with
+/// its name (rustfmt's `combine` of a short name: the hugged last argument starts on its line).
+pub fn callee_shorter_than_indent(cx: &FormatCtx<'_>, callee: Option<&str>) -> bool {
+    callee.is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4))
 }

@@ -14,6 +14,15 @@ pub(super) const BASE: BracketStyle = BracketStyle {
     single: false,
     mixed: false,
     last_texts: &[".."],
+    keep_trailing: false,
+    nested: &[],
+    peel: &[],
+    short: None,
+    special: None,
+    own_line: "",
+    id: None,
+    rest_inline: false,
+    scoped: true,
 };
 
 /// A list with its parts printed by the formatter of Rust.

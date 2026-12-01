@@ -54,7 +54,10 @@ impl NodeFormatter for RustFormatter {
 
     fn comment_style(&self, _: &core_config::ResolvedOptions) -> CommentStyle {
         CommentStyle {
-            trailing_counts_after: &[";", ")", "]", "}", ","],
+            trailing_counts_after: &[")", "]", "}", ","],
+            annotation_free: true,
+            annotation_blank: true,
+            continue_trailing: true,
             ..CommentStyle::default()
         }
     }
@@ -92,6 +95,12 @@ fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
             | k::TYPE_ALIAS
             | k::IF_EXPR
             | k::CLOSURE_EXPR
+            | k::TUPLE_PAT
+            | k::TUPLE_EXPR
+            | k::TUPLE_TYPE
+            | k::ARRAY_EXPR
+            | k::SLICE_PAT
+            | k::OR_PAT
     )
 }
 
@@ -122,7 +131,12 @@ pub(super) fn lead(
 ) -> Result<(Doc, usize), FormatError> {
     let inline = matches!(
         node.kind(),
-        k::PARAM | k::SELF_PARAM | k::TYPE_PARAM | k::LIFETIME_PARAM | k::CONST_PARAM
+        k::PARAM
+            | k::SELF_PARAM
+            | k::TYPE_PARAM
+            | k::LIFETIME_PARAM
+            | k::CONST_PARAM
+            | k::TUPLE_FIELD
     );
     let sep = if inline {
         doc::lit(" ")

@@ -39,32 +39,36 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             },
         ),
         k::USE_TREE_LIST => {
-            // (a list with a list inside has one item per line, any other fills the lines)
+            // (a list with a list inside breaks, a path with `::` has its own line; else all items fill)
             let nested = node
                 .children()
                 .any(|c| c.descendants().any(|d| d.kind() == k::USE_TREE_LIST));
-            list::list(
+            // (rustfmt keeps two columns free behind the braces of a list on one line)
+            let d = list::list(
                 cx,
                 &kids(cx, node),
                 &BracketStyle {
                     vertical: nested,
-                    mixed: !nested,
+                    mixed: true,
+                    own_line: if nested { "::" } else { "" },
                     ..BASE
                 },
-            )
+            );
+            d.map(|d| doc::concat(vec![d, doc::reserve(2)]))
         }
         k::TUPLE_FIELD_LIST | k::PARAM_LIST | k::GENERIC_PARAMS => {
             list::list(cx, &kids(cx, node), &BASE)
         }
         k::WHERE_CLAUSE => where_clause(cx, node),
-        k::FN_ITEM
-        | k::STRUCT_ITEM
+        k::FN_ITEM | k::IMPL_ITEM => signature(cx, node),
+        k::STRUCT_ITEM
         | k::ENUM_ITEM
         | k::UNION_ITEM
         | k::TRAIT_ITEM
         | k::TRAIT_ALIAS
-        | k::IMPL_ITEM
         | k::MOD_ITEM
+        | k::MOD_DECL
+        | k::ATTR_EXPR
         | k::USE_ITEM
         | k::EXTERN_CRATE
         | k::EXTERN_BLOCK
@@ -137,5 +141,46 @@ fn head_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R 
 fn where_clause(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let body = node.next_sibling().is_some_and(|n| is_body(n.kind()));
     let tail = if body { doc::hardline() } else { doc::nil() };
-    shapes::clause_lines(cx, node, &|e| el(cx, e), tail)
+    shapes::clause_lines(cx, node, &|e| el(cx, e), doc::hardline(), true, tail)
 }
+
+/// A function or an `impl`: the parameters break before the return type, `where` follows the
+/// `)` of parameters that stand one per line (an `impl`: the line of the header), the body brace
+/// starts a line after a `where` or a header that broke, and an empty body is `{}` only when the
+/// head is one line.
+fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let els = kids(cx, node);
+    let (lead, n) = lead(cx, node, &els)?;
+    let style = |id| BracketStyle {
+        id: Some(id),
+        ..BASE
+    };
+    let body = shapes::declaration(
+        cx,
+        &els[n..],
+        &shapes::DeclarationKinds {
+            function: node.kind() == k::FN_ITEM,
+            clause: k::WHERE_CLAUSE,
+            params: k::PARAM_LIST,
+            ret: k::RET_TYPE,
+            bodies: BODIES,
+        },
+        &shapes::DeclarationHooks {
+            print: &|e| el(cx, e),
+            params: &|p, id| list::list(cx, &kids(cx, p), &style(id)),
+            ret: &|r| generic(cx, r),
+            plain: &|els, print| core_format::seq::plain(cx, super::ROWS.get().space(), els, print),
+        },
+    )?;
+    Ok(doc::concat(vec![lead, body]))
+}
+
+/// The kinds of node that hold the body of an item.
+const BODIES: &[SyntaxKind] = &[
+    k::BLOCK,
+    k::ASSOC_ITEM_LIST,
+    k::ITEM_LIST,
+    k::EXTERN_ITEM_LIST,
+    k::RECORD_FIELD_LIST,
+    k::VARIANT_LIST,
+];

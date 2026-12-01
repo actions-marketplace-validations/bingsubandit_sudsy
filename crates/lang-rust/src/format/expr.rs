@@ -10,6 +10,8 @@ use core_syntax::SyntaxKind;
 /// rustfmt's `fn_call_width` (and `array_width`) and `struct_lit_width`.
 const CALL_WIDTH: usize = 60;
 const STRUCT_WIDTH: usize = 18;
+/// rustfmt's `attr_fn_like_width`.
+const ATTR_WIDTH: usize = 70;
 /// `single_line_if_else_max_width` and `single_line_let_else_max_width`.
 const IF_ELSE_WIDTH: usize = 50;
 
@@ -17,8 +19,41 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
     Some(match node.kind() {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
-        k::LET_STMT => let_stmt(cx, node),
-        k::EXPR_STMT => expr_stmt(cx, node),
+        k::META_LIST => meta_list(cx, node),
+        k::PATH => {
+            return shapes::type_path_without_colons(
+                cx,
+                node,
+                &shapes::TypePaths {
+                    in_type: &[
+                        k::TYPE_ALIAS,
+                        k::PARAM,
+                        k::RECORD_FIELD,
+                        k::TUPLE_FIELD,
+                        k::RET_TYPE,
+                        k::REF_TYPE,
+                        k::PTR_TYPE,
+                        k::SLICE_TYPE,
+                        k::ARRAY_TYPE,
+                        k::TUPLE_TYPE,
+                        k::PAREN_TYPE,
+                        k::GENERIC_ARGS,
+                    ],
+                    after_colon: &[k::LET_STMT, k::CAST_EXPR],
+                    colon: &[k::COLON, k::AS],
+                    colons: k::PATH_COLONS,
+                    args: k::GENERIC_ARGS,
+                },
+                &|e| seq(cx, e),
+            );
+        }
+        k::LET_EXPR => let_rest(cx, node, &kids(cx, node)),
+        k::LET_STMT => {
+            let_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, true, SOURCE_MIN))
+        }
+        k::EXPR_STMT => {
+            expr_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, false, SOURCE_MIN))
+        }
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::CLOSURE_PARAMS => closure_params(cx, node),
         k::ARG_LIST => args(cx, node),
@@ -28,30 +63,59 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         }
         k::ASSIGN_EXPR => assign_expr(cx, node),
         k::IF_EXPR => if_expr(cx, node),
+        k::MATCH_EXPR | k::WHILE_EXPR | k::FOR_EXPR => headed(cx, node),
         k::MATCH_ARM_LIST => item::braced(cx, node),
         k::MATCH_ARM => arrow(cx, node, Some(k::FAT_ARROW), ARM_KEEP, Some(",")).map(|b| b.plain),
         k::CLOSURE_EXPR => arrow(cx, node, None, CLOSURE_KEEP, None).map(|b| b.plain),
+        k::OR_PAT => or_pat(cx, node),
         k::RECORD_EXPR_FIELD_LIST | k::RECORD_PAT_FIELD_LIST => list::list(
             cx,
             &kids(cx, node),
             &BracketStyle {
                 pad: true,
+                rest_inline: node.kind() == k::RECORD_PAT_FIELD_LIST,
                 cap: STRUCT_WIDTH,
+                keep_trailing: shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
                 ..BASE
             },
         ),
         k::TUPLE_EXPR | k::ARRAY_EXPR | k::TUPLE_TYPE | k::TUPLE_PAT | k::SLICE_PAT => {
-            let l = list::list(
+            let expr = matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR);
+            let els = kids(cx, node);
+            let hug = if expr {
+                Some(&HUG)
+            } else if node.kind() == k::TUPLE_PAT {
+                Some(&PAT_HUG)
+            } else {
+                None
+            };
+            let overflow = if let Some(hug) = hug {
+                match shapes::list_overflow(cx, &shapes::list_items(&els), hug, false, &|n| {
+                    arrow(cx, n, None, CLOSURE_KEEP, None).map(|b| b.block)
+                }) {
+                    Ok(o) => o,
+                    Err(e) => return Some(Err(e)),
+                }
+            } else {
+                None
+            };
+            let l = list::list_with(
                 cx,
-                &kids(cx, node),
+                &els,
                 &BracketStyle {
                     single: !matches!(node.kind(), k::ARRAY_EXPR | k::SLICE_PAT)
                         && !node
                             .parent()
                             .is_some_and(|p| p.kind() == k::TUPLE_STRUCT_PAT),
                     cap: CALL_WIDTH,
+                    nested: if expr { NESTED } else { &[] },
+                    peel: if expr { PEEL } else { &[] },
+                    keep_trailing: matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR)
+                        && shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
+                    short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
                     ..BASE
                 },
+                overflow,
             );
             if matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR) {
                 l
@@ -118,44 +182,20 @@ fn let_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R {
         return seq(cx, els);
     }
     let lhs = seq(cx, &els[..eq])?;
-    let mut d = assign(cx, node, lhs, "=", &els[eq + 1])?;
-    let else_parts = els
-        .iter()
-        .position(|e| e.kind() == k::LET_ELSE)
-        .and_then(|le| {
-            let SyntaxElement::Node(l) = &els[le] else {
-                return None;
-            };
-            let lk = kids(cx, l);
-            let [w, SyntaxElement::Node(b)] = lk.as_slice() else {
-                return None;
-            };
-            let mut parts = vec![
-                Part::Text(seq(cx, &els[..le]).ok()?),
-                Part::Text(doc::lit(" ")),
-                Part::Text(el(cx, w).ok()?),
-                Part::Text(doc::lit(" ")),
-                Part::Block(b.clone()),
-            ];
-            for e in &els[le + 1..] {
-                parts.push(Part::Text(el(cx, e).ok()?));
-            }
-            Some(parts)
-        });
-    let mut parts = Vec::new();
-    for e in &els[eq + 2..] {
-        if !is_tok(e, ";") {
-            parts.push(doc::lit(" "));
-        }
-        parts.push(el(cx, e)?);
-    }
-    if !parts.is_empty() {
-        d = doc::concat(vec![d, doc::concat(parts)]);
-    }
-    Ok(match else_parts {
-        Some(p) => shapes::one_line_compound(cx, p, &[k::EXPR_STMT], IF_ELSE_WIDTH, d),
-        None => d,
-    })
+    let assigned = assign(cx, node, lhs, "=", &els[eq + 1])?;
+    shapes::let_else(
+        cx,
+        els,
+        eq + 1,
+        assigned,
+        &shapes::LetElse {
+            kind: k::LET_ELSE,
+            statements: &[k::EXPR_STMT],
+            width: IF_ELSE_WIDTH,
+        },
+        &|e| el(cx, e),
+        &|e| seq(cx, e),
+    )
 }
 
 /// `return`, `break` and `continue` at the end of a block get their `;` unless the block is on
@@ -195,11 +235,50 @@ impl shapes::BinaryHooks for Operators {
     }
 }
 
+/// The statements shorter than this many bytes always fit.
+const SOURCE_MIN: usize = 40;
+
+/// `match x {`, `while c {`, `for p in x {`: the brace moves to a line of its own when the head
+/// does not fit on one line.
+fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let els = kids(cx, node);
+    let (Some((body, head)), true) = (
+        els.split_last(),
+        els.first().is_some_and(
+            |e| matches!(e, SyntaxElement::Token(t) if t.text().chars().all(char::is_alphabetic)),
+        ),
+    ) else {
+        return generic(cx, node);
+    };
+    if head.len() < 2 {
+        return generic(cx, node);
+    }
+    cx.with_held_leading(node, true, || {
+        Ok(shapes::condition_head_with(
+            el(cx, &head[0])?,
+            seq(cx, &head[1..])?,
+            el(cx, body)?,
+            doc::closer_break(),
+        ))
+    })
+}
+
 /// `if cond {`: the brace moves to a line of its own when the condition does not fit on one line.
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    let d = shapes::conditional_chain(cx, &kids(cx, node), "if", "else", &|e| el(cx, e))?;
     let els = kids(cx, node);
-    let sub = !node.parent().is_some_and(|p| p.kind() == k::EXPR_STMT);
+    let has_else = els.iter().any(|e| is_tok(e, "else"));
+    let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| match has_else
+        .then(|| shapes::empty_block_apart(cx, e, k::BLOCK))
+        .flatten()
+    {
+        Some(d) => Ok(d),
+        None => el(cx, e),
+    })?;
+    // (style edition two puts an `if` on one line also as a statement or the end of a block)
+    let two = matches!(style_edition(cx.options), StyleEdition::Two);
+    let sub = !node.parent().is_some_and(|p| {
+        p.kind() == k::IF_EXPR || (!two && matches!(p.kind(), k::EXPR_STMT | k::BLOCK))
+    });
     if let (true, [i, c, SyntaxElement::Node(a), e, SyntaxElement::Node(b)]) = (sub, els.as_slice())
         && is_tok(i, "if")
         && is_tok(e, "else")
@@ -228,12 +307,9 @@ fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 
 /// Bodies that stay on the line of the arm's `=>`.
 const ARM_KEEP: &[SyntaxKind] = &[
-    k::IF_EXPR,
     k::MATCH_EXPR,
     k::BLOCK,
     k::LOOP_EXPR,
-    k::WHILE_EXPR,
-    k::FOR_EXPR,
     k::CLOSURE_EXPR,
     k::ARRAY_EXPR,
     k::CALL_EXPR,
@@ -244,14 +320,7 @@ const ARM_KEEP: &[SyntaxKind] = &[
 ];
 
 /// Bodies that stay on the line of the closure's head.
-const CLOSURE_KEEP: &[SyntaxKind] = &[
-    k::MATCH_EXPR,
-    k::LOOP_EXPR,
-    k::STRUCT_EXPR,
-    k::IF_EXPR,
-    k::WHILE_EXPR,
-    k::FOR_EXPR,
-];
+const CLOSURE_KEEP: &[SyntaxKind] = &[k::MATCH_EXPR, k::LOOP_EXPR, k::STRUCT_EXPR];
 
 /// The last arguments that hug the opening parenthesis while their own lines break.
 const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
@@ -263,14 +332,97 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
         k::WHILE_EXPR,
         k::FOR_EXPR,
         k::CALL_EXPR,
-        k::METHOD_CALL_EXPR,
         k::MACRO_CALL,
         k::TUPLE_EXPR,
         k::ARRAY_EXPR,
         k::STRUCT_EXPR,
     ],
+    sole_calls: &[k::METHOD_CALL_EXPR],
     arrow: Some(k::CLOSURE_EXPR),
+    wrappers: PEEL,
 };
+
+/// What hugs in the arguments of a macro: a chain of calls too.
+const MACRO_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
+    sole: &[
+        k::MATCH_EXPR,
+        k::IF_EXPR,
+        k::LOOP_EXPR,
+        k::WHILE_EXPR,
+        k::FOR_EXPR,
+        k::CALL_EXPR,
+        k::MACRO_CALL,
+        k::TUPLE_EXPR,
+        k::ARRAY_EXPR,
+        k::STRUCT_EXPR,
+        k::METHOD_CALL_EXPR,
+    ],
+    ..HUG
+};
+
+/// What hugs in a tuple pattern: a struct or tuple struct pattern.
+const PAT_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
+    last: &[k::RECORD_PAT, k::TUPLE_STRUCT_PAT],
+    sole: &[],
+    sole_calls: &[],
+    arrow: None,
+    wrappers: &[],
+};
+
+const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
+
+/// An item that is a call inside a call counts whole against `fn_call_width`.
+const NESTED: &[SyntaxKind] = &[k::CALL_EXPR, k::MACRO_CALL];
+
+/// rustfmt's `short_array_element_width_threshold`, and the items that fill the lines: a name, a
+/// literal, or those behind a reference, a field, an index, an operator or a cast.
+const SHORT: shapes::Short = shapes::Short {
+    width: 10,
+    simple: shapes::Simplicity {
+        leaves: &[
+            k::IDENTIFIER,
+            k::INTEGER,
+            k::FLOAT,
+            k::STRING,
+            k::RAW_STRING,
+            k::CHAR,
+            k::BOOLEAN,
+            k::SELF_VALUE,
+        ],
+        wrappers: &[
+            k::REF_EXPR,
+            k::UNARY_EXPR,
+            k::FIELD_EXPR,
+            k::INDEX_EXPR,
+            k::CAST_EXPR,
+            k::TRY_EXPR,
+        ],
+    },
+};
+
+/// The macros whose format string follows this many arguments (rustfmt's table).
+const FORMAT_MACROS: &[(&str, usize)] = &[
+    ("eprint!", 0),
+    ("eprintln!", 0),
+    ("format!", 0),
+    ("format_args!", 0),
+    ("print!", 0),
+    ("println!", 0),
+    ("panic!", 0),
+    ("unreachable!", 0),
+    ("debug!", 0),
+    ("error!", 0),
+    ("info!", 0),
+    ("warn!", 0),
+    ("assert!", 1),
+    ("debug_assert!", 1),
+    ("write!", 1),
+    ("writeln!", 1),
+    ("assert_eq!", 2),
+    ("assert_ne!", 2),
+    ("debug_assert_eq!", 2),
+    ("debug_assert_ne!", 2),
+];
 
 fn arrow(
     cx: &FormatCtx<'_>,
@@ -279,8 +431,31 @@ fn arrow(
     keep: &'static [SyntaxKind],
     separator: Option<&'static str>,
 ) -> Result<shapes::Braced, FormatError> {
-    let style = shapes::BracedStyle { keep, separator };
-    match shapes::braced_arrow(cx, node, &|els| seq(cx, els), arrow, &style)? {
+    let style = shapes::BracedStyle {
+        guard: separator.map(|_| k::MATCH_GUARD),
+        keep,
+        separator,
+        next_line_first: separator.is_some(),
+        head_alone: separator.is_some(),
+        keep_block: Some(k::RET_TYPE),
+        bare: if separator.is_some() {
+            &[k::MACRO_CALL]
+        } else {
+            &[]
+        },
+        always: &[k::MATCH_EXPR, k::LOOP_EXPR],
+        hug_chains: &[
+            k::METHOD_CALL_EXPR,
+            k::FIELD_EXPR,
+            k::TRY_EXPR,
+            k::AWAIT_EXPR,
+        ],
+    };
+    let print = |els: &[SyntaxElement]| {
+        let (lead, n) = super::lead(cx, node, els)?;
+        Ok(doc::concat(vec![lead, seq(cx, &els[n..])?]))
+    };
+    match shapes::braced_arrow(cx, node, &print, arrow, &style)? {
         Some(b) => Ok(b),
         None => {
             let d = generic(cx, node)?;
@@ -290,6 +465,24 @@ fn arrow(
             })
         }
     }
+}
+
+/// `a | b | c`: on one line when it fits, else one alternative per line with the `|` in front (the
+/// lines of the pattern of a match arm stand at its indentation).
+fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    shapes::fill::alternatives(
+        cx,
+        node,
+        &shapes::fill::AlternativeStyle {
+            bar: "|",
+            short: 7,
+            plain: 20,
+            complex: &['(', '{', '[', '@', '\n'],
+            not_first: &['&'],
+            flush_in: &[k::MATCH_ARM],
+        },
+        &|e| el(cx, e),
+    )
 }
 
 /// `|a, b|`: a blank after each comma, none inside the bars.
@@ -308,36 +501,63 @@ fn closure_params(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 /// block) running over the lines, or one per line.
 fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
+    let callee = shapes::argument_owner(
+        node,
+        &shapes::ArgumentOwners {
+            macro_call: k::MACRO_CALL,
+            method_call: k::METHOD_CALL_EXPR,
+            call: k::CALL_EXPR,
+            dot: k::DOT,
+        },
+    );
     let style = BracketStyle {
         cap: CALL_WIDTH,
+        keep_trailing: shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
+        nested: if shapes::sole_object_call(node, k::MACRO_CALL, k::TOKEN_TREE) {
+            &[k::CALL_EXPR]
+        } else {
+            NESTED
+        },
+        peel: PEEL,
+        short: Some(SHORT),
+        special: callee
+            .as_deref()
+            .and_then(|c| FORMAT_MACROS.iter().find(|(m, _)| *m == c))
+            .map(|(_, n)| *n),
         ..BASE
     };
+    let combine = shapes::callee_shorter_than_indent(cx, callee.as_deref());
     let its = shapes::list_items(&els);
-    let overflow = shapes::list_overflow(cx, &its, &HUG, &|n| {
+    let hug = if node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL) {
+        &MACRO_HUG
+    } else {
+        &HUG
+    };
+    let overflow = shapes::list_overflow(cx, &its, hug, combine, &|n| {
         arrow(cx, n, None, CLOSURE_KEEP, None).map(|b| b.block)
     })?;
     list::list_with(cx, &els, &style, overflow)
 }
 
-/// A chain of Rust: its tokens print with their comments deferred, and a short head keeps its links
-/// only as a whole statement.
+/// A chain of Rust: its tokens print with their comments deferred.
 struct Links<'a>(&'a FormatCtx<'a>);
 
 impl shapes::ChainHooks for Links<'_> {
     fn element(&self, e: &SyntaxElement, _: bool) -> Option<R> {
         Some(el(self.0, e))
     }
-
-    fn statement(&self, chain: &SyntaxNode) -> bool {
-        // (a closure or arm body that breaks goes into a block as a statement)
-        chain
-            .parent()
-            .is_some_and(|p| matches!(p.kind(), k::EXPR_STMT | k::CLOSURE_EXPR | k::MATCH_ARM))
-    }
 }
 
 fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    shapes::call_chain(cx, node, &shapes::ChainPolicy::of(cx.options), &Links(cx))
+    let d = shapes::call_chain(cx, node, &shapes::ChainPolicy::of(cx.options), &Links(cx))?;
+    // (rustfmt counts the `?` that ends a chain of calls twice against the width of its line)
+    Ok(shapes::postfix_counted(
+        node,
+        d,
+        k::TRY_EXPR,
+        k::METHOD_CALL_EXPR,
+        2,
+    ))
 }
 
 /// `unsafe { .. }`, `async move { .. }`, `'a: { .. }`: the words, then the braces.
@@ -373,18 +593,53 @@ fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     ))
 }
 
-/// The tokens of a macro call or attribute: on one line, a blank after each comma and none before
-/// it, the other blanks as the source has them; a tree on several lines or with comments stays.
+/// The items of an attribute's list: one line within `attr_fn_like_width`, else one per line, with
+/// no separator after the last (`derive` lists keep it).
+fn meta_list(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let derive = node
+        .parent()
+        .and_then(|p| p.first_token())
+        .is_some_and(|t| t.text() == "derive");
+    let els = kids(cx, node);
+    let overflow = shapes::list_overflow(cx, &shapes::list_items(&els), &META_HUG, false, &|_| {
+        Err(FormatError::Shape(String::new()))
+    })?;
+    list::list_with(
+        cx,
+        &els,
+        &BracketStyle {
+            cap: if derive { 0 } else { ATTR_WIDTH },
+            no_trailing: !derive,
+            ..BASE
+        },
+        overflow,
+    )
+}
+
+/// The only item of an attribute's list that is a list itself hugs the parentheses.
+const META_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
+    last: &[],
+    sole: &[k::META_ITEM],
+    sole_calls: &[],
+    arrow: None,
+    wrappers: &[],
+};
+
+/// The tokens of an attribute: on one line, a blank after each comma and none before it, the
+/// other blanks as the source has them; a tree on several lines or with comments stays. The
+/// tokens of a macro call that are no expressions stay as the source has them.
 fn token_tree(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let attr = node.parent().is_some_and(|p| p.kind() == k::ATTR);
-    let call = node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL);
+    if attr && node.children().any(|c| c.kind() == k::META_ITEM) {
+        return seq(cx, &kids(cx, node));
+    }
     let spacing = shapes::TokenSpacing {
         closers: &[")", "]", ","],
         openers: &["(", "["],
         blank_after: &[","],
-        blank_around: if attr { &["="] } else { &[] },
+        blank_around: &["="],
     };
-    Ok((attr || call)
+    Ok(attr
         .then(|| shapes::spaced_tokens(cx, node, &spacing))
         .flatten()
         .unwrap_or_else(|| shapes::verbatim(cx, node)))

@@ -372,6 +372,8 @@ pub struct FormatCtx<'a> {
     pub(crate) consumed: Mutex<HashMap<TextSize, usize>>,
     /// Is any token in `held_leading`? Asked for every token, so without the lock.
     any_held_leading: std::sync::atomic::AtomicBool,
+    /// The chain printed behind the head of an arm or a closure (see [`FormatCtx::with_hugged`]).
+    hugged: Mutex<Option<TextRange>>,
     /// A provider's per-run data derived from the options (see [`FormatCtx::cached`]).
     cache: std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>,
     /// The widths for `align_comments` (see [`crate::align`]), measured when first asked for.
@@ -417,6 +419,7 @@ impl<'a> FormatCtx<'a> {
             held_leading: Mutex::new(std::collections::HashSet::new()),
             consumed: Mutex::new(HashMap::new()),
             any_held_leading: std::sync::atomic::AtomicBool::new(false),
+            hugged: Mutex::new(None),
             cache: std::sync::OnceLock::new(),
             comment_align: std::sync::OnceLock::new(),
             pointer_net: std::sync::OnceLock::new(),
@@ -876,6 +879,20 @@ impl<'a> FormatCtx<'a> {
 
     pub fn leading_comments_doc(&self, tok: &SyntaxToken) -> Doc {
         leading_comments_doc_with(&self.leading(tok), &self.comment_style)
+    }
+
+    /// Prints `f` with the chain at `range` marked as one that follows a head on its line (the
+    /// body of an arm or a closure): its short head stays alone ([`FormatCtx::is_hugged`]).
+    pub fn with_hugged<T>(&self, range: TextRange, f: impl FnOnce() -> T) -> T {
+        let before = self.hugged.lock().expect("hugged lock").replace(range);
+        let out = f();
+        *self.hugged.lock().expect("hugged lock") = before;
+        out
+    }
+
+    /// Is the chain at `range` the one [`FormatCtx::with_hugged`] marked?
+    pub fn is_hugged(&self, range: TextRange) -> bool {
+        *self.hugged.lock().expect("hugged lock") == Some(range)
     }
 
     /// Holds back the leading comments of `tok` for the rest of the run, so that a shape can
@@ -1544,7 +1561,10 @@ pub fn leading_comments_doc_with(cs: &[Comment], st: &CommentStyle) -> Doc {
         // A comment that was on its own line starts one, wherever the formatter put the code
         // before it (a later one is on the line of the comment before it, or that comment ended
         // the line already).
-        if i == 0 && (st.keep_gap || st.align_lines) && continues_trailing(c) {
+        if i == 0
+            && (st.keep_gap || st.align_lines || st.continue_trailing)
+            && continues_trailing(c)
+        {
             // The next line of a comment that began after code stays under it.
             parts.push(continuing_comment_doc(c, st));
         } else {

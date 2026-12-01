@@ -44,27 +44,54 @@ pub(super) fn fitted(
 ) -> Result<Doc, FormatError> {
     let mut lead = lead;
     lead.push(w.element(head, false)?);
-    let (mut parent, links) = link_docs(w, doc::concat(lead), links)?;
+    // (a `?` after the last link counts twice against the width, as in rustfmt)
+    let tries = links.iter().rev().take_while(|l| l.postfix).count();
+    let (parent, links) = link_docs(w, doc::concat(lead), links)?;
     let calls = links.iter().filter(|(_, c)| *c).count();
     let docs: Vec<Doc> = links.into_iter().map(|(d, _)| d).collect();
-    if calls == 0 || docs.is_empty() {
-        return Ok(doc::concat(std::iter::once(parent).chain(docs).collect()));
+    if docs.is_empty() {
+        return Ok(parent);
     }
-    // A short head of a statement keeps the first links.
+    if calls == 0 {
+        // (links that are no calls follow the head, each on a line of its own when it spans lines)
+        let id = doc::new_group_id();
+        let broken = docs.iter().flat_map(|d| [doc::line(), d.clone()]).collect();
+        return Ok(doc::concat(vec![
+            doc::group_with_id(id, parent),
+            doc::if_break_in(id, doc::concat(broken), doc::concat(docs)),
+        ]));
+    }
+    // A short head of a line keeps the first links.
     let mut take = 0;
-    if hooks.statement(node) {
+    let mut merged = parent.clone();
+    if hooks.statement(node) && !w.cx.is_hugged(node.text_range()) {
         let mut width = parent.flat_width().unwrap_or(usize::MAX);
         while take < docs.len() && width <= policy.short_head {
             width = width.saturating_add(docs[take].flat_width().unwrap_or(usize::MAX));
-            parent = doc::concat(vec![parent, docs[take].clone()]);
+            merged = doc::concat(vec![merged, docs[take].clone()]);
             take += 1;
         }
     }
+    let plain = layout(parent, &docs, 0, tries, policy);
+    if take == 0 {
+        return Ok(plain);
+    }
+    Ok(doc::at_line_start(
+        layout(merged, &docs, take, tries, policy),
+        plain,
+    ))
+}
+
+/// A last link whose arguments take this many lines stays on the line of the links before it.
+const OVERFLOW_LINES: usize = 5;
+
+/// The links after the first `take` ones, below the head `parent` (which holds those).
+fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPolicy) -> Doc {
     let all = docs.len();
     let docs = &docs[take..];
     let n = docs.len();
     if n == 0 {
-        return Ok(parent);
+        return parent;
     }
     // A head that spans lines (a call, a block, a literal) gets the links on lines of their own
     // at its indentation.
@@ -101,7 +128,16 @@ pub(super) fn fitted(
         } else {
             lines(docs)
         };
-        let below = doc::fits_below(1, widest, lines(&flats), otherwise);
+        // (a last link that takes at least `OVERFLOW_LINES` lines stays on the head's line rather
+        // than moving below it)
+        let below = doc::fits_below(1, widest, lines(&flats), otherwise.clone());
+        let below = if overflow_ok && docs[n - 1].tail_lines() >= OVERFLOW_LINES {
+            // (when the links fit the rest of the line the last one is no overflow: it is one line)
+            let all_flat = ws.iter().sum::<usize>();
+            doc::fits_at_cursor_line(all_flat, below, otherwise)
+        } else {
+            below
+        };
         let id = doc::new_group_id();
         let inner = doc::concat(vec![
             parent,
@@ -112,21 +148,34 @@ pub(super) fn fitted(
             ),
         ]);
         let inner = if all > 1 && policy.width > 0 {
-            doc::cap(policy.width, inner)
+            doc::cap(policy.width.saturating_sub(tries), inner)
         } else {
             inner
         };
-        return Ok(doc::group_with_id(id, inner));
+        return doc::group_with_id(id, inner);
     }
     if n == 1 {
-        return Ok(doc::concat(vec![
+        // (a link that fits on one line but not within the width goes below the head)
+        let too_wide = all > 1
+            && policy.width > 0
+            && docs[0].tail_lines() < OVERFLOW_LINES
+            && docs[0]
+                .flat_width()
+                .is_some_and(|w| head_width.saturating_add(w).saturating_add(tries) > policy.width);
+        if too_wide {
+            return doc::concat(vec![
+                parent,
+                doc::indent(doc::concat(vec![doc::hardline(), docs[0].clone()])),
+            ]);
+        }
+        return doc::concat(vec![
             parent,
             doc::if_break_in(
                 head_id,
                 doc::concat(vec![doc::line(), docs[0].clone()]),
                 docs[0].clone(),
             ),
-        ]));
+        ]);
     }
     // A last link that runs over the lines hugs the links before it.
     // (as for links that are one line: when what stands before the last link and its first line
@@ -134,7 +183,9 @@ pub(super) fn fitted(
     let before: usize = docs[..n - 1].iter().fold(0usize, |w, d| {
         w.saturating_add(d.flat_width().unwrap_or(usize::MAX))
     });
-    let last_hugged = docs[n - 1].hugged_head_width();
+    let last_hugged = docs[n - 1]
+        .hugged_head_width()
+        .max(docs[n - 1].head_width());
     let hug = docs[n - 1].flat_width().is_none()
         && (policy.width == 0
             || head_width
@@ -165,8 +216,8 @@ pub(super) fn fitted(
             ]),
         ));
     }
-    Ok(doc::concat(vec![
+    doc::concat(vec![
         parent,
         doc::if_break_in(head_id, broken, doc::concat(on_head)),
-    ]))
+    ])
 }
