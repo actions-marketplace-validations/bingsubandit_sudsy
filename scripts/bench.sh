@@ -125,7 +125,7 @@ fi
 src_base=$work/base-src out=$work/out inputs=$root/bench/inputs
 mkdir -p "$out"
 rm -f "$out"/*.allocs "$out"/*.instr
-# The baseline worktree, with the candidate's harness so both sides run the same workload.
+# The baseline worktree: it builds with its own tools/perf-bench.
 base_src() {
   [ -z "${base_ready:-}" ] || return 0
   # A restored build cache can hold the directory without the worktree registration: start over then.
@@ -135,8 +135,6 @@ base_src() {
       git worktree prune
       git worktree add -q --detach "$src_base" "$base"
     }
-  rm -rf "$src_base/tools/perf-bench"
-  cp -r tools/perf-bench "$src_base/tools/perf-bench"
   base_ready=1
 }
 
@@ -158,9 +156,9 @@ if [ "$instr" = 1 ]; then
     }
   fi
 fi
-# A language's baseline counts depend only on the code it runs, its inputs, the workload (candidate
-# harness, measure script) and the toolchains. The code: the baseline's tree minus what no
-# measurement reads (docs, tests but the sample plugin, scripts, editors) and minus the language
+# A language's baseline counts depend only on the code it runs, its inputs, the workload (the
+# baseline's own harness, in its tree below, and the measure script) and the toolchains. The code:
+# the baseline's tree minus what no measurement reads (docs, tests but the sample plugin, scripts, editors) and minus the language
 # crates other than the row's own, so a baseline commit that touches one language keeps the
 # others' counts. The cache is shared by the slots of the machine (it sits next to them): one
 # measurement serves every agent.
@@ -169,7 +167,7 @@ tools=$({
   rustc -V
   dotnet --version 2>/dev/null || true
   [ "$instr" = 1 ] && [ "$windows" = 1 ] && wslrun 'rustc -V; valgrind --version'
-  find tools/perf-bench scripts/bench-measure.sh -type f | sort | xargs sha1sum
+  find scripts/bench-measure.sh -type f | sort | xargs sha1sum
 } | sha1sum)
 tree=$(git ls-tree "$base" | awk -F'\t' '$2 !~ /^(crates|docs|editors|site|scripts|bench|tests|\.github|\.vscode|LICENSE|\.gitignore|\.gitattributes)$|\.md$/')
 plugins=$(git rev-parse "$base:tests/plugins")

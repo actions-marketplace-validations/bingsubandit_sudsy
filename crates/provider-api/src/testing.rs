@@ -359,8 +359,21 @@ pub fn expect(
     text
 }
 
+/// The build arguments of the sample plugin. `--locked`: a test run never rewrites the tracked
+/// `tests/plugins/sample/Cargo.lock`; a stale one fails the build instead.
+const SAMPLE_BUILD: [&str; 6] = [
+    "build",
+    "--release",
+    "--locked",
+    "--target",
+    "wasm32-wasip2",
+    "--quiet",
+];
+
 /// Builds the sample plugin (`tests/plugins/sample`) to a Wasm component once per test process
-/// and returns the file. Needs the `wasm32-wasip2` target (`rustup target add wasm32-wasip2`).
+/// and returns the file. Needs the `wasm32-wasip2` target (`rustup target add wasm32-wasip2`). A
+/// stale `Cargo.lock` of the sample fails the build: update it with `cargo update --workspace
+/// --manifest-path tests/plugins/sample/Cargo.toml` and commit it.
 pub fn sample_plugin() -> std::path::PathBuf {
     static WASM: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
     WASM.get_or_init(|| {
@@ -370,7 +383,7 @@ pub fn sample_plugin() -> std::path::PathBuf {
             .unwrap_or_else(|| root.join("target"))
             .join("sample-plugin");
         let status = std::process::Command::new("cargo")
-            .args(["build", "--release", "--target", "wasm32-wasip2", "--quiet"])
+            .args(SAMPLE_BUILD)
             .arg("--manifest-path")
             .arg(root.join("tests/plugins/sample/Cargo.toml"))
             .env("CARGO_TARGET_DIR", &target)
@@ -378,7 +391,7 @@ pub fn sample_plugin() -> std::path::PathBuf {
             .expect("cargo runs");
         assert!(
             status.success(),
-            "building the sample plugin failed (is the wasm32-wasip2 target installed?              `rustup target add wasm32-wasip2`)"
+            "building the sample plugin failed (is the wasm32-wasip2 target installed (`rustup target add wasm32-wasip2`), or is tests/plugins/sample/Cargo.lock stale?)"
         );
         target.join("wasm32-wasip2/release/sample_plugin.wasm")
     })

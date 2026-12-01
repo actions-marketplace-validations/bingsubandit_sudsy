@@ -278,7 +278,7 @@ pub fn print(session: &Session, report: &Report, files: &[FileDiagnostics]) {
     session.sink.report(&report::render(
         report.format,
         files,
-        &catalog(session),
+        || catalog(session),
         report.collapse,
         &session.skipped(),
     ));

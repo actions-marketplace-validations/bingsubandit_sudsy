@@ -59,10 +59,11 @@ fn span(file: &FileDiagnostics, lines: &LineIndex, range: TextRange) -> (Positio
 }
 
 /// `collapse`: a long human report may be collapsed by rule (not when the run names the rules).
+/// `catalog` is called only for SARIF: building it walks every rule of every language.
 pub fn render(
     format: OutputFormat,
     files: &[FileDiagnostics],
-    catalog: &Catalog,
+    catalog: impl FnOnce() -> Catalog,
     collapse: bool,
     skipped: &[Skip],
 ) -> String {
@@ -70,7 +71,7 @@ pub fn render(
         OutputFormat::Human => crate::human::human(files, collapse),
         OutputFormat::Concise => crate::human::concise(files),
         OutputFormat::Json => json_report(files, skipped),
-        OutputFormat::Sarif => sarif(files, catalog),
+        OutputFormat::Sarif => sarif(files, &catalog()),
         OutputFormat::Github => github(files),
     }
 }
@@ -255,11 +256,38 @@ fn github(files: &[FileDiagnostics]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::clean;
+    use super::OutputFormat;
+    use super::{clean, render};
 
     #[test]
     fn control_characters_are_shown_as_escapes() {
         assert_eq!(clean("a\u{1b}[31m\n::x\tb"), "a\\u{1b}[31m\\n::x\tb");
         assert_eq!(clean("plain"), "plain");
+    }
+
+    #[test]
+    fn only_sarif_builds_the_rule_catalog() {
+        for format in [
+            OutputFormat::Human,
+            OutputFormat::Concise,
+            OutputFormat::Json,
+            OutputFormat::Github,
+        ] {
+            render(
+                format,
+                &[],
+                || panic!("catalog built for {format:?}"),
+                true,
+                &[],
+            );
+        }
+        let sarif = render(
+            OutputFormat::Sarif,
+            &[],
+            || vec![("r".into(), "s".into())],
+            true,
+            &[],
+        );
+        assert!(sarif.contains("\"id\": \"r\""), "{sarif}");
     }
 }
