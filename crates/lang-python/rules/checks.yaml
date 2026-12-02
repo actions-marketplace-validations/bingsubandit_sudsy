@@ -497,7 +497,8 @@ category: style
 ---
 id: mutable-argument-default
 family: check
-params: { check: mutable-argument-default }
+params: { check: mutable-argument-default, fix-sentinel: 'None', fix-guard: "if {name} is None:\n{inner}{name} = {value}" }
+fix-kind: unsafe
 message: "do not use a mutable value as an argument default: shared by every call"
 description: >-
   Reports a parameter whose default is a list, dict or set: a literal, a comprehension, or a call of
@@ -1242,7 +1243,8 @@ category: suspicious
 ---
 id: function-call-in-default
 family: check
-params: { check: function-call-in-default }
+params: { check: function-call-in-default, fix-sentinel: 'None', fix-guard: "if {name} is None:\n{inner}{name} = {value}" }
+fix-kind: unsafe
 message: "do not call `{name}` in an argument default: it runs once, when the function is defined"
 description: >-
   Reports a call in the default value of a parameter. Calls in a lambda, and calls of immutable

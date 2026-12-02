@@ -1,7 +1,7 @@
 <template>
-  <MyCard :title="t" @click="go" :cardTitle="c" cardSub="s" my-prop="p"
+  <MyCard :title="t" @click="go" :card-title="c" card-sub="s" my-prop="p"
     :ok="1"
-    :cardOther="o">
+    :card-other="o">
     <template #head>h</template>
     <template v-slot="p">d</template>
   </MyCard>

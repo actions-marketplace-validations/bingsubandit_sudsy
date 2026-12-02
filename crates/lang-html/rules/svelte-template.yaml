@@ -1,6 +1,7 @@
 id: no-dupe-on-directives
 family: template
 params: { check: duplicate, prefix: "on:", strip-modifiers: true, same-value: true, only: svelte }
+fix-kind: unsafe
 message: "this `on:` directive and another one of the element have the same event and handler"
 description: >-
   Reports two `on:` directives of one element that have the same event and the same handler
@@ -16,6 +17,7 @@ category: correctness
 id: no-dupe-use-directives
 family: template
 params: { check: duplicate, prefix: "use:", same-value: true, only: svelte }
+fix-kind: unsafe
 message: "this `use:` directive and another one of the element have the same action and parameter"
 description: >-
   Reports two `use:` directives of one element that have the same action and the same parameter.
@@ -30,6 +32,7 @@ category: correctness
 id: no-dupe-style-properties
 family: template
 params: { check: duplicate, prefix: "style:", strip-modifiers: true, only: svelte }
+fix-kind: unsafe
 message: "this `style:` property repeats an earlier one of the element"
 description: >-
   Reports a `style:` directive that repeats the property of an earlier one on the element.
@@ -212,6 +215,7 @@ category: style
 id: no-unknown-style-directive-property
 family: template
 params: { check: style-property, only: svelte }
+fix-kind: unsafe
 message: "this style directive names a property that CSS does not know (CSS properties are lowercase and hyphenated)"
 description: >-
   Reports a `style:` directive that names a property CSS does not know (`style:marginLeft`). Custom

@@ -156,8 +156,15 @@ pub(crate) fn lint_embedded(
             cells: &cells,
             semantics: None,
         };
-        let host =
-            |r: TextRange| TextRange::new(e.to_host(r.start(), false), e.to_host(r.end(), true));
+        // An empty range maps to one place: its end side would land before the host text the
+        // start side lands after (the prefix of a carved line), and the range would end first.
+        let host = |r: TextRange| {
+            let start = e.to_host(r.start(), false);
+            match r.is_empty() {
+                true => TextRange::empty(start),
+                false => TextRange::new(start, e.to_host(r.end(), true)),
+            }
+        };
         for mut d in run_file(&context, rules, false).diagnostics {
             // A fix that spans cells of a joined program cannot be written back.
             d.fixes

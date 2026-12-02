@@ -1,6 +1,7 @@
 id: no-deprecated-attr
 family: meta
-params: { check: deprecated-attr }
+params: { check: deprecated-attr, fix-delete: true }
+fix-kind: unsafe
 message: "the attribute {attr} is deprecated on <{name}>"
 description: >-
   Reports an attribute that HTML5 no longer has on that element (`align`, `bgcolor`, `border`, ...).

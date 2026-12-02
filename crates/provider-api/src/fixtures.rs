@@ -7,6 +7,8 @@
 //!   at (`// ^^^ rule-id`, see [`crate::testing::expect`]); no annotation means no diagnostic.
 //! - `<name>.fixed.<ext>` is the text after the safe fixes, `<name>.unsafe.<ext>` after the unsafe
 //!   ones too; a missing file means the fixes change nothing beyond the previous step.
+//! - `<name>.suggested.<ext>` is the text after the suggestions too (the fixes only `fix --apply
+//!   ID` applies); a missing file means the suggestions change nothing beyond the unsafe step.
 //! - `rules.yaml` in the folder holds the rule entries (the mapping under `lint.rules`); without
 //!   it the rule runs as `<rule-id>: warn`. `<name>.rules.yaml` next to an input replaces it for
 //!   that input alone (options, other rules). A folder of several rules lists them in `rules.yaml`.
@@ -189,6 +191,7 @@ pub fn examples(provider: &dyn LanguageProvider) -> Vec<Example> {
                     .collect(),
                 fixed: fs::read_to_string(sibling(&file, "fixed"))
                     .or_else(|_| fs::read_to_string(sibling(&file, "unsafe")))
+                    .or_else(|_| fs::read_to_string(sibling(&file, "suggested")))
                     .ok(),
                 config: fs::read_to_string(sibling(&file, "rules")).ok(),
             });
@@ -219,6 +222,7 @@ fn is_input(path: &Path) -> bool {
         && !name.ends_with(".rules.yaml")
         && !name.contains(".fixed.")
         && !name.contains(".unsafe.")
+        && !name.contains(".suggested.")
 }
 
 /// `a.json` -> `a.fixed.json`; the per-input config is `a.rules.yaml` whatever the extension.
@@ -249,6 +253,11 @@ fn check(provider: &dyn LanguageProvider, file: &Path, rules: &str, bless: bool)
             &sibling(file, "unsafe"),
             (all != safe).then_some(all.as_str()),
         );
+        let suggested = testing::fix_suggested(provider, &path, &clean, rules);
+        write_or_remove(
+            &sibling(file, "suggested"),
+            (suggested != all).then_some(suggested.as_str()),
+        );
     }
     let text = testing::expect(provider, &none, &path, &annotated, rules);
     let expected = |kind: &str, otherwise: &str| {
@@ -261,11 +270,18 @@ fn check(provider: &dyn LanguageProvider, file: &Path, rules: &str, bless: bool)
         "safe fixes differ from {}",
         sibling(file, "fixed").display()
     );
+    let all = expected("unsafe", &safe);
     assert_eq!(
         testing::fix(provider, &path, &text, rules, true),
-        expected("unsafe", &safe),
+        all,
         "fixes with unsafe differ from {}",
         sibling(file, "unsafe").display()
+    );
+    assert_eq!(
+        testing::fix_suggested(provider, &path, &text, rules),
+        expected("suggested", &all),
+        "fixes with suggestions differ from {}",
+        sibling(file, "suggested").display()
     );
 }
 

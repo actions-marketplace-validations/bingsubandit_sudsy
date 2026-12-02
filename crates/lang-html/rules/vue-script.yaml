@@ -34,6 +34,7 @@ category: suspicious
 id: no-dupe-keys
 family: script
 params: { check: dupe-keys }
+fix-kind: unsafe
 message: "duplicate key `{name}`: it collides in the script and the template"
 description: >-
   Reports a name defined twice in `props`, `computed`, `data`, `methods` and `setup` of a component

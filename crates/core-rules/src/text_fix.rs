@@ -22,13 +22,12 @@ impl TextFix {
     /// Reads the params `fix-regex` and `fix` (both or none), `fix-on` (a group name) and
     /// `fix-title`.
     pub fn read(p: &mut Params) -> Result<Option<TextFix>, String> {
-        let (re, template) = (p.optional("fix-regex"), p.optional("fix"));
-        let (on, title) = (p.optional("fix-on"), p.optional("fix-title"));
-        let (re, template) = match (re, template) {
-            (None, None) if on.is_none() && title.is_none() => return Ok(None),
+        let (re, template) = match (p.optional("fix-regex"), p.optional("fix")) {
+            (None, None) => return Ok(None),
             (Some(re), Some(template)) => (re, template),
             _ => return Err("`fix-regex` and `fix` go together".into()),
         };
+        let (on, title) = (p.optional("fix-on"), p.optional("fix-title"));
         Self::new(&re, template, on, title).map(Some)
     }
 

@@ -1,0 +1,2 @@
+mutable-argument-default: warn
+function-call-in-default: warn

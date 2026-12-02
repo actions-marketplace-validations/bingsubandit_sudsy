@@ -47,6 +47,7 @@ fix-kind: safe
 id: attribute-hyphenation
 family: template
 params: { check: hyphenation, only: vue }
+fix-kind: safe
 message: "write the prop of a component in kebab-case (my-prop, not myProp)"
 description: >-
   Reports a prop of a component that is written in camelCase (`:cardTitle`). A component is a tag in
@@ -63,6 +64,7 @@ category: style
 id: v-on-event-hyphenation
 family: template
 params: { check: hyphenation, on: true, only: vue }
+fix-kind: unsafe
 message: "write the event of a component in kebab-case (my-event, not myEvent)"
 description: >-
   Reports an event of a component that is written in camelCase (`@cardOpen`). A component is a tag

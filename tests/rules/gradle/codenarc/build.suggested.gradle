@@ -1,0 +1,51 @@
+import java.util.List
+import foo.Bar
+import a.b.Used
+import a.b.*
+import a.Q as Alias
+import a.Z as Zed
+
+def unused = 1
+def used = 2
+def viaString = 3
+def viaBrace = 4
+def quoted = 5
+def single = 6
+def String typed = 'x'
+println used
+println "x $viaString ${viaBrace.x + 1}"
+println '$single ${quoted}'
+println(Used)
+println(Zed)
+
+if (x) { }
+if (x) {
+    // todo
+}
+if (x) { run() } else { }
+if (x) { run() }
+
+try { run() } catch (e) { }
+
+
+def m = ["${a}": 1, 'b': 2, "c": 3]
+foo("$a": 1, b: 2)
+def s = '${x}'
+def t = "${x}"
+def u = '$x'
+
+if (a & b) { run() }
+if (a | b && c) { run() }
+def r = (a & b) ? 1 : 2
+if (a && b) { run() }
+def bits = a & b
+
+def f(x) {
+    println 1
+    return x
+    
+}
+def g() {
+    throw new Exception('x')
+    
+}

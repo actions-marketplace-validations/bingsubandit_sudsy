@@ -1,6 +1,7 @@
 //! The edits that delete a node and leave the rest parsing: an item of a list or mapping with the
 //! separator next to it, or a statement on lines of its own. No edit when a comment is in the
-//! way or when the node is the only one of its body.
+//! way or when the node is the only one of its body. A node of a sequence without separators (an
+//! attribute of a tag) goes with the blank space before it.
 //!
 //! concept: remove-node-fix
 //! what: Delete a list item with its separator, or a statement with its lines.
@@ -16,6 +17,15 @@ fn comment_in(scope: &SyntaxNode, range: TextRange, g: &Grammar) -> bool {
         .descendants_with_tokens()
         .filter_map(|e| e.into_token())
         .any(|t| g.has_tag(t.kind(), "comment") && range.intersect(t.text_range()).is_some())
+}
+
+/// Deletes the code of `node` (its text without trailing blanks) and the blank space before it.
+pub fn with_blank_before(node: &SyntaxNode, text: &str) -> Edit {
+    let r = node.text_range();
+    let len = TextSize::of(text[r].trim_end());
+    let before = &text[..r.start().into()];
+    let blank = TextSize::of(&before[before.trim_end().len()..]);
+    Edit::delete(TextRange::new(r.start() - blank, r.start() + len))
 }
 
 /// Deletes `items[i]` of a list (`items` are the sibling nodes of one list, in order) with the

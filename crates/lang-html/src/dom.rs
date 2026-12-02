@@ -9,6 +9,7 @@ pub struct Attr<'a> {
     /// Lowercase.
     pub name: String,
     pub key: TextRange,
+    pub node: SyntaxNode,
     /// The value as written, without its quotes; `None` for an attribute without `=`.
     pub value: Option<&'a str>,
     pub value_range: Option<TextRange>,
@@ -45,6 +46,7 @@ pub fn attrs<'a>(tag: &SyntaxNode, text: &'a str) -> Vec<Attr<'a>> {
         out.push(Attr {
             name: text[key.text_range()].to_ascii_lowercase(),
             key: key.text_range(),
+            node: a.clone(),
             value: value.map(|v| v.0),
             value_range: value.map(|v| v.1),
         });

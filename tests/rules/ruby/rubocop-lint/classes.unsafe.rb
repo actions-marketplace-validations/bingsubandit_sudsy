@@ -10,7 +10,7 @@ class B < StandardError
     super
   end
   private
-  def self.baz; end
+  private_class_method def self.baz; end
   def qux; end
 end
 class C

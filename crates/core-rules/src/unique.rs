@@ -6,10 +6,11 @@
 //! tools: eslint no-dupe-class-members, hadolint DL3024, checkmake unique-targets, markdownlint MD024, sqlfluff AL04
 //! reads: family:unique-names
 
+use crate::remove_node;
 use crate::rule::{Rule, RuleContext, RuleMeta};
 use crate::slot_path::{Found, SlotPath, green_children};
 use crate::tree::significant_range;
-use crate::{Family, Params};
+use crate::{Edit, Family, Params};
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
 use rowan::GreenNodeData;
 use rustc_hash::FxHashMap as HashMap;
@@ -17,6 +18,21 @@ use std::borrow::Cow;
 use std::collections::hash_map::Entry;
 use std::hash::Hash;
 use std::sync::OnceLock;
+
+/// The fix of a sibling that repeats an earlier sibling's key: delete it with the blank space
+/// before it. `key` reads a sibling node (`None`: not one of the kind compared); no fix for the
+/// first of a key.
+pub fn delete_repeat(
+    node: &SyntaxNode,
+    text: &str,
+    mine: &str,
+    key: impl Fn(&SyntaxNode) -> Option<String>,
+) -> Option<Vec<Edit>> {
+    let earlier = std::iter::successors(node.prev_sibling(), SyntaxNode::prev_sibling)
+        .filter_map(|n| key(&n))
+        .any(|k| k == mine);
+    earlier.then(|| vec![remove_node::with_blank_before(node, text)])
+}
 
 /// The first range of each key.
 #[derive(Default)]

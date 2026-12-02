@@ -2,7 +2,7 @@
 
 What each stack prints and needs on fixed scenarios, with no agent in the loop ([design](../design/agent-integration.md#step-1-the-agent-benchmark)). Latest values only; `scripts/agent-bench.sh --static --write` regenerates this file, and a second run on the same versions prints the same numbers.
 
-- Sudsy: sudsy 0.0.4, `crates/` tree e737cc974a (release build).
+- Sudsy: sudsy 0.0.4, `crates/` tree 67abeb4549 (release build).
 - Native tools: hadolint-py 2.15.1.3, ruff 0.15.9, shellcheck-py 0.11.0.1, shfmt-py 4.2.0, yamllint 1.38.0, eslint 9.39.5, prettier 3.10.1, typescript-eslint 8.74.0.
 - Tokenizer: `o200k_base` of tiktoken==0.14.0, a stand-in (Claude's own is not public); only ratios and trends are meant.
 - Machine: aarch64 Linux, Python 3.13.18; the counts do not depend on it.
@@ -19,7 +19,7 @@ What each stack prints and needs on fixed scenarios, with no agent in the loop (
 | multi-lint-debt     | multi-language | 264 / 159 (0.60)               | 9 / 7     | 15 / 3   | 2 / 2 vs 4 / 6         | 7 / 1   | 48 / 37 (0.77)  |
 | py-control          | control        | 84 / 68 (0.81)                 | 2 / 2     | 6 / 3    | 1 / 2 vs 1 / 1         | 0 / 1   | 103 / 38 (0.37) |
 | py-format-damage    | format-damage  | 102 / 58 (0.57)                | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0   | 50 / 39 (0.78)  |
-| py-lint-debt        | lint-debt      | 173 / 173 (1.00)               | 6 / 6     | 6 / 3    | 2 / 6 vs 2 / 2         | 0 / 4   | 74 / 39 (0.53)  |
+| py-lint-debt        | lint-debt      | 173 / 182 (1.05)               | 6 / 6     | 6 / 3    | 2 / 6 vs 2 / 3         | 0 / 3   | 74 / 39 (0.53)  |
 | py-long-report      | long-report    | 5208 / 195 (0.04)              | 204 / 204 | 6 / 3    | 60 / 204 vs 60 / 60    | 0 / 144 | 929 / 41 (0.04) |
 | py-new-only         | new-only       | 132 / 122 (0.92)               | 4 / 4     | 6 / 3    | 2 / 4 vs 2 / 2         | 0 / 2   | 152 / 39 (0.26) |
 | py-policy           | policy         | 9 / 9 (1.00)                   | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 49 / 38 (0.78)  |
@@ -37,7 +37,7 @@ Per class (sum over the class's scenarios, Sudsy / native):
 | multi-language | 2         | 0.62          | 0.19     | 0.77            |
 | control        | 2         | 0.71          | 0.50     | 0.33            |
 | format-damage  | 2         | 0.56          | 0.50     | 0.58            |
-| lint-debt      | 2         | 0.93          | 0.50     | 0.44            |
+| lint-debt      | 2         | 0.95          | 0.50     | 0.44            |
 | long-report    | 2         | 0.03          | 0.50     | 0.05            |
 | new-only       | 2         | 0.92          | 0.50     | 0.25            |
 | policy         | 2         | 0.82          | 0.50     | 0.58            |

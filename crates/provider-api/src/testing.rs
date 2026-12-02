@@ -7,8 +7,8 @@
 use crate::provider::{LanguageProvider, SourceFile};
 use core_config::{ConfigChain, FileInput};
 use core_rules::{
-    Analysis, Diagnostic, Extensions, FileContext, LineIndex, SYNTAX_ERROR, activate, fix_loop,
-    layers_needed,
+    Analysis, Diagnostic, Extensions, FileContext, FixKind, LineIndex, SYNTAX_ERROR, activate,
+    fix_loop, layers_needed,
 };
 use core_semantics::SemanticView;
 use std::cell::RefCell;
@@ -244,10 +244,35 @@ pub fn fix_with(
     rules: &str,
     allow_unsafe: bool,
 ) -> String {
+    fix_by(provider, extensions, path, text, rules, |k| {
+        k.applies(allow_unsafe)
+    })
+}
+
+/// [`fix`] that also applies the suggestions (the fixes `fix --apply ID` applies).
+pub fn fix_suggested(
+    provider: &dyn LanguageProvider,
+    path: &str,
+    text: &str,
+    rules: &str,
+) -> String {
+    fix_by(provider, &Extensions::default(), path, text, rules, |_| {
+        true
+    })
+}
+
+fn fix_by(
+    provider: &dyn LanguageProvider,
+    extensions: &Extensions,
+    path: &str,
+    text: &str,
+    rules: &str,
+    applies: impl Fn(FixKind) -> bool + Copy,
+) -> String {
     let run = |text: &str| {
         fix_loop(
             text.to_string(),
-            |f| f.kind.applies(allow_unsafe),
+            |f| applies(f.kind),
             |t| Ok::<_, std::convert::Infallible>(analyze(provider, extensions, path, t, rules)),
         )
         .expect("infallible")

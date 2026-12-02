@@ -91,6 +91,7 @@ pub mod rule;
 pub mod rule_text;
 pub mod scope_rules;
 mod sections;
+pub mod sentinel_default;
 pub mod shape;
 pub mod shared;
 pub mod simplify;

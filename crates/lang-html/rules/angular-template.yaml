@@ -1,6 +1,7 @@
 id: banana-in-box
 family: template
 params: { check: banana-in-box, only: component.html }
+fix-kind: safe
 message: "write the two-way binding as `[(x)]`: the banana goes in the box"
 description: >-
   Reports a two-way binding written the wrong way round, `([ngModel])`. Only in `.component.html`
@@ -17,6 +18,7 @@ category: correctness
 id: eqeqeq
 family: template
 params: { check: loose-equality, only: component.html }
+fix-kind: unsafe
 message: "use `===` / `!==`: `==` and `!=` convert their operands"
 description: >-
   Reports `==` and `!=` in the bindings, interpolations and block parameters of an Angular template.

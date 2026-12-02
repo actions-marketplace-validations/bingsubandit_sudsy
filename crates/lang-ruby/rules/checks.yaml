@@ -66,7 +66,8 @@ category: suspicious
 ---
 id: ineffective-access-modifier
 family: check
-params: { check: ineffective-access-modifier }
+params: { check: ineffective-access-modifier, fix-insert: "private_class_method ", fix-title: "Use private_class_method" }
+fix-kind: unsafe
 message: "`{name}` does not make singleton methods {name}: use `private_class_method` or `class << self`"
 description: >-
   Reports `private` or `protected` before `def self.name`, which does not affect it.

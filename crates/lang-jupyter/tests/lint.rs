@@ -11,6 +11,7 @@ const CONFIG: &str = "python:
   lint:
     rules:
       invalid-syntax: warn
+      mutable-argument-default: warn
       no-useless-expression: warn
       unsorted-imports: warn
       unused-import: warn
@@ -102,4 +103,11 @@ fn await_at_the_top_of_a_cell_runs_in_the_kernels_loop() {
 fn a_cell_that_does_not_parse_is_left_out() {
     let found = findings(&[r#"["x = (\n"]"#, r#"["print(y)"]"#]);
     assert_eq!(found, ["3:undefined-variable"]);
+}
+
+#[test]
+fn a_fix_that_inserts_a_line_in_a_cell_is_not_offered_and_does_not_panic() {
+    // The guard of `mutable-argument-default` is an insertion at the start of a carved line.
+    let found = findings(&[r#"["def f(a=[]):\n", "    return a"]"#]);
+    assert_eq!(found, ["2:mutable-argument-default"]);
 }
