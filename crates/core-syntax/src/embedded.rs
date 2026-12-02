@@ -44,6 +44,9 @@ pub struct Embedded {
     /// The code is a piece of a program (a snippet in a document), not a whole file: rules that
     /// judge a whole file (`Rule::whole_file`) do not run on it.
     pub fragment: bool,
+    /// Parts of `carved` that the blanked text fills with `_` instead of blanks: a hole of the host
+    /// that is glued to the text before it (`id="${x}"`) stays a word of the code.
+    pub filled: Vec<TextRange>,
 }
 
 impl Embedded {
@@ -76,6 +79,7 @@ impl Embedded {
             settings: Vec::new(),
             joined: false,
             fragment: false,
+            filled: Vec::new(),
         }
     }
 
@@ -96,6 +100,11 @@ impl Embedded {
             let at = usize::from(c.start() - self.range.start())
                 ..usize::from(c.end() - self.range.start());
             out.replace_range(at.clone(), &" ".repeat(at.len()));
+        }
+        for c in &self.filled {
+            let at = usize::from(c.start() - self.range.start())
+                ..usize::from(c.end() - self.range.start());
+            out.replace_range(at.clone(), &"_".repeat(at.len()));
         }
         out
     }

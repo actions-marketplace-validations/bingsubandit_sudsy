@@ -61,7 +61,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | php-cs-fixer | - | - | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | phpstan | 36.3% | `062a8f18` | 19 | 0 | 7 | 10 | 0 | 2 | 0 | 10 |
 | prettier | - | - | 59 | 38 | 9 | 2 | 0 | 3 | 7 | 2 |
-| psscriptanalyzer | 87.1% | `7514c1f3` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
+| psscriptanalyzer | 87.1% | `eb292297` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
 | revive | 97.5% | `1d6de91f` | 105 | 12 | 4 | 7 | 0 | 0 | 82 | 7 |
 | roslynator | 0.4% | `66718389` | 340 | 28 | 7 | 286 | 18 | 1 | 0 | 286 |
 | rubocop | 96.2% | `7514c1f3` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |

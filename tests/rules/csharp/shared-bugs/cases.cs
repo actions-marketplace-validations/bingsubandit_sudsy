@@ -19,5 +19,8 @@ class A
         a = a;
 //          ^ no-self-assign
         var d = new A { T = T };
+        var e = a switch { 1 => 1, _ when b => 2, _ when !b => 3, _ => 0 };
+        var f = a switch { 1 => 1, _ when b => 2, _ when b => 3, _ => 0 };
+//                                                ^^^^^^^^^^^^^ no-duplicate-case
     }
 }

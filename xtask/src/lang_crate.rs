@@ -515,6 +515,13 @@ fn adapter_provider(name: &str, v: &Value) -> String {
     } else {
         format!("{with}.with_format_hosts(&{hosts:?})")
     };
+    // `embed-fill-glued`: node kinds of the host that stay words in embedded code (`embed_rows::fill_glued`).
+    let glued = list(v, "embed-fill-glued");
+    let with = if glued.is_empty() {
+        with
+    } else {
+        format!("{with}.with_embed_fill_glued(&{glued:?})")
+    };
     let with = with_embedded_rules(&with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
     format!(

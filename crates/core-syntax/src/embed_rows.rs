@@ -348,3 +348,34 @@ fn attribute(grammar: &Grammar, node: &SyntaxNode, name: &str) -> Option<String>
             }))
         })
 }
+
+/// A host part of one of the node kinds `kinds` that is glued to the text before it (the char
+/// before is not blank or `>`) stays a word in the code of the regions it lies in: the code's
+/// text has `_` there, not blanks (`id="${x}"` keeps a value).
+pub fn fill_glued(
+    regions: &mut [Embedded],
+    grammar: &Grammar,
+    kinds: &[&str],
+    root: &SyntaxNode,
+    text: &str,
+) {
+    let kinds: Vec<SyntaxKind> = kinds
+        .iter()
+        .filter_map(|k| grammar.kind_by_name(k))
+        .collect();
+    for n in root.descendants().filter(|n| kinds.contains(&n.kind())) {
+        let r = n.text_range();
+        let glued = text[..usize::from(r.start())]
+            .chars()
+            .next_back()
+            .is_some_and(|c| !c.is_whitespace() && c != '>');
+        if !glued {
+            continue;
+        }
+        for region in regions.iter_mut() {
+            if region.carved.iter().any(|c| c.contains_range(r)) {
+                region.filled.push(r);
+            }
+        }
+    }
+}

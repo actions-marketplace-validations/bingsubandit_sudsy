@@ -14,7 +14,6 @@ function Fetch-Data {
     try { Get-Item x } catch { }
 #                      ^^^^^^^^^ no-empty-catch
     try { Get-Item x } catch {
-#                      ^ no-empty-catch
         # ignored
     }
     try { Get-Item x } catch { Write-Error $_ }

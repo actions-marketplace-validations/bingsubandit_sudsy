@@ -3,6 +3,7 @@ vscode-languages: [mako]
 extensions: [mako]
 formatter: FORMAT
 format-hosts: [html, htm, xhtml, xml, svg]
+embed-fill-glued: [Expression]
 embedded-rules:
   python: { no-wildcard-imports: error }
 parse: parser::parse_file

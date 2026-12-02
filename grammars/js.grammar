@@ -260,9 +260,9 @@ node TSQualifiedName #opaque
 node TSTypeParameterInstantiation #opaque
 node TSTypeParameter #opaque
 node TSTypeParameterDeclaration #opaque
-node TSTypeAliasDeclaration #statement #scope
+node TSTypeAliasDeclaration #statement #scope #inert
 node TSClassImplements #opaque
-node TSInterfaceDeclaration #statement #type-declaration #declaration #scope =
+node TSInterfaceDeclaration #statement #type-declaration #declaration #scope #inert =
     Identifier* name:BindingIdentifier type_parameters:TSTypeParameterDeclaration? Keyword? extends:TSInterfaceHeritage* members:TSInterfaceBody
 node TSInterfaceBody #block = LBrace items:#member* RBrace
 node TSPropertySignature #member #opaque

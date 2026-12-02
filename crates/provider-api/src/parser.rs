@@ -51,6 +51,9 @@ pub struct ParserProvider {
     format_parse: bool,
     /// The hosts of a template whose files are formatted ([`LanguageProvider::format_hosts`]).
     format_hosts: &'static [&'static str],
+    /// Node kinds of a template host that stay words in the embedded code when glued to the text
+    /// before them (`core_syntax::embed_rows::fill_glued`).
+    embed_fill_glued: &'static [&'static str],
     /// The rules run in the `no-lint` regions of each embedded language
     /// ([`LanguageProvider::embedded_rules`]).
     embedded_rules: EmbeddedRules,
@@ -111,6 +114,7 @@ impl ParserProvider {
             dialect: None,
             format_parse: false,
             format_hosts: &[],
+            embed_fill_glued: &[],
             embedded_rules: &[],
             key_embeds: None,
             string_quotes: &[],
@@ -144,6 +148,12 @@ impl ParserProvider {
     /// Only the templates of these hosts are formatted ([`LanguageProvider::format_hosts`]).
     pub fn with_format_hosts(mut self, hosts: &'static [&'static str]) -> Self {
         self.format_hosts = hosts;
+        self
+    }
+
+    /// The node kinds whose parts glued to preceding text stay words in the embedded code.
+    pub fn with_embed_fill_glued(mut self, kinds: &'static [&'static str]) -> Self {
+        self.embed_fill_glued = kinds;
         self
     }
 
@@ -256,7 +266,13 @@ impl LanguageProvider for ParserProvider {
         if grammar.embed_rows().is_empty() {
             return Vec::new();
         }
-        core_syntax::embed_rows::find(grammar, self.dialect.map(|d| d.0), root, text)
+        let mut found =
+            core_syntax::embed_rows::find(grammar, self.dialect.map(|d| d.0), root, text);
+        if !self.embed_fill_glued.is_empty() {
+            let kinds = self.embed_fill_glued;
+            core_syntax::embed_rows::fill_glued(&mut found, grammar, kinds, root, text);
+        }
+        found
     }
 
     fn parses_for_format(&self) -> bool {

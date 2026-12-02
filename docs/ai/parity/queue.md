@@ -599,7 +599,7 @@ Format: unclassified 32 of 567 differing files (6%).
 
 ## psscriptanalyzer
 
-Lint: target 87.1% (933 of 1071, 138 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 87.1% (933 of 1071, 138 missed, measured on eb292297); rules by missed findings:
 1. `PSUseOutputTypeCorrectly` (59 missed)
 2. `PSUseDeclaredVarsMoreThanAssignments` (17 missed)
 3. `PSProvideCommentHelp` (14 missed)

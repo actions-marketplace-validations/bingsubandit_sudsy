@@ -720,7 +720,7 @@ node DefaultSwitchLabel #switch-label #opaque =
 node SwitchExpression #expression #delimited-list #switch =
     governing_expression=subject:#expression switch_keyword:SwitchKeyword open_brace:OpenBraceToken arms=cases:SwitchExpressionArm* close_brace:CloseBraceToken
 node SwitchExpressionArm #case =
-    pattern=test:#pattern when_clause:WhenClause? equals_greater_than:EqualsGreaterThanToken expression=body:#expression
+    pattern=test:#pattern when_clause=guard:WhenClause? equals_greater_than:EqualsGreaterThanToken expression=body:#expression
 node TryStatement #statement #try =
     attribute_lists:AttributeList* try_keyword:TryKeyword block=body:Block catches:CatchClause* finally:FinallyClause?
 node CatchClause #catch =

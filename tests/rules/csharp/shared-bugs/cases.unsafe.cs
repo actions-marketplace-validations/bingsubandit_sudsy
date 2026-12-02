@@ -10,5 +10,7 @@ class A
         try { b = true; } catch { }
         var c = 1 == 2;
         var d = new A { T = T };
+        var e = a switch { 1 => 1, _ when b => 2, _ when !b => 3, _ => 0 };
+        var f = a switch { 1 => 1, _ when b => 2, _ when b => 3, _ => 0 };
     }
 }

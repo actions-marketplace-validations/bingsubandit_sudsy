@@ -638,6 +638,7 @@ mod tests {
             settings: Vec::new(),
             joined: false,
             fragment: false,
+            filled: Vec::new(),
         };
         let edit = |a: u32, b: u32, t: &str| {
             Edit::replace(core_syntax::TextRange::new(a.into(), b.into()), t)
