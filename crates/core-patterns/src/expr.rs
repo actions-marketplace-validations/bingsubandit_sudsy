@@ -212,7 +212,8 @@ pub enum Expr {
     Inner(Box<Expr>),
 }
 
-/// The node under parentheses and wrappers that hold nothing else (a Kotlin `Condition`).
+/// The node under parentheses and wrappers that hold nothing else (a Kotlin `Condition`) and
+/// under `#tail-wrapper` nodes (a postfix `!`).
 pub(crate) fn unwrap(node: &SyntaxNode, g: &Grammar) -> SyntaxNode {
     let mut n = node.clone();
     loop {
@@ -231,10 +232,13 @@ pub(crate) fn unwrap(node: &SyntaxNode, g: &Grammar) -> SyntaxNode {
         let (Some(only), None) = (kids.next(), kids.next()) else {
             return n;
         };
-        let plain = n
-            .children_with_tokens()
-            .filter_map(|e| e.into_token())
-            .all(|t| g.is_trivia(t.kind()) || matches!(t.text(), "(" | ")"));
+        let kind = SyntaxKind(n.kind().0);
+        // A call with no arguments holds one node and only brackets, and is no wrapper.
+        let plain = g.has_tag(kind, "tail-wrapper")
+            || (!g.has_tag(kind, "call")
+                && n.children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .all(|t| g.is_trivia(t.kind()) || matches!(t.text(), "(" | ")")));
         if !plain {
             return n;
         }

@@ -23,9 +23,7 @@ rule:
   not: { cell-output: true }
   fields:
     expression:
-      any:
-        - &pure
-          all:
-            - { role: pure }
-            - not: { role: unary, fields: { operator: { regex: '^(?:void|delete)$' } } }
-        - { role: parenthesized, child: *pure }
+      inner:
+        all:
+          - { role: pure }
+          - not: { role: unary, fields: { operator: { regex: '^(?:void|delete)$' } } }

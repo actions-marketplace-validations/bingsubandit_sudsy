@@ -17636,29 +17636,16 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "a!.b;\na!!;\na!?.b;\na!?.();\na?.b!.c;\na![0];\n`${a!.b}x`;\n",
+        "input": "a!!;\na?.b!.c;\nf()!;\n",
         "language": "js",
         "other_lines": [
-          1,
-          5,
-          6,
-          7
+          2
         ],
         "spans": [
           {
             "column": 1,
             "length": 2,
-            "line": 2
-          },
-          {
-            "column": 1,
-            "length": 2,
-            "line": 3
-          },
-          {
-            "column": 1,
-            "length": 2,
-            "line": 4
+            "line": 1
           }
         ]
       },
@@ -18121,7 +18108,8 @@
         "input": "function f<T extends unknown>(x: T) {}\nfunction g<T extends string>(x: T) {}\nlet a = b?.c!;\nlet d = (b?.c)!;\nlet e = b!.c;\nb?.c()!;\nb?.c!.d;\n",
         "language": "js",
         "other_lines": [
-          1
+          1,
+          7
         ],
         "spans": [
           {
@@ -18130,8 +18118,8 @@
             "line": 3
           },
           {
-            "column": 9,
-            "length": 7,
+            "column": 10,
+            "length": 4,
             "line": 4
           },
           {
@@ -18612,7 +18600,8 @@
         "other_lines": [
           3,
           4,
-          6
+          6,
+          7
         ],
         "spans": [
           {

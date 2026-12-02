@@ -129,8 +129,8 @@ severity: warn
 category: suspicious
 rule:
   any:
-    - { kind: TSNonNullExpression, child: { kind: ChainExpression } }
-    - { kind: TSNonNullExpression, child: { kind: ParenthesizedExpression, child: { kind: ChainExpression } } }
+    - { kind: ChainExpression, parent: { kind: TSNonNullExpression } }
+    - { kind: ChainExpression, parent: { kind: ParenthesizedExpression, parent: { kind: TSNonNullExpression } } }
     - { kind: ChainExpression, child: { kind: TSNonNullExpression } }
 ---
 id: no-unnecessary-type-constraint
