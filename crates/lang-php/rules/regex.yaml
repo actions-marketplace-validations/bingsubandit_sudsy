@@ -6,7 +6,7 @@ description: >-
   Reports a control character (below U+0020) in the constant string given to `preg_match` and the
   other `preg_` functions, written raw or as an escape.
 example: "preg_match('/\\x1f/', $s);   // reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-regex-spaces

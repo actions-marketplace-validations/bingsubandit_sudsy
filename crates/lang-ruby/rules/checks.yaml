@@ -13,7 +13,7 @@ why: >-
 
   To fix, add parentheses around the arguments.
 example: "puts [1].map { |x| x }"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: float-comparison
@@ -94,7 +94,7 @@ why: >-
 
   To fix, define the constant outside the block, or use a variable or `let`.
 example: "describe 'x' do\n  FOO = 1\nend"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: missing-super
@@ -128,7 +128,7 @@ why: >-
 
   To fix, delete it, or move the methods it was meant to cover under it.
 example: "class A\n  private\nend"
-severity: warn
+severity: off
 category: suspicious
 ---
 id: raise-exception
@@ -143,7 +143,7 @@ why: >-
 
   To fix, raise `StandardError` or a subclass.
 example: 'raise Exception, "m"'
-severity: off
+severity: warn
 category: suspicious
 ---
 id: parentheses-as-grouped-expression
@@ -161,7 +161,7 @@ why: >-
 
   To fix, remove the space before `(`.
 example: "puts (x)"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: hash-compare-by-identity
@@ -299,7 +299,7 @@ why: >-
 
   To fix, write `loop do`, with `break unless cond` at the end of the body.
 example: "begin\n  x\nend while y"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: inherit-exception
@@ -330,7 +330,7 @@ why: >-
 
   To fix, delete the method.
 example: "def f(a)\n  super\nend"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: return-in-void-context

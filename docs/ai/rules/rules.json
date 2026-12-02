@@ -2691,7 +2691,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a deprecated at-rule (`@document`, `@nest`, `@viewport`).",
       "example": {
         "config": null,
@@ -5160,7 +5160,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a deprecated media type (`tv`, `handheld`, `projection`, ...) in `@media`.",
       "example": {
         "config": null,
@@ -5320,7 +5320,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an `@import` that repeats an earlier one in the same file (same url, same media list; `'a.css'` and `url(a.css)` are the same url).",
       "example": {
         "config": null,
@@ -5856,7 +5856,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a deprecated property (`clip`, `word-wrap`, `grid-gap`, the `box-*` properties of the old flexbox, ...).",
       "example": {
         "config": null,
@@ -9220,7 +9220,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `if not errorlevel 0`.",
       "example": {
         "config": null,
@@ -9910,7 +9910,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`, `--yes`, `--assume-yes` and `-qq` (also `-q=2` and `--quiet` twice), which implies yes; they may stand anywhere in the command (`apt-get -y install` is fine). Other `apt-get` commands are not checked.",
       "example": {
         "config": null,
@@ -10117,7 +10117,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "error",
+      "default_level": "off",
       "description": "Reports a `COPY` with several sources whose destination does not end with `/` (`COPY a b /app`). The JSON form, a single source and a heredoc (`<<`) are not checked.",
       "example": {
         "config": null,
@@ -10577,7 +10577,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a `CMD`, `ENTRYPOINT` or `HEALTHCHECK CMD` in shell form. That is `CMD node server.js` instead of the JSON array form `CMD [\"node\", \"server.js\"]`. The same instruction after `ONBUILD` is not reported.",
       "example": {
         "config": null,
@@ -10756,7 +10756,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `RUN` that calls `apt`; use `apt-get` or `apt-cache` instead.",
       "example": {
         "config": null,
@@ -10803,7 +10803,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `COPY --from=stage / /`, which copies the whole file system of a stage to `/`. A copy of `/` into a folder (`/app/`) or of a folder is not reported.",
       "example": {
         "config": null,
@@ -10964,7 +10964,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `FROM` whose image has the tag `latest` (`alpine:latest`). A `latest` image with a digest (`alpine:latest@sha256:...`) is not reported; an image with no tag at all is the business of `untagged-base-image`.",
       "example": {
         "config": null,
@@ -11253,7 +11253,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`, `password`, `private`, `secret` or `token` (any case), or is one of a list of well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at.",
       "example": {
         "config": null,
@@ -11541,7 +11541,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `pip install` (also `pip3`, `pip3.12`) of a package without a version. A package is pinned when it has a specifier (`==`, `>=`, `<`, `!=`, `~=`) or is a wheel, a source archive or a path (`.whl`, `.tar.gz`, anything with a `/`). A VCS requirement such as `git+https://example.com/x.git` must name a revision after `@`.\n\nNot reported: `pip install -r requirements.txt` and `-c constraints.txt` (the versions are in the file), `pip install .`, and the values of options such as `-i`, `-e` or `-t`. `python -m pip install` and `pipenv` are not checked.",
       "example": {
         "config": null,
@@ -11643,7 +11643,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `yum install`, `dnf install` or `microdnf install` of a package without a version. A package is pinned when it is written `name-version` (`curl-7.88.1`: a digit after a dash), is a `.rpm` file or contains a variable. Commands with `module` or `group` are not checked.",
       "example": {
         "config": null,
@@ -14016,7 +14016,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an assignment of `baseName`, `classifier`, `appendix` or `extension` (`baseName = 'a'`, `jar.baseName = 'a'`) inside the block of an archive task (`jar`, `war`, `zip`, `tar`, a task of type `Jar`) or on one, the properties of archive tasks that Gradle 8 removed. Source: https://docs.gradle.org/current/userguide/upgrading_version_7.html (\"The deprecated appendix, archiveName, archivePath, baseName, classifier, destinationDir, extension and version properties of the AbstractArchiveTask task type have been removed\"). The `version` property is not checked: the project has one of the same name.",
       "example": {
         "config": null,
@@ -14913,7 +14913,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a list item read with the legacy dot syntax, `a.0`. The fix writes `a[0]`.",
       "example": {
         "config": null,
@@ -14966,7 +14966,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a string that is one interpolation, `\"${var.a}\"`, where the expression alone does. The fix writes the expression. It is not reported in Nomad job files (`.nomad`, `.nomad.hcl`), whose agent fills those in at run time.",
       "example": {
         "config": null,
@@ -20762,7 +20762,7 @@
     },
     {
       "category": "cleanup",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a function with a block body that declares `: Unit` as its return type.",
       "example": {
         "config": null,
@@ -21347,7 +21347,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a variable whose value runs `date` and that is not simply expanded (`:=`, `::=`): every use runs `date` again and the values differ within one build.",
       "example": {
         "config": null,
@@ -22320,7 +22320,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `function name() {}` statement in the body of a function, method or closure.",
       "example": {
         "config": null,
@@ -22363,7 +22363,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `unset($this->name)` of a property the class declares when a subclass could give the property a hook (PHP 8.4): the class is not final and the property is not private, final, static or readonly.",
       "example": {
         "config": null,
@@ -22401,7 +22401,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `new static` in a class that is not final and has no final or abstract constructor of its own. A constructor or a final parent in another file cannot be seen; the `@phpstan-consistent-constructor` tag of the class itself is.",
       "example": {
         "config": null,
@@ -23490,7 +23490,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a process name that appears twice, on the second line. overmind stops with \"Process names must be unique\" and honcho asserts. No fix.",
       "example": {
         "config": null,
@@ -23633,7 +23633,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `option allow_alias = true;` in an enum.",
       "example": {
         "config": null,
@@ -30307,7 +30307,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a call without parentheses whose last argument is a call with a braces block (`expect { x }.to change { y }`); also a `do` block that binds to the outer call while a block method is an argument.",
       "example": {
         "config": null,
@@ -30461,7 +30461,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a constant, class or module defined directly in a block. `enums` blocks (Sorbet) are not reported.",
       "example": {
         "config": null,
@@ -30993,7 +30993,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a space between a method name and a `(` that holds its only argument (`puts (x)`). A call whose argument goes on after the parentheses (`puts (1 + 2) * 3`) is not reported.",
       "example": {
         "config": null,
@@ -31040,7 +31040,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `begin ... end while cond` and `begin ... end until cond`.",
       "example": {
         "config": null,
@@ -31091,7 +31091,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `raise Exception` and `raise Exception.new`.",
       "example": {
         "config": null,
@@ -31406,7 +31406,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a bare `private`, `protected`, `public` or `module_function` that repeats the visibility already in force, or is followed by no method definition.",
       "example": {
         "config": null,
@@ -31461,7 +31461,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a method whose whole body is a bare `super`.",
       "example": {
         "config": null,
@@ -33894,7 +33894,7 @@
     },
     {
       "category": "cleanup",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a `CASE` branch `ELSE NULL`.",
       "example": {
         "config": null,
@@ -34503,7 +34503,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports `= NULL`, `<> NULL` and `!= NULL`.",
       "example": {
         "config": null,
@@ -34660,7 +34660,7 @@
     },
     {
       "category": "cleanup",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an alias that repeats the name it is given to, as in `a AS a`.",
       "example": {
         "config": null,
@@ -38916,7 +38916,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a prop of a component that is written in camelCase (`:cardTitle`). A component is a tag in PascalCase or with a hyphen; HTML and SVG elements are not checked. Only in `.vue` files.",
       "example": {
         "config": null,
@@ -41398,7 +41398,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an Internet Explorer conditional comment (`<!--[if IE]>`).",
       "example": {
         "config": null,
@@ -41926,7 +41926,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "error",
+      "default_level": "off",
       "description": "Reports a name defined twice in `props`, `computed`, `data`, `methods` and `setup` of a component object, and a prop or `defineModel` of `<script setup>` that a top-level name of the script (a `const`, a function, an import) repeats, unless that name reads from the props object (`const a = props.a`, `toRef(props, 'a')`).",
       "example": {
         "config": null,
@@ -42198,7 +42198,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a class name written twice in one `class` attribute.",
       "example": {
         "config": null,
@@ -42244,7 +42244,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an `id` that an earlier element of the document already has.",
       "example": {
         "config": null,
@@ -42615,7 +42615,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an attribute that refers to an `id` (`for`, `aria-labelledby`, `list`, `headers`, `form`, ...) when no element of the document has that id.",
       "example": {
         "config": null,
@@ -42816,7 +42816,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an object, an array, a function or a class written in `{ }` among text. It reads the first token of the expression, so an arrow function is not found.",
       "example": {
         "config": null,
@@ -43180,7 +43180,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a link to another site with `target=\"_blank\"` that does not have both `noopener` and `noreferrer` in its `rel`. A link to a scheme or host and a computed link (`{href}`, `bind:href`, `:href`) count; a relative link does not.",
       "example": {
         "config": null,
@@ -43662,7 +43662,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an element with `v-html`.",
       "example": {
         "config": null,
@@ -44852,7 +44852,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports landmarks of the same kind (`<nav>`, `<aside>`, or elements with the same landmark `role`) that a screen reader user cannot tell apart: with several of them, each needs an `aria-label` or `aria-labelledby` that no other has.",
       "example": {
         "config": null,
@@ -45048,7 +45048,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports `v-bind:` where the shorthand `:` would do (`v-bind:href`). The fix writes `:`.",
       "example": {
         "config": null,
@@ -45131,7 +45131,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an event of a component that is written in camelCase (`@cardOpen`). A component is a tag in PascalCase or with a hyphen; HTML and SVG elements are not checked. Only in `.vue` files.",
       "example": {
         "config": null,
@@ -45178,7 +45178,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports `v-on:` where the shorthand `@` would do (`v-on:click`). The fix writes `@`.",
       "example": {
         "config": null,
@@ -45221,7 +45221,7 @@
     },
     {
       "category": "style",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports `v-slot:` where the shorthand `#` would do (`v-slot:head`). The fix writes `#`.",
       "example": {
         "config": null,
@@ -45787,7 +45787,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a `v-on` with no handler and no modifier (`@click`). `@click.prevent` alone is not reported.",
       "example": {
         "config": null,

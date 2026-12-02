@@ -24,3 +24,7 @@ A rule that never fires on the corpus has no precision or density evidence: its 
 Language without a tool config (JSON, Helm): the census bar does not apply.
 
 Changing a default only edits the rule's `default` level. The parity bar is measured with the mirroring presets, which name their rules, so it does not move.
+
+Evidence limits. A rule that is off now turns on only with at least 10 judged findings: fewer stays off ("thin evidence"). A rule that is on now and fails only the density bar, with precision at least 95%, stays on and is named for the lead (the corpus is not clean code). The shell corpus is 18,000 lines: most shell rules stay off for that reason. Languages without a tool config (CSS parts, Go, PHP and others) have no census.
+
+Off for a bug: a rule whose precision fails because of a bug says "off: bug, see bugs.md" and its row in `docs/ai/bugs.md` ends with "When fixed: turn `<lang>` `<rule>` back on". Off for cost: precision and density meet the bar, but the rule alone takes more than the +40% lint budget of its language bench ("off: cost, ..." with the measured instructions); it turns on when its mechanism is cheaper (a file-level text prefilter, a shared pass).

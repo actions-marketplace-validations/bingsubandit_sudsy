@@ -310,7 +310,11 @@ pub fn run(lang: &str, phase: &str, dir: &Path) -> Result<()> {
                     .filter(|r| r.meta().id == id)
                     .map(extensions::active)
                     .collect(),
-                Err(_) => activate(own_and_shared(p), &BTreeMap::new(), |_| false)?,
+                Err(_) => activate(
+                    own_and_shared(p),
+                    &core_rules::with_lint_defaults(&BTreeMap::new(), p.lint_defaults()),
+                    |_| false,
+                )?,
             };
             let (w, a) = measured(&mut || diagnostics(p, &files, &rules));
             (files.len(), w, a)

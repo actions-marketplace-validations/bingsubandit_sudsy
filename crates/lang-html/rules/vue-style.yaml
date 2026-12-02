@@ -10,7 +10,7 @@ why: >-
 
   To fix, write `:`; the fix does it.
 example: "<a v-bind:href=\"u\">   <a :href=\"u\">"
-severity: warn
+severity: off
 category: style
 fix-kind: safe
 ---
@@ -25,7 +25,7 @@ why: >-
 
   To fix, write `@`; the fix does it.
 example: "<b v-on:click=\"go\">   <b @click=\"go\">"
-severity: warn
+severity: off
 category: style
 fix-kind: safe
 ---
@@ -40,7 +40,7 @@ why: >-
 
   To fix, write `#`; the fix does it.
 example: "<template v-slot:head>   <template #head>"
-severity: warn
+severity: off
 category: style
 fix-kind: safe
 ---
@@ -57,7 +57,7 @@ why: >-
 
   To fix, write the prop in kebab-case (`:card-title`).
 example: "<MyCard :cardTitle=\"t\">   <MyCard :card-title=\"t\">"
-severity: warn
+severity: off
 category: style
 ---
 id: v-on-event-hyphenation
@@ -73,7 +73,7 @@ why: >-
 
   To fix, write the event in kebab-case (`@card-open`).
 example: "<MyCard @cardOpen=\"go\">   <MyCard @card-open=\"go\">"
-severity: warn
+severity: off
 category: style
 ---
 id: html-self-closing

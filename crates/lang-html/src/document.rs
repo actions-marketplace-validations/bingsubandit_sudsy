@@ -57,7 +57,7 @@ rule! {
     NoDuplicateId {
         id: "no-duplicate-id",
         category: Correctness,
-        default: Warn,
+        default: Off,
         description: "Reports an `id` that an earlier element of the document already has.",
         why: "Ids must be unique. Scripts, links, labels and styles find the first element only, \
               so the second one is silently unreachable.\n\
@@ -82,7 +82,7 @@ rule! {
     NoDuplicateClass {
         id: "no-duplicate-class",
         category: Suspicious,
-        default: Off,
+        default: Warn,
         description: "Reports a class name written twice in one `class` attribute.",
         why: "The second one does nothing, and it is usually left over from a merge or from a \
               class that should have had another name.\n\
@@ -186,7 +186,7 @@ rule! {
     NoMissingReferences {
         id: "no-missing-references",
         category: Correctness,
-        default: Warn,
+        default: Off,
         description: "Reports an attribute that refers to an `id` (`for`, `aria-labelledby`, `list`, \
               `headers`, `form`, ...) when no element of the document has that id.",
         why: "A reference to nothing silently does nothing: a label that labels no control, a \
@@ -259,7 +259,7 @@ rule! {
     NoConditionalComment {
         id: "no-conditional-comment",
         category: Suspicious,
-        default: Off,
+        default: Warn,
         description: "Reports an Internet Explorer conditional comment (`<!--[if IE]>`).",
         why: "Only Internet Explorer 9 and older read the content; every other browser sees a \
               comment, so it is code that no current browser runs.\n\
@@ -393,7 +393,7 @@ rule! {
     UniqueLandmark {
         id: "unique-landmark",
         category: Correctness,
-        default: Off,
+        default: Warn,
         description: "Reports landmarks of the same kind (`<nav>`, `<aside>`, or elements with the same \
               landmark `role`) that a screen reader user cannot tell apart: with several of \
               them, each needs an `aria-label` or `aria-labelledby` that no other has.",

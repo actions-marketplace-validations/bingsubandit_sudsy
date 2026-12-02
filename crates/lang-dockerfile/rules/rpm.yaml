@@ -78,7 +78,7 @@ why: >-
   Pinned versions make the build repeatable. Repositories drop old versions, so a pin needs updating
   from time to time.
 example: 'RUN yum install -y curl'
-severity: off
+severity: warn
 category: suspicious
 ---
 id: zypper-yes

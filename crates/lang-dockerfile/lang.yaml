@@ -47,3 +47,5 @@ mapping:
   Heredoc: heredoc_block
   Raw: stopsignal_instruction maintainer_instruction cross_build_instruction
   Word: param mount_param end_of_options env_pair label_pair arg_pair expose_port image_spec path expansion unquoted_string double_quoted_string single_quoted_string NONE
+lint-defaults:
+  no-maintainer: off

@@ -12,3 +12,5 @@ valid-v-memo: warn
 valid-v-once: warn
 valid-v-pre: warn
 valid-v-cloak: warn
+no-v-html: off
+v-on-style: warn

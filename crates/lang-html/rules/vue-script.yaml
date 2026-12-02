@@ -46,5 +46,5 @@ why: >-
 
   To fix, rename one of them.
 example: "export default { props: ['a'], data() { return { a: 1 } } }"
-severity: error
+severity: off
 category: correctness

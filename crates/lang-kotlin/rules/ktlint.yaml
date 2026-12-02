@@ -22,7 +22,7 @@ why: >-
 
   To fix, delete `: Unit`.
 example: 'fun f(): Unit {}'
-severity: warn
+severity: off
 category: cleanup
 rule: { kind: Fun, regex: '^[^{]*\)\s*:\s*Unit\s*\{' }
 report-on: first-token

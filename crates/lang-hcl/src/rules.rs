@@ -53,7 +53,7 @@ rule! {
     pub DeprecatedInterpolation {
         id: "deprecated-interpolation",
         category: Style,
-        default: Warn,
+        default: Off,
         fix: Safe,
         description: "Reports a string that is one interpolation, `\"${var.a}\"`, where the expression alone \
                   does. The fix writes the expression. It is not reported in Nomad job files \
@@ -109,7 +109,7 @@ rule! {
     pub DeprecatedIndex {
         id: "deprecated-index",
         category: Style,
-        default: Warn,
+        default: Off,
         fix: Safe,
         description: "Reports a list item read with the legacy dot syntax, `a.0`. The fix writes `a[0]`.",
         why: "The dot form is a deprecated spelling of the index. Newer versions of the language \

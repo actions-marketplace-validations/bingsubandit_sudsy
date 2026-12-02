@@ -9,3 +9,4 @@ v-for-key: warn
 no-v-text-v-html-on-component: warn
 no-dupe-v-else-if: warn
 no-use-v-else-with-v-for: warn
+no-v-html: off

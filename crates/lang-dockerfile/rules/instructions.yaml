@@ -29,7 +29,7 @@ why: >-
 
   A release tag (`alpine:3.20`) or a digest keeps the base fixed.
 example: 'FROM alpine:latest'
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Instruction
@@ -66,7 +66,7 @@ why: >-
   The JSON form starts the program directly. If you need a shell, write `["sh", "-c", "exec node
   server.js"]`.
 example: 'CMD node server.js'
-severity: warn
+severity: off
 category: suspicious
 rule:
   kind: Instruction
@@ -168,7 +168,7 @@ why: >-
 
   Copy only what the final image needs: `COPY --from=build /out/app /usr/local/bin/`.
 example: 'COPY --from=build / /'
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Instruction
@@ -204,7 +204,7 @@ why: >-
   trailing slash for a file name. The build stops with an error that the destination of a copy of
   several sources must end with `/`.
 example: 'COPY a b /app'
-severity: error
+severity: off
 category: correctness
 rule:
   kind: Instruction
@@ -248,7 +248,7 @@ why: >-
   A secret needed only during the build belongs in a build secret (`RUN --mount=type=secret,id=name
   ...`); a runtime secret belongs in the environment of the running container or a secrets store.
 example: 'ENV DB_PASSWORD=x'
-severity: warn
+severity: off
 category: suspicious
 rule:
   kind: Instruction

@@ -54,3 +54,12 @@ presets:
     eslint-plugin-vue-recommended,
     eslint-plugin-svelte-recommended
   ]
+lint-defaults:
+  attribute-allowed-values: off
+  click-events-have-key-events: warn
+  form-submit: warn
+  hidden-focusable: warn
+  img-alt: warn
+  interactive-supports-focus: warn
+  label-has-control: warn
+  no-void-end-tag: off

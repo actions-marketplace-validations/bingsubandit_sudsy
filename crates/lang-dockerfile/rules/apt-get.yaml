@@ -13,7 +13,7 @@ why: >-
   because the install pulls in additional packages, it prints `Do you want to continue? [Y/n]
   Abort.` and exits with an error, which fails the `RUN` and the build.
 example: 'RUN apt-get install curl'
-severity: warn
+severity: off
 category: correctness
 ---
 id: apt-get-no-recommends

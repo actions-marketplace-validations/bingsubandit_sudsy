@@ -37,3 +37,5 @@ options:
   - conditional_indent: [2]
   - conditional_layout: ["indented"]
 presets: [google]
+lint-defaults:
+  no-fallthrough: off

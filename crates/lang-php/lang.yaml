@@ -20,3 +20,6 @@ options:
       default: "next_line"
       doc: "Where the `{` of a class, interface, trait, enum, function or method goes (PER Coding Style: its own line). Control structures, closures and anonymous classes keep it on the line."
 presets: [phpstan]
+lint-defaults:
+  no-assignment-in-condition: warn
+  unreachable-code: off

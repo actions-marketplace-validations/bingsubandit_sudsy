@@ -327,3 +327,6 @@ options:
         relay: [Directive]
         relay_head: [ParenGroup]
 presets: [google, chromium, mozilla, webkit, gnu, microsoft, cppcheck]
+lint-defaults:
+  unchecked-allocation: warn
+  unreachable-code: off

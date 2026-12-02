@@ -89,7 +89,7 @@ why: >-
 
   To fix, write the `archive...` name.
 example: "jar {\n    baseName = 'app'\n}"
-severity: warn
+severity: off
 category: correctness
 report-on: first-token
 rule:

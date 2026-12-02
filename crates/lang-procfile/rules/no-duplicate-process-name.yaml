@@ -11,5 +11,5 @@ why: >-
 
   To fix, rename or delete one of the lines.
 example: "web: bundle exec puma\nweb: bundle exec rails s   # reported: already listed above"
-severity: warn
+severity: off
 category: correctness

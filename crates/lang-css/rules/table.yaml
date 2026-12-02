@@ -243,7 +243,7 @@ why: >-
 
   To fix, use the replacement named in the specification, for example `&` nesting for `@nest`.
 example: "@nest a {}   # reported"
-severity: off
+severity: warn
 category: suspicious
 options:
   - { name: ignore, type: list, default: [], description: "Names left out: names, or `/regex/`." }
@@ -262,7 +262,7 @@ why: >-
   To fix, use the replacement: `overflow-wrap` for `word-wrap`, `gap` for `grid-gap`, `clip-path`
   for `clip`.
 example: "a { word-wrap: break-word }   # reported"
-severity: off
+severity: warn
 category: suspicious
 options:
   - { name: ignore, type: list, default: [], description: "Names left out: names, or `/regex/`." }
@@ -297,7 +297,7 @@ why: >-
 
   To fix, use a media feature (`width`, `pointer`) that tells the same thing, or delete the block.
 example: "@media tv {}   # reported"
-severity: off
+severity: warn
 category: suspicious
 options:
   - { name: ignore, type: list, default: [], description: "Names left out: names, or `/regex/`." }

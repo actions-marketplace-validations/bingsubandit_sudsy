@@ -79,7 +79,7 @@ why: >-
 
   To fix, delete the repeat.
 example: "@import 'a.css';\n@import url(a.css);   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-invalid-position-at-import-rule

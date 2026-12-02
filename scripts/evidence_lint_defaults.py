@@ -34,6 +34,50 @@ BAR = {
     "density": 1.0,
 }  # percent, percent, findings per 1,000 lines
 LANGCRATE = {"js": "js"}
+BUGOFF = {  # off for a bug named in docs/ai/bugs.md, which says when to turn it back on
+    "cpp/unreachable-code",
+    "java/no-fallthrough",
+    "dockerfile/apt-get-yes",
+    "dockerfile/copy-many-needs-directory",
+    "dockerfile/json-cmd-entrypoint",
+    "php/unreachable-code",
+    "kotlin/unreachable-code",
+    "kotlin/no-duplicate-case",
+    "sql/null-comparison",
+    "protobuf/enum-first-value-zero",
+    "makefile/timestamp-expanded",
+    "html/no-duplicate-id",
+    "html/no-missing-references",
+    "html/no-dupe-keys",
+    "html/valid-v-on",
+    "html/attribute-allowed-values",
+    "ruby/no-broad-catch",
+    "ruby/useless-access-modifier",
+    "csharp/no-duplicate-case",
+    "powershell/no-empty-catch",
+    "js/unreachable-code",
+    "dockerfile/no-secret-in-env",
+    "html/no-object-in-text-mustaches",
+    "html/no-void-end-tag",
+    "procfile/no-duplicate-process-name",
+    "powershell/no-automatic-variable-assignment",
+    "python/unreachable-code",
+    "js/no-empty-block",
+}
+COSTOFF = {  # precision and density meet the bar, the rule does not fit the +40% lint budget of its language bench
+    "batch/no-duplicate-label": "+2.9M instructions, +56% of the batch lint bench",
+    "batch/no-execution-policy-bypass": "+2.4M instructions, +47% of the batch lint bench",
+    "batch/no-non-ascii": "+9.8M instructions, +190% of the batch lint bench",
+    "batch/no-shift-in-block": "+2.0M instructions, +39% of the batch lint bench",
+    "batch/quote-cd-variable": "+3.4M instructions, +66% of the batch lint bench",
+    "go/redefines-builtin-id": "builds the scope model: +24M instructions, +176% of the go lint bench",
+    "php/implicit-nullable-parameter": "+4.3M instructions and 5,600 allocations, +20% and +109% of the php lint bench",
+    "ruby/hash-compare-by-identity": "+1.4M instructions, +16% of the ruby lint bench",
+    "ruby/missing-super": "+1.1M instructions, +12% of the ruby lint bench",
+    "ruby/inherit-exception": "+0.8M instructions and 60 allocations, +9% of the ruby lint bench",
+    "ruby/unknown-rule-in-directive": "+2.0M instructions, +22% of the ruby lint bench",
+    "gradle/no-floating-version": "builds Unicode regexes: +6.8M instructions, +54% of the gradle lint bench",
+}
 BAD = {
     "style",
     "formatting",
@@ -103,6 +147,82 @@ LANGS = {
         tools=["kube-linter"],
         configs=[".kube-linter.yaml", "ct.yaml"],
     ),
+    "css": dict(
+        ext=(".css", ".scss", ".less"),
+        tools=["stylelint", "stylelint-scss", "stylelint-less"],
+        configs=[
+            ".stylelintrc",
+            ".stylelintrc.json",
+            ".stylelintrc.yml",
+            ".stylelintrc.yaml",
+            "stylelint.config.js",
+            "stylelint.config.mjs",
+            "stylelint.config.cjs",
+        ],
+    ),
+    "dockerfile": dict(
+        ext=("Dockerfile", ".dockerfile"),
+        tools=["hadolint"],
+        configs=[".hadolint.yaml", ".hadolint.yml"],
+    ),
+    "github-actions": dict(
+        ext=(".yml", ".yaml"),
+        tools=["actionlint"],
+        configs=[".github/actionlint.yaml", ".github/actionlint.yml"],
+    ),
+    "go": dict(ext=(".go",), tools=["revive"], configs=["revive.toml", ".revive.toml"]),
+    "java": dict(
+        ext=(".java",),
+        tools=["checkstyle"],
+        configs=["checkstyle.xml", "config/checkstyle/checkstyle.xml"],
+    ),
+    "kotlin": dict(ext=(".kt", ".kts"), tools=["ktlint"], configs=[".editorconfig"]),
+    "php": dict(
+        ext=(".php",), tools=["phpstan"], configs=["phpstan.neon", "phpstan.neon.dist"]
+    ),
+    "ruby": dict(ext=(".rb",), tools=["rubocop"], configs=[".rubocop.yml"]),
+    "shell": dict(
+        ext=(".sh", ".bash"), tools=["shellcheck"], configs=[".shellcheckrc"]
+    ),
+    "sql": dict(ext=(".sql",), tools=["sqlfluff"], configs=[".sqlfluff"]),
+    "cpp": dict(
+        ext=(".c", ".h", ".cc", ".cpp", ".hpp", ".cxx"), tools=["cppcheck"], configs=[]
+    ),
+    "html": dict(
+        ext=(".html", ".htm", ".vue", ".svelte"),
+        tools=[
+            "html-validate",
+            "htmlhint",
+            "html-eslint",
+            "eslint-plugin-vue",
+            "eslint-plugin-svelte",
+            "angular-eslint",
+        ],
+        configs=[".htmlvalidate.json", ".htmlhintrc"],
+    ),
+    "gradle": dict(ext=(".gradle", ".kts"), tools=[], configs=[]),
+    "graphql": dict(ext=(".graphql", ".gql"), tools=["graphql-eslint"], configs=[]),
+    "hcl": dict(
+        ext=(".tf", ".hcl"), tools=["terraform", "tflint"], configs=[".tflint.hcl"]
+    ),
+    "makefile": dict(
+        ext=("Makefile", ".mk"),
+        tools=["checkmake", "mbake"],
+        configs=["checkmake.ini", ".bake.toml"],
+    ),
+    "cmake": dict(
+        ext=("CMakeLists.txt", ".cmake"),
+        tools=["cmake-lint"],
+        configs=[".cmake-format.yaml"],
+    ),
+    "batch": dict(ext=(".bat", ".cmd"), tools=["blinter"], configs=[]),
+    "protobuf": dict(ext=(".proto",), tools=["buf"], configs=["buf.yaml"]),
+    "editorconfig": dict(ext=(".editorconfig",), tools=[], configs=[]),
+    "gitignore": dict(ext=(".gitignore",), tools=[], configs=[]),
+    "procfile": dict(ext=("Procfile",), tools=[], configs=[]),
+    "mako": dict(ext=(".mako",), tools=[], configs=[]),
+    "ini": dict(ext=(".ini",), tools=[], configs=[]),
+    "xml": dict(ext=(".xml",), tools=[], configs=[]),
 }
 
 
@@ -175,9 +295,14 @@ def rules(lang):
 
 def conf(lang):
     rs = load(lang, "rules.json") or sys.exit("run `rules` first")
-    lines = [f"{lang}:", "  lint:", "    rules:"] + [
-        f"      {r['id']}: warn" for r in rs
-    ]
+    # a language that is off by default must be turned on, or its files are skipped
+    lines = [
+        "languages:",
+        f"  {LANGCRATE.get(lang, lang)}: on",
+        f"{lang}:",
+        "  lint:",
+        "    rules:",
+    ] + [f"      {r['id']}: warn" for r in rs]
     (work(lang) / "sudsy.yaml").write_text("\n".join(lines) + "\n", newline="\n")
 
 
@@ -320,7 +445,10 @@ def census(lang):
 def kloc(path, exts):
     n = 0
     for f in [path] if path.is_file() else path.rglob("*"):
-        if f.is_file() and f.suffix in exts:
+        if f.is_file() and (
+            f.suffix in exts
+            or any(f.name == e or f.name.startswith(e + ".") for e in exts)
+        ):
             try:
                 n += f.read_bytes().count(b"\n")
             except OSError:
@@ -467,10 +595,16 @@ def table(lang):
             if d
             else (ok if fired or r["category"] in BAD else r["level"] != "off")
         )
+        cost = COSTOFF.get(f"{lang}/{r['id']}")
+        want = want and not cost
         c = cen.get(r["id"], {})
         census_s = f"{c['off']}/{c['mentions']}" if c.get("mentions") else "-"
         why = (
-            d["why"]
+            "off: bug, see bugs.md"
+            if not want and f"{lang}/{r['id']}" in BUGOFF
+            else f"off: cost, {cost}"
+            if cost
+            else d["why"]
             if d
             else ("meets the bar" if ok else "fails: " + ", ".join(fails))
             if fired
