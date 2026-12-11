@@ -43,6 +43,9 @@ pub enum AssignStyle {
     Break,
     /// As `Break`, but a value with no place to break a line stays on the operator's line.
     Multiline,
+    /// It stays on the operator's line, and moves below the operator when it fits there on one line
+    /// and does not fit on the operator's line (a value that cannot print flat stays).
+    Below,
 }
 
 /// The layouts of an assignment, in Prettier's names.
@@ -50,6 +53,8 @@ pub enum AssignStyle {
 pub enum AssignLayout {
     BreakAfterOperator,
     NeverBreakAfterOperator,
+    /// Below the operator when the whole value fits there on one line (`AssignStyle::Below`).
+    BelowIfFits,
     Fluid,
     BreakLhs,
     Chain,
@@ -86,6 +91,7 @@ impl AssignPolicy {
                 "fluid" => AssignStyle::Fluid,
                 "break" => AssignStyle::Break,
                 "multiline" => AssignStyle::Multiline,
+                "below" => AssignStyle::Below,
                 _ => AssignStyle::Compact,
             },
             conditional_always: text(CONDITIONAL) == "always",
@@ -167,6 +173,11 @@ pub trait AssignHooks {
         _policy: &AssignPolicy,
     ) -> Option<AssignLayout> {
         None
+    }
+    /// Does a comment on a line of its own after the `(` of a parenthesized value `inner` keep the
+    /// value below the operator (else the comment stays in the parentheses with it)?
+    fn paren_comment_breaks(&self, _cx: &FormatCtx<'_>, _inner: &SyntaxNode) -> bool {
+        true
     }
     /// The right side printed (the layout is known: an arrow chain prints differently in a tail).
     fn right_doc(
@@ -251,6 +262,18 @@ fn render(layout: AssignLayout, left: Doc, op: Doc, right: Doc, levels: usize) -
             doc::lit(" "),
             right,
         ])),
+        // (the left side is laid out for itself: it breaks only when it does not fit alone)
+        BelowIfFits => doc::concat(vec![
+            if left.has_break_point() {
+                doc::fits_alone(doc::concat(vec![left, op]))
+            } else {
+                doc::concat(vec![left, op])
+            },
+            doc::prefer_below(
+                doc::concat(vec![doc::lit(" "), right.clone()]),
+                indented(levels, doc::concat(vec![doc::hardline(), right])),
+            ),
+        ]),
         Fluid => {
             let id = doc::new_group_id();
             let mut tail = right;
@@ -301,16 +324,39 @@ fn is_assignment(cx: &FormatCtx<'_>, n: &SyntaxNode) -> bool {
 }
 
 /// Does a comment on a line of its own stand in front of the element?
-fn own_line_comment_before(cx: &FormatCtx<'_>, e: &SyntaxElement) -> bool {
+fn own_line_comment_before(cx: &FormatCtx<'_>, e: &SyntaxElement, hooks: &dyn AssignHooks) -> bool {
     let first = match e {
         SyntaxElement::Token(t) => Some(t.clone()),
         SyntaxElement::Node(n) => cx.first_token(n),
     };
-    first.is_some_and(|t| {
-        comments::leading_comments(cx.grammar, &t)
-            .iter()
-            .any(|c| c.breaks_after > 0)
-    })
+    // (a comment after the `(` that opens the right side leads what is inside)
+    // (not one a comment in front of it keeps, such as a type cast of a JS file)
+    let open = e
+        .as_node()
+        .filter(|n| cx.grammar.has_tag(n.kind(), "parenthesized"))
+        .and_then(|n| n.first_token())
+        .filter(|t| t.text() == "(" && comments::leading_comments(cx.grammar, t).is_empty());
+    let inner_ok = open.is_none()
+        || e.as_node()
+            .and_then(|n| n.children().next())
+            .is_none_or(|c| hooks.paren_comment_breaks(cx, &roles::un(&c)));
+    let inside = open.as_ref().filter(|_| inner_ok).and_then(|o| {
+        let mut t = o.next_token();
+        while let Some(x) = t.clone().filter(|x| cx.grammar.is_trivia(x.kind())) {
+            t = x.next_token();
+        }
+        t
+    });
+    first
+        .iter()
+        .chain(inside.iter())
+        .flat_map(|t| comments::leading_comments(cx.grammar, t))
+        .chain(
+            open.iter()
+                .filter(|_| inner_ok)
+                .flat_map(|t| comments::trailing_comments(cx.grammar, t)),
+        )
+        .any(|c| c.breaks_after > 0)
 }
 
 /// The token in front of the right side (its line comment keeps the right side below it), unless
@@ -377,15 +423,32 @@ fn choose(
     let Some(right) = a.right else {
         return OnlyLeft;
     };
-    // A line comment after the operator, or after the left side in front of it.
+    // A line comment after the operator, or after any token of the left side in front of it
+    // (it ends the line, so the value goes below).
     let before_op = |t: &SyntaxToken| {
+        let start = a.node.text_range().start();
+        // (a comment inside brackets ends a line of its own there)
+        let mut depth = 0usize;
         let mut cur = t.prev_token();
-        while let Some(p) = cur {
+        while let Some(p) = cur.filter(|p| p.text_range().start() >= start) {
             if !g.is_trivia(p.kind()) {
-                return comments::trailing_comments(g, &p).iter().any(|c| {
-                    c.kind != comments::CommentKind::Block
-                        && c.element.text_range().start() >= p.text_range().end()
-                });
+                if depth == 0
+                    && comments::trailing_comments(g, &p).iter().any(|c| {
+                        c.kind != comments::CommentKind::Block
+                            && c.element.text_range().start() >= p.text_range().end()
+                    })
+                {
+                    // (a comment after an annotation of a declaration is in front of its left side)
+                    return !p
+                        .parent_ancestors()
+                        .take_while(|n| n != a.node)
+                        .any(|n| g.has_tag(n.kind(), "annotation"));
+                }
+                match p.text() {
+                    ")" | "]" | "}" => depth += 1,
+                    "(" | "[" | "{" => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
             }
             cur = p.prev_token();
         }
@@ -425,7 +488,7 @@ fn choose(
             .and_then(|r| g.slot(r, "right"))
             .and_then(|e| e.as_node().map(roles::un))
             .is_some_and(|n| is_assignment(cx, &n));
-    if head_of_long_chain || own_line_comment_before(cx, right) {
+    if head_of_long_chain || own_line_comment_before(cx, right, hooks) {
         return BreakAfterOperator;
     }
     if complex_target(cx, a.node) {
@@ -459,7 +522,12 @@ fn choose(
         .is_some_and(|r| cx.options.list_has(HUG, g.name(r.kind())))
         && !cx.options.list_has(HUG_EXCEPT, g.name(a.node.kind()))
     {
-        return NeverBreakAfterOperator;
+        // (a tool that weighs the next line against the value's own layout weighs it here too)
+        return if policy.style == AssignStyle::Below {
+            BelowIfFits
+        } else {
+            NeverBreakAfterOperator
+        };
     }
     if right.as_node().is_some_and(|r| attached(cx, r)) {
         return Attached;
@@ -496,6 +564,7 @@ fn choose(
     }
     match policy.style {
         AssignStyle::Compact => NeverBreakAfterOperator,
+        AssignStyle::Below => BelowIfFits,
         AssignStyle::Fluid => Fluid,
         AssignStyle::Break | AssignStyle::Multiline => BreakAfterOperator,
     }

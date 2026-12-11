@@ -1,0 +1,391 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 98.17,
+   "signal": "clear",
+   "spread": 98.17,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 31.86,
+   "signal": "clear",
+   "spread": 31.86,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 97.75,
+   "signal": "clear",
+   "spread": 97.88,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "space",
+    "tab"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "100",
+    "120",
+    "80"
+   ],
+   "winner": "100"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.43,
+   "margin": 0.43,
+   "signal": "clear",
+   "spread": 88.8,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "120": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "130": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "150": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "186": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "213": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "256": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "370": {
+     "projects": 1,
+     "tools": {
+      "rubocop": 1
+     }
+    },
+    "80": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   }
+  },
+  "projects": 33,
+  "projects_with_config": 19,
+  "tool_projects": {
+   "editorconfig": 10,
+   "rubocop": 10
+  },
+  "unmapped": {
+   "indent_style": {
+    "spaces": 1
+   },
+   "max_blank_lines": {
+    "true": 3
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "community": "Ruby Style Guide (rubocop)",
+   "standard": "Standard Ruby"
+  },
+  "options": {
+   "final_newline": {
+    "community": true,
+    "standard": true,
+    "tool": true
+   },
+   "indent_size": {
+    "community": 2,
+    "standard": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "community": "space",
+    "standard": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "community": 120,
+    "standard": "no limit",
+    "tool": 120
+   },
+   "max_blank_lines": {
+    "community": 1,
+    "standard": 1,
+    "tool": 1
+   }
+  },
+  "tool": "RuboCop 1.x"
+ },
+ "section": "ruby",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 117,
+    "failed": 0,
+    "lines": 695
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 324,
+    "failed": 0,
+    "lines": 30847
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 324,
+    "failed": 0,
+    "lines": 32738
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 117,
+    "failed": 0,
+    "lines": 695
+   }
+  },
+  "meta": {
+   "baseline_changed": 117,
+   "baseline_lines": 695,
+   "files_per_project": {
+    "Homebrew__brew": 10,
+    "activeadmin__activeadmin": 10,
+    "capistrano__capistrano": 10,
+    "carrierwaveuploader__carrierwave": 10,
+    "chef__chef": 10,
+    "discourse__discourse": 10,
+    "faker-ruby__faker": 10,
+    "fastlane__fastlane": 10,
+    "forem__forem": 10,
+    "gitlabhq__gitlabhq": 10,
+    "hanami__hanami": 10,
+    "hashicorp__vagrant": 10,
+    "heartcombo__devise": 10,
+    "huginn__huginn": 10,
+    "jekyll__jekyll": 10,
+    "jnunemaker__httparty": 10,
+    "lostisland__faraday": 10,
+    "mastodon__mastodon": 10,
+    "minitest__minitest": 10,
+    "puma__puma": 10,
+    "rack__rack": 10,
+    "rails__rails": 10,
+    "redmine__redmine": 10,
+    "rspec__rspec-core": 10,
+    "rspec__rspec-rails": 8,
+    "ruby-grape__grape": 10,
+    "ruby__rake": 10,
+    "rubygems__rubygems": 10,
+    "sidekiq__sidekiq": 10,
+    "sinatra__sinatra": 10,
+    "solidusio__solidus": 10,
+    "spree__spree": 10,
+    "thoughtbot__factory_bot": 10
+   },
+   "files_rejected": 2,
+   "files_swept": 328,
+   "files_total": 330,
+   "projects": 33,
+   "projects_listed": 33,
+   "rejected_sample": [
+    "./rspec__rspec-rails/lib/generators/rspec/generator/templates/generator_spec.rb",
+    "./rspec__rspec-rails/lib/generators/rspec/request/templates/request_spec.rb"
+   ],
+   "runs": 16,
+   "runtime_s": 7.7,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 117,
+      "lines": 695
+     },
+     "crlf": {
+      "changed": 328,
+      "lines": 37916
+     },
+     "lf": {
+      "changed": 117,
+      "lines": 695
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 326,
+      "lines": 1020
+     },
+     "true": {
+      "changed": 117,
+      "lines": 695
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 117,
+      "lines": 695
+     },
+     "4": {
+      "changed": 324,
+      "lines": 30847
+     },
+     "8": {
+      "changed": 324,
+      "lines": 32738
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 117,
+      "lines": 695
+     },
+     "tab": {
+      "changed": 117,
+      "lines": 695
+     }
+    }
+   },
+   "line_width": {
+    "default": 120,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 117,
+      "lines": 695
+     },
+     "120": {
+      "changed": 117,
+      "lines": 695
+     },
+     "80": {
+      "changed": 117,
+      "lines": 695
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 320,
+      "lines": 6179
+     },
+     "1": {
+      "changed": 117,
+      "lines": 695
+     },
+     "2": {
+      "changed": 116,
+      "lines": 692
+     }
+    }
+   }
+  }
+ }
+}

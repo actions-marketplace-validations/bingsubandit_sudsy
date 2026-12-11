@@ -307,6 +307,58 @@ fn comments_stable() {
     );
 }
 
+/// A comment after the `]` of an inner subscript does not break that subscript (it once did on
+/// the first format only), and a long `yield a, b` splits at the brackets of its last call.
+#[test]
+fn subscript_comment_and_tuple_yield_are_stable() {
+    assert_eq!(fmt("n[t,p[i]#\n]:p\n"), "n[\n    t,\n    p[i],  #\n]: p\n");
+    assert_eq!(
+        fmt(
+            "def g():\n    a, b = (yield get_first.asynq(first_argument), get_second.asynq(second_argument_xxxxxxx))\n"
+        ),
+        "def g():\n    a, b = yield get_first.asynq(first_argument), get_second.asynq(\n        second_argument_xxxxxxx\n    )\n"
+    );
+}
+
+/// Output that did not parse: a target chain that broke before its dots (a target has no
+/// parentheses) and a walrus in doubled parentheses (both pairs went).
+#[test]
+fn targets_and_doubled_walrus_parentheses_parse() {
+    assert_eq!(
+        fmt(
+            "def f():\n    operation.setdefault(\"responses\", {}).setdefault(status_code, {}).setdefault(\"content\", {})[\"application/jsonl\"] = jsonl_content_xxxxxxxxx\n"
+        ),
+        "def f():\n    operation.setdefault(\"responses\", {}).setdefault(status_code, {}).setdefault(\n        \"content\", {}\n    )[\"application/jsonl\"] = jsonl_content_xxxxxxxxx\n"
+    );
+    assert_eq!(
+        fmt("((x := 1))\ny = (((x := 1)))\n"),
+        "(x := 1)\ny = (x := 1)\n"
+    );
+    // A doubled pair around a long operand is laid out like a single one (it once broke
+    // only at the operators, without the pair's own line break).
+    assert_eq!(
+        fmt(
+            "def f():\n    if (count is None and real_count > 0) or (\n        (count is not None and real_count == count)\n    ):\n        pass\n"
+        ),
+        "def f():\n    if (count is None and real_count > 0) or (\n        count is not None and real_count == count\n    ):\n        pass\n"
+    );
+    assert_eq!(
+        fmt(
+            "consume((((normalize(record) for record in records_loaded_from_the_database_for_today_and_yesterday))),)\n"
+        ),
+        "consume(\n    (\n        normalize(record)\n        for record in records_loaded_from_the_database_for_today_and_yesterday\n    ),\n)\n"
+    );
+}
+
+/// Python 3.15 `lazy import` parses by default and keeps its keyword.
+#[test]
+fn lazy_imports_are_kept() {
+    assert_eq!(
+        fmt("lazy import os\nlazy from a import b\n"),
+        "lazy import os\nlazy from a import b\n"
+    );
+}
+
 /// What ruff does with a `;` and a power under a unary operator
 /// (ruff 0.17.4 output for each input).
 #[test]
@@ -337,5 +389,27 @@ fn cell_options() {
             "(a.b(1))\nx=1\n"
         ),
         "(a.b(1))\nx = 1\n"
+    );
+}
+
+/// A call on a plain name at the head of a `grouped` chain does not recurse into itself.
+#[test]
+fn grouped_chain_head_call() {
+    let input = "x = Ellipse((0, 0), 4, 2, angle=angle)\n";
+    assert_eq!(
+        fmt_with(
+            vec![("member_chain_style", OptionValue::String("grouped".into()))],
+            input
+        ),
+        input
+    );
+}
+
+#[test]
+fn comment_after_escaped_newline_keeps_the_body_indent() {
+    let out = fmt("def bob(): \\\n        # c\n    pass\n");
+    assert!(
+        out.lines().nth(1).unwrap().starts_with("    # c"),
+        "{out:?}"
     );
 }

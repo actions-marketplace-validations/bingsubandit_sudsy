@@ -64,6 +64,20 @@ pub fn dedent(code: &str, quote: char) -> String {
         .join("\n")
 }
 
+/// `code`, found at `at` in `src`, with the indentation of its source line removed from each
+/// continuation line (the first line stays).
+pub fn strip_indent(code: &str, src: &str, at: usize) -> String {
+    let blanks = |l: &str| l.chars().take_while(|c| matches!(c, ' ' | '\t')).count();
+    let base = blanks(&src[src[..at].rfind('\n').map_or(0, |i| i + 1)..]);
+    let mut parts = code.split('\n');
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for l in parts {
+        out.push('\n');
+        out.extend(l.chars().skip(base.min(blanks(l))));
+    }
+    out
+}
+
 /// The lines of `code`, one per line, except the lines that start inside a template literal: they
 /// join the line before.
 pub fn lines(code: &str, quote: char) -> Doc {

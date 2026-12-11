@@ -6,6 +6,7 @@ Linters (env K8S_BIN: folder of the binaries, K8S_CACHE: kubeconform schema cach
 kube-linter, so it is placed on the `kind:` line of the document of the object (kind and name) it names. Codes: `kubeconform:<class of the message>`,
 `kube-linter:<check>`, `kube-score:<check id>`.
 """
+
 import json
 import os
 import re
@@ -22,9 +23,12 @@ PROJECT = {}
 SKIP = re.compile(r"/(\.github|node_modules|vendor|\.git|charts|templates)/")
 from evidence_kubernetes_rules import FAMILY, RULE  # noqa: E402,F401  (the lint verdicts)
 
-BIN = Path(os.environ.get("K8S_BIN", "/scratch/slots/sudsy/7/k8s-eval/bin"))
-CACHE = os.environ.get("K8S_CACHE", "/scratch/slots/sudsy/7/k8s-eval/schema-cache")
-API = re.compile(r"^apiVersion:\s*['\"]?(?:[a-z0-9][a-z0-9.-]*/)?v\d+(?:alpha|beta)?\d*['\"]?\s*(?:#.*)?$", re.M)
+BIN = Path(os.environ.get("K8S_BIN", ".cargo/tmp/k8s-eval/bin"))
+CACHE = os.environ.get("K8S_CACHE", ".cargo/tmp/k8s-eval/schema-cache")
+API = re.compile(
+    r"^apiVersion:\s*['\"]?(?:[a-z0-9][a-z0-9.-]*/)?v\d+(?:alpha|beta)?\d*['\"]?\s*(?:#.*)?$",
+    re.M,
+)
 KIND = re.compile(r"^kind:\s*['\"]?[A-Z]", re.M)
 
 
@@ -35,7 +39,9 @@ def is_manifest(text):
 def KEEP(rel):
     try:
         f = CORPUS_ROOT / "kubernetes" / rel
-        return f.stat().st_size < 2_000_000 and is_manifest(f.read_text("utf-8", "replace"))
+        return f.stat().st_size < 2_000_000 and is_manifest(
+            f.read_text("utf-8", "replace")
+        )
     except OSError:
         return False
 
@@ -81,8 +87,17 @@ def place(index, kind, name):
     return index[0][0] if index else 1
 
 
-KC_CLASS = [("could not find schema", "schema-missing"), ("unmarshalling", "parse-error"), ("Invalid type", "invalid-type"), ("missing propert", "required"),
-            ("Additional property", "additional-property"), ("must be one of", "enum"), ("does not match", "pattern"), ("Must validate", "one-of"), ("Must be", "bound")]
+KC_CLASS = [
+    ("could not find schema", "schema-missing"),
+    ("unmarshalling", "parse-error"),
+    ("Invalid type", "invalid-type"),
+    ("missing propert", "required"),
+    ("Additional property", "additional-property"),
+    ("must be one of", "enum"),
+    ("does not match", "pattern"),
+    ("Must validate", "one-of"),
+    ("Must be", "bound"),
+]
 
 
 def kc_code(msg):
@@ -96,37 +111,104 @@ def run_file(path, rel):
     text = path.read_text("utf-8", "replace")
     index = docs(text)
     out = []
-    r = subprocess.run([BIN / "kubeconform", "-output", "json", "-cache", CACHE, str(path)], capture_output=True, timeout=300)
+    r = subprocess.run(
+        [BIN / "kubeconform", "-output", "json", "-cache", CACHE, str(path)],
+        capture_output=True,
+        timeout=300,
+    )
     try:
         for x in json.loads(r.stdout)["resources"]:
             msg = x.get("msg", "")
-            out.append({"line": place(index, x.get("kind"), x.get("name")), "code": kc_code(msg), "name": kc_code(msg)[12:], "severity": x["status"], "message": msg[:300], "context": f"{x.get('kind')}/{x.get('name')}"})
+            out.append(
+                {
+                    "line": place(index, x.get("kind"), x.get("name")),
+                    "code": kc_code(msg),
+                    "name": kc_code(msg)[12:],
+                    "severity": x["status"],
+                    "message": msg[:300],
+                    "context": f"{x.get('kind')}/{x.get('name')}",
+                }
+            )
     except (ValueError, KeyError):
-        out.append({"line": 1, "code": "kubeconform:tool-failure", "name": "tool-failure", "severity": "", "message": r.stderr.decode("utf-8", "replace")[:200], "context": ""})
-    r = subprocess.run([BIN / "kube-linter", "lint", "--format", "json", str(path)], capture_output=True, timeout=300)
+        out.append(
+            {
+                "line": 1,
+                "code": "kubeconform:tool-failure",
+                "name": "tool-failure",
+                "severity": "",
+                "message": r.stderr.decode("utf-8", "replace")[:200],
+                "context": "",
+            }
+        )
+    r = subprocess.run(
+        [BIN / "kube-linter", "lint", "--format", "json", str(path)],
+        capture_output=True,
+        timeout=300,
+    )
     try:
         for x in json.loads(r.stdout).get("Reports") or []:
             o = x["Object"]["K8sObject"]
-            out.append({"line": place(index, o["GroupVersionKind"]["Kind"], o["Name"]), "code": "kube-linter:" + x["Check"], "name": x["Check"], "severity": "",
-                        "message": x["Diagnostic"]["Message"][:300], "context": f"{o['GroupVersionKind']['Kind']}/{o['Name']}"})
+            out.append(
+                {
+                    "line": place(index, o["GroupVersionKind"]["Kind"], o["Name"]),
+                    "code": "kube-linter:" + x["Check"],
+                    "name": x["Check"],
+                    "severity": "",
+                    "message": x["Diagnostic"]["Message"][:300],
+                    "context": f"{o['GroupVersionKind']['Kind']}/{o['Name']}",
+                }
+            )
     except (ValueError, KeyError):
-        out.append({"line": 1, "code": "kube-linter:tool-failure", "name": "tool-failure", "severity": "", "message": r.stderr.decode("utf-8", "replace")[:200], "context": ""})
-    r = subprocess.run([BIN / "kube-score", "score", "-o", "json", str(path)], capture_output=True, timeout=300)
+        out.append(
+            {
+                "line": 1,
+                "code": "kube-linter:tool-failure",
+                "name": "tool-failure",
+                "severity": "",
+                "message": r.stderr.decode("utf-8", "replace")[:200],
+                "context": "",
+            }
+        )
+    r = subprocess.run(
+        [BIN / "kube-score", "score", "-o", "json", str(path)],
+        capture_output=True,
+        timeout=300,
+    )
     try:
         for o in json.loads(r.stdout) or []:
             k = o["type_meta"]["kind"]
             for c in o["checks"]:
                 if c["skipped"] or c["grade"] >= 10:
                     continue
-                out.append({"line": place(index, k, o["object_meta"].get("name")), "code": "kube-score:" + c["check"]["id"], "name": c["check"]["id"],
-                            "severity": str(c["grade"]), "message": "; ".join(x["summary"] for x in c.get("comments") or [])[:300], "context": f"{k}/{o['object_meta'].get('name')}"})
+                out.append(
+                    {
+                        "line": place(index, k, o["object_meta"].get("name")),
+                        "code": "kube-score:" + c["check"]["id"],
+                        "name": c["check"]["id"],
+                        "severity": str(c["grade"]),
+                        "message": "; ".join(
+                            x["summary"] for x in c.get("comments") or []
+                        )[:300],
+                        "context": f"{k}/{o['object_meta'].get('name')}",
+                    }
+                )
     except (ValueError, KeyError):
-        out.append({"line": 1, "code": "kube-score:tool-failure", "name": "tool-failure", "severity": "", "message": r.stderr.decode("utf-8", "replace")[:200], "context": ""})
+        out.append(
+            {
+                "line": 1,
+                "code": "kube-score:tool-failure",
+                "name": "tool-failure",
+                "severity": "",
+                "message": r.stderr.decode("utf-8", "replace")[:200],
+                "context": "",
+            }
+        )
     return out
 
 
 def run_all(work, corpus):
     """The three linters over every file, one process per file and tool."""
+
     def one(item):
         proj, name, f = item
         try:
@@ -140,9 +222,21 @@ def run_all(work, corpus):
 
 if __name__ == "__main__":
     root = CORPUS_ROOT / "kubernetes"
-    per, helm, manifest, multi, kinds, apis, nodoc = Counter(), 0, 0, 0, Counter(), Counter(), 0
+    per, helm, manifest, multi, kinds, apis, nodoc = (
+        Counter(),
+        0,
+        0,
+        0,
+        Counter(),
+        Counter(),
+        0,
+    )
     for f in sorted(root.rglob("*")):
-        if not f.is_file() or not re.match(r".*\.ya?ml$", f.name) or SKIP.search(str(f.relative_to(root))):
+        if (
+            not f.is_file()
+            or not re.match(r".*\.ya?ml$", f.name)
+            or SKIP.search(str(f.relative_to(root)))
+        ):
             continue
         t = f.read_text("utf-8", "replace")
         per["all"] += 1
@@ -159,6 +253,15 @@ if __name__ == "__main__":
             kinds[k] += 1
         for m in re.finditer(r"^apiVersion:\s*['\"]?([^\s'\"#]+)", t, re.M):
             apis[m.group(1)] += 1
-    print(per["all"], "yaml files;", manifest, "manifests;", helm, "with {{;", multi, "multi-document")
+    print(
+        per["all"],
+        "yaml files;",
+        manifest,
+        "manifests;",
+        helm,
+        "with {{;",
+        multi,
+        "multi-document",
+    )
     print("kinds:", kinds.most_common(25))
     print("apiVersions:", apis.most_common(25))

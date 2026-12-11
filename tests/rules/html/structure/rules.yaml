@@ -3,3 +3,4 @@ no-multiple-main: warn
 no-duplicate-id: warn
 no-duplicate-class: warn
 require-li-container: warn
+unique-landmark: off

@@ -1,14 +1,14 @@
 // Bundles the extension and its dependencies into dist/extension.js.
-import { build } from "esbuild";
+import { build } from 'esbuild';
 
 await build({
-  entryPoints: ["src/extension.ts"],
-  outfile: "dist/extension.js",
+  entryPoints: ['src/extension.ts'],
+  outfile: 'dist/extension.js',
   bundle: true,
-  platform: "node",
-  format: "cjs",
-  target: "node20",
-  external: ["vscode"],
+  platform: 'node',
+  format: 'cjs',
+  target: 'node20',
+  external: ['vscode'],
   sourcemap: true,
-  minify: process.argv.includes("--minify"),
+  minify: process.argv.includes('--minify'),
 });

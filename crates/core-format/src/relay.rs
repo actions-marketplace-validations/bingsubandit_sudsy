@@ -210,10 +210,12 @@ pub fn escape_lines(text: &str, place: Place) -> String {
     align_escapes(&lines, place)
 }
 
-/// The columns a line takes: a tab goes to the next multiple of `tab`.
+/// The columns a line takes: a tab goes to the next multiple of `tab`, the mark of an aligned
+/// comment ([`crate::comments::GAP_MARK`]) takes none.
 fn columns(line: &str, tab: usize) -> usize {
     line.chars().fold(0, |col, c| match c {
         '\t' => (col / tab.max(1) + 1) * tab.max(1),
+        '\u{1}' => col,
         _ => col + 1,
     })
 }
@@ -246,6 +248,19 @@ mod tests {
             right.lines().take(2).all(|l| l.chars().count() == 20),
             "{right}"
         );
+    }
+
+    #[test]
+    fn the_zero_width_comment_mark_takes_no_column() {
+        let text = format!(
+            "#define F(P)\n  do {{ {}/* c */\n  }} while (0)",
+            crate::comments::GAP_MARK
+        );
+        let out = escape_lines(&text, place(Align::Right, 40));
+        let first = out.lines().next().unwrap();
+        assert_eq!(first.replace('\u{1}', "").chars().count(), 40);
+        let second = out.lines().nth(1).unwrap();
+        assert_eq!(second.replace('\u{1}', "").chars().count(), 40, "{out:?}");
     }
 
     #[test]

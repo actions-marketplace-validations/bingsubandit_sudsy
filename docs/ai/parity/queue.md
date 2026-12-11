@@ -8,7 +8,7 @@ Weight: the primary tool of a leg 4, a popular secondary 1, any other 0.25. Orde
 
 | Language | Leg | Weight | Now | Points | Needs | Causes | Difficulty | Score | Measured on |
 |---|---|---|---|---|---|---|---|---|---|
-| C / C++ | format clang-format | 4 | 72.7% | 12.3 | 818 files | `brace-own-line-in-source` 361, `pointer-align` 328, `reference-align` 300 | 9 | 5.47 | - |
+| (not in support.yaml) | lint cppcheck | 0.25 | 3.4% | 81.6 | 511 findings | `nullPointer` 161, `uninitvar` 117, `nullPointerOutOfMemory` 58, `subtractPointers` 51 +7 more | 29 | 0.70 | 2fa2a439 |
 | (not in support.yaml) | lint sqlfluff-fixtures | 0.25 | 59.6% | 25.4 | 11453 findings | `CP01` 4211, `LT01` 2805, `LT02` 2639, `PRS` 967 +1 more | 15 | 0.42 | 3cdf2fac |
 | C# | lint Roslynator | 0.25 | 0.4% | 84.6 | 9405 findings | `RCS1157` 1714, `RCS1118` 1422, `RCS1123` 827, `RCS1085` 760 +23 more | 75 | 0.28 | 66718389 |
 
@@ -20,18 +20,11 @@ Blocked on a decision:
 
 Not measured: C / C++ lint clang-tidy (no target, blocked).
 
-New languages (`xtask/full/languages.yaml`). Score of a plan = 4 x 85 x Demand x sum(Gain) / (20 x (Parser + sum Cost)), summed over the legs of the plan (lint, format, both); one primary tool per leg (the one most users run), every plan is assumed to reach the bar and its cost holds everything it takes: 1 + 0.3 type worker + 0.2 index + 0.1 per missing shared part + layout (whitespace only -0.3, width +0.2, penalty +0.5); a leg with no reference tool competes like any other. `retrofit` rows are the existing legs with no reference tool (parser paid): they rank by the same formula but never ahead of a primary leg under the bar. `~` marks an estimate, and a score with one is `~`: a row with an estimate may only be picked to measure it (its values), not to build it. Rule for a free slot: a primary leg under the bar that an agent works on counts as handled; the slot goes to a primary leg under the bar without an agent first, else to the best new-language row, before any secondary-tool work. This table cannot see who works on what. Primary legs under the bar now: C / C++ format clang-format.
+New languages (`xtask/full/languages.yaml`). Score of a plan = 4 x 85 x Demand x sum(Gain) / (20 x (Parser + sum Cost)), summed over the legs of the plan (lint, format, both); one primary tool per leg (the one most users run), every plan is assumed to reach the bar and its cost holds everything it takes: 1 + 0.3 type worker + 0.2 index + 0.1 per missing shared part + layout (whitespace only -0.3, width +0.2, penalty +0.5); a leg with no reference tool competes like any other. `retrofit` rows are the existing legs with no reference tool (parser paid): they rank by the same formula but never ahead of a primary leg under the bar. `~` marks an estimate, and a score with one is `~`: a row with an estimate may only be picked to measure it (its values), not to build it. Rule for a free slot: a primary leg under the bar that an agent works on counts as handled; the slot goes to a primary leg under the bar without an agent first, else to the best new-language row, before any secondary-tool work. This table cannot see who works on what. Primary legs under the bar now: none.
 
 | Language | Demand | Parser | Lint | Format | Both | Suggestion | Notes |
 |---|---|---|---|---|---|---|---|
-| Gradle | 0.31~ | 0 (paid) | 4.05~ | - | - | lint: lint none found | build.gradle (Groovy DSL); build.gradle.kts is Kotlin; evidence in docs/ai/design/gradle.md; estimate: pick only to measure it |
-| Jupyter Notebook | 0.57~ | 0 (paid) | 2.78~ | - | - | lint: lint ruff check on cells | JSON file with Python cells: the Python leg does the work; evidence in docs/ai/design/jupyter.md; estimate: pick only to measure it |
-| Procfile | 0.26~ | ~1.5 | 1.59~ | 1.59~ | 2.17~ | both: lint none found + format none found | estimate: pick only to measure it |
-| Ansible | 0.28~ | ~0.2 | 2.07~ | 0.36~ | 1.40~ | lint: lint ansible-lint | YAML dialect (playbooks, roles, tasks, collections); evidence in docs/ai/design/ansible.md; estimate: pick only to measure it |
-| Rust | 0.38 | ~1 | 1.96~ | 0.28~ | 1.43~ | lint: lint clippy with types | estimate: pick only to measure it |
-| Helm templates | 0.28~ | ~1.2 | 0.20~ | 1.92~ | 1.43~ | format: format none found | estimate: pick only to measure it |
-| Kubernetes manifests | 0.41~ | ~0.2 | 1.86~ | 0.54~ | 1.34~ | lint: lint kubeconform | YAML dialect (manifests, kustomize, CRD instances); evidence in docs/ai/design/kubernetes.md; estimate: pick only to measure it |
-| Mako | 0.22~ | ~1.5 | 1.36~ | 1.36~ | 1.86~ | both: lint none found + format none found | estimate: pick only to measure it |
+| Rust | 0.38 | 0 (paid) | 3.47~ | - | - | lint: lint clippy with types | estimate: pick only to measure it |
 | XSLT | 0.16~ | ~0.2 | 1.80~ | - | - | lint: lint none found | the XML row formats it; no XSLT linter found; estimate: pick only to measure it |
 | Assembly | 0.24 | ~1.2 | 1.66~ | 0.83~ | 1.76~ | both: lint none found + format asmfmt | estimate: pick only to measure it |
 | Blade | 0.25~ | ~1.2 | 1.34~ | 1.18~ | 1.68~ | both: lint tlint + format blade-formatter | estimate: pick only to measure it |
@@ -49,8 +42,15 @@ New languages (`xtask/full/languages.yaml`). Score of a plan = 4 x 85 x Demand x
 | Smarty | 0.15~ | ~1.2 | 1.04~ | 1.04~ | 1.37~ | both: lint none found + format none found | estimate: pick only to measure it |
 | Astro | 0.22~ | ~1.2 | 1.04~ | 1.04~ | 1.37~ | both: lint astro check + format prettier-plugin-astro | estimate: pick only to measure it |
 | R | 0.20 | ~1.2 | 1.08~ | 0.95~ | 1.35~ | both: lint lintr + format styler | estimate: pick only to measure it |
+| package.json | 0.10~ | ~0.2 | 0.99~ | 1.32~ | 1.25~ | format: format sort-package-json | estimate: pick only to measure it |
+| EJS | 0.16~ | ~1.2 | 0.86~ | 1.08~ | 1.31~ | both: lint ejs-lint + format none found | estimate: pick only to measure it |
+| Yacc / Lex | 0.16~ | ~1.5 | 0.95~ | 0.95~ | 1.30~ | both: lint none found + format none found | estimate: pick only to measure it |
+| Perl | 0.19 | ~1.2 | 1.03~ | 0.91~ | 1.30~ | both: lint perlcritic + format perltidy | Perl parses only at runtime in full: the grammar is partial; estimate: pick only to measure it |
+| Vim Script | 0.15~ | ~1.2 | 0.83~ | 1.04~ | 1.26~ | both: lint vint + format none found | estimate: pick only to measure it |
+| Roff | 0.20~ | ~1.5 | 0.54~ | 1.20~ | 1.24~ | both: lint mandoc -Tlint + format none found | estimate: pick only to measure it |
+| Cython | 0.15~ | ~1.2 | 0.80~ | 1.00~ | 1.21~ | both: lint cython-lint + format none found | estimate: pick only to measure it |
 
-The other 147 entries of the file, each with the score of its best plan: package.json 1.32~; EJS 1.31~; Yacc / Lex 1.30~; Perl 1.30~; Vim Script 1.26~; Roff 1.24~; Cython 1.21~; Lua 1.21~; GraphQL 1.19~; MATLAB 1.16~; Handlebars 1.15~; VBA / VB6 1.15~; M4 1.13~; EDN 1.13~; GDScript 1.13~; Groovy 1.09~; OpenAPI 1.08~; NSIS 1.02~; ARM templates 0.99~; CloudFormation 0.99~; Docker Compose 0.99~; Tekton pipelines 0.99~; Rich Text Format 0.99~; Inno Setup 0.97~; Emacs Lisp 0.97~; RON 0.94~; Common Lisp / Scheme 0.91~; AsciiDoc 0.89~; ASP.NET (Razor, Web Forms) 0.89~; Cap'n Proto 0.89~; COBOL 0.89~; Java properties 0.89~; Prolog 0.89~; Thrift 0.89~; VBScript 0.89~; Visual Basic .NET 0.89~; Snakemake 0.88~; Gherkin 0.88~; Mermaid 0.88~; Elixir 0.87~; Awk 0.86~; Scala 0.86~; Avro IDL 0.83~; FlatBuffers 0.83~; GDB script 0.83~; Pawn 0.83~; QMake 0.83~; Raku 0.83~; RenderScript 0.83~; sed 0.83~; SWIG 0.83~; Tcl 0.83~; BitBake 0.83~; Grain 0.83~; Nix 0.81~; Smithy 0.78~; KDL 0.77~; BibTeX 0.76~; CoffeeScript 0.76~; Fennel / Janet 0.76~; Mojo 0.76~; PureScript 0.76~; Puppet 0.74~; Twig 0.74~; CSV / TSV 0.74~; Typst 0.74~; WebAssembly text 0.74~; Beancount / hledger 0.72~; JSON5 0.72~; MDX 0.72~; ANTLR 0.70~; Liquidsoap 0.70~; Marko 0.70~; Nextflow 0.70~; Prisma 0.70~; Meson 0.70~; Julia 0.69~; TOML 0.68~; CodeQL 0.68~; D2 0.68~; Gleam 0.68~; GN 0.68~; HTTP files / Hurl 0.68~; jq 0.68~; Just 0.68~; Metal 0.68~; Nickel 0.68~; Nim 0.68~; Nushell 0.68~; OCaml 0.68~; Odin 0.68~; Pkl 0.68~; ReScript / Reason 0.68~; Roc 0.68~; Standard ML 0.68~; templ 0.68~; Apex 0.68~; BrightScript / BrighterScript 0.68~; ERB 0.68~; Erlang 0.68~; F# 0.68~; Liquid 0.68~; Racket 0.68~; reStructuredText 0.68~; Robot Framework 0.68~; VHDL 0.68~; Fortran 0.66~; TypeSpec 0.64~; Stylus 0.63~; Elm 0.62~; Inko 0.61~; Protocol Buffer text format 0.61~; Soong (Android.bp) 0.61~; Ziggy 0.61~; Nginx config 0.59~; Clojure 0.58~; Sass (indented) 0.58~; Pascal / Delphi 0.58~; Go 0.58~; Solidity 0.54~; Haskell 0.52~; dotenv 0.45~; Quarto / R Markdown 0.41~; Zig 0.39~; D 0.39~; Ada 0.37~; WGSL 0.36~; Verilog / SystemVerilog 0.35~; Crystal 0.31~; Rego (Open Policy Agent) 0.31~; Dart 0.23~; Objective-C 0.18~; XML 0.17~; HLSL 0.16~; GLSL 0.15~; Starlark / Bazel 0.15~; CUDA 0.13~; Dhall 0.11~; Fish 0.11~; V 0.11~; Caddyfile 0.10~; Bicep 0.10~; KCL 0.10~; CUE 0.10~; Cedar 0.09~; Jsonnet 0.09~; QML 0.09~.
+The other 141 entries of the file, each with the score of its best plan: Lua 1.21~; GraphQL 1.19~; MATLAB 1.16~; Handlebars 1.15~; VBA / VB6 1.15~; M4 1.13~; EDN 1.13~; GDScript 1.13~; Groovy 1.09~; OpenAPI 1.08~; NSIS 1.02~; ARM templates 0.99~; CloudFormation 0.99~; Docker Compose 0.99~; Tekton pipelines 0.99~; Rich Text Format 0.99~; Inno Setup 0.97~; Emacs Lisp 0.97~; RON 0.94~; Common Lisp / Scheme 0.91~; AsciiDoc 0.89~; ASP.NET (Razor, Web Forms) 0.89~; Cap'n Proto 0.89~; COBOL 0.89~; Java properties 0.89~; Prolog 0.89~; Thrift 0.89~; VBScript 0.89~; Visual Basic .NET 0.89~; Snakemake 0.88~; Gherkin 0.88~; Mermaid 0.88~; Elixir 0.87~; Awk 0.86~; Scala 0.86~; Avro IDL 0.83~; FlatBuffers 0.83~; GDB script 0.83~; Pawn 0.83~; QMake 0.83~; Raku 0.83~; RenderScript 0.83~; sed 0.83~; SWIG 0.83~; Tcl 0.83~; BitBake 0.83~; Grain 0.83~; Nix 0.81~; Smithy 0.78~; KDL 0.77~; BibTeX 0.76~; CoffeeScript 0.76~; Fennel / Janet 0.76~; Mojo 0.76~; PureScript 0.76~; Puppet 0.74~; Twig 0.74~; CSV / TSV 0.74~; Typst 0.74~; WebAssembly text 0.74~; Beancount / hledger 0.72~; JSON5 0.72~; MDX 0.72~; ANTLR 0.70~; Liquidsoap 0.70~; Marko 0.70~; Nextflow 0.70~; Prisma 0.70~; Meson 0.70~; Julia 0.69~; TOML 0.68~; CodeQL 0.68~; D2 0.68~; Gleam 0.68~; GN 0.68~; HTTP files / Hurl 0.68~; jq 0.68~; Just 0.68~; Metal 0.68~; Nickel 0.68~; Nim 0.68~; Nushell 0.68~; OCaml 0.68~; Odin 0.68~; Pkl 0.68~; ReScript / Reason 0.68~; Roc 0.68~; Standard ML 0.68~; templ 0.68~; Apex 0.68~; BrightScript / BrighterScript 0.68~; ERB 0.68~; Erlang 0.68~; F# 0.68~; Liquid 0.68~; Racket 0.68~; reStructuredText 0.68~; Robot Framework 0.68~; VHDL 0.68~; Fortran 0.66~; TypeSpec 0.64~; Stylus 0.63~; Elm 0.62~; Inko 0.61~; Protocol Buffer text format 0.61~; Soong (Android.bp) 0.61~; Ziggy 0.61~; Nginx config 0.59~; Clojure 0.58~; Sass (indented) 0.58~; Pascal / Delphi 0.58~; Go 0.58~; Solidity 0.54~; Haskell 0.52~; dotenv 0.45~; Quarto / R Markdown 0.41~; Helm templates 0.40~; Zig 0.39~; D 0.39~; Ada 0.37~; WGSL 0.36~; Verilog / SystemVerilog 0.35~; Crystal 0.31~; Rego (Open Policy Agent) 0.31~; Dart 0.23~; Objective-C 0.18~; XML 0.17~; HLSL 0.16~; GLSL 0.15~; Starlark / Bazel 0.15~; CUDA 0.13~; Dhall 0.11~; Fish 0.11~; V 0.11~; Caddyfile 0.10~; Bicep 0.10~; KCL 0.10~; CUE 0.10~; Cedar 0.09~; Jsonnet 0.09~; QML 0.09~.
 
 ## actionlint
 
@@ -77,6 +77,27 @@ Lint: target 87% (627 of 721, 94 missed, measured on cbdd3e85); rules by missed 
 
 Lint: target 99.8% (487 of 488, 1 missed, measured on b314ffb4); rules by missed findings:
 1. `valid-aria` (1 missed)
+
+## ansible-lint
+
+Lint: target 86.5% (11681 of 13500, 1819 missed, measured on 81899480); rules by missed findings:
+1. `jinja[spacing]` (290 missed) Fix: jinja-templates
+2. `risky-file-permissions` (243 missed) Fix: crates/lang-yaml/rules, a module table (shared pattern atoms of ansible-no-free-form)
+3. `yaml[brackets]` (243 missed) Fix: yamllint-mirrors
+4. `name[template]` (239 missed) Fix: jinja-templates
+5. `ignore-errors` (118 missed) Fix: crates/lang-yaml/rules, taste rule of the tool's advice
+6. `key-order[task]` (80 missed) Fix: crates/lang-yaml/rules, name first and block last
+7. `yaml[colons]` (72 missed)
+8. `role-name[path]` (65 missed)
+9. `risky-shell-pipe` (62 missed)
+10. `load-failure[filenotfounderror]` (50 missed)
+11. `var-naming[pattern]` (33 missed)
+12. `schema[meta]` (30 missed)
+13. `yaml[new-line-at-end-of-file]` (30 missed)
+14. `fqcn[action-core]` (29 missed)
+15. `var-naming[no-role-prefix]` (27 missed)
+
+25 more rules: 208 missed.
 
 ## biome
 
@@ -124,7 +145,7 @@ Lint: target 89.7% (2119 of 2362, 243 missed, measured on 2a570ae8); rules by mi
 
 ## checkstyle
 
-Lint: target 88.6% (53144 of 59979, 6835 missed, measured on f29ba2f0); rules by missed findings:
+Lint: target 88.6% (53092 of 59966, 6874 missed, measured on 9129483d); rules by missed findings:
 1. `Indentation` (4344 missed)
 2. `EmptyLineSeparator` (658 missed)
 3. `VariableDeclarationUsageDistance` (632 missed) Fix: cause: no rule. Scope family: statements between a local's declaration and its first use
@@ -134,63 +155,63 @@ Lint: target 88.6% (53144 of 59979, 6835 missed, measured on f29ba2f0); rules by
 7. `OverloadMethodsDeclarationOrder` (72 missed)
 8. `OperatorWrapNL` (71 missed)
 9. `LocalFinalVariableName` (56 missed)
-10. `MissingJavadocMethod` (38 missed) Fix: cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)
-11. `JavadocLeadingAsteriskAlign` (33 missed)
-12. `JavadocMissingLeadingAsterisk` (29 missed) Fix: cause: no rule. Check on the shared doc-comment parser
-13. `SummaryJavadoc` (29 missed) Fix: cause: no rule. `doc-summary` check on the shared doc-comment parser: first sentence ends with a period, no forbidden fragment
-14. `LocalVariableName` (28 missed)
-15. `PatternVariableName` (28 missed)
+10. `NonConstantFieldName` (43 missed) Fix: cause: no rule. Naming rows: Google's pattern for non-constant fields (`static` non-final)
+11. `MissingJavadocMethod` (38 missed) Fix: cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)
+12. `JavadocLeadingAsteriskAlign` (33 missed)
+13. `SummaryJavadoc` (30 missed) Fix: cause: no rule. `doc-summary` check on the shared doc-comment parser: first sentence ends with a period, no forbidden fragment
+14. `JavadocMissingLeadingAsterisk` (29 missed) Fix: cause: no rule. Check on the shared doc-comment parser
+15. `LocalVariableName` (28 missed)
 
-39 more rules: 304 missed.
+41 more rules: 327 missed.
 
 ## clang-format
 
-Format: unclassified 0 of 1813 differing files (0%).
-1. `brace-own-line-in-source` (361 files): a `{` on its own line in the source that clang-format attaches (a member function body, `extern "C"`, a lambda): the construct is not one of the `brace_wrapping` words Fix: check the `attach` kind sets for the member function in a class, the linkage specification and lines the deep parse leaves opaque
-2. `pointer-align` (328 files): `*` of a pointer declarator the tree does not show as one (a class head, a function type `void (*f)(int *)`, the arguments of `sizeof(void *)`, a declarator after a comma): clang-format puts it next to the name or the type (PointerAlignment), Sudsy keeps the source spacing Fix: pointer_alignment as [space] rows by parent kind (Declarator, Parameter, Cast); `a * b` stays an operator
-3. `reference-align` (300 files): `&` and `&&` of a reference declarator, the same as pointer-align Fix: the same rows as pointer-align for `&` and `&&`
-4. `comment-line-indent-or-join` (299 files): a comment on its own line (or right after `{`) whose indent or place differs: clang-format aligns it with the code it belongs to, Sudsy keeps the source indent Fix: comment_gap rows: a comment takes the indent of the next line of code in the shared comment engine
-5. `continuation-indent-of-non-wrap-line` (177 files): indent of a line that is not a wrap point: a label (`put:`) clang-format indents with its block, the body after a loop macro, the items of a macro argument list Fix: ForEachMacros and StatementMacros as lang.yaml word lists read by the shared role pass; labels by the indent_goto_labels rows
-6. `binary-op-space` (172 files): blanks around a binary operator (`a*b`, `x+1`, `0 ... N-1`, in a `#if` condition too): clang-format writes one blank on each side, Sudsy keeps the source Fix: [space] rows for the operators of Binary nodes; directive conditions need the expression parse of `#if` lines
-7. `angle-space` (152 files): blanks next to `<` and `>`: template brackets (`F<int>`, `template <typename...>`) and comparisons in `#if` conditions Fix: [space] rows by node (TemplateArguments, TemplateParameters, Binary); directive conditions as in binary-op-space
-8. `escaped-newline-align` (144 files): the `\` of a multi-line macro: the column it is padded to and the lines of the body clang-format re-wraps (AlignEscapedNewlines, ReflowComments off); Sudsy lays a body out as code but keeps the line breaks the author wrote inside a statement Fix: a payload mode of the shared directive layout that drops the source breaks inside a statement (a statement of the body is one flow, then wrapped)
-9. `comma-space` (132 files): blanks around `,` in macro parameter lists and in lists inside directives Fix: [space] Comma rows inside Directive nodes
-10. `statement-joined-by-reference` (106 files): the body after a loop-macro head (`for_each_vma(vmi, vma) stmt;`): clang-format keeps it on the line, Sudsy breaks it Fix: treat a MacroStatement from the ForEachMacros list as a loop head
-11. `statement-split-by-reference` (106 files): a statement or declarator part that clang-format puts on its own line (`) ;` after a macro call, attribute macros after `)`), Sudsy joins it Fix: StatementMacros and attribute macros as word lists; no rule needed for the others
-12. `cast-space` (96 files): blank after a C cast (`(T) x`): clang-format writes `(T)x` (SpaceAfterCStyleCast false) Fix: [space] row after the `)` of a Cast; Cast is opaque in the deep parse, so give it its parts
-13. `space-before-paren` (91 files): blank before `(`: `if(` and `for(`, `sizeof (`, `decltype (`, `foreach (`, macro names (SpaceBeforeParens) Fix: space_before_parens exists; add the keyword and macro word lists as rows (sizeof, alignof, decltype, co_await, ForEachMacros)
-14. `brace-own-line-in-reference` (89 files): a `{` clang-format puts on its own line (BraceWrapping of the style, also after a statement macro such as `for_each_cpu(i)`), Sudsy keeps it on the line Fix: a `name(args) {` is a function brace unless the name is in for_each_macros (done); what is left: the empty-body and init-list cases of the reference (`= {` after a wrap), `case X: {` and class heads wrapped by width
-15. `spacing-rare` (87 files): blanks next to `[` `]`, `.`, `->`, `::`, padding inside `( )`, unary operators, `;` and `...` Fix: one [space] row each
-16. `trailing-comment-spacing` (87 files): blanks before a trailing comment (SpacesBeforeTrailingComments) and the alignment of consecutive trailing comments Fix: align_trailing_comments run rules: where a run ends and how wide the pad is
-17. `braced-list-padding` (66 files): blanks inside braces of an initializer list (`{ 1, 2 }` against `{1, 2}`, `{ }` against `{}`; Cpp11BracedListStyle) Fix: [space] rows after `{` and before `}` of InitList nodes, one padding option
-18. `angle-brackets-merged-by-reference` (62 files): `> >` that clang-format writes `>>` (Standard: Latest; a token change) Fix: decide: join `> >` of closing template brackets (C++11 and later) in the printer, or let the comparison read both as equal
-19. `blank-before-close-brace` (58 files): a blank line before a `}`: clang-format removes it (KeepEmptyLinesAtTheEndOfBlocks off), Sudsy keeps up to max_blank_lines Fix: [blank] row: none before a `}` of a Block
-20. `ternary-colon-space` (39 files): GNU `a ?: b`: clang-format writes `?:`, Sudsy `? :` Fix: [space] row Question-Colon: no blank when adjacent
-21. `preprocessor-token-space` (26 files): blanks around `#` and `##` in a macro body Fix: [space] rows for Hash and HashHash inside Directive nodes
-22. `assignment-space` (25 files): blanks around `=` and compound assignments the parse does not see as an Assignment (designated initializers `.f=1`, default arguments) Fix: [space] rows for the initializer parts of Declarator and Parameter
-23. `format-off` (22 files): text under `clang-format off`: clang-format keeps it as written, Sudsy formats it Fix: read `clang-format off` and `on` as the ranges of the shared ignore mechanism (core-format ignore.rs foreign markers)
-24. `empty-body-braces` (17 files): an empty function body: clang-format keeps `{` and `}` on two lines when the `{` is on its own line (SplitEmptyFunction), Sudsy joins them to `{}` Fix: split_empty_braces (done for wrapped function, class, namespace); what is left: styles whose empty body is `{ }` or `{}` by their own rule
-25. `blank-lines-other` (16 files): other blank-line cases: after `{` of a block, before an access specifier (EmptyLineBeforeAccessModifier) Fix: [blank] rows, one option each
-26. `call-after-paren-space` (15 files): `(*fp) (args)` and `) (` of a call through a parenthesised name: clang-format writes `)(` Fix: [space] row Rpar-Lpar of a Call
-27. `sort-using-declarations` (14 files): `using` declarations that clang-format sorts (SortUsingDeclarations; a reorder of tokens) Fix: an option in shared Rust next to import ordering, or turn it off in the styles like SortIncludes
-28. `string-macro-space` (7 files): blank between a string literal and a macro name after it in C (`"a"B`, `"%"PRIx64`): clang-format writes one blank, Sudsy keeps the source Fix: [space] row String-Ident
-29. `token-change` (4 files): a token that differs between the outputs: a string literal clang-format splits where the comparison cannot join it, or a comment with trailing blanks (the tool's own artifacts; no token of Sudsy is changed or lost) Fix: none: the pairs are listed (62 `> >` as `>>` are their own gap, 14 are the using sort, the rest are two split strings and two comments); no meaning bug
+Format: unclassified 0 of 979 differing files (0%).
+1. `comment-line-indent-or-join` (289 files): a comment on its own line (or right after `{`) whose indent or place differs: clang-format aligns it with the code it belongs to, Sudsy keeps the source indent Fix: comment_gap rows: a comment takes the indent of the next line of code in the shared comment engine
+2. `trailing-comment-spacing` (155 files): blanks before a trailing comment (SpacesBeforeTrailingComments) and the alignment of consecutive trailing comments Fix: align_trailing_comments run rules: where a run ends and how wide the pad is
+3. `continuation-indent-of-non-wrap-line` (96 files): indent of a line that is not a wrap point: a label (`put:`) clang-format indents with its block, the body after a loop macro, the items of a macro argument list Fix: ForEachMacros and StatementMacros as lang.yaml word lists read by the shared role pass; labels by the indent_goto_labels rows
+4. `cast-space` (59 files): blank after a C cast (`(T) x`): clang-format writes `(T)x` (SpaceAfterCStyleCast false) Fix: [space] row after the `)` of a Cast; Cast is opaque in the deep parse, so give it its parts
+5. `pointer-align` (54 files): `*` of a pointer declarator the tree does not show as one (a class head, a function type `void (*f)(int *)`, the arguments of `sizeof(void *)`, a declarator after a comma): clang-format puts it next to the name or the type (PointerAlignment), Sudsy keeps the source spacing Fix: pointer_alignment as [space] rows by parent kind (Declarator, Parameter, Cast); `a * b` stays an operator
+6. `binary-op-space` (53 files): blanks around a binary operator (`a*b`, `x+1`, `0 ... N-1`, in a `#if` condition too): clang-format writes one blank on each side, Sudsy keeps the source Fix: [space] rows for the operators of Binary nodes; directive conditions need the expression parse of `#if` lines
+7. `reference-align` (52 files): `&` and `&&` of a reference declarator, the same as pointer-align Fix: the same rows as pointer-align for `&` and `&&`
+8. `space-before-paren` (48 files): blank before `(`: `if(` and `for(`, `sizeof (`, `decltype (`, `foreach (`, macro names (SpaceBeforeParens) Fix: space_before_parens exists; add the keyword and macro word lists as rows (sizeof, alignof, decltype, co_await, ForEachMacros)
+9. `angle-space` (47 files): blanks next to `<` and `>`: template brackets (`F<int>`, `template <typename...>`) and comparisons in `#if` conditions Fix: [space] rows by node (TemplateArguments, TemplateParameters, Binary); directive conditions as in binary-op-space
+10. `braced-list-padding` (47 files): blanks inside braces of an initializer list (`{ 1, 2 }` against `{1, 2}`, `{ }` against `{}`; Cpp11BracedListStyle) Fix: [space] rows after `{` and before `}` of InitList nodes, one padding option
+11. `spacing-rare` (46 files): blanks next to `[` `]`, `.`, `->`, `::`, padding inside `( )`, unary operators, `;` and `...` Fix: one [space] row each
+12. `comma-space` (44 files): blanks around `,` in macro parameter lists and in lists inside directives Fix: [space] Comma rows inside Directive nodes
+13. `statement-split-by-reference` (31 files): a statement or declarator part that clang-format puts on its own line (`) ;` after a macro call, attribute macros after `)`), Sudsy joins it Fix: StatementMacros and attribute macros as word lists; no rule needed for the others
+14. `ternary-colon-space` (30 files): GNU `a ?: b`: clang-format writes `?:`, Sudsy `? :` Fix: [space] row Question-Colon: no blank when adjacent
+15. `brace-own-line-in-reference` (26 files): a `{` clang-format puts on its own line (BraceWrapping of the style, also after a statement macro such as `for_each_cpu(i)`), Sudsy keeps it on the line Fix: a `name(args) {` is a function brace unless the name is in for_each_macros (done); what is left: the empty-body and init-list cases of the reference (`= {` after a wrap), `case X: {` and class heads wrapped by width
+16. `brace-own-line-in-source` (26 files): a `{` on its own line in the source that clang-format attaches (a member function body, `extern "C"`, a lambda): the construct is not one of the `brace_wrapping` words Fix: check the `attach` kind sets for the member function in a class, the linkage specification and lines the deep parse leaves opaque
+17. `escaped-newline-align` (19 files): the `\` of a multi-line macro: the column it is padded to and the lines of the body clang-format re-wraps (AlignEscapedNewlines, ReflowComments off); Sudsy lays a body out as code but keeps the line breaks the author wrote inside a statement Fix: a payload mode of the shared directive layout that drops the source breaks inside a statement (a statement of the body is one flow, then wrapped)
+18. `blank-lines-other` (13 files): other blank-line cases: after `{` of a block, before an access specifier (EmptyLineBeforeAccessModifier) Fix: [blank] rows, one option each
+19. `preprocessor-token-space` (12 files): blanks around `#` and `##` in a macro body Fix: [space] rows for Hash and HashHash inside Directive nodes
+20. `string-macro-space` (11 files): blank between a string literal and a macro name after it in C (`"a"B`, `"%"PRIx64`): clang-format writes one blank, Sudsy keeps the source Fix: [space] row String-Ident
+21. `assignment-space` (9 files): blanks around `=` and compound assignments the parse does not see as an Assignment (designated initializers `.f=1`, default arguments) Fix: [space] rows for the initializer parts of Declarator and Parameter
+22. `blank-before-close-brace` (8 files): a blank line before a `}`: clang-format removes it (KeepEmptyLinesAtTheEndOfBlocks off), Sudsy keeps up to max_blank_lines Fix: [blank] row: none before a `}` of a Block
+23. `empty-body-braces` (8 files): an empty function body: clang-format keeps `{` and `}` on two lines when the `{` is on its own line (SplitEmptyFunction), Sudsy joins them to `{}` Fix: split_empty_braces (done for wrapped function, class, namespace); what is left: styles whose empty body is `{ }` or `{}` by their own rule
+24. `statement-joined-by-reference` (8 files): the body after a loop-macro head (`for_each_vma(vmi, vma) stmt;`): clang-format keeps it on the line, Sudsy breaks it Fix: treat a MacroStatement from the ForEachMacros list as a loop head
+25. `angle-brackets-merged-by-reference` (7 files): `> >` that clang-format writes `>>` (Standard: Latest; a token change) Fix: decide: join `> >` of closing template brackets (C++11 and later) in the printer, or let the comparison read both as equal
+26. `token-change` (5 files): a token that differs between the outputs: a string literal clang-format splits where the comparison cannot join it, or a comment with trailing blanks (the tool's own artifacts; no token of Sudsy is changed or lost) Fix: none: the pairs are listed (62 `> >` as `>>` are their own gap, 14 are the using sort, the rest are two split strings and two comments); no meaning bug
+27. `call-after-paren-space` (2 files): `(*fp) (args)` and `) (` of a call through a parenthesised name: clang-format writes `)(` Fix: [space] row Rpar-Lpar of a Call
+28. `format-off` (2 files): text under `clang-format off`: clang-format keeps it as written, Sudsy formats it Fix: read `clang-format off` and `on` as the ranges of the shared ignore mechanism (core-format ignore.rs foreign markers)
+29. `sort-using-declarations` (2 files): `using` declarations that clang-format sorts (SortUsingDeclarations; a reorder of tokens) Fix: an option in shared Rust next to import ordering, or turn it off in the styles like SortIncludes
 Ranked sets (greedy, `scripts/parity_gaps.py`: fix the causes from the top together; files equal after each):
-1. tokens GreaterGreater|Greater in TemplateArguments (e.g. `bool`): +58 files, 58 equal after it
-2. blank-lines Semi|Rbrace in Block (e.g. `; }`): +33 files, 91 equal after it
-3. spacing Rpar|Amp in Unary (e.g. `) &`): +30 files, 121 equal after it
-4. statement-join Rpar|Semi in EmptyStatement (e.g. `) ;`): +25 files, 146 equal after it
-5. spacing Ident|Star in ParenGroup (e.g. `S *`): +25 files, 171 equal after it
-6. brace-placement Rpar|Lbrace in Block (e.g. `) {`): +23 files, 194 equal after it
-7. indent Rpar|Ident in Call (e.g. `) makeProgress`): +21 files, 215 equal after it
-8. statement-join Rpar|Ident in Call (e.g. `) seq_printf`): +21 files, 236 equal after it
-9. brace-placement Lbrace|Rbrace in Block (e.g. `{ }`): +22 files, 258 equal after it
-10. spacing Star|Ident in Line (e.g. `* __folly_memcpy`): +21 files, 279 equal after it
-11. spacing Keyword|Star in ParenGroup (e.g. `int *`): +20 files, 299 equal after it
-12. spacing Star|Ident in ParenGroup (e.g. `* buf`): +22 files, 321 equal after it
-13. spacing Rpar|Lbrace in Block (e.g. `) {`): +20 files, 341 equal after it
-14. spacing Ident|Amp in ParenGroup (e.g. `A &`): +16 files, 357 equal after it
-15. spacing Ident|Lpar in DeclaratorGroup (e.g. `ReturnT (`): +15 files, 372 equal after it
+1. comment-gap Semi|Comment in Directive: +8 files, 8 equal after it
+2. spacing Comma|Number in InitList: +7 files, 15 equal after it
+3. spacing Comma|Ident in InitList: +10 files, 25 equal after it
+4. comment-gap Comma|Comment in InitList: +8 files, 33 equal after it
+5. comment-gap Lbrace|Comment in InitList: +7 files, 40 equal after it
+6. spacing Comma|Ident in Call: +8 files, 48 equal after it
+7. spacing Ident|Question in Ternary: +7 files, 55 equal after it
+8. spacing Rpar|Question in Ternary: +8 files, 63 equal after it
+9. blank-lines Rpar|Lbrace in Block: +7 files, 70 equal after it
+10. brace-placement Lbrace|Rbrace in Block: +6 files, 76 equal after it
+11. brace-placement Rpar|Lbrace in Block: +8 files, 84 equal after it
+12. statement-join Lbrace|Ident in Directive: +6 files, 90 equal after it
+13. comment-gap Comment|Keyword in QualifiedName: +6 files, 96 equal after it
+14. spacing Star|Ident in Binary: +6 files, 102 equal after it
+15. comment-gap Comment|Rbrace in Block: +6 files, 108 equal after it
 
 ## cmake-lint
 
@@ -212,6 +233,27 @@ Lint: target 97.2% (124892 of 128501, 3609 missed, measured on 92bc171a); rules 
 15. `E1125` (8 missed)
 
 7 more rules: 28 missed.
+
+## cppcheck
+
+Lint: target 3.4% (21 of 625, 604 missed, measured on 2fa2a439); rules by missed findings:
+1. `nullPointer` (161 missed)
+2. `uninitvar` (117 missed)
+3. `nullPointerOutOfMemory` (58 missed)
+4. `subtractPointers` (51 missed)
+5. `missingReturn` (26 missed)
+6. `shiftTooManyBitsSigned` (26 missed)
+7. `comparePointers` (16 missed)
+8. `legacyUninitvar` (16 missed)
+9. `internalError` (15 missed)
+10. `va_list_usedBeforeStarted` (15 missed)
+11. `eraseDereference` (13 missed)
+12. `ctuOneDefinitionRuleViolation` (11 missed)
+13. `autoVariables` (6 missed)
+14. `ctunullpointer` (6 missed)
+15. `bufferAccessOutOfBounds` (4 missed)
+
+26 more rules: 63 missed.
 
 ## csharpier
 
@@ -351,14 +393,14 @@ Format: unclassified 0 of 15 differing files (0%).
 8. `kt-block-comment-to-line` (40 files): ktlint turns a block comment into line comments; fix: a shared comment-conversion option for single-line block comments
 9. `kt-class-header` (34 files): the header of a class (constructor, supertypes, `where`) is wrapped differently; fix: sample the headers, then extend the shared heritage layout
 10. `kt-dot-chain-ktlint-breaks` (33 files): ktlint breaks a chain below `=` in place (named gap: depends on source-line width after signature wrapping); ktlint breaks a chain at its dots, Sudsy keeps it on a line (or keeps the head with its first accesses); fix: the wrapped chain policy: break property accesses too when the chain breaks
-11. `kt-dot-chain-sudsy` (33 files): Sudsy breaks a chain at its dots, ktlint keeps it on a line; fix: keep a chain flat when it fits and has few calls
+11. `kt-dot-chain-sudsy` (31 files): Sudsy breaks a chain at its dots, ktlint keeps it on a line; fix: keep a chain flat when it fits and has few calls
 12. `kt-comment-placement` (29 files): a comment moves to another line or position (trailing comment, comment before `{` or `else`); fix: keep a trailing comment on the line it follows (shared comment placement option)
 13. `kt-break-after-sudsy` (26 files): Sudsy breaks after `=` or `->`, ktlint keeps the value on the line; fix: stop breaking after `=` when the value starts with a call that fits
 14. `kt-if-else-other` (26 files): an `if`/`else` is braced or laid out differently (an `if` expression that fits on a line stays unbraced in ktlint); fix: the shared curly rule: an `if`/`else` expression that fits stays unbraced
 15. `kt-lambda-arg-hug` (25 files): ktlint keeps lambda arguments hugged (`f({ ... }, { ... })`), Sudsy breaks every argument; fix: a shared call-argument option: hug lambdas when the source does
 16. `kt-import` (19 files): an import line or the blank line around imports differs (import order, a wildcard import); fix: classify further (import ordering)
-17. `kt-comment-other` (18 files): a comment differs in a way not classified yet; fix: classify further
-18. `kt-expr-vs-block-body` (17 files): a function body is an expression in one output and a block with `return` in the other; fix: the shared expression-body rule: convert a block that is one `return` of a multi-line expression
+17. `kt-expr-vs-block-body` (17 files): a function body is an expression in one output and a block with `return` in the other; fix: the shared expression-body rule: convert a block that is one `return` of a multi-line expression
+18. `kt-comment-other` (16 files): a comment differs in a way not classified yet; fix: classify further
 19. `kt-annotation-line` (15 files): an annotation is on its own line in one output and with the declaration in the other; fix: classify further
 20. `kt-binary-chain` (15 files): a binary operator chain breaks differently; fix: a shared binary chain option
 21. `kt-parens` (14 files): parentheses are added or removed; fix: classify further
@@ -397,6 +439,35 @@ Lint: target 92.3% (109638 of 118837, 9199 missed, measured on bede0bee); rules 
 15. `function-naming` (160 missed)
 
 50 more rules: 1804 missed.
+
+## kube-linter
+
+Lint: target 89.9% (3335 of 3708, 373 missed, measured on eb5d4d90); rules by missed findings:
+1. `no-anti-affinity` (73 missed) Fix: not-built
+2. `mismatching-selector` (68 missed) Fix: not-built
+3. `liveness-port` (55 missed)
+4. `readiness-port` (43 missed)
+5. `latest-tag` (41 missed)
+6. `env-var-secret` (28 missed)
+7. `deprecated-service-account-field` (9 missed)
+8. `no-extensions-v1beta` (8 missed)
+9. `pdb-unhealthy-pod-eviction-policy` (8 missed)
+10. `startup-port` (8 missed)
+11. `drop-net-raw-capability` (6 missed)
+12. `sensitive-host-mounts` (6 missed)
+13. `privilege-escalation-container` (5 missed)
+14. `job-ttl-seconds-after-finished` (3 missed)
+15. `run-as-non-root` (3 missed)
+
+5 more rules: 9 missed.
+
+## kubeconform
+
+Lint: target 96.1% (2707 of 2816, 109 missed, measured on 81899480); rules by missed findings:
+1. `required` (80 missed) Fix: key-shape
+2. `schema-missing` (12 missed) Fix: crd-schemas
+3. `parse-error` (11 missed) Fix: parse-error-line
+4. `other` (6 missed) Fix: key-shape
 
 ## markdownlint
 
@@ -443,25 +514,28 @@ Lint: target 36.3% (342 of 942, 600 missed, measured on 062a8f18); rules by miss
 
 ## prettier
 
-Format: unclassified 9 of 83 differing files (11%).
-1. `yaml-comment-indent` (15 files): a comment line before an item of a lower indentation keeps its own column in Prettier; Sudsy aligns it with the next line
-2. `json-nested-arrays` (14 files): an array whose items are all arrays of two or more items; Prettier breaks the outer array and keeps each inner one on a line; Sudsy writes the outer one on a line when it fits
-3. `yaml-flow-trailing-comma` (13 files): a flow sequence broken over lines ends its last item with a comma in Prettier; Sudsy writes none
-4. `json-number-fill` (10 files): an array of numbers that does not fit; Prettier fills the lines, Sudsy writes one number per line
-5. `yaml-blank-line` (5 files): Sudsy adds a blank line that Prettier does not write, or drops the blank line at the end of the file that Prettier keeps
-6. `yaml-comment-position` (5 files): a comment on the line of an anchor or a `-` moves to the next line in Sudsy; Prettier keeps it
-7. `yaml-flow-layout` (5 files): a flow collection after a key with a trailing comment, or one that starts on the key's line; Sudsy moves it to its own line
-8. `json-comment-before-comma` (3 files): a block comment between a value and its comma; Prettier keeps the comma after the comment, Sudsy writes it before
-9. `code-span-backticks` (2 files): a code span with three backticks (tree-sitter-md does not read it as code) is kept; Prettier writes one backtick
-10. `tab-blocks` (2 files): a block with a tab is kept as written (the width of a tab depends on its column); Prettier re-indents the nested list
-11. `yaml-multiline-plain` (2 files): a plain scalar over several lines after a key; Prettier keeps the first line on the key, Sudsy moves it below or joins the lines
-12. `code-span-lines` (1 files): a code span over two lines in a list item keeps the text of the span; Prettier removes the indentation of the second line
-13. `code-trailing-blanks` (1 files): trailing blanks inside a code block are code and stay; Prettier removes them
-14. `emphasis-in-table` (1 files): a table cell with a regular expression that holds `*` and `|` in code spans; Prettier turns the `*` into `_`, Sudsy keeps it
-15. `graphql-comment-position` (1 files): comments between the interfaces and the `{` stay in front of the `{` where Prettier moves them into the body
-16. `json-trailing-comma` (1 files): a `.json` file with a trailing comma is refused (the dialect is json, `jsonc` allows it); Prettier's parser accepts it
-17. `list-looseness` (1 files): a list item holding a paragraph, a nested list and an indented continuation keeps the blank lines of the source; Prettier's looseness differs
-18. `yaml-block-indicator` (1 files): a block scalar header with an indent and a chomp indicator (`>2-`) is written in the other order (`>-2`)
+Format: unclassified 9 of 878 differing files (1%).
+1. `yaml-multiline-fold` (375 files): a plain or quoted scalar after a key that does not fit the line; Prettier writes it below the key, Sudsy keeps its first line on the key (and keeps the quote style of the source)
+2. `yaml-blank-line` (189 files): Sudsy adds a blank line that Prettier does not write, or drops the blank line at the end of the file that Prettier keeps
+3. `yaml-flow-trailing-comma` (104 files): a flow sequence broken over lines ends its last item with a comma in Prettier; Sudsy writes none
+4. `yaml-comment-indent` (87 files): a comment line before an item of a lower indentation keeps its own column in Prettier; Sudsy aligns it with the next line
+5. `yaml-multiline-indent` (30 files): the continuation lines of a multi-line scalar are indented two columns deeper in Sudsy than in Prettier
+6. `yaml-multiline-plain` (27 files): a plain scalar over several lines after a key; Prettier keeps the first line on the key, Sudsy moves it below or joins the lines
+7. `json-nested-arrays` (14 files): an array whose items are all arrays of two or more items; Prettier breaks the outer array and keeps each inner one on a line; Sudsy writes the outer one on a line when it fits
+8. `json-number-fill` (10 files): an array of numbers that does not fit; Prettier fills the lines, Sudsy writes one number per line
+9. `yaml-flow-layout` (10 files): a flow collection after a key with a trailing comment, or one that starts on the key's line; Sudsy moves it to its own line
+10. `yaml-comment-position` (8 files): a comment on the line of an anchor or a `-` moves to the next line in Sudsy; Prettier keeps it
+11. `yaml-multiline-quote` (8 files): a multi-line double-quoted scalar; Sudsy writes single quotes, Prettier keeps the double quotes
+12. `json-comment-before-comma` (3 files): a block comment between a value and its comma; Prettier keeps the comma after the comment, Sudsy writes it before
+13. `code-span-backticks` (2 files): a code span with three backticks (tree-sitter-md does not read it as code) is kept; Prettier writes one backtick
+14. `tab-blocks` (2 files): a block with a tab is kept as written (the width of a tab depends on its column); Prettier re-indents the nested list
+15. `code-span-lines` (1 files): a code span over two lines in a list item keeps the text of the span; Prettier removes the indentation of the second line
+16. `code-trailing-blanks` (1 files): trailing blanks inside a code block are code and stay; Prettier removes them
+17. `emphasis-in-table` (1 files): a table cell with a regular expression that holds `*` and `|` in code spans; Prettier turns the `*` into `_`, Sudsy keeps it
+18. `graphql-comment-position` (1 files): comments between the interfaces and the `{` stay in front of the `{` where Prettier moves them into the body
+19. `json-trailing-comma` (1 files): a `.json` file with a trailing comma is refused (the dialect is json, `jsonc` allows it); Prettier's parser accepts it
+20. `list-looseness` (1 files): a list item holding a paragraph, a nested list and an indented continuation keeps the blank lines of the source; Prettier's looseness differs
+21. `yaml-block-indicator` (1 files): a block scalar header with an indent and a chomp indicator (`>2-`) is written in the other order (`>-2`)
 
 ## prettier-angular
 
@@ -525,7 +599,7 @@ Format: unclassified 32 of 567 differing files (6%).
 
 ## psscriptanalyzer
 
-Lint: target 87.1% (933 of 1071, 138 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 87.1% (933 of 1071, 138 missed, measured on eb292297); rules by missed findings:
 1. `PSUseOutputTypeCorrectly` (59 missed)
 2. `PSUseDeclaredVarsMoreThanAssignments` (17 missed)
 3. `PSProvideCommentHelp` (14 missed)
@@ -611,7 +685,7 @@ Lint: target 96.2% (7717 of 8022, 305 missed, measured on 7514c1f3); rules by mi
 
 ## ruff
 
-Format: unclassified 0 of 225 differing files (0%).
+Format: unclassified 0 of 224 differing files (0%).
 1. `comment-placement` (59 files): 59 files first differ here: comments in unusual places (after an operator, between `lambda` and its body, after a bracket, around keywords) and trailing comments that count for the width. fix: dangling-comment placement in the shared comments engine with a per-construct option
 2. `fmt-directives` (44 files): 44 files first differ here: `# fmt: off` / `# fmt: on` / `# fmt: skip` regions: skip on compound headers and bodies on the header line, off inside brackets, blank lines around a region. fix: extend the shared ignore rows to ruff region rules (header skip, bracket-level off) and read the blank-line policy of a region from lang.yaml
 3. `blank-lines` (28 files): 28 files first differ here: blank lines around comments, decorators, stub bodies and after a block opener that ruff keeps or adds differently. fix: blank-line rules per comment placement in the shared block layout, read as options; also open: a function body keeps a blank line before its first comment, no blank line before the first `case` of a `match` (+3 files once the block blank rules are on the shared shapes)
@@ -621,7 +695,7 @@ Format: unclassified 0 of 225 differing files (0%).
 7. `bracket-split` (16 files): 16 files first differ here: which bracket splits first when a call, subscript or collection ends a line (hugging, nested subscripts, first-line width). fix: best-fit layout of the last bracket in the shared delimited_list shape
 8. `docstring` (13 files): 13 files first differ here: docstring edge cases: the closing quotes of a docstring that fills the line, quotes and escapes at the end, code in docstrings. fix: docstring exact-fit rule and a docstring-code option in the shared string layout
 9. `fstring-quotes` (13 files): 13 files first differ here: quotes of strings inside f-string replacement fields and nested f-strings. fix: f-string replacement field normalisation in the shared string literal code
-Lint: target 94.6% (4132 of 4367, 235 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 94.5% (3996 of 4230, 234 missed, measured on 5f7a9ddb); rules by missed findings:
 1. `RUF100` (83 missed)
 2. `SIM114` (20 missed)
 3. `UP031` (11 missed)
@@ -638,7 +712,7 @@ Lint: target 94.6% (4132 of 4367, 235 missed, measured on 7514c1f3); rules by mi
 14. `G201` (3 missed)
 15. `PLE2502` (3 missed)
 
-43 more rules: 61 missed.
+42 more rules: 60 missed.
 
 ## ruff-notebook
 
@@ -649,6 +723,29 @@ Format: unclassified 0 of 113 differing files (0%).
 4. `multiline-string-arg` (13 files): 13 files first differ here: a call whose only argument is a multi-line string: ruff keeps `f("""` on the call's line and the closing `""")` with it, here the argument moves to its own lines. fix: hug a lone multi-line string argument in the shared delimited-list shape (`bracket-split` of the ruff leg)
 5. `blank-lines` (4 files): 4 files first differ here: blank lines around comments and after a block opener that ruff keeps or adds differently. fix: the blank-line rules of the shared block layout (`blank-lines` of the ruff leg)
 6. `comment-placement` (2 files): 2 files first differ here: comments after a bracket or an operator that ruff moves. fix: dangling-comment placement in the shared comments engine
+Lint: target 86.1% (2884 of 3342, 458 missed, measured on ); rules by missed findings:
+1. `PLR0402` (76 missed)
+2. `invalid-syntax` (68 missed)
+3. `RUF100` (46 missed)
+4. `I001` (28 missed)
+5. `UP039` (16 missed)
+6. `LOG015` (14 missed)
+7. `PLR1736` (12 missed)
+8. `RUF015` (12 missed)
+9. `RUF010` (10 missed)
+10. `RUF046` (10 missed)
+11. `UP008` (10 missed)
+12. `RUF007` (9 missed)
+13. `C414` (8 missed)
+14. `EXE001` (7 missed)
+15. `SIM905` (7 missed)
+
+51 more rules: 125 missed.
+
+## rustfmt
+
+Format: unclassified 0 of 137 differing files (0%).
+1. `rest` (137 files): the causes of the files that differ, by hunk count, are listed in docs/ai/formatting/rust.md (macro call layout, call-argument overflow, closure and chain widths, comments after braces, attribute merging)
 
 ## shellcheck
 
@@ -768,7 +865,7 @@ Lint: target 94.8% (12023 of 12686, 663 missed, measured on 7514c1f3); rules by 
 
 ## stylelint-less
 
-Lint: target 85.4% (8494 of 9947, 1453 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 85.2% (8376 of 9829, 1453 missed, measured on ); rules by missed findings:
 1. `declaration-property-value-no-unknown` (806 missed)
 2. `selector-pseudo-element-colon-notation` (156 missed)
 3. `media-query-no-invalid` (121 missed)

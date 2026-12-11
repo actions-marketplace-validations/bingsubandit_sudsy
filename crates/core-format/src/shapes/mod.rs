@@ -11,6 +11,7 @@ mod arrow;
 mod assignment;
 mod binary_chain;
 mod block;
+mod bracket_list;
 mod call_arguments;
 mod call_chain;
 mod chain;
@@ -37,7 +38,7 @@ mod section;
 mod signature;
 pub mod tabular;
 
-pub use arrow::{ArrowStyle, arrow_body};
+pub use arrow::{ArrowStyle, Braced, BracedStyle, arrow_body, braced_arrow};
 pub use assignment::{
     Assign, AssignHooks, AssignLayout, AssignPolicy, AssignStyle, NoAssignHooks, assignment,
     attached, complex_type_args, is_assign_op,
@@ -49,8 +50,13 @@ pub use binary_chain::{
 pub use block::{
     BlockStyle, Continuations, LabelStyle, annotation_line, blank_before, block, block_between,
     block_open_inside, braces, document, empty_braces, headed_braces, labeled, labeled_statement,
-    open_comments, opens_inside, single_line_body, source_blank_lines, spread_cases_style,
-    statement_sequence, statement_sequence_with, statements_after_break,
+    one_statement_block, one_statement_or_block, open_comments, opens_inside, single_line_body,
+    source_blank_lines, spread_cases_style, statement_sequence, statement_sequence_with,
+    statements_after_break, terminator_when_broken,
+};
+pub use bracket_list::{
+    BracketStyle, HugKinds, Item as ListItem, Print, Short, Simplicity, bracket_list,
+    bracket_list_hugging, items as list_items, overflow as list_overflow, sibling_breaks,
 };
 pub use call_arguments::{
     Args, CallStyle, Expanded, HugLast, Item, Plan, call_arguments, can_hug, expression_of,
@@ -58,23 +64,30 @@ pub use call_arguments::{
 };
 pub use call_chain::{
     CHAIN_LABEL, ChainHooks, ChainPolicy, NoHooks, is_flat as flat_chain,
-    member_chain as call_chain, soft_group_count as chain_soft_groups,
+    member_chain as call_chain, postfix_counted, soft_group_count as chain_soft_groups,
 };
 pub use chain::{MemberChain, ends_in_line_comment, gap_after_operator, member_chain};
 pub use commands::{Commands, command_list};
-pub use compound::{Join, body as compound_body, continuation as compound_continuation};
+pub use compound::{
+    Join, LetElse, Part, body as compound_body, condition_head, condition_head_with,
+    conditional_chain, continuation as compound_continuation, empty_block_apart, let_else,
+    one_line_compound,
+};
 pub use conditional::{
     Around, ConditionalHooks, ConditionalPolicy, NoConditionalHooks, conditional, marked_branch,
 };
 pub use declaration::{
     Annotations, Clause, HeaderStyle, Printer, annotated, annotations_above, enum_body,
-    has_arguments, has_doc_comment, header, lead_annotations, members, modifiers, type_declaration,
+    has_arguments, has_doc_comment, header, lead_annotations, lead_annotations_or_none,
+    lead_annotations_sep, members, modifiers, type_declaration,
 };
 pub use for_header::{
     ForTokens, breaks_between as for_header_breaks, full_for_header,
     header_close as for_header_close,
 };
-pub use heritage::{ClauseBreak, HeritageLayout, clause_break, clause_list, heritage};
+pub use heritage::{
+    ClauseBreak, HeritageLayout, clause_break, clause_lines, clause_list, heritage,
+};
 pub use inline_list::{InlineItem, InlineStyle, inline_list};
 pub use key_value::{KeyValueStyle, key_value};
 pub use list::{
@@ -89,10 +102,14 @@ pub use omit_parens::{OmitHooks, can_omit, head_fits};
 pub use paren_list::paren_list;
 pub use parens::{
     Need, NoParenHooks, ParenHooks, ParenLayout, ParenPolicy, Unneeded, binary_needs,
-    ends_statement_line, first_char, is_dropped_close, paren_group, parenthesized, unwrap, wrap,
+    ends_statement_line, first_char, in_comment_pair, is_dropped_close, paren_group, parenthesized,
+    unwrap, wrap,
 };
 pub use section::section;
-pub use signature::{Signature, parameter_list, signature};
+pub use signature::{
+    DeclarationHooks, DeclarationKinds, Signature, bounds_below, declaration, parameter_list,
+    signature,
+};
 
 use crate::FormatCtx;
 use crate::comments::{self, Comment, CommentKind};
@@ -105,6 +122,56 @@ use core_syntax::{Grammar, SyntaxElement, SyntaxKind, SyntaxNode, SyntaxToken};
 /// Source text of a node exactly as written (plus its outer comments).
 pub fn verbatim(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Doc {
     raw_string::reindent(cx, node).unwrap_or_else(|| cx.verbatim_node(node))
+}
+
+/// What separates the tokens of [`spaced_tokens`], as token texts.
+pub struct TokenSpacing<'a> {
+    /// No blank before these.
+    pub closers: &'a [&'a str],
+    /// No blank after these.
+    pub openers: &'a [&'a str],
+    /// A blank after these, also where the source has none.
+    pub blank_after: &'a [&'a str],
+    /// A blank around these, also where the source has none.
+    pub blank_around: &'a [&'a str],
+}
+
+/// The tokens of `node` on one line: a blank where the source has one or the spacing says so;
+/// `None` for a node on several lines, with a comment or in braces (it stays as written).
+pub fn spaced_tokens(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    spacing: &TokenSpacing<'_>,
+) -> Option<Doc> {
+    let text = node.text().to_string();
+    let comment = node
+        .descendants_with_tokens()
+        .any(|e| matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment")));
+    if text.contains('\n') || text.starts_with('{') || comment {
+        return None;
+    }
+    let mut out = String::new();
+    let mut prev: Option<SyntaxToken> = None;
+    for e in node.descendants_with_tokens() {
+        let SyntaxElement::Token(t) = e else { continue };
+        if cx.grammar.is_trivia(t.kind()) || t.text().is_empty() {
+            continue;
+        }
+        if let Some(p) = prev.as_ref() {
+            let has = |set: &[&str], s: &str| set.contains(&s);
+            let gap = p.text_range().end() != t.text_range().start();
+            let forced = has(spacing.blank_after, p.text())
+                || has(spacing.blank_around, p.text())
+                || has(spacing.blank_around, t.text());
+            if !has(spacing.closers, t.text()) && !has(spacing.openers, p.text()) && (gap || forced)
+            {
+                out.push(' ');
+            }
+        }
+        out.push_str(t.text());
+        prev = Some(t);
+    }
+    Some(doc::text(out))
 }
 
 /// Decides whether a blank line must stand between two items (the previous item's last node and
@@ -609,10 +676,16 @@ pub(crate) fn gap(
 
 /// Comments owned by the separator token after `item`, printed like trailing comments of the
 /// item. Once a line comment is on the line, anything further must go on its own line, or it
-/// would become part of that comment.
-pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
+/// would become part of that comment. With `split`, the preprocessor directives in front of the
+/// separator (`a` `#if X` `, b` `#endif`) are returned apart: the separator belongs to the
+/// conditional text and stays after them, on a line of its own, since a directive must start a line.
+pub(crate) fn separator_comments(
+    cx: &FormatCtx<'_>,
+    item: &Rendered,
+    split: bool,
+) -> (Vec<Comment>, Doc) {
     let Some(sep) = item.sep.as_ref() else {
-        return Doc::Nil;
+        return (Vec::new(), Doc::Nil);
     };
     let g = cx.grammar;
     let leading = if item.hole {
@@ -620,12 +693,19 @@ pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
     } else {
         comments::leading_comments(g, sep)
     };
+    let (directives, leading): (Vec<Comment>, Vec<Comment>) = if split {
+        leading
+            .into_iter()
+            .partition(|c| c.kind == CommentKind::Directive)
+    } else {
+        (Vec::new(), leading)
+    };
     let own: Vec<Comment> = leading
         .into_iter()
         .chain(comments::trailing_comments(g, sep))
         .collect();
     if own.is_empty() {
-        return Doc::Nil;
+        return (directives, Doc::Nil);
     }
     let mut line_comment_open = item.last_token(cx).is_some_and(|last| {
         comments::trailing_comments(g, &last)
@@ -645,7 +725,7 @@ pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
             line_comment_open = c.kind == CommentKind::Line;
         }
     }
-    doc::concat(parts)
+    (directives, doc::concat(parts))
 }
 
 /// Comments in front of a closing delimiter, each on its own line inside the container. Blank
@@ -665,8 +745,8 @@ pub fn dangling_comments_in(
     for (i, c) in cs.iter().enumerate() {
         if i == 0
             && !blank_before
-            && (st.keep_gap || st.align_lines)
-            && crate::context::continues_trailing(c)
+            && (st.keep_gap || st.align_lines || st.continue_trailing)
+            && crate::context::continues_trailing(c, st.continue_any_column)
         {
             parts.push(crate::context::continuing_comment_doc(c, st));
             continue;
@@ -678,4 +758,149 @@ pub fn dangling_comments_in(
         parts.push(crate::context::comment_doc_in(c, st));
     }
     doc::concat(parts)
+}
+
+/// Is the only argument of `args` a node of kind `call` with a `tree` child whose text (after its
+/// opening parenthesis) starts with `{`? Such an argument (`json!({..})`) cannot be read as
+/// expressions, stays as written and has no width of its own.
+pub fn sole_object_call(args: &SyntaxNode, call: SyntaxKind, tree: SyntaxKind) -> bool {
+    let mut nodes = args.children();
+    matches!((nodes.next(), nodes.next()), (Some(m), None)
+    if m.kind() == call && m.children().any(|c| {
+        c.kind() == tree
+            && c.first_token().is_some_and(|t| {
+                let mut t = Some(t);
+                if t.as_ref().is_some_and(|t| t.text() == "(") {
+                    t = t.and_then(|t| t.next_token());
+                }
+                while t.as_ref().is_some_and(|t| t.text().trim().is_empty()) {
+                    t = t.and_then(|t| t.next_token());
+                }
+                t.is_some_and(|t| t.text().starts_with('{'))
+            })
+    }))
+}
+
+/// A language that leaves a statement as the source has it when it cannot fit the line width: `d`
+/// of a statement of at least `min` bytes gets the source text as its fallback (`lead_apart`: the
+/// comments in front of the first token print on their own and are not part of it).
+pub fn source_if_unfitting(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    d: Doc,
+    lead_apart: bool,
+    min: usize,
+) -> Doc {
+    if usize::from(node.text_range().len()) < min {
+        return d;
+    }
+    let text = node.text().to_string();
+    let skip = cx.first_token(node).filter(|_| lead_apart).map_or(0, |t| {
+        usize::from(t.text_range().start() - node.text_range().start())
+    });
+    doc::fallback(text[skip..].trim(), d)
+}
+
+/// The first text of `node` that is not a comment (a macro's or callee's name).
+pub fn first_word(node: &SyntaxNode) -> Option<String> {
+    node.children_with_tokens()
+        .map(|c| c.to_string().trim().to_string())
+        .find(|t| !t.is_empty() && !t.starts_with("//") && !t.starts_with("/*"))
+}
+
+/// The kinds of the nodes that own an argument list.
+pub struct ArgumentOwners {
+    pub macro_call: SyntaxKind,
+    pub method_call: SyntaxKind,
+    pub call: SyntaxKind,
+    /// The token between a receiver and the method name.
+    pub dot: SyntaxKind,
+}
+
+/// The name the arguments `node` belong to: `name!` of a macro, `.name` of a method, the callee
+/// text of a call.
+pub fn argument_owner(node: &SyntaxNode, owners: &ArgumentOwners) -> Option<String> {
+    let parent = node.parent()?;
+    let kind = parent.kind();
+    if kind == owners.macro_call {
+        Some(format!("{}!", first_word(&parent)?))
+    } else if kind == owners.method_call {
+        let mut prev = node.prev_sibling_or_token();
+        while let Some(p) = &prev
+            && p.kind() != owners.dot
+        {
+            prev = p.prev_sibling_or_token();
+        }
+        let dot = prev?;
+        let mut text = String::new();
+        let mut cur = dot.next_sibling_or_token();
+        while let Some(c) = cur {
+            if c.text_range().start() >= node.text_range().start() {
+                break;
+            }
+            text.push_str(&c.to_string());
+            cur = c.next_sibling_or_token();
+        }
+        Some(format!(".{}", text.trim()))
+    } else if kind == owners.call {
+        first_word(&parent)
+    } else {
+        None
+    }
+}
+
+/// Is `node` an argument of a macro (of kind `call`) whose separators the formatter keeps? The
+/// contents of a macro named in `plain` (`vec!`) that is no argument of another macro are laid out
+/// as plain code.
+pub fn inside_macro(node: &SyntaxNode, call: SyntaxKind, plain: &[&str]) -> bool {
+    let calls: Vec<SyntaxNode> = node.ancestors().filter(|p| p.kind() == call).collect();
+    let mut inside = false;
+    for c in calls.iter().rev() {
+        let forced = first_word(c).is_some_and(|n| plain.contains(&n.as_str()));
+        inside = !(forced && !inside);
+    }
+    inside
+}
+
+/// The places where a path is a type, for [`type_path_without_colons`].
+pub struct TypePaths<'a> {
+    /// Parents of a path in the place of a type.
+    pub in_type: &'a [SyntaxKind],
+    /// Parents where the path is a type only after one of the `colon` tokens.
+    pub after_colon: &'a [SyntaxKind],
+    pub colon: &'a [SyntaxKind],
+    /// The `::` before generic arguments, and the arguments.
+    pub colons: SyntaxKind,
+    pub args: SyntaxKind,
+}
+
+/// A path in the place of a type loses the `::` before its generic arguments (`Option::<u8>` is
+/// `Option<u8>`); `None` for any other path. `print` lays out the remaining elements.
+pub fn type_path_without_colons(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    places: &TypePaths<'_>,
+    print: &dyn Fn(&[SyntaxElement]) -> Result<Doc, FormatError>,
+) -> Option<Result<Doc, FormatError>> {
+    let parent = node.parent()?;
+    let kind = parent.kind();
+    let after_colon = node
+        .prev_sibling_or_token()
+        .is_some_and(|p| places.colon.contains(&p.kind()));
+    let in_type =
+        places.in_type.contains(&kind) || places.after_colon.contains(&kind) && after_colon;
+    let els = crate::seq::kids(cx, node);
+    let at = els.len().checked_sub(2)?;
+    if !(in_type && els[at].kind() == places.colons && els[at + 1].kind() == places.args) {
+        return None;
+    }
+    let mut kept = els.clone();
+    kept.remove(at);
+    Some(print(&kept))
+}
+
+/// Is the callee's text shorter than an indentation? The arguments of such a call combine with
+/// its name (rustfmt's `combine` of a short name: the hugged last argument starts on its line).
+pub fn callee_shorter_than_indent(cx: &FormatCtx<'_>, callee: Option<&str>) -> bool {
+    callee.is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4))
 }

@@ -116,7 +116,16 @@ impl Indents {
         }
         let Level { text, width, .. } = &self.levels[parent];
         let w = self.opts.indent_width;
-        let (text, width) = if self.opts.use_tabs {
+        let (text, width) = if self.opts.use_tabs && self.opts.align_with_tabs && text.contains(' ')
+        {
+            // (an indent behind an alignment: the whole width in tabs and the rest in spaces)
+            let width = width + w;
+            let unit = w.max(1);
+            (
+                format!("{}{}", "\t".repeat(width / unit), " ".repeat(width % unit)),
+                width,
+            )
+        } else if self.opts.use_tabs {
             (format!("{text}\t"), width + w)
         } else {
             (format!("{text}{}", " ".repeat(w)), width + w)
@@ -181,6 +190,26 @@ impl Indents {
     }
 }
 
+/// The line without a comment that ends it (a `//` outside a string).
+fn code_of(line: &str) -> &str {
+    let t = line.trim_start();
+    if t.starts_with("//") || t.starts_with("/*") || t.starts_with('*') {
+        return "";
+    }
+    let mut quotes = 0;
+    let b = line.as_bytes();
+    for i in 0..b.len().saturating_sub(1) {
+        match b[i] {
+            b'"' => quotes += 1,
+            b'/' if b[i + 1] == b'/' && quotes % 2 == 0 && i > 0 && b[i - 1] == b' ' => {
+                return line[..i].trim_end();
+            }
+            _ => {}
+        }
+    }
+    line
+}
+
 fn str_width(s: &str, tab: usize) -> usize {
     // Printable ASCII is one column per byte.
     if s.bytes().all(|b| (0x20..0x7f).contains(&b)) {
@@ -225,13 +254,17 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         indents: Indents::new(*opts),
         out: String::new(),
         pos: 0,
+        reserved: 0,
         suffixes: Vec::new(),
         suffix_at: None,
         line_level: 0,
         remeasure: false,
         group_modes: HashMap::new(),
+        undo: None,
         keep: 0,
         measure: Measure::default(),
+        excused: Vec::new(),
+        fallbacks: 0,
     };
     p.run(doc);
     let stats = PrintStats {
@@ -245,6 +278,9 @@ struct Printer<'a> {
     indents: Indents,
     out: String,
     pos: usize,
+    /// Width of the line comments pending on this line (`Doc::Reserve`): they end the line, so
+    /// what follows them on it has that much less room.
+    reserved: usize,
     suffixes: Vec<Cmd<'a>>,
     /// Where the output stood when the last pending comments were queued.
     suffix_at: Option<usize>,
@@ -254,13 +290,22 @@ struct Printer<'a> {
     remeasure: bool,
     /// How each group with an id was printed, for `IndentIfBreak`.
     group_modes: HashMap<GroupId, Mode>,
+    /// While a [`doc::prefer_below`] lays out its candidates: the modes the groups had before each
+    /// change, to put them back.
+    undo: Option<Vec<(GroupId, Option<Mode>)>>,
     /// Output before this length ends with significant blanks (see [`Doc::Verbatim`]).
     keep: usize,
     /// Work list of [`fits`], kept between calls.
     measure: Measure<'a>,
+    /// Output ranges whose lines may be wider than the limit: verbatim text after its first line
+    /// and what a [`Doc::Fallback`] printed as its text. Kept while a fallback is open.
+    excused: Vec<(usize, usize)>,
+    /// How many [`Doc::Fallback`] are open.
+    fallbacks: usize,
 }
 
 static HARD_LINE: Doc = Doc::HardLine;
+static NO_DOC: Doc = Doc::Nil;
 
 /// Does the pending suffix end in text that starts with `//` or `#`?
 fn ends_in_line_comment(d: &Doc) -> bool {
@@ -279,14 +324,24 @@ impl<'a> Printer<'a> {
     /// Queues the pending suffixes in front of the line break that follows; the line break a
     /// second comment of a line brought along takes the deeper indent of the line it follows and the line break that follows (formatting the
     /// output again reads it as a comment on one of them).
-    fn flush_suffixes(&mut self, cmds: &mut Vec<Cmd<'a>>, indent: usize) {
+    fn flush_suffixes(&mut self, cmds: &mut Vec<Cmd<'a>>, indent: usize, keep_deeper: bool) {
         self.suffix_at = Some(self.out.len());
         for mut c in self.suffixes.drain(..).rev() {
             if matches!(c.item, Item::Doc(d) if std::ptr::eq(d, &HARD_LINE)) {
-                c.indent = [indent, self.line_level]
-                    .into_iter()
-                    .max_by_key(|&l| self.indents.levels[l].width)
-                    .unwrap_or(indent);
+                // (the deeper of the break's indent and the comment's: where it was queued, but
+                // not deeper than the line it follows, so a comment after a statement stands at
+                // the statement's indent and not at a closing brace's)
+                let width = |i: usize| self.indents.levels[i].width;
+                let from = if keep_deeper || width(c.indent) < width(self.line_level) {
+                    c.indent
+                } else {
+                    self.line_level
+                };
+                c.indent = if self.indents.levels[from].width > self.indents.levels[indent].width {
+                    from
+                } else {
+                    indent
+                };
             }
             cmds.push(c);
         }
@@ -303,7 +358,7 @@ impl<'a> Printer<'a> {
                 if self.suffixes.is_empty() {
                     break;
                 }
-                self.flush_suffixes(&mut cmds, 0);
+                self.flush_suffixes(&mut cmds, 0, false);
                 continue;
             };
             self.step(cmd, &mut cmds);
@@ -316,7 +371,7 @@ impl<'a> Printer<'a> {
     }
 
     fn width_left(&self) -> isize {
-        self.opts.line_width as isize - self.pos as isize
+        self.opts.line_width as isize - (self.pos + self.reserved) as isize
     }
 
     /// The line that ends here is continued: see [`Continuation`].
@@ -340,6 +395,7 @@ impl<'a> Printer<'a> {
         self.out.truncate(trimmed);
         self.out.push('\n');
         self.line_level = indent;
+        self.reserved = 0;
         let level = &self.indents.levels[indent];
         self.out.push_str(&level.text);
         self.pos = level.width;
@@ -411,12 +467,353 @@ impl<'a> Printer<'a> {
     fn write(&mut self, s: &str) {
         self.out.push_str(s);
         match s.rfind('\n') {
-            Some(i) => self.pos = str_width(&s[i + 1..], self.opts.indent_width),
+            Some(i) => {
+                if self.fallbacks > 0 {
+                    let first = s.find('\n').unwrap_or(i);
+                    let at = self.out.len() - s.len();
+                    self.excused.push((at + first + 1, self.out.len()));
+                }
+                self.pos = str_width(&s[i + 1..], self.opts.indent_width);
+                self.reserved = 0;
+            }
             None => self.pos += str_width(s, self.opts.indent_width),
         }
     }
 
+    /// A hard line unless the line so far ends in closing brackets only ([`doc::closer_break`]).
+    #[inline(never)]
+    fn closer_break(
+        &mut self,
+        d: &'a Doc,
+        indent: usize,
+        mode: Mode,
+        cmds: &mut Vec<Cmd<'a>>,
+        closers: &str,
+        aligned: bool,
+    ) {
+        let line = &self.out[self.current_line_start()..];
+        // (`aligned`: the closing line also starts in the column of the line that follows)
+        let lead = line.len() - line.trim_start().len();
+        if !line.trim().is_empty()
+            && line
+                .chars()
+                .all(|c| closers.contains(c) || c.is_whitespace())
+            && (!aligned || lead == self.indents.levels[indent].width)
+        {
+            self.write(" ");
+        } else {
+            cmds.push(Cmd {
+                indent,
+                mode,
+                item: Item::Doc(d),
+            });
+        }
+    }
+
+    /// Prints `d`; when a line of it is wider than the limit (comments at the end of lines and
+    /// verbatim text apart), prints `text` instead.
+    #[inline(never)]
+    fn fallback(&mut self, text: &str, d: &'a Doc, indent: usize, mode: Mode) {
+        let start = self.out.len();
+        let saved = (
+            self.pos,
+            self.reserved,
+            self.suffixes.clone(),
+            self.suffix_at,
+            self.line_level,
+            self.remeasure,
+            self.keep,
+        );
+        self.fallbacks += 1;
+        let mut sub = vec![Cmd {
+            indent,
+            mode,
+            item: Item::Doc(d),
+        }];
+        while let Some(c) = sub.pop() {
+            self.step(c, &mut sub);
+        }
+        self.fallbacks -= 1;
+        if !self.too_wide(start) {
+            return;
+        }
+        self.out.truncate(start);
+        self.excused.retain(|e| e.1 <= start);
+        (
+            self.pos,
+            self.reserved,
+            self.suffixes,
+            self.suffix_at,
+            self.line_level,
+            self.remeasure,
+            self.keep,
+        ) = saved;
+        self.write(text);
+        if self.fallbacks > 0 {
+            self.excused.push((start, self.out.len()));
+        }
+    }
+
+    /// Prints `first` (behind what is on the line) when it takes one line; else lays out `below`
+    /// too and keeps the one rustfmt prefers (see [`doc::prefer_below`]).
+    #[inline(never)]
+    fn prefer(
+        &mut self,
+        first: &'a Doc,
+        below: &'a Doc,
+        indent: usize,
+        mode: Mode,
+        cmds: &mut Vec<Cmd<'a>>,
+    ) {
+        let outer = self.undo.replace(Vec::new());
+        self.prefer_run(first, below, indent, mode, cmds);
+        let mine = std::mem::replace(&mut self.undo, outer).unwrap_or_default();
+        if let Some(o) = &mut self.undo {
+            o.extend(mine);
+        }
+    }
+
+    fn set_mode(&mut self, id: GroupId, m: Mode) {
+        if let Some(log) = &mut self.undo {
+            log.push((id, self.group_modes.get(&id).copied()));
+        }
+        self.group_modes.insert(id, m);
+    }
+
+    fn put_mode(&mut self, id: GroupId, m: Option<Mode>) {
+        match m {
+            Some(m) => self.group_modes.insert(id, m),
+            None => self.group_modes.remove(&id),
+        };
+    }
+
+    /// Puts the groups back to the modes they had when the log began.
+    fn undo_modes(&mut self) {
+        let log = self.undo.take().unwrap_or_default();
+        for (id, m) in log.iter().rev() {
+            self.put_mode(*id, *m);
+        }
+        self.undo = Some(log);
+    }
+
+    fn prefer_run(
+        &mut self,
+        first: &'a Doc,
+        below: &'a Doc,
+        indent: usize,
+        mode: Mode,
+        cmds: &mut Vec<Cmd<'a>>,
+    ) {
+        type State<'a> = (
+            usize,
+            usize,
+            Vec<Cmd<'a>>,
+            Option<usize>,
+            usize,
+            bool,
+            usize,
+            Vec<(usize, usize)>,
+        );
+        fn save<'a>(p: &Printer<'a>) -> State<'a> {
+            (
+                p.pos,
+                p.reserved,
+                p.suffixes.clone(),
+                p.suffix_at,
+                p.line_level,
+                p.remeasure,
+                p.keep,
+                p.excused.clone(),
+            )
+        }
+        fn restore<'a>(p: &mut Printer<'a>, s: State<'a>) {
+            (
+                p.pos,
+                p.reserved,
+                p.suffixes,
+                p.suffix_at,
+                p.line_level,
+                p.remeasure,
+                p.keep,
+                p.excused,
+            ) = s;
+        }
+        let start = self.out.len();
+        let before = save(self);
+        let base = cmds.len();
+        let run = |p: &mut Printer<'a>, d: &'a Doc, cmds: &mut Vec<Cmd<'a>>| {
+            cmds.push(Cmd {
+                indent,
+                mode,
+                item: Item::Doc(d),
+            });
+            while cmds.len() > base {
+                let c = cmds.pop().expect("a command");
+                p.step(c, cmds);
+            }
+        };
+        run(self, first, cmds);
+        // (one line that fits, with what follows it on the line)
+        if !self.out[start..].contains('\n') && !self.too_wide(start) && self.room(indent, cmds) {
+            return;
+        }
+        let one = self.out[start..].to_string();
+        let after_first = save(self);
+        let modes_first: Vec<(GroupId, Option<Mode>)> = self
+            .undo
+            .iter()
+            .flatten()
+            .map(|(id, _)| (*id, self.group_modes.get(id).copied()))
+            .collect();
+        self.undo_modes();
+        restore(self, before);
+        self.out.truncate(start);
+        run(self, below, cmds);
+        let lines = |s: &str| s.matches('\n').count();
+        let first_line = |s: &str| {
+            s.trim_start()
+                .lines()
+                .next()
+                .unwrap_or("")
+                .trim_end()
+                .to_string()
+        };
+        let (orig, next) = (&one, &self.out[start..]);
+        let (orig_first, next_first) = (first_line(orig), first_line(next));
+        let ends = |l: &str, c: char| l.ends_with(c);
+        // (a hugged first line keeps room for the closer: 4 columns, 7 with a `?`)
+        let snug = lines(orig) > 0
+            && orig_first.ends_with('{')
+            && orig
+                .trim_end()
+                .lines()
+                .last()
+                .is_some_and(|l| l.trim_start().starts_with("})"))
+            && {
+                let last = orig.trim_end().lines().last().unwrap_or("").trim_end();
+                let tail = last.trim_end_matches(';');
+                let reserve = if tail.ends_with('?') { 7 } else { 4 };
+                str_width(orig.lines().next().unwrap_or(""), self.opts.indent_width)
+                    + self.pos_of(start)
+                    + reserve
+                    > self.opts.line_width
+            };
+        let prefer_next = lines(next) == 1
+            || snug
+            || lines(orig) > lines(next)
+            || ['(', '{', '[']
+                .iter()
+                .any(|c| ends(&orig_first, *c) && !ends(&next_first, *c));
+        if prefer_next && !self.too_wide(start) && self.room(indent, cmds) {
+            return;
+        }
+        self.out.truncate(start);
+        self.out.push_str(&one);
+        restore(self, after_first);
+        self.undo_modes();
+        for (id, m) in modes_first {
+            self.put_mode(id, m);
+        }
+    }
+
+    /// Does what is queued in `cmds` fit on the rest of the line, up to its first line break?
+    fn room(&mut self, indent: usize, cmds: &[Cmd<'a>]) -> bool {
+        let width = self.width_left();
+        fits(
+            &mut self.measure,
+            Cmd {
+                indent,
+                mode: Mode::Flat,
+                item: Item::Doc(&NO_DOC),
+            },
+            cmds,
+            width,
+            false,
+            &self.group_modes,
+            !self.suffixes.is_empty(),
+            self.pos == self.indents.levels[self.line_level].width,
+        )
+    }
+
+    /// Is a line of the output from `start` on wider than the limit?
+    /// The column at which `start` (a byte offset of the output) lies.
+    fn pos_of(&self, start: usize) -> usize {
+        let from = self.out[..start].rfind('\n').map_or(0, |i| i + 1);
+        str_width(&self.out[from..start], self.opts.indent_width)
+    }
+
+    fn too_wide(&self, start: usize) -> bool {
+        let from = self.out[..start].rfind('\n').map_or(0, |i| i + 1);
+        let mut at = from;
+        for line in self.out[from..].split('\n') {
+            let end = at + line.len();
+            let skipped = self.excused.iter().any(|e| e.0 <= end && at < e.1);
+            let code = code_of(line);
+            if !skipped && str_width(code, self.opts.indent_width) > self.opts.line_width {
+                return true;
+            }
+            at = end + 1;
+        }
+        false
+    }
+
+    /// One command of the work list. The common cheap documents are handled here; the rest goes
+    /// to [`Printer::step_more`], so that this function stays small (it runs once per document).
+    #[inline(always)]
     fn step(&mut self, cmd: Cmd<'a>, cmds: &mut Vec<Cmd<'a>>) {
+        let Cmd { indent, mode, item } = cmd;
+        match item {
+            Item::Seq(parts) => cmds.extend(parts.iter().rev().map(|d| Cmd {
+                indent,
+                mode,
+                item: Item::Doc(d),
+            })),
+            Item::Doc(Doc::Text(s)) => self.write(s),
+            Item::Doc(Doc::Concat(parts)) => cmds.push(Cmd {
+                indent,
+                mode,
+                item: Item::Seq(parts),
+            }),
+            Item::Doc(Doc::Nil) => {}
+            Item::Doc(Doc::Shared(s)) => cmds.push(Cmd {
+                item: Item::Doc(&s.doc),
+                ..cmd
+            }),
+            Item::Doc(Doc::Cap(_, d)) => cmds.push(Cmd {
+                item: Item::Doc(d),
+                ..cmd
+            }),
+            Item::Doc(Doc::Label(l, d))
+                if !matches!(*l, doc::PAD | doc::CLOSER_BREAK | doc::CLOSER_BREAK_STRICT) =>
+            {
+                cmds.push(Cmd {
+                    item: Item::Doc(d),
+                    ..cmd
+                })
+            }
+            Item::Doc(Doc::Indent(d)) => {
+                let indent = self.indents.indent(indent);
+                cmds.push(Cmd {
+                    indent,
+                    mode,
+                    item: Item::Doc(d),
+                })
+            }
+            Item::Doc(Doc::IfBreak {
+                broken,
+                flat,
+                group: None,
+            }) => cmds.push(Cmd {
+                item: Item::Doc(if mode == Mode::Break { broken } else { flat }),
+                ..cmd
+            }),
+            Item::Doc(Doc::Reserve(n)) => self.reserved += n,
+            _ => self.step_more(cmd, cmds),
+        }
+    }
+
+    #[inline(always)]
+    fn step_more(&mut self, cmd: Cmd<'a>, cmds: &mut Vec<Cmd<'a>>) {
         let Cmd { indent, mode, item } = cmd;
         let doc = match item {
             Item::Doc(d) => d,
@@ -440,10 +837,50 @@ impl<'a> Printer<'a> {
         match doc {
             Doc::Nil | Doc::BreakParent => {}
             Doc::Shared(s) => push(cmds, indent, mode, &s.doc),
-            Doc::Label(_, d) => push(cmds, indent, mode, d),
+            Doc::Label(doc::PAD, d) if self.opts.use_tabs && self.opts.align_with_tabs => {
+                let Doc::Text(blanks) = &**d else {
+                    return push(cmds, indent, mode, d);
+                };
+                let (w, target) = (self.opts.indent_width.max(1), self.pos + blanks.len());
+                // (a single blank is never a tab)
+                while blanks.len() > 1 && (self.pos / w + 1) * w <= target {
+                    self.out.push('\t');
+                    self.pos = (self.pos / w + 1) * w;
+                }
+                self.out.push_str(&" ".repeat(target - self.pos));
+                self.pos = target;
+            }
+            Doc::Fallback(text, d) => self.fallback(text, d, indent, mode),
+            Doc::Label(doc::CLOSER_BREAK, d) => {
+                self.closer_break(d, indent, mode, cmds, "()]}?> ", false)
+            }
+            Doc::Label(doc::CLOSER_BREAK_STRICT, d) => {
+                self.closer_break(d, indent, mode, cmds, "()]} ", true)
+            }
+            Doc::Label(_, d) | Doc::Cap(_, d) => push(cmds, indent, mode, d),
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {
                     push(cmds, indent, mode, &Doc::HardLine);
+                }
+            }
+            Doc::SuffixInside => {
+                // (the comments that wait for the end of the line stand inside instead)
+                let mut lines = vec![Cmd {
+                    indent,
+                    mode: Mode::Break,
+                    item: Item::Doc(&HARD_LINE),
+                }];
+                for mut c in self.suffixes.drain(..) {
+                    c.indent = indent;
+                    if let Item::Doc(Doc::Concat(ps)) = c.item
+                        && matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty())
+                    {
+                        c.item = Item::Seq(&ps[1..]);
+                    }
+                    lines.push(c);
+                }
+                if lines.len() > 1 {
+                    cmds.extend(lines.into_iter().rev());
                 }
             }
             Doc::IndentIfBreak(id, d) => {
@@ -456,14 +893,26 @@ impl<'a> Printer<'a> {
                 push(cmds, i, mode, d);
             }
             Doc::Text(s) => self.write(s),
-            Doc::Reserve(_) => {}
+            Doc::Reserve(n) => self.reserved += n,
+            Doc::FitsBelow(f) if f.prefer => {
+                if mode == Mode::Flat {
+                    push(cmds, indent, mode, &f.otherwise);
+                } else {
+                    self.prefer(&f.otherwise, &f.fits, indent, mode, cmds);
+                }
+            }
             Doc::FitsBelow(f) => {
                 let mut below = indent;
-                for _ in 0..f.levels {
+                let at_cursor = f.levels == doc::AT_CURSOR;
+                for _ in 0..if at_cursor { 0 } else { f.levels } {
                     below = self.indents.indent(below);
                 }
-                let room =
-                    self.opts.line_width as isize - self.indents.levels[below].width as isize;
+                let room = self.opts.line_width as isize
+                    - if at_cursor {
+                        self.pos as isize
+                    } else {
+                        self.indents.levels[below].width as isize
+                    };
                 let probe = Cmd {
                     indent: below,
                     mode: Mode::Flat,
@@ -477,6 +926,7 @@ impl<'a> Printer<'a> {
                     false,
                     &self.group_modes,
                     !self.suffixes.is_empty(),
+                    self.pos == self.indents.levels[self.line_level].width,
                 );
                 push(
                     cmds,
@@ -508,7 +958,7 @@ impl<'a> Printer<'a> {
                 }
                 if !self.suffixes.is_empty() {
                     cmds.push(cmd);
-                    self.flush_suffixes(cmds, indent);
+                    self.flush_suffixes(cmds, indent, !matches!(doc, Doc::HardLine));
                     return;
                 }
                 self.newline(indent);
@@ -525,7 +975,7 @@ impl<'a> Printer<'a> {
             Doc::Outdent(by, d) => {
                 if !self.suffixes.is_empty() {
                     cmds.push(cmd);
-                    self.flush_suffixes(cmds, indent);
+                    self.flush_suffixes(cmds, indent, false);
                     return;
                 }
                 let i = match *by {
@@ -544,6 +994,7 @@ impl<'a> Printer<'a> {
             Doc::Align(n, d) => {
                 // `doc::ALIGN_TO_COLUMN`: the lines of the contents start at the column the
                 // contents start at.
+                let back = *n != doc::ALIGN_TO_COLUMN && *n & doc::ALIGN_BACK != 0;
                 let (base, n) = if *n == doc::ALIGN_TO_COLUMN {
                     (
                         indent,
@@ -554,7 +1005,11 @@ impl<'a> Printer<'a> {
                 } else {
                     (indent, *n)
                 };
-                let i = self.indents.align(base, n);
+                let i = if back {
+                    self.indents.dedent(indent, n & !doc::ALIGN_BACK)
+                } else {
+                    self.indents.align(base, n)
+                };
                 push(cmds, i, mode, d);
             }
             Doc::IfBreak {
@@ -562,7 +1017,25 @@ impl<'a> Printer<'a> {
                 flat,
                 group,
             } => {
-                let m = group.map_or(mode, |id| self.group_mode(id));
+                let m = match group {
+                    Some(doc::LINE_START) => {
+                        if self.pos == self.indents.levels[self.line_level].width {
+                            Mode::Break
+                        } else {
+                            Mode::Flat
+                        }
+                    }
+                    Some(id) if doc::near_line_start_columns(*id).is_some() => {
+                        let k = doc::near_line_start_columns(*id).unwrap_or(0);
+                        if self.pos <= self.indents.levels[self.line_level].width + k {
+                            Mode::Break
+                        } else {
+                            Mode::Flat
+                        }
+                    }
+                    Some(id) => self.group_mode(*id),
+                    None => mode,
+                };
                 push(
                     cmds,
                     indent,
@@ -583,14 +1056,19 @@ impl<'a> Printer<'a> {
                     .last()
                     .is_some_and(|c| matches!(c.item, Item::Doc(p) if ends_in_line_comment(p)));
                 let mut parts: &'a [Doc] = std::slice::from_ref(&**d);
-                if after_line_comment {
+                // (a suffix that opens with its own line break, a comment after a `\` continuation,
+                // takes the same deeper indent of the line that follows)
+                let own_break =
+                    matches!(&**d, Doc::Concat(ps) if matches!(ps.first(), Some(Doc::HardLine)));
+                if after_line_comment || own_break {
                     self.suffixes.push(Cmd {
                         indent,
                         mode,
                         item: Item::Doc(&HARD_LINE),
                     });
                     if let Doc::Concat(ps) = &**d
-                        && matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty())
+                        && (own_break
+                            || matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty()))
                     {
                         parts = &ps[1..];
                     }
@@ -616,7 +1094,7 @@ impl<'a> Printer<'a> {
                 if !self.suffixes.is_empty() {
                     // Trailing comments go out before the newline.
                     cmds.push(cmd);
-                    self.flush_suffixes(cmds, indent);
+                    self.flush_suffixes(cmds, indent, !matches!(doc, Doc::HardLine));
                     return;
                 }
                 self.newline(indent);
@@ -644,7 +1122,7 @@ impl<'a> Printer<'a> {
                         (false, _) => (Mode::Flat, &g.contents),
                     };
                     if let Some(id) = g.id {
-                        self.group_modes.insert(id, m);
+                        self.set_mode(id, m);
                     }
                     push(cmds, indent, m, d);
                     return;
@@ -661,10 +1139,11 @@ impl<'a> Printer<'a> {
                         false,
                         &self.group_modes,
                         !self.suffixes.is_empty(),
+                        self.pos == self.indents.levels[self.line_level].width,
                     )
                 {
                     if let Some(id) = g.id {
-                        self.group_modes.insert(id, Mode::Flat);
+                        self.set_mode(id, Mode::Flat);
                     }
                     cmds.push(if g.states.is_empty() {
                         next
@@ -685,6 +1164,7 @@ impl<'a> Printer<'a> {
                             false,
                             &self.group_modes,
                             !self.suffixes.is_empty(),
+                            self.pos == self.indents.levels[self.line_level].width,
                         )
                     });
                     match chosen {
@@ -693,7 +1173,7 @@ impl<'a> Printer<'a> {
                     }
                 } else {
                     if let Some(id) = g.id {
-                        self.group_modes.insert(id, Mode::Break);
+                        self.set_mode(id, Mode::Break);
                     }
                     push(cmds, indent, Mode::Break, &g.contents);
                 }
@@ -701,6 +1181,7 @@ impl<'a> Printer<'a> {
         }
     }
 
+    #[inline(always)]
     fn fill(&mut self, indent: usize, mode: Mode, parts: &'a [Doc], cmds: &mut Vec<Cmd<'a>>) {
         let cmd = |mode, item| Cmd { indent, mode, item };
         let width = self.width_left();
@@ -714,6 +1195,7 @@ impl<'a> Printer<'a> {
             true,
             &self.group_modes,
             !self.suffixes.is_empty(),
+            self.pos == self.indents.levels[self.line_level].width,
         );
         let [whitespace, rest @ ..] = rest else {
             let m = if content_fits {
@@ -736,14 +1218,21 @@ impl<'a> Printer<'a> {
         }
         let remaining = cmd(mode, Item::Fill(rest));
         let first_two = cmd(Mode::Flat, Item::Seq(&parts[..3]));
+        let mut gap = 0;
+        let mut ws_doc = whitespace;
+        while let Doc::Label(doc::FILL_GAP, inner) = ws_doc {
+            gap += 1;
+            ws_doc = &**inner;
+        }
         let first_two_fit = fits(
             &mut self.measure,
             first_two,
             &[],
-            width,
+            width - gap,
             true,
             &self.group_modes,
             !self.suffixes.is_empty(),
+            self.pos == self.indents.levels[self.line_level].width,
         );
         if first_two_fit {
             cmds.extend([remaining, ws(Mode::Flat), content_cmd(Mode::Flat)]);
@@ -787,6 +1276,8 @@ fn wrap_line_comment(text: &str, col: usize, limit: usize) -> Vec<String> {
 struct Measure<'a> {
     stack: Vec<(Mode, Item<'a>)>,
     steps: usize,
+    /// The modes of the groups with an id entered by the measure (a document not printed yet).
+    entered: Vec<(doc::GroupId, Mode)>,
 }
 
 /// Takes the width of `s` off `width`. Only the first line of text with a line break counts
@@ -803,6 +1294,7 @@ fn measure(s: &str, width: &mut isize) -> Option<bool> {
 
 /// Does `next`, followed by whatever is already queued in `rest`, fit in `width` columns up to
 /// the first line break in break mode?
+#[allow(clippy::too_many_arguments)]
 fn fits<'a>(
     m: &mut Measure<'a>,
     next: Cmd<'a>,
@@ -811,10 +1303,13 @@ fn fits<'a>(
     must_be_flat: bool,
     groups: &HashMap<GroupId, Mode>,
     mut suffix: bool,
+    fresh: bool,
 ) -> bool {
     let mut width = width;
     let mut rest_idx = rest.len();
     m.stack.clear();
+    m.entered.clear();
+    let start_width = width;
     m.stack.push((next.mode, next.item));
     while width >= 0 {
         m.steps += 1;
@@ -838,10 +1333,25 @@ fn fits<'a>(
             Doc::Nil | Doc::BreakParent => {}
             Doc::LineSuffix(_) => suffix = true,
             Doc::Shared(s) => m.stack.push((mode, Item::Doc(&s.doc))),
-            Doc::IndentIfBreak(_, d) | Doc::Label(_, d) => m.stack.push((mode, Item::Doc(d))),
+            Doc::Label(doc::FITS_STOP, _) => return true,
+            Doc::IndentIfBreak(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => {
+                m.stack.push((mode, Item::Doc(d)))
+            }
+            Doc::Cap(n, d) => {
+                // (printed flat, the contents fit one line of at most `n` columns)
+                if mode == Mode::Flat && d.flat_width().is_none_or(|w| w > *n) {
+                    return false;
+                }
+                m.stack.push((mode, Item::Doc(d)));
+            }
             Doc::LineSuffixBoundary => {
                 if suffix {
                     return true;
+                }
+            }
+            Doc::SuffixInside => {
+                if suffix {
+                    return mode == Mode::Break;
                 }
             }
             Doc::Text(s) => {
@@ -856,7 +1366,10 @@ fn fits<'a>(
                 }
             }
             Doc::Reserve(n) => width -= *n as isize,
-            Doc::FitsBelow(f) => m.stack.push((mode, Item::Doc(&f.fits))),
+            Doc::FitsBelow(f) => m.stack.push((
+                mode,
+                Item::Doc(if f.prefer { &f.otherwise } else { &f.fits }),
+            )),
             Doc::Verbatim(s) => {
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
@@ -870,7 +1383,25 @@ fn fits<'a>(
                 flat,
                 group,
             } => {
-                let gm = group.map_or(mode, |id| groups.get(&id).copied().unwrap_or(Mode::Flat));
+                let gm = group.map_or(mode, |id| {
+                    if doc::near_line_start_columns(id).is_some() {
+                        return Mode::Flat;
+                    }
+                    if id == doc::LINE_START {
+                        return if fresh && width == start_width {
+                            Mode::Break
+                        } else {
+                            Mode::Flat
+                        };
+                    }
+                    m.entered
+                        .iter()
+                        .rev()
+                        .find(|(g, _)| *g == id)
+                        .map(|(_, md)| *md)
+                        .or_else(|| groups.get(&id).copied())
+                        .unwrap_or(Mode::Flat)
+                });
                 m.stack.push((
                     mode,
                     Item::Doc(if gm == Mode::Break { broken } else { flat }),
@@ -882,6 +1413,9 @@ fn fits<'a>(
                     return false;
                 }
                 let group_mode = if g.broken { Mode::Break } else { mode };
+                if let Some(id) = g.id {
+                    m.entered.push((id, group_mode));
+                }
                 let contents = match (group_mode, g.states.last()) {
                     (Mode::Break, Some(last)) => last,
                     _ => &g.contents,

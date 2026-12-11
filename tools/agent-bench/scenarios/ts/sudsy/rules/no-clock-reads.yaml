@@ -1,0 +1,9 @@
+id: no-clock-reads
+language: js
+message: read the clock through `clock.now()` of src/clock.ts, which the tests can freeze
+severity: error
+category: correctness
+rule:
+  any:
+    - pattern: Date.now()
+    - pattern: new Date()

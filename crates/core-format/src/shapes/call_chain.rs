@@ -26,6 +26,9 @@ pub const INDENT: core_config::OptId = core_config::opt::MEMBER_CHAIN_INDENT;
 pub const STYLE: core_config::OptId = core_config::opt::MEMBER_CHAIN_STYLE;
 pub const FORCE_LINKS: core_config::OptId = core_config::opt::MEMBER_CHAIN_FORCE_LINKS;
 pub const MIN_GROUPS: core_config::OptId = core_config::opt::MEMBER_CHAIN_MIN_GROUPS;
+pub const WIDTH: core_config::OptId = core_config::opt::MEMBER_CHAIN_WIDTH;
+#[path = "call_chain_fitted.rs"]
+mod fitted;
 #[path = "call_chain_wrapped.rs"]
 mod wrapped;
 /// The label of the document of a chain printed in the `grouped` style.
@@ -42,6 +45,8 @@ pub enum Style {
     Fluent,
     Grouped,
     Wrapped,
+    /// rustfmt: the links within a width on the head's line, else one per line.
+    Fitted,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -93,6 +98,8 @@ pub struct ChainPolicy {
     /// The comments in front of the chain go before it: their line breaks decide nothing
     /// (`member_chain_hold_comments`).
     pub hold_comments: bool,
+    /// The links on one line are at most this many columns wide (`fitted`; 0: no limit).
+    pub width: usize,
 }
 
 impl ChainPolicy {
@@ -106,8 +113,10 @@ impl ChainPolicy {
                 "grouped" => Style::Grouped,
                 "wrapped" => Style::Wrapped,
                 "soft" => Style::Soft,
+                "fitted" => Style::Fitted,
                 _ => Style::Fluent,
             },
+            width: int(WIDTH, 0),
             force_links: int(FORCE_LINKS, 0),
             min_groups: int(MIN_GROUPS, 0),
             flat_below: if text(STYLE) == "wrapped" {
@@ -368,7 +377,10 @@ impl<'a> Walk<'a> {
             .significant(n)
             .iter()
             .map(|c| match c {
-                SyntaxElement::Node(c) => self.cx.format(c),
+                SyntaxElement::Node(c) => self
+                    .hooks
+                    .element(&SyntaxElement::Node(c.clone()), false)
+                    .unwrap_or_else(|| self.cx.format(c)),
                 SyntaxElement::Token(t) => Ok(self.cx.token(t)),
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -376,9 +388,6 @@ impl<'a> Walk<'a> {
     }
 
     fn element(&self, e: &SyntaxElement, in_head: bool) -> Result<Doc, FormatError> {
-        if let Some(d) = self.hooks.element(e, in_head) {
-            return d;
-        }
         // A call on a plain name (`W(a.B())`) at the head of a `grouped` chain is the language's to
         // print; a language whose call rule makes every call a chain asks for it again: that
         // second request gets the callee and arguments as they are (`plain_call_text`).
@@ -390,10 +399,16 @@ impl<'a> Walk<'a> {
             let all = self.significant(n);
             if self.plain_receiver(&self.receiver(n, &all)) {
                 let outer = HEAD_CALL.replace(Some(n.text_range()));
-                let doc = self.cx.format(n);
+                let doc = self
+                    .hooks
+                    .element(e, in_head)
+                    .unwrap_or_else(|| self.cx.format(n));
                 HEAD_CALL.set(outer);
                 return doc;
             }
+        }
+        if let Some(d) = self.hooks.element(e, in_head) {
+            return d;
         }
         match e {
             SyntaxElement::Node(n) => self.cx.format(n),
@@ -403,15 +418,43 @@ impl<'a> Walk<'a> {
 
     /// The text of a link.
     fn link_text(&self, link: &Link, last: bool, in_head: bool) -> Result<Doc, FormatError> {
+        self.link_text_with(link, last, in_head, false)
+    }
+
+    /// The text of a link; `lift`: the comments after its dot are left out (the caller prints
+    /// them at the end of the line of the link before).
+    fn link_text_with(
+        &self,
+        link: &Link,
+        last: bool,
+        in_head: bool,
+        lift: bool,
+    ) -> Result<Doc, FormatError> {
         if let Some(d) = self.hooks.link(&link.node, last) {
             return d.map(|d| d.0);
         }
         let parts = link
             .elems
             .iter()
-            .map(|e| self.element(e, in_head))
+            .map(|e| match e {
+                SyntaxElement::Token(t) if lift && is_dot(t) => Ok(doc::concat(vec![
+                    self.cx.leading_comments_doc(t),
+                    self.cx.token_text(t),
+                ])),
+                _ => self.element(e, in_head),
+            })
             .collect::<Result<Vec<_>, _>>()?;
         Ok(doc::concat(parts))
+    }
+
+    /// The comments after the dot of a link that starts with one.
+    fn dot_comments(&self, link: &Link) -> Option<Doc> {
+        link.elems
+            .iter()
+            .filter_map(|e| e.as_token())
+            .find(|t| is_dot(t))
+            .filter(|t| !comments::trailing_comments(self.cx.grammar, t).is_empty())
+            .map(|t| self.cx.trailing_comments_doc(t))
     }
 
     /// The text of a link, and whether a comment or a blank line follows it.
@@ -419,9 +462,11 @@ impl<'a> Walk<'a> {
         if let Some(d) = self.hooks.link(&link.node, last) {
             return d;
         }
+        // (a comment after the dot moves to the end of the line: it breaks nothing)
         let commented = link.elems.iter().filter_map(|e| e.as_token()).any(|t| {
+            let dot = matches!(t.text(), "." | "?.");
             !comments::leading_comments(self.cx.grammar, t).is_empty()
-                || !comments::trailing_comments(self.cx.grammar, t).is_empty()
+                || !dot && !comments::trailing_comments(self.cx.grammar, t).is_empty()
         });
         Ok((self.link_text(link, last, in_head)?, commented))
     }
@@ -429,14 +474,15 @@ impl<'a> Walk<'a> {
 
 /// Does a line comment sit between the parts of the chain? Then every call goes on its own
 /// line, or two comments would end up on one line. One that ends the chain does not count: the
-/// caller prints it after what follows the chain (a list separator).
+/// caller prints it after what follows the chain (a list separator); a comment in front of the last
+/// token (a directive before the closing parenthesis of the last call) is inside that call.
 fn has_line_comment(cx: &FormatCtx<'_>, links: &[Link]) -> bool {
     let g = cx.grammar;
     let is_line = |c: &comments::Comment| c.kind != CommentKind::Block;
     let line = |t: &SyntaxToken, end: bool| {
         let trailing = comments::trailing_comments(g, t);
-        (!end && trailing.iter().any(is_line))
-            || comments::leading_comments(g, t).iter().any(is_line)
+        !end && (trailing.iter().any(is_line)
+            || comments::leading_comments(g, t).iter().any(is_line))
     };
     let last = links.len().saturating_sub(1);
     links.iter().enumerate().any(|(i, l)| {
@@ -449,6 +495,10 @@ fn has_line_comment(cx: &FormatCtx<'_>, links: &[Link]) -> bool {
             }
         })
     })
+}
+
+fn is_dot(t: &SyntaxToken) -> bool {
+    matches!(t.text(), "." | "?.")
 }
 
 /// The name a call link calls, or an access link reads.
@@ -706,6 +756,9 @@ fn chain_doc(
     let head_call = head
         .as_node()
         .is_some_and(|n| w.tag(n, "call") && !(w.is_new(Some(n)) && w.has_body(n)));
+    if policy.style == Style::Fitted {
+        return fitted::fitted(&w, node, &head, lead, &links, policy, hooks);
+    }
     if policy.style == Style::Wrapped {
         return wrapped::wrapped(&w, node, &head, lead, &links, policy, hooks);
     }
@@ -865,6 +918,13 @@ fn prettier(
         docs.push(d);
         commented.push(c);
     }
+    // A comment after the dot of a link ends the line of the link before it.
+    for i in 1..n {
+        if let Some(c) = w.dot_comments(&links[i]) {
+            docs[i] = w.link_text_with(&links[i], i + 1 == n, false, true)?;
+            docs[i - 1] = doc::concat(vec![docs[i - 1].clone(), c]);
+        }
+    }
     let head_commented = head_call
         && head
             .as_node()
@@ -909,7 +969,7 @@ fn prettier(
     // `groups[0]` is the first group.
     groups.insert(0, first_group);
 
-    let in_statement = w.hooks.statement(node);
+    let in_statement = w.hooks.statement(node) && !cx.is_hugged(node.text_range());
     let has_computed = groups
         .get(1)
         .and_then(|g| g.first())
@@ -1052,4 +1112,21 @@ fn prettier(
         ])
     };
     Ok(doc::label(CHAIN_LABEL, result))
+}
+
+/// A chain `node` of kind `outer` whose first child is a node of kind `inner` (a `?` ending a
+/// chain of calls) counts `extra` columns more against the width of its line (a reserve after `d`).
+pub fn postfix_counted(
+    node: &SyntaxNode,
+    d: Doc,
+    outer: core_syntax::SyntaxKind,
+    inner: core_syntax::SyntaxKind,
+    extra: usize,
+) -> Doc {
+    let calls = node.children().next().is_some_and(|c| c.kind() == inner);
+    if node.kind() == outer && calls {
+        doc::concat(vec![d, doc::reserve(extra)])
+    } else {
+        d
+    }
 }

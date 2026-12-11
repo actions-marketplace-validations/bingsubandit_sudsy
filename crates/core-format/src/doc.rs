@@ -76,9 +76,20 @@ pub enum Doc {
     Shared(Arc<SharedDoc>),
     /// Prints as its contents; a parent's layout code reads the tag with [`Doc::label_of`].
     Label(&'static str, Box<Doc>),
+    /// Prints as its contents; printed flat, the contents must be at most this many columns wide
+    /// on one line, or the group around it does not fit (rustfmt's `fn_call_width`).
+    Cap(usize, Box<Doc>),
+    /// Prints as its contents, unless a line of them is wider than the limit of the printer
+    /// (not counting a trailing `//` comment, nor a line of a fallback inside): then it prints
+    /// the text (rustfmt leaves a statement it cannot fit as the source has it).
+    Fallback(Arc<str>, Box<Doc>),
     /// A hard line when a line suffix is pending, else nothing: what follows must not move before
     /// the comment (it does not break the enclosing groups).
     LineSuffixBoundary,
+    /// When a line suffix is pending, the comments of the suffixes go on lines of their own at
+    /// this indentation, each after a hard line, and the line suffix is gone (a line comment of
+    /// the header that the line ends in is the first line of the body that opens here).
+    SuffixInside,
 }
 
 /// How far [`Doc::Outdent`] moves a line out.
@@ -101,11 +112,73 @@ pub struct FitsBelow {
     pub probe: Doc,
     pub fits: Doc,
     pub otherwise: Doc,
+    /// `otherwise` is a layout on the line of what came before, `fits` the same below it; the
+    /// printer lays out both and picks like rustfmt (`prefer_below`).
+    pub prefer: bool,
+}
+
+impl FitsBelow {
+    /// The layout that measures and flattens: `fits` (or, of a preference, `otherwise`).
+    fn same_line(&self) -> &Doc {
+        if self.prefer {
+            &self.otherwise
+        } else {
+            &self.fits
+        }
+    }
 }
 
 /// Names a group so that [`Doc::IndentIfBreak`] can ask whether it was printed broken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GroupId(u32);
+
+/// The id that [`at_line_start`] reads: the printer answers it by where the cursor is.
+pub const LINE_START: GroupId = GroupId(u32::MAX);
+
+/// `yes` when the document starts a line (the cursor is at the indentation), else `no`.
+pub fn at_line_start(yes: Doc, no: Doc) -> Doc {
+    Doc::IfBreak {
+        broken: Box::new(yes),
+        flat: Box::new(no),
+        group: Some(LINE_START),
+    }
+}
+
+/// [`at_line_start`] for a document that starts at most `columns` columns after the
+/// indentation of its line (`+ a.b`): `yes` then, else `no`.
+pub fn near_line_start(columns: usize, yes: Doc, no: Doc) -> Doc {
+    Doc::IfBreak {
+        broken: Box::new(yes),
+        flat: Box::new(no),
+        group: Some(GroupId(u32::MAX - columns.min(15) as u32)),
+    }
+}
+
+/// The columns after the line's indentation that a group id of [`near_line_start`] allows.
+pub fn near_line_start_columns(id: GroupId) -> Option<usize> {
+    (id.0 > u32::MAX - 16 && id != LINE_START).then(|| (u32::MAX - id.0) as usize)
+}
+
+/// The whitespace of a [`fill`] in front of an item that another follows: the pair needs one
+/// column more than the line has.
+pub fn fill_gap(ws: Doc) -> Doc {
+    Doc::Label(FILL_GAP, Box::new(ws))
+}
+
+/// [`fill_gap`] asking `columns` more than the line has.
+pub fn fill_gap_by(ws: Doc, columns: usize) -> Doc {
+    (0..columns).fold(ws, |d, _| fill_gap(d))
+}
+
+pub(crate) const FILL_GAP: &str = "fill-gap";
+
+pub(crate) const FITS_STOP: &str = "fits-stop";
+
+/// A point that ends what a measure of the document in front of it sees: what follows does not
+/// count against that document's width (a head laid out without its body).
+pub fn fits_stop() -> Doc {
+    label(FITS_STOP, nil())
+}
 
 pub fn new_group_id() -> GroupId {
     static NEXT: AtomicU32 = AtomicU32::new(0);
@@ -154,6 +227,7 @@ impl Doc {
             Doc::Indent(x)
             | Doc::Align(_, x)
             | Doc::Label(_, x)
+            | Doc::Fallback(_, x)
             | Doc::IndentIfBreak(_, x)
             | Doc::LineSuffix(x) => x.will_break(),
             Doc::IfBreak { broken, flat, .. } => broken.will_break() || flat.will_break(),
@@ -174,6 +248,8 @@ impl Doc {
             Doc::Indent(d)
             | Doc::Align(_, d)
             | Doc::Label(_, d)
+            | Doc::Fallback(_, d)
+            | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d)
             | Doc::LineSuffix(d) => d.has_break_point(),
             Doc::IfBreak { broken, flat, .. } => broken.has_break_point() || flat.has_break_point(),
@@ -185,14 +261,23 @@ impl Doc {
     /// The width of the document printed on one line, `None` when it has a forced line break.
     pub fn flat_width(&self) -> Option<usize> {
         Some(match self {
-            Doc::Nil | Doc::SoftLine | Doc::LineSuffix(_) | Doc::LineSuffixBoundary => 0,
+            Doc::Nil
+            | Doc::SoftLine
+            | Doc::LineSuffix(_)
+            | Doc::LineSuffixBoundary
+            | Doc::SuffixInside => 0,
             Doc::Text(s) => {
                 if s.contains('\n') {
                     return None;
                 }
-                s.chars().count()
+                cols(s)
             }
-            Doc::Verbatim(s) => s.chars().count(),
+            Doc::Verbatim(s) => {
+                if s.contains('\n') {
+                    return None;
+                }
+                cols(s)
+            }
             Doc::Reserve(n) => *n,
             Doc::Line => 1,
             Doc::Concat(ps) | Doc::Fill(ps) => {
@@ -208,41 +293,145 @@ impl Doc {
                 }
                 g.contents.flat_width()?
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
-                d.flat_width()?
+            Doc::Cap(n, d) => {
+                let w = d.flat_width()?;
+                if w > *n {
+                    return None;
+                }
+                w
             }
+            Doc::Indent(d)
+            | Doc::Align(_, d)
+            | Doc::Label(_, d)
+            | Doc::Fallback(_, d)
+            | Doc::IndentIfBreak(_, d) => d.flat_width()?,
             Doc::IfBreak { flat, .. } => flat.flat_width()?,
             Doc::Shared(s) => s.doc.flat_width()?,
+            Doc::FitsBelow(f) => f.same_line().flat_width()?,
             _ => return None,
         })
     }
 
+    /// The document with the group at the end of its spine (the arguments of a call that ends a
+    /// path, the body of a closure) kept out of its flat layout: a conditional group loses its
+    /// first candidate, an ordinary group is broken. A hugged last argument that is wider than its
+    /// share of the line breaks its own list this way.
+    pub fn broken_tail(self) -> Doc {
+        match self {
+            Doc::Concat(mut ps) => {
+                let at = ps
+                    .iter()
+                    .rposition(|p| !matches!(p, Doc::Text(_) | Doc::Nil));
+                if let Some(i) = at {
+                    let p = std::mem::replace(&mut ps[i], Doc::Nil);
+                    ps[i] = p.broken_tail();
+                }
+                Doc::Concat(ps)
+            }
+            Doc::Label(t, d) => Doc::Label(t, Box::new(d.broken_tail())),
+            Doc::Fallback(t, d) => Doc::Fallback(t, Box::new(d.broken_tail())),
+            Doc::Indent(d) => Doc::Indent(Box::new(d.broken_tail())),
+            Doc::Shared(s) => s.doc.clone().broken_tail(),
+            Doc::Group(mut g) => {
+                if g.states.len() > 1 {
+                    g.states.remove(0);
+                    g.contents = g.states[0].clone().broken_tail();
+                    g.states[0] = g.contents.clone();
+                } else if g.broken {
+                    g.contents = g.contents.broken_tail();
+                } else {
+                    g.broken = true;
+                }
+                Doc::Group(g)
+            }
+            other => other,
+        }
+    }
+
+    /// The number of lines the group at the end of the spine takes when it breaks at each of its
+    /// own lines (the arguments of a call that ends a path: one per line), the line it starts on
+    /// included; 1 when the spine ends in no group.
+    pub fn tail_lines(&self) -> usize {
+        fn own(d: &Doc) -> usize {
+            match d {
+                Doc::Line | Doc::SoftLine => 1,
+                Doc::Concat(ps) => ps.iter().map(own).sum(),
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) => own(d),
+                _ => 0,
+            }
+        }
+        match self {
+            Doc::Concat(ps) => ps
+                .iter()
+                .rposition(|p| !matches!(p, Doc::Text(_) | Doc::Nil))
+                .map_or(1, |i| ps[i].tail_lines()),
+            Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::Indent(d) => d.tail_lines(),
+            Doc::Shared(s) => s.doc.tail_lines(),
+            Doc::Group(g) => 1 + own(&g.contents),
+            _ => 1,
+        }
+    }
+
     /// The width of the document up to its first possible line break.
     pub fn head_width(&self) -> usize {
-        fn walk(d: &Doc, w: &mut usize) -> bool {
+        self.head(false)
+    }
+
+    /// [`head_width`](Self::head_width) where a conditional group is read in its second layout
+    /// (the last argument hugging the opening bracket).
+    pub fn hugged_head_width(&self) -> usize {
+        self.head(true)
+    }
+
+    fn head(&self, hug: bool) -> usize {
+        fn walk(d: &Doc, w: &mut usize, hug: bool) -> bool {
             match d {
-                Doc::Text(s) => {
-                    *w += s.chars().count();
-                    false
-                }
+                Doc::Text(s) => match s.split_once('\n') {
+                    Some((line, _)) => {
+                        *w += cols(line);
+                        true
+                    }
+                    None => {
+                        *w += cols(s);
+                        false
+                    }
+                },
                 Doc::Verbatim(s) => {
-                    *w += s.chars().count();
+                    *w += cols(s);
                     false
                 }
                 Doc::Line | Doc::SoftLine | Doc::HardLine => true,
-                Doc::Concat(ps) => ps.iter().any(|p| walk(p, w)),
-                Doc::Group(g) => walk(&g.contents, w),
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
-                    walk(d, w)
-                }
-                Doc::IfBreak { flat, .. } => walk(flat, w),
-                Doc::Shared(s) => walk(&s.doc, w),
+                Doc::Concat(ps) => ps.iter().any(|p| walk(p, w, hug)),
+                Doc::Group(g) => match g.states.get(1) {
+                    Some(second) if hug => walk(second, w, hug),
+                    _ => walk(&g.contents, w, hug),
+                },
+                Doc::Indent(d)
+                | Doc::Align(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
+                | Doc::Cap(_, d)
+                | Doc::IndentIfBreak(_, d) => walk(d, w, hug),
+                Doc::IfBreak { flat, .. } => walk(flat, w, hug),
+                Doc::Shared(s) => walk(&s.doc, w, hug),
                 _ => false,
             }
         }
         let mut w = 0;
-        walk(self, &mut w);
+        walk(self, &mut w, hug);
         w
+    }
+
+    /// Does the document end in a forced line break? Looks at the last part only.
+    pub fn ends_in_hardline(&self) -> bool {
+        match self {
+            Doc::HardLine => true,
+            Doc::Concat(ps) => ps.last().is_some_and(Doc::ends_in_hardline),
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => {
+                d.ends_in_hardline()
+            }
+            _ => false,
+        }
     }
 
     /// The width of the document printed on one line up to its first forced line break (the whole
@@ -250,8 +439,8 @@ impl Doc {
     pub fn width_to_hardline(&self) -> usize {
         fn walk(d: &Doc, w: &mut usize) -> bool {
             match d {
-                Doc::Text(s) => *w += s.chars().count(),
-                Doc::Verbatim(s) => *w += s.chars().count(),
+                Doc::Text(s) => *w += cols(s),
+                Doc::Verbatim(s) => *w += cols(s),
                 Doc::Reserve(n) => *w += n,
                 Doc::Line => *w += 1,
                 Doc::HardLine | Doc::LineStart(_) => return true,
@@ -261,7 +450,12 @@ impl Doc {
                     *w += 1;
                     return true;
                 }
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d)
+                | Doc::Align(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
+                | Doc::Cap(_, d)
+                | Doc::IndentIfBreak(_, d) => {
                     return walk(d, w);
                 }
                 Doc::IfBreak { flat, .. } => return walk(flat, w),
@@ -313,6 +507,7 @@ impl Doc {
                 Doc::Indent(x) => Doc::Indent(Box::new(walk(x, done)?)),
                 Doc::Align(n, x) => Doc::Align(*n, Box::new(walk(x, done)?)),
                 Doc::Label(l, x) => Doc::Label(l, Box::new(walk(x, done)?)),
+                Doc::Fallback(t, x) => Doc::Fallback(t.clone(), Box::new(walk(x, done)?)),
                 Doc::Shared(s) => walk(&s.doc, done)?,
                 Doc::FitsBelow(f) => {
                     *done = true;
@@ -324,19 +519,62 @@ impl Doc {
         walk(self, &mut false)
     }
 
+    /// The width of the widest line between the first and the last forced line break, each printed on
+    /// one line (0 when there are less than two breaks).
+    pub fn inner_line_width(&self) -> usize {
+        fn walk(d: &Doc, w: &mut usize, widest: &mut usize, lines: &mut usize) {
+            match d {
+                Doc::Text(s) => *w += cols(s),
+                Doc::Verbatim(s) => *w += cols(s),
+                Doc::Reserve(n) => *w += n,
+                Doc::Line => *w += 1,
+                Doc::HardLine | Doc::LineStart(_) => {
+                    if *lines > 0 {
+                        *widest = (*widest).max(*w);
+                    }
+                    *lines += 1;
+                    *w = 0;
+                }
+                Doc::Concat(ps) | Doc::Fill(ps) => {
+                    ps.iter().for_each(|p| walk(p, w, widest, lines));
+                }
+                Doc::Group(g) => walk(&g.contents, w, widest, lines),
+                Doc::Indent(d)
+                | Doc::Align(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
+                | Doc::Cap(_, d)
+                | Doc::IndentIfBreak(_, d) => {
+                    walk(d, w, widest, lines);
+                }
+                Doc::IfBreak { flat, .. } => walk(flat, w, widest, lines),
+                Doc::Shared(s) => walk(&s.doc, w, widest, lines),
+                _ => {}
+            }
+        }
+        let (mut w, mut widest, mut lines) = (0, 0, 0);
+        walk(self, &mut w, &mut widest, &mut lines);
+        widest
+    }
+
     /// The width of the document's last line printed on one line: what follows its last forced
     /// line break (comments above a header).
     pub fn tail_width(&self) -> usize {
         fn walk(d: &Doc, w: &mut usize) {
             match d {
-                Doc::Text(s) => *w += s.chars().count(),
-                Doc::Verbatim(s) => *w += s.chars().count(),
+                Doc::Text(s) => *w += cols(s),
+                Doc::Verbatim(s) => *w += cols(s),
                 Doc::Reserve(n) => *w += n,
                 Doc::Line => *w += 1,
                 Doc::HardLine | Doc::LineStart(_) => *w = 0,
                 Doc::Concat(ps) | Doc::Fill(ps) => ps.iter().for_each(|p| walk(p, w)),
                 Doc::Group(g) => walk(&g.contents, w),
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d)
+                | Doc::Align(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
+                | Doc::Cap(_, d)
+                | Doc::IndentIfBreak(_, d) => {
                     walk(d, w);
                 }
                 Doc::IfBreak { flat, .. } => walk(flat, w),
@@ -359,11 +597,14 @@ impl Doc {
             Doc::Concat(ps) | Doc::Fill(ps) => {
                 Doc::Concat(ps.into_iter().map(Doc::flattened).collect())
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
-                d.flattened()
-            }
+            Doc::Indent(d)
+            | Doc::Align(_, d)
+            | Doc::Label(_, d)
+            | Doc::Fallback(_, d)
+            | Doc::Cap(_, d)
+            | Doc::IndentIfBreak(_, d) => d.flattened(),
             Doc::Shared(s) => s.doc.clone().flattened(),
-            Doc::FitsBelow(f) => f.fits.flattened(),
+            Doc::FitsBelow(f) => f.same_line().clone().flattened(),
             other => other,
         })
     }
@@ -374,7 +615,7 @@ impl Doc {
     pub fn try_flattened(self) -> Option<Doc> {
         crate::deep(|| {
             Some(match self {
-                Doc::Nil | Doc::Text(_) | Doc::LineSuffixBoundary => self,
+                Doc::Nil | Doc::Text(_) | Doc::LineSuffixBoundary | Doc::SuffixInside => self,
                 Doc::Line => lit(" "),
                 Doc::SoftLine => Doc::Nil,
                 Doc::Verbatim(_)
@@ -384,9 +625,8 @@ impl Doc {
                 | Doc::HardLine
                 | Doc::BreakParent
                 | Doc::Reflow(..)
-                | Doc::Reserve(_)
-                | Doc::FitsBelow(_)
                 | Doc::LineSuffix(_) => return None,
+                Doc::Reserve(_) => self,
                 Doc::Concat(parts) | Doc::Fill(parts) => Doc::Concat(
                     parts
                         .into_iter()
@@ -395,10 +635,20 @@ impl Doc {
                 ),
                 Doc::Group(g) if !g.broken => g.contents.try_flattened()?,
                 Doc::Group(_) => return None,
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
-                    d.try_flattened()?
+                Doc::Cap(n, d) => {
+                    let flat = d.try_flattened()?;
+                    if flat.flat_width()? > n {
+                        return None;
+                    }
+                    flat
                 }
+                Doc::Indent(d)
+                | Doc::Align(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
+                | Doc::IndentIfBreak(_, d) => d.try_flattened()?,
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
+                Doc::FitsBelow(f) => f.same_line().clone().try_flattened()?,
                 Doc::Shared(s) if !s.forced => s.doc.clone().try_flattened()?,
                 Doc::Shared(_) => return None,
             })
@@ -416,7 +666,8 @@ impl Doc {
             | Doc::Reserve(_)
             | Doc::Line
             | Doc::SoftLine
-            | Doc::LineSuffixBoundary => false,
+            | Doc::LineSuffixBoundary
+            | Doc::SuffixInside => false,
             Doc::HardLine | Doc::BreakParent | Doc::LineStart(_) | Doc::NewlineIfNeeded => true,
             Doc::Shared(s) => s.forced,
             _ => crate::deep(|| self.propagate_breaks_in()),
@@ -450,7 +701,21 @@ impl Doc {
             Doc::Indent(d) => Doc::Indent(Box::new(d.strip(groups, reserves))),
             Doc::Align(n, d) => Doc::Align(n, Box::new(d.strip(groups, reserves))),
             Doc::LineSuffix(d) => Doc::LineSuffix(Box::new(d.strip(groups, reserves))),
+            // The outer group of a hugged argument was made broken by the layout, not by the source.
+            Doc::Label(l, d) if l == HUGGED => match *d {
+                Doc::Group(g) if groups => {
+                    let broken = g.broken;
+                    let Doc::Group(mut g) = Doc::Group(g).strip(true, reserves) else {
+                        unreachable!("a group stays a group")
+                    };
+                    g.broken = broken;
+                    Doc::Label(l, Box::new(Doc::Group(g)))
+                }
+                d => Doc::Label(l, Box::new(d.strip(groups, reserves))),
+            },
             Doc::Label(l, d) => Doc::Label(l, Box::new(d.strip(groups, reserves))),
+            Doc::Fallback(t, d) => Doc::Fallback(t, Box::new(d.strip(groups, reserves))),
+            Doc::Cap(n, d) => Doc::Cap(n, Box::new(d.strip(groups, reserves))),
             Doc::IndentIfBreak(id, d) => {
                 Doc::IndentIfBreak(id, Box::new(d.strip(groups, reserves)))
             }
@@ -507,6 +772,8 @@ impl Doc {
                 | Doc::Align(_, d)
                 | Doc::LineSuffix(d)
                 | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
+                | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => pending.push(*d),
                 Doc::IfBreak { broken, flat, .. } => pending.extend([*broken, *flat]),
                 Doc::Concat(parts) | Doc::Fill(parts) => pending.extend(parts),
@@ -539,17 +806,31 @@ impl Doc {
             | Doc::Reserve(_)
             | Doc::Line
             | Doc::SoftLine
-            | Doc::LineSuffixBoundary => false,
+            | Doc::LineSuffixBoundary
+            | Doc::SuffixInside => false,
             Doc::Shared(s) => s.forced,
-            Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
+            Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
+                d.propagate_breaks()
+            }
             Doc::Concat(parts) | Doc::Fill(parts) => parts
                 .iter_mut()
                 .fold(false, |forced, d| d.propagate_breaks() | forced),
             Doc::Indent(d) | Doc::Align(_, d) | Doc::LineSuffix(d) => d.propagate_breaks(),
             // (either may be chosen: a break forces the parent when both have one)
             Doc::FitsBelow(f) => f.fits.propagate_breaks() & f.otherwise.propagate_breaks(),
-            Doc::IfBreak { broken, flat, .. } => {
-                broken.propagate_breaks() | flat.propagate_breaks()
+            Doc::IfBreak {
+                broken,
+                flat,
+                group,
+            } => {
+                // (a branch that waits for the break of another group, which is the head of a
+                // condition, does not force this one)
+                let (b, f) = (broken.propagate_breaks(), flat.propagate_breaks());
+                if group.is_some_and(|id| id.0 <= u32::MAX - 16) {
+                    f
+                } else {
+                    b | f
+                }
             }
             Doc::Group(g) => {
                 let forced = g.contents.propagate_breaks();
@@ -712,6 +993,25 @@ pub fn shared(mut d: Doc) -> Doc {
 }
 
 /// A group that is broken regardless of whether it fits.
+/// A group that is broken when `broken`.
+pub fn group_broken_if(broken: bool, contents: Doc) -> Doc {
+    if broken {
+        group_broken(contents)
+    } else {
+        group(contents)
+    }
+}
+
+/// A group that is broken, with an id the documents after it can ask about.
+pub fn group_broken_with_id(id: GroupId, contents: Doc) -> Doc {
+    Doc::Group(Box::new(Group {
+        contents,
+        states: Vec::new(),
+        broken: true,
+        id: Some(id),
+    }))
+}
+
 pub fn group_broken(contents: Doc) -> Doc {
     Doc::Group(Box::new(Group {
         contents,
@@ -763,6 +1063,10 @@ pub const ALIGN_TO_COLUMN: usize = usize::MAX;
 /// start on, not from the indentation the contents are in.
 pub const ALIGN_FROM_LINE: usize = 1 << (usize::BITS - 2);
 
+/// A flag on the `spaces` of [`align`]: the contents are indented that many columns less than the
+/// indentation they are in (a body that counts from the statement, not from a hanging line).
+pub const ALIGN_BACK: usize = 1 << (usize::BITS - 3);
+
 pub fn align(spaces: usize, d: Doc) -> Doc {
     Doc::Align(spaces, Box::new(d))
 }
@@ -788,6 +1092,48 @@ pub fn if_break_in(id: GroupId, broken: Doc, flat: Doc) -> Doc {
 /// [`Doc::width_to_hardline`] ends at its `{`.
 pub const SHORT_BODY: &str = "short-body";
 
+/// The label of blanks that line up a cell: with tabs for alignment they are tabs up to the last tab
+/// stop and spaces for the rest.
+pub const PAD: &str = "pad";
+
+/// `n` blank columns that line up a cell (see [`PAD`]).
+pub fn pad(n: usize) -> Doc {
+    label(PAD, text(" ".repeat(n)))
+}
+
+/// The tag of the broken group of a hugged argument: [`Doc::unforced`] keeps it broken.
+pub const HUGGED: &str = "hugged-argument";
+
+/// See [`Doc::Fallback`].
+pub fn fallback(source: &str, d: Doc) -> Doc {
+    Doc::Fallback(Arc::from(source), Box::new(d))
+}
+
+/// The label of [`closer_break`].
+pub const CLOSER_BREAK: &str = "closer-break";
+
+/// A hard line, unless the line before it ends in closing brackets only (`)`, `]`, `}`, `?`,
+/// `>`, blanks): then a blank (rustfmt's `last_line_extendable`: the brace of a `match` or `if`
+/// stays behind the closing line of its head).
+pub fn closer_break() -> Doc {
+    label(CLOSER_BREAK, hardline())
+}
+
+/// The label of [`closer_break_strict`].
+pub const CLOSER_BREAK_STRICT: &str = "closer-break-strict";
+
+/// [`closer_break`] where the line before must be closing brackets only (`)`, `]`, `}`), not a
+/// `?` or `>`, and start in the column of the line after the break: rustfmt's `else` of a `let`
+/// stays behind a `})` that stands under the `let`, not behind `})?` or an indented `})`.
+pub fn closer_break_strict() -> Doc {
+    label(CLOSER_BREAK_STRICT, hardline())
+}
+
+/// See [`Doc::Cap`].
+pub fn cap(columns: usize, d: Doc) -> Doc {
+    Doc::Cap(columns, Box::new(d))
+}
+
 /// See [`Doc::Label`].
 pub fn label(tag: &'static str, d: Doc) -> Doc {
     Doc::Label(tag, Box::new(d))
@@ -801,7 +1147,61 @@ pub fn fits_below(levels: usize, width: usize, fits: Doc, otherwise: Doc) -> Doc
         probe: Doc::Reserve(width),
         fits,
         otherwise,
+        prefer: false,
     }))
+}
+
+/// `same_line` as it prints behind what is on the line, or `below` (starting with its own line
+/// break): rustfmt's choice of a right side. The first stands when it is one line; else the
+/// second when it is one line, has fewer lines (two or more), or its first line does not end
+/// in the opening bracket the first one's does, and it fits the width.
+pub fn prefer_below(same_line: Doc, below: Doc) -> Doc {
+    Doc::FitsBelow(Box::new(FitsBelow {
+        levels: 0,
+        probe: Doc::Nil,
+        fits: below,
+        otherwise: same_line,
+        prefer: true,
+    }))
+}
+
+/// `FitsBelow::levels` of a probe measured from the column the printer is at, not from an indentation level.
+pub const AT_CURSOR: usize = usize::MAX;
+
+/// See [`Doc::FitsBelow`]: `fits` when `width` columns fit behind the text printed so far on the line (the
+/// decision reads the output column, whatever the source looked like), else `otherwise`.
+pub fn fits_at_cursor(width: usize, fits: Doc, otherwise: Doc) -> Doc {
+    fits_below(AT_CURSOR, width, fits, otherwise)
+}
+
+/// [`fits_at_cursor`] for a probe that is a whole line: what follows the document on its line does not count.
+pub fn fits_at_cursor_line(width: usize, fits: Doc, otherwise: Doc) -> Doc {
+    fits_below_line(AT_CURSOR, width, fits, otherwise)
+}
+
+/// [`fits_below`] for a probe that is a whole line: what follows the document on its line does not
+/// count (the line ends with the probe).
+pub fn fits_below_line(levels: usize, width: usize, fits: Doc, otherwise: Doc) -> Doc {
+    Doc::FitsBelow(Box::new(FitsBelow {
+        levels,
+        probe: Doc::Concat(vec![Doc::Reserve(width), Doc::HardLine]),
+        fits,
+        otherwise,
+        prefer: false,
+    }))
+}
+
+/// `d` laid out for itself: flat when it fits on its line without what follows, else as it is.
+pub fn fits_alone(d: Doc) -> Doc {
+    match (d.flat_width(), d.clone().try_flattened()) {
+        (Some(w), Some(flat)) => fits_at_cursor_line(w, flat, d),
+        _ => d,
+    }
+}
+
+/// `flat` when it fits within `width` columns on the line, else `normal`.
+pub fn one_line_within(width: usize, flat: Doc, normal: Doc) -> Doc {
+    conditional_group(vec![cap(width, flat), normal])
 }
 
 /// See [`Doc::Reflow`].
@@ -817,6 +1217,11 @@ pub fn reserve(columns: usize) -> Doc {
 /// See [`Doc::LineSuffixBoundary`].
 pub fn line_suffix_boundary() -> Doc {
     Doc::LineSuffixBoundary
+}
+
+/// See [`Doc::SuffixInside`].
+pub fn suffix_inside() -> Doc {
+    Doc::SuffixInside
 }
 
 pub fn fill(parts: Vec<Doc>) -> Doc {
@@ -837,4 +1242,13 @@ pub fn join(sep: &Doc, parts: impl IntoIterator<Item = Doc>) -> Doc {
         out.push(p);
     }
     Doc::Concat(out)
+}
+
+/// The columns of a text: the zero-width mark of an aligned comment's gap (`comments::GAP_MARK`) has none.
+fn cols(s: &str) -> usize {
+    if s.as_bytes().contains(&1) {
+        s.chars().filter(|&c| c != '\u{1}').count()
+    } else {
+        s.chars().count()
+    }
 }

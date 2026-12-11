@@ -13,6 +13,9 @@ use crate::doc::{self, Doc};
 use crate::error::FormatError;
 use crate::seq::{el, first, kids, last};
 use crate::spacing::SpaceRules;
+mod columns;
+mod hug;
+
 use core_syntax::{SyntaxElement, SyntaxKind, SyntaxNode, SyntaxToken};
 
 /// The language's part of [`Flow::seq`].
@@ -93,6 +96,27 @@ struct Hung {
     docs: Vec<Doc>,
 }
 
+/// The doc of an element that starts a line of a hanging part: the body of a function in it counts
+/// from the statement, not from the hanging line (`body_base`).
+fn based(
+    cx: &FormatCtx<'_>,
+    rules: Option<&SpaceRules>,
+    e: &SyntaxElement,
+    delta: Option<usize>,
+    d: Doc,
+) -> Doc {
+    match (delta, e.as_node(), rules) {
+        (Some(n), Some(node), Some(r))
+            if n > 0
+                && cx.grammar.has_tag(node.kind(), "huggable-function")
+                && node.parent().is_some_and(|p| r.body_base(p.kind())) =>
+        {
+            doc::align(doc::ALIGN_BACK | n, d)
+        }
+        _ => d,
+    }
+}
+
 fn flush(hung: &mut Vec<Hung>, parts: &mut Vec<Doc>) {
     for h in hung.drain(..) {
         let body = doc::concat(h.docs);
@@ -139,7 +163,7 @@ impl Flow<'_> {
 
     /// An opening brace goes on its own line (`Some(false)`) or on the line of its construct
     /// (`Some(true)`) as the language's option says, whatever the source has; `None` where no
-    /// row decides or a line comment ends the line.
+    /// row decides or a comment ends the line.
     pub fn attach(&self, cx: &FormatCtx<'_>, a: &SyntaxToken, b: &SyntaxToken) -> Option<bool> {
         let rules = self.rules.filter(|r| r.has_attach())?;
         let known = rules.attach_word(b, cx.options);
@@ -148,7 +172,7 @@ impl Flow<'_> {
         }
         if comments::trailing_comments(cx.grammar, a)
             .iter()
-            .any(|c| c.kind == comments::CommentKind::Line)
+            .any(|c| c.kind != comments::CommentKind::Directive)
             || !comments::leading_comments(cx.grammar, b).is_empty()
         {
             return None;
@@ -215,7 +239,12 @@ impl Flow<'_> {
     }
 
     /// The blank inside the braces of a list (`braced_list_padding`), `None` for other pairs.
-    fn pad_blank(&self, cx: &FormatCtx<'_>, a: &SyntaxToken, b: &SyntaxToken) -> Option<bool> {
+    pub(super) fn pad_blank(
+        &self,
+        cx: &FormatCtx<'_>,
+        a: &SyntaxToken,
+        b: &SyntaxToken,
+    ) -> Option<bool> {
         let rules = self.rules.filter(|r| r.has_pad())?;
         rules.pad_gap(a, b, cx.options.bool(core_config::opt::BRACED_LIST_PADDING))
     }
@@ -229,11 +258,14 @@ impl Flow<'_> {
     /// What stands between two neighbouring tokens: a line break the source has, else a blank
     /// where the spacing rule or the source wants one.
     pub fn between(&self, cx: &FormatCtx<'_>, a: &SyntaxToken, b: &SyntaxToken) -> Option<Doc> {
+        if self.name_break(cx, b) {
+            return Some(doc::hardline());
+        }
         if let Some(attached) = self.attach(cx, a, b) {
             return Some(if attached {
                 doc::lit(" ")
             } else {
-                doc::hardline()
+                self.line_break(cx, b)
             });
         }
         let broken = comments::break_after(cx.grammar, a);
@@ -247,7 +279,22 @@ impl Flow<'_> {
         if broken && !(self.joined(a, b) && !comment_between(cx, a, b) && !in_directive(cx, a)) {
             return Some(self.line_break(cx, b));
         }
+        self.spaced(cx, a, b, broken)
+    }
+
+    /// The blank between two tokens on one line (`broken`: the source breaks between them but no
+    /// line break stays, so a blank stands in for it where no row decides).
+    pub(super) fn spaced(
+        &self,
+        cx: &FormatCtx<'_>,
+        a: &SyntaxToken,
+        b: &SyntaxToken,
+        broken: bool,
+    ) -> Option<Doc> {
         let gap = a.text_range().end() != b.text_range().start();
+        if cx.comment_style.tight_after_comment.contains(&a.text()) && starts_after_comment(cx, a) {
+            return None;
+        }
         // `f(a, /*name=*/b)`: the blank between a block comment and `b` is as the source has it.
         if (self.exact || self.keep_comment_gap)
             && gap
@@ -265,6 +312,15 @@ impl Flow<'_> {
                 let glued = cx.comment_style.is_glued(c.text().as_ref());
                 return (space && !glued).then(|| doc::lit(" "));
             }
+        }
+        if !broken
+            && gap
+            && self.rules.is_some_and(|r| r.align_gap(b))
+            && cx
+                .options
+                .flag(core_config::opt::ALIGN_TERNARY_OPERATORS, false)
+        {
+            return Some(doc::lit(comments::GAP_MARK));
         }
         match self
             .pointer_blank(cx, a, b)
@@ -327,17 +383,140 @@ impl Flow<'_> {
         els: &[SyntaxElement],
         doc: impl Fn(&SyntaxElement) -> Result<Doc, FormatError>,
     ) -> Result<Doc, FormatError> {
+        if let Some(table) = self.table(cx, els, &doc) {
+            return table;
+        }
+        if let Some(end) = self.split_head(cx, els) {
+            return self.split_doc(cx, els, end, doc);
+        }
+        if let Some(moved) = self.moved_down(cx, els) {
+            let st = &cx.comment_style;
+            let open = last(cx, &els[0]).expect("checked");
+            let first = doc(&els[1])?;
+            let lead = doc::concat(vec![
+                doc::concat(
+                    moved
+                        .iter()
+                        .map(|c| crate::context::comment_doc_in(c, st))
+                        .collect(),
+                ),
+                doc::hardline(),
+                first,
+            ]);
+            let docs = [
+                doc::concat(vec![cx.leading_comments_doc(&open), cx.token_text(&open)]),
+                lead,
+            ];
+            // (as the list does with the comment on a line of its own: a `{` after `=` hangs)
+            let cont = (self.hugs(cx, els) == Some(false))
+                .then(|| cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize);
+            return self.hung(cx, els, cont, &|i, e| match docs.get(i) {
+                Some(d) if i < 2 => Ok(d.clone()),
+                _ => doc(e),
+            });
+        }
+        let Some(hug) = self.hugs(cx, els) else {
+            return self.hung(cx, els, None, &|_, e| doc(e));
+        };
+        if !hug {
+            let cont = cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize;
+            return self.hung(cx, els, Some(cont), &|_, e| doc(e));
+        }
+        let docs = els
+            .iter()
+            .map(|e| doc(e).map(doc::shared))
+            .collect::<Result<Vec<_>, _>>()?;
+        let cont = cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize;
+        let hang = self.hung(cx, els, Some(cont), &|i, _| Ok(docs[i].clone()))?;
+        let width = self.hug_width(cx, els, &docs);
+        Ok(match (self.hugged(cx, els, &docs), width) {
+            (Some(hug), Some((w, true))) => doc::fits_at_cursor_line(w, hug, hang),
+            (Some(hug), Some((w, false))) => doc::fits_at_cursor(w, hug, hang),
+            _ => hang,
+        })
+    }
+
+    /// The end of a declaration head that a directive splits behind a `verbatim_split` node: the
+    /// index of the element that starts the body (a `{`), or `None`.
+    fn split_head(&self, cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> Option<usize> {
+        let rules = self.rules?;
+        let d = els.iter().position(|e| {
+            e.as_node()
+                .is_some_and(|n| cx.grammar.has_tag(n.kind(), "directive"))
+        })?;
+        let before = els.get(d.checked_sub(1)?)?.as_node()?;
+        if !rules.verbatim_split(before.kind()) {
+            return None;
+        }
+        let brace = |e: &SyntaxElement| first(cx, e).is_some_and(|t| t.text() == "{");
+        els.iter().skip(d + 1).position(brace).map(|i| i + d + 1)
+    }
+
+    /// The head `els[..end]` as written, then the body as laid out (the blank before it as written).
+    fn split_doc(
+        &self,
+        cx: &FormatCtx<'_>,
+        els: &[SyntaxElement],
+        end: usize,
+        doc: impl Fn(&SyntaxElement) -> Result<Doc, FormatError>,
+    ) -> Result<Doc, FormatError> {
+        let (Some(from), Some(to), Some(body)) = (
+            first(cx, &els[0]),
+            last(cx, &els[end - 1]),
+            first(cx, &els[end]),
+        ) else {
+            return Err(FormatError::Shape(
+                "a declaration head without tokens".into(),
+            ));
+        };
+        let mut gap = String::new();
+        let mut cur = to.next_token();
+        while let Some(t) = cur.filter(|t| t != &body) {
+            gap.push_str(t.text());
+            cur = t.next_token();
+        }
+        let sep = if gap.contains('\n') {
+            doc::hardline()
+        } else if gap.is_empty() {
+            Doc::Nil
+        } else {
+            doc::text(" ")
+        };
+        let rest = self.seq_with(cx, &els[end..], doc)?;
+        Ok(doc::concat(vec![cx.verbatim_range(&from, &to), sep, rest]))
+    }
+
+    /// The elements with a part that hangs below what stands before it at every line break of the
+    /// source; `doc` lays out the element at an index.
+    fn hung(
+        &self,
+        cx: &FormatCtx<'_>,
+        els: &[SyntaxElement],
+        fixed: Option<usize>,
+        doc: &dyn Fn(usize, &SyntaxElement) -> Result<Doc, FormatError>,
+    ) -> Result<Doc, FormatError> {
         let tab = if self.source_hang {
             cx.options.int(core_config::opt::INDENT_SIZE) as usize
         } else {
             0
         };
+        let under = self.source_hang && fixed.is_none() && self.lines_aligned(cx, els);
+        let bracketed_first = els
+            .first()
+            .and_then(|e| e.as_token())
+            .is_some_and(|t| matches!(t.text(), "(" | "[" | "{"));
         let mut parts: Vec<Doc> = Vec::with_capacity(els.len() * 2);
         let mut hung: Vec<Hung> = Vec::new();
+        let mut shift: Option<isize> = None;
         let mut prev: Option<(&SyntaxElement, SyntaxToken)> = None;
         let base = |first_el: &SyntaxElement| first(cx, first_el).map(|t| line_indent(&t, tab));
-        for e in els {
-            let mut d = doc(e)?;
+        for (i, e) in els.iter().enumerate() {
+            let mut d = doc(i, e)?;
+            if under && !(bracketed_first && i == 0) {
+                // (what hangs inside an item counts from the line the item is on, not from the column
+                // the lines of the list are aligned to)
+                d = doc::align(doc::ALIGN_FROM_LINE, d);
+            }
             if let (Some((p, a)), Some(b)) = (prev.take(), first(cx, e)) {
                 // A declaration's annotation stands on a line of its own.
                 let mut sep = if super::annotation_line(cx, p) {
@@ -374,7 +553,7 @@ impl Flow<'_> {
                     parts.push(doc::hardline());
                     parts.push(cx.token_text(&b));
                     parts.push(cx.trailing_comments_doc(&b));
-                } else if closing || (!hung.is_empty() && self.unhangs(&b)) {
+                } else if closing || ((!hung.is_empty() || broken) && self.unhangs(&b)) {
                     flush(&mut hung, &mut parts);
                     parts.extend(sep);
                     parts.push(d);
@@ -407,6 +586,71 @@ impl Flow<'_> {
                                 Some(at.saturating_sub(base(&els[0])?))
                             })
                             .flatten();
+                        // The line behind a directive inside a bracketed list is indented one level
+                        // at least, as the items of the list are.
+                        let delta = match delta {
+                            Some(d)
+                                if self.source_hang
+                                    && bracketed_first
+                                    && d < tab
+                                    && !matches!(b.text(), ")" | "]" | "}")
+                                    && p.as_node().is_some_and(|n| {
+                                        cx.grammar.has_tag(n.kind(), "directive")
+                                    }) =>
+                            {
+                                Some(tab)
+                            }
+                            d => d,
+                        };
+                        // A line behind a comment that starts where the statement starts is a
+                        // continuation of it.
+                        let delta = match delta {
+                            Some(0)
+                                if fixed.is_none()
+                                    && self.rules.is_some_and(|r| {
+                                        els[0]
+                                            .parent()
+                                            .is_some_and(|n| r.comment_continue(n.kind()))
+                                    })
+                                    && !comments::trailing_comments(cx.grammar, &a).is_empty() =>
+                            {
+                                Some(cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize)
+                            }
+                            d => d,
+                        };
+                        // A name that starts the line behind a comment stands at the indent of the
+                        // line the comment ends, whatever the source's.
+                        let delta = if fixed.is_none()
+                            && self.source_hang
+                            && self.rules.is_some_and(|r| {
+                                els.get(i + 1).is_some_and(|n| r.comment_flush(n.kind()))
+                            })
+                            && comments::trailing_comments(cx.grammar, &a)
+                                .iter()
+                                .any(|c| c.kind != comments::CommentKind::Directive)
+                        {
+                            // (the comment ends the first line of the flow: the name starts at its indent;
+                            // it ends a later line, as a comment behind a `)` of a head like
+                            // `template(...)(...)` does: the name is a continuation of it)
+                            let first_line =
+                                first(cx, &els[0]).is_some_and(|f| !breaks_between(cx, &f, &a));
+                            Some(if first_line && a.text() != ")" {
+                                0
+                            } else {
+                                cx.options.int(core_config::opt::CONTINUATION_INDENT) as usize
+                            })
+                        } else {
+                            delta
+                        };
+                        // The first line of the list goes to `fixed`, the others move with it.
+                        let delta = match (fixed, delta) {
+                            (Some(f), Some(d)) if !matches!(b.text(), ")" | "]" | "}") => {
+                                let shift = *shift.get_or_insert(f as isize - d as isize);
+                                Some((d as isize + shift).max(0) as usize)
+                            }
+                            _ => delta,
+                        };
+                        let delta = if under { Some(0) } else { delta };
                         hung.push(Hung {
                             delta,
                             docs: Vec::new(),
@@ -414,13 +658,13 @@ impl Flow<'_> {
                     }
                     let h = hung.last_mut().expect("a part is open");
                     h.docs.extend(sep);
-                    h.docs.push(d);
+                    h.docs.push(based(cx, self.rules, e, h.delta, d));
                 } else {
                     parts.extend(sep);
                     parts.push(d);
                 }
             } else if let Some(h) = hung.last_mut() {
-                h.docs.push(d);
+                h.docs.push(based(cx, self.rules, e, h.delta, d));
             } else {
                 parts.push(d);
             }
@@ -429,11 +673,25 @@ impl Flow<'_> {
         flush(&mut hung, &mut parts);
         // The hangs count from the line the flow starts on, which is not always the indentation
         // it is laid out in (the arguments of `.f(` on a continuation line).
-        let whole = doc::concat(parts);
         let bracketed = els
             .first()
             .and_then(|e| e.as_token())
             .is_some_and(|t| matches!(t.text(), "(" | "[" | "{"));
+        if under {
+            // (the lines stand under the column behind the bracket, or under the first token)
+            let mut rest = parts.split_off(usize::from(bracketed));
+            if let Some(open) = els[0].as_token().filter(|_| bracketed) {
+                // (the comments behind the bracket are part of what the lines line up with)
+                parts = vec![doc::concat(vec![
+                    cx.leading_comments_doc(open),
+                    cx.token_text(open),
+                ])];
+                rest.insert(0, cx.trailing_comments_doc(open));
+            }
+            let aligned = doc::align(doc::ALIGN_TO_COLUMN, doc::concat(rest));
+            return Ok(doc::concat(parts.into_iter().chain([aligned]).collect()));
+        }
+        let whole = doc::concat(parts);
         Ok(if self.source_hang && bracketed {
             doc::align(doc::ALIGN_FROM_LINE, whole)
         } else {
@@ -467,4 +725,25 @@ fn comment_between(cx: &FormatCtx<'_>, a: &SyntaxToken, b: &SyntaxToken) -> bool
     std::iter::successors(a.next_token(), SyntaxToken::next_token)
         .take_while(|t| t != b)
         .any(|t| cx.grammar.has_tag(t.kind(), "comment"))
+}
+
+/// Does `t` follow a comment, with only blanks and line breaks between them?
+fn starts_after_comment(cx: &FormatCtx<'_>, t: &SyntaxToken) -> bool {
+    let mut p = t.prev_token();
+    while let Some(n) = p.as_ref().filter(|n| n.text().trim().is_empty()) {
+        p = n.prev_token();
+    }
+    p.is_some_and(|n| cx.grammar.is_trivia(n.kind()))
+}
+
+/// Is there a line break between the tokens `from` and `to` (`from` first)?
+fn breaks_between(cx: &FormatCtx<'_>, from: &SyntaxToken, to: &SyntaxToken) -> bool {
+    let mut cur = from.next_token().filter(|_| from != to);
+    while let Some(t) = cur.filter(|t| t != to) {
+        if t.text().contains(['\n', '\r']) && cx.grammar.is_trivia(t.kind()) {
+            return true;
+        }
+        cur = t.next_token();
+    }
+    false
 }

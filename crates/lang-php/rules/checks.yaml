@@ -10,7 +10,7 @@ why: >-
 
   To fix, make the class or the constructor final, or call `new self`.
 example: "class A { function make() { return new static(); } }"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Instantiation
@@ -38,7 +38,7 @@ why: >-
 
   To fix, declare the function at the top level, or use a closure.
 example: "function a() { function b() {} }"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Function
@@ -75,7 +75,7 @@ why: >-
 
   To fix, set the property to `null` instead, or make the class or the property final.
 example: "class A { public $a; function f() { unset($this->a); } }"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: PropertyAccess

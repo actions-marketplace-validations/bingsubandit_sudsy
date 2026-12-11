@@ -1,0 +1,14 @@
+# no-var and prefer-const: the overrides typescript-eslint's `eslint-recommended` config makes for .ts files, which the migration does not read
+languages: { js: "on" }
+plugins:
+  patterns: ["rules/*.yaml"]
+js:
+  lint:
+    rules:
+      no-var: error
+      prefer-const: error
+      prefer-rest-params: error
+      prefer-spread: error
+overrides:
+  - files: ["src/clock.ts"]
+    js: { lint: { rules: { no-clock-reads: "off" } } }

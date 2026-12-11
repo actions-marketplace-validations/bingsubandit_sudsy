@@ -83,6 +83,8 @@ public sealed class WorkerServer(Stream input, Stream output)
             GrammarHash = CsharpGrammar.Hash,
             FlowGraphFormat = ProtocolInfo.FlowGraphFormatVersion,
             WireFormat = ProtocolInfo.WireFormatVersion,
+            // Hello.Capabilities gets the static field of the same name (the released checker reports it as a self-assignment)
+            // sudsy-disable-next-line no-self-assign
             Capabilities = Capabilities,
         };
         var mismatch = new List<string>();
@@ -115,6 +117,9 @@ public sealed class WorkerServer(Stream input, Stream output)
         return (Envelope.Encode("Hello", ours), null);
     }
 
+    /// <summary>Lets `#:` directives of .NET 10 file-based programs parse (`#:package`, `#:property`, `#:sdk`).</summary>
+    internal static readonly KeyValuePair<string, string>[] FileBasedProgram = [new("FileBasedProgram", "true")];
+
     private static byte[] Parse(ParseRequest request)
     {
         var languageVersion = LanguageVersion.Latest;
@@ -123,27 +128,30 @@ public sealed class WorkerServer(Stream input, Stream output)
             return Error("bad_request", $"unknown language version '{v}'");
         }
 
-        var options = new CSharpParseOptions(languageVersion, preprocessorSymbols: request.PreprocessorSymbols);
+        var options = new CSharpParseOptions(
+            languageVersion,
+            preprocessorSymbols: request.PreprocessorSymbols).WithFeatures(FileBasedProgram);
         var tree = CSharpSyntaxTree.ParseText(request.Text, options);
         var root = tree.GetRoot();
         var flat = TreeMapper.Map(root, request.Text);
-        var errors = tree.GetDiagnostics(root)
-            .Where(d => d.Severity == DiagnosticSeverity.Error)
-            .Select(d => new ParseError
+        var errors = tree.GetDiagnostics(root).Where(d => d.Severity == DiagnosticSeverity.Error).Select(
+            d => new ParseError
             {
                 Start = (uint)Encoding.UTF8.GetByteCount(request.Text.AsSpan(0, d.Location.SourceSpan.Start)),
-                Length = (uint)Encoding.UTF8.GetByteCount(request.Text.AsSpan(d.Location.SourceSpan.Start, d.Location.SourceSpan.Length)),
+                Length = (uint)Encoding.UTF8.GetByteCount(
+                    request.Text.AsSpan(d.Location.SourceSpan.Start, d.Location.SourceSpan.Length)),
                 Code = d.Id,
                 Message = d.GetMessage(),
-            })
-            .ToArray();
-        return Envelope.Encode("Parsed", new Parsed
-        {
-            FileId = request.FileId,
-            Version = request.Version,
-            Tree = WireEncoder.Encode(flat),
-            Errors = errors,
-        });
+            }).ToArray();
+        return Envelope.Encode(
+            "Parsed",
+            new Parsed
+            {
+                FileId = request.FileId,
+                Version = request.Version,
+                Tree = WireEncoder.Encode(flat),
+                Errors = errors,
+            });
     }
 
     private byte[] OpenWorkspace(OpenWorkspace request)
@@ -175,14 +183,17 @@ public sealed class WorkerServer(Stream input, Stream output)
             return Error("bad_request", $"{request.FileId} is not in the workspace; send UpdateText first");
         }
 
-        return Envelope.Encode("Graphs", new Graphs
-        {
-            FileId = request.FileId,
-            Version = request.Version,
-            Bodies = FlowExporter.Export(document, model),
-        });
+        return Envelope.Encode(
+            "Graphs",
+            new Graphs
+            {
+                FileId = request.FileId,
+                Version = request.Version,
+                Bodies = FlowExporter.Export(document, model),
+            });
     }
 
-    private static byte[] Error(string code, string message) =>
-        Envelope.Encode("Error", new ProtocolError { Code = code, Message = message });
+    private static byte[] Error(string code, string message) => Envelope.Encode(
+        "Error",
+        new ProtocolError { Code = code, Message = message });
 }

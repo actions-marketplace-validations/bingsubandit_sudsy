@@ -200,6 +200,10 @@ impl DirectiveTable {
 pub struct NodeDirectives<'a>(&'a [(String, Directive)]);
 
 impl NodeDirectives<'_> {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     pub fn has(&self, d: &Directive) -> bool {
         self.0.iter().any(|(_, x)| x == d)
     }

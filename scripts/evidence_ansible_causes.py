@@ -3,6 +3,7 @@
 Usage: evidence_ansible_causes.py <work-dir> <variant a> <variant b> [<n-samples>]
 Prints files per cause (first differing line pair, classified by shape) and n sample pairs.
 """
+
 import random
 import re
 import sys
@@ -20,7 +21,9 @@ def shape(a, b):
         return "eof"
     if a.strip() == b.strip():
         return "indent only" if a.lstrip() == b.lstrip() else "whitespace"
-    if a.strip().strip("\"'") == b.strip().strip("\"'") or re.sub(r"[\"']", "", a) == re.sub(r"[\"']", "", b):
+    if a.strip().strip("\"'") == b.strip().strip("\"'") or re.sub(
+        r"[\"']", "", a
+    ) == re.sub(r"[\"']", "", b):
         return "quotes"
     if a.replace(" ", "") == b.replace(" ", ""):
         return "inner spaces"

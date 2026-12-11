@@ -564,8 +564,13 @@ pub struct SpaceRules {
     /// the nodes whose last name is an operand, never a type): the nodes of binary
     /// operations, the parents that prove a name `*` name (`T *x`, `a * b`) is a product, the tokens that may close
     /// a cast type (`(T)*p`, `(T)&x`: a mark between it and a name stays as written) and the marks that are an
-    /// operator, not a cast's, when the source has a blank behind them (`(a) & b`).
-    binary: [Vec<SyntaxKind>; 5],
+    /// operator, not a cast's, when the source has a blank behind them (`(a) & b`); `binary_after`: the tokens
+    /// after which a mark is an operator in any parent (`2*n` in an opaque macro argument); `binary_line`
+    /// and `binary_line_name`: the nodes (a preprocessor line) in which a group of one such name before a
+    /// mark and a name is an operand, not a cast (`#define S(n) ((n) * SIZE)`).
+    binary: [Vec<SyntaxKind>; 8],
+    /// The `hug_brace_after` (what a `{` follows when its list hugs: a type name, not `=`).
+    hug: [Vec<SyntaxKind>; 11],
 }
 
 /// The kind sets of padded braces: `pad_list` (the nodes whose braces are padded), `pad_open` and
@@ -583,7 +588,8 @@ struct Pad {
 /// `pointer_in_under` (the grandparents of marks in a parenthesized type), `pointer_in_loose` (grandparents of marks that need no `pointer_end` behind them: the declaration of a range `for` or a `catch`), `pointer_ref` (marks no other mark follows), `pointer_type` (what
 /// stands before the first mark: a type), `pointer_name` (what a name behind the last mark is), `pointer_not_name` (parents of a `pointer_name` or `pointer_end` token that make it none),
 /// `pointer_bare` (parents that hold types only, and what `pointer_in_under` names, where a mark needs a `pointer_end` token behind it
-/// to be no multiplication).
+/// to be no multiplication), `pointer_shaped` (groups whose marks are declarators once an item of the group
+/// is a declaration: two names side by side, `O out`, `T const x`).
 #[derive(Default)]
 struct Pointer {
     marks: Vec<SyntaxKind>,
@@ -596,7 +602,12 @@ struct Pointer {
     /// Parents of a `names` or `end` token that make it neither (the `[` of a lambda's captures).
     not_named: Vec<SyntaxKind>,
     bare: Vec<SyntaxKind>,
+    /// Tokens that also end a type in a `bare` parent (the `(` of a function type, `function<T *(int)>`).
+    bare_end: Vec<SyntaxKind>,
+    /// Tokens a mark touches whatever the alignment (the `::` of a member pointer, `C::*f`).
+    member: Vec<SyntaxKind>,
     end: Vec<SyntaxKind>,
+    shaped: Vec<SyntaxKind>,
 }
 
 /// The previous token that is no blank.
@@ -725,7 +736,10 @@ impl SpaceRules {
                 names: set("pointer_name"),
                 not_named: set("pointer_not_name"),
                 bare: set("pointer_bare"),
+                bare_end: set("pointer_bare_end"),
+                member: set("pointer_member"),
                 end: set("pointer_end"),
+                shaped: set("pointer_shaped"),
             },
             binary: [
                 "binary_node",
@@ -733,6 +747,9 @@ impl SpaceRules {
                 "binary_cast",
                 "binary_spaced",
                 "binary_operand",
+                "binary_after",
+                "binary_line",
+                "binary_line_name",
             ]
             .map(set),
             cast: [
@@ -749,6 +766,20 @@ impl SpaceRules {
                 open: set("pad_open"),
                 close: set("pad_close"),
             },
+            hug: [
+                "hug_brace_after",
+                "hug_unless",
+                "hug_brace_hang",
+                "hug_comment_down",
+                "comment_continue",
+                "name_break",
+                "name_break_after",
+                "verbatim_split",
+                "comment_flush",
+                "body_base",
+                "align_gap",
+            ]
+            .map(set),
             index: Index::build(&space),
             space,
             joined: rows("joined"),
@@ -822,13 +853,27 @@ impl SpaceRules {
         let known = p.within.contains(&parent.kind())
             || parent
                 .parent()
-                .is_some_and(|g| p.under.contains(&g.kind()) || p.loose.contains(&g.kind()));
+                .is_some_and(|g| p.under.contains(&g.kind()) || p.loose.contains(&g.kind()))
+            || (p.shaped.contains(&parent.kind()) && self.declares(&parent));
         let ends_type = || {
             let mut next = next_code(t);
-            while let Some(x) = next.as_ref().filter(|x| p.marks.contains(&x.kind())) {
+            // (marks and, in a `bare` parent, the type words between them, `Value *const *>`,
+            // lead on to the end)
+            let more = |x: &SyntaxToken| {
+                p.marks.contains(&x.kind())
+                    || (p.bare.contains(&parent.kind())
+                        && p.types.contains(&x.kind())
+                        && p.names.contains(&x.kind())
+                        && next_code(x).is_some_and(|y| p.marks.contains(&y.kind())))
+            };
+            while let Some(x) = next.as_ref().filter(|x| more(x)) {
                 next = next_code(x);
             }
-            next.is_some_and(|x| p.end.contains(&x.kind()) && !self.not_named(&x))
+            next.is_some_and(|x| {
+                (p.end.contains(&x.kind())
+                    || (p.bare.contains(&parent.kind()) && p.bare_end.contains(&x.kind())))
+                    && !self.not_named(&x)
+            })
         };
         if !known && !ends_type() {
             return false;
@@ -837,7 +882,10 @@ impl SpaceRules {
         while let Some(x) = prev.as_ref().filter(|x| p.marks.contains(&x.kind())) {
             prev = prev_code(x);
         }
-        if !prev.is_some_and(|x| p.types.contains(&x.kind()) && x.text() != "operator") {
+        // (in a parent of `bare` a mark that ends the type is a declarator behind any token,
+        // `decltype(x) &&>`)
+        let bare = p.bare.contains(&parent.kind()) && ends_type();
+        if !bare && !prev.is_some_and(|x| p.types.contains(&x.kind()) && x.text() != "operator") {
             return false;
         }
         if p.refs.contains(&t.kind()) && next_code(t).is_some_and(|x| p.marks.contains(&x.kind())) {
@@ -849,6 +897,29 @@ impl SpaceRules {
             return ends_type();
         }
         true
+    }
+
+    /// Does an item of the group hold two names side by side (`O out`, `T const x`): is it a list of
+    /// parameters? Its marks are then declarators.
+    fn declares(&self, group: &SyntaxNode) -> bool {
+        let p = &self.pointer;
+        let mut prev: Option<SyntaxKind> = None;
+        for t in group.children_with_tokens() {
+            let Some(t) = t.as_token() else {
+                prev = None;
+                continue;
+            };
+            if t.text().trim().is_empty() {
+                continue;
+            }
+            if prev.is_some_and(|a| p.names.contains(&a) && p.types.contains(&a))
+                && p.names.contains(&t.kind())
+            {
+                return true;
+            }
+            prev = Some(t.kind());
+        }
+        false
     }
 
     /// Is `t` a name behind a declarator mark (a `pointer_name` token, but for the parents of
@@ -875,7 +946,8 @@ impl SpaceRules {
             return None;
         }
         if self.is_mark(b) {
-            return Some(if self.is_mark(a) { false } else { before });
+            let tight = self.is_mark(a) || self.pointer.member.contains(&a.kind());
+            return Some(!tight && before);
         }
         // (`T &...args` against `T&... args`: the pack's `...` after a mark takes the mark's side)
         (self.is_name(b) && (self.is_mark(a) || self.tight_gap(a))).then_some(after)
@@ -891,6 +963,14 @@ impl SpaceRules {
                 && t.parent()
                     .is_some_and(|n| self.binary[0].contains(&n.kind()))
         };
+        // (a mark behind a `binary_after` token, `2*n`, is an operator wherever it stands)
+        let after = |t: &SyntaxToken| {
+            p.marks.contains(&t.kind())
+                && prev_code(t).is_some_and(|x| self.binary[5].contains(&x.kind()))
+        };
+        if after(a) || after(b) || self.line_operand(a) || self.line_operand(b) {
+            return Some(true);
+        }
         let mark = match (binary(a), binary(b)) {
             (true, false) => a,
             (false, true) => b,
@@ -902,6 +982,10 @@ impl SpaceRules {
             .and_then(|n| n.parent())
             .is_some_and(|n| self.binary[1].contains(&n.kind()));
         let (l, r) = (left.kind(), right.kind());
+        // (a mark between a mark and the end of a type, `T **)`, has no operand behind it)
+        if p.marks.contains(&l) && p.end.contains(&r) {
+            return None;
+        }
         // (the `)` of a group of only a type's tokens before a name ends a cast and the operator
         // touches it; the `)` of any other group, a call or `sizeof(T)`, ends an operand)
         if self.binary[2].contains(&l) && self.is_name(&right) {
@@ -922,6 +1006,40 @@ impl SpaceRules {
         (clear || !declaration).then_some(true)
     }
 
+    /// Is the token a mark behind a group of one `binary_line_name` token and before a name, inside a
+    /// node of `binary_line` (`(n)*SIZE` in a macro body)?
+    fn line_operand(&self, t: &SyntaxToken) -> bool {
+        let p = &self.pointer;
+        if !p.marks.contains(&t.kind())
+            || !t
+                .parent_ancestors()
+                .any(|n| self.binary[6].contains(&n.kind()))
+        {
+            return false;
+        }
+        let Some(group) = prev_code(t)
+            .filter(|x| self.binary[2].contains(&x.kind()))
+            .and_then(|x| x.parent())
+            .filter(|g| self.cast[1].contains(&g.kind()))
+        else {
+            return false;
+        };
+        let inner: Vec<_> = (group.children_with_tokens())
+            .filter(|e| e.as_token().is_none_or(|t| !t.text().trim().is_empty()))
+            .collect();
+        // (a group behind a name is a call's or a macro's parameters, `#define F(x) &x`)
+        let called = group
+            .first_token()
+            .and_then(|f| prev_code(&f))
+            .is_some_and(|x| self.is_name(&x));
+        !called
+            && inner.len() == 3
+            && inner[1]
+                .as_token()
+                .is_some_and(|x| self.binary[7].contains(&x.kind()))
+            && next_code(t).is_some_and(|x| self.is_name(&x))
+    }
+
     /// Is the group a cast's type: of a kind of `cast_group`, only the tokens of a type (a mark only at
     /// its end) and no name or call in front of it (`sizeof(T)`, `f(T)`)?
     fn cast_like(&self, group: &SyntaxNode) -> bool {
@@ -931,6 +1049,8 @@ impl SpaceRules {
         }
         let inner: Vec<_> = (group.children_with_tokens())
             .filter(|e| e.as_token().is_none_or(|t| !t.text().trim().is_empty()))
+            // (comments before the open paren belong to the group: skip up to it)
+            .skip_while(|e| e.as_token().is_none_or(|t| t.text() != "("))
             .skip(1)
             .collect();
         let typed = inner.iter().enumerate().all(|(i, e)| match e.as_token() {
@@ -981,6 +1101,104 @@ impl SpaceRules {
         node.text_range()
             .contains_range(b.text_range())
             .then_some(blank)
+    }
+
+    /// Is `kind` a node that, standing before a directive inside a declaration, makes the rest of the
+    /// declaration's head stay as written (`verbatim_split`)?
+    pub fn verbatim_split(&self, kind: SyntaxKind) -> bool {
+        self.hug[7].contains(&kind)
+    }
+
+    /// Is `kind` a node whose function (lambda) behind a break indents its body from the statement,
+    /// not from the hanging line it starts (`body_base`: the right side of an assignment)?
+    pub fn body_base(&self, kind: SyntaxKind) -> bool {
+        self.hug[9].contains(&kind)
+    }
+
+    /// Is `b` a token of an `align_gap` kind in a node over several lines (the `?` of a wrapped ternary
+    /// chain)? Its gap is then a mark that lines it up with the same token of the lines around it.
+    pub fn align_gap(&self, b: &SyntaxToken) -> bool {
+        self.hug[10].contains(&b.kind()) && b.parent().is_some_and(|p| p.text().contains_char('\n'))
+    }
+
+    /// Does the language have `name_break` kinds?
+    pub fn has_name_break(&self) -> bool {
+        !self.hug[5].is_empty()
+    }
+
+    /// Does the language have `hug_comment_down` kinds?
+    pub fn has_hug_comment_down(&self) -> bool {
+        !self.hug[3].is_empty()
+    }
+
+    /// Is the list `open` starts of a `hug_comment_down` kind (a comment after its `{` goes below it)?
+    pub fn hug_comment_down(&self, open: &SyntaxToken) -> bool {
+        open.parent()
+            .is_some_and(|p| self.hug[3].contains(&p.kind()))
+    }
+
+    /// Is `node` a bracketed list (`(a, b)`, `[a, b]` or `{a, b}`), not a body of statements?
+    pub fn in_hug_node(&self, node: &SyntaxNode) -> bool {
+        let first = node
+            .children_with_tokens()
+            .filter_map(|e| e.into_token())
+            .find(|t| !t.text().trim().is_empty());
+        matches!(first.as_ref().map(|t| t.text()), Some("(" | "[" | "{"))
+            && !node
+                .descendants_with_tokens()
+                .any(|e| e.as_token().is_some_and(|t| t.text() == ";"))
+    }
+
+    /// Is `kind` one of the declarations whose line behind a trailing comment is a continuation
+    /// (`comment_continue`)?
+    pub fn comment_continue(&self, kind: SyntaxKind) -> bool {
+        self.hug[4].contains(&kind)
+    }
+
+    /// Is `kind` the node that follows a name which starts the line behind a trailing comment at the
+    /// indent of its declaration, whatever the source's (`comment_flush`: `int // c` `f(int a)`)?
+    pub fn comment_flush(&self, kind: SyntaxKind) -> bool {
+        self.hug[8].contains(&kind)
+    }
+
+    /// Is `kind` a declaration whose name goes on a line of its own where its lined-up parameters
+    /// would not fit behind the return type (`name_break`)?
+    pub fn name_break(&self, kind: SyntaxKind) -> bool {
+        self.hug[5].contains(&kind)
+    }
+
+    /// Can a name break stand behind a token of `kind` (the end of a return type, not a macro)?
+    pub fn name_break_after(&self, kind: SyntaxKind) -> bool {
+        self.hug[6].contains(&kind)
+    }
+
+    /// Is `node` of a `hug_unless` kind (a body that lays itself out over lines: the list does not line up)?
+    pub fn hug_unless(&self, node: &SyntaxNode) -> bool {
+        node.descendants().any(|d| self.hug[1].contains(&d.kind()))
+            || node
+                .descendants_with_tokens()
+                .any(|e| e.as_token().is_some_and(|t| t.text() == "{"))
+    }
+
+    /// How the list `open` starts lines up: `Some(true)` its first item may go on the line of the
+    /// bracket (a `(` or `[`, or a `{` behind a `hug_brace_after` token, a type name); `Some(false)`
+    /// it hangs (a `{` behind a `hug_brace_hang` token, `=`); `None` the source decides.
+    pub fn hug_after(&self, open: &SyntaxToken) -> Option<bool> {
+        if open.text() != "{" {
+            return Some(true);
+        }
+        let mut p = open.prev_token();
+        while let Some(t) = p.as_ref().filter(|t| {
+            t.text().trim().is_empty() || t.text().starts_with("//") || t.text().starts_with("/*")
+        }) {
+            p = t.prev_token();
+        }
+        let kind = p?.kind();
+        if self.hug[0].contains(&kind) {
+            Some(true)
+        } else {
+            self.hug[2].contains(&kind).then_some(false)
+        }
     }
 
     /// Does the language pad braces (`pad_list` kind set)?
@@ -1130,7 +1348,16 @@ impl SpaceRules {
         if tokens.find(|t| !t.text().trim().is_empty()).as_ref() != Some(brace) {
             return None;
         }
-        if let Some(head) = block.prev_sibling()
+        // (the head stands directly before the block: `f(x) = {0}` has a token between)
+        let mut before = block.prev_sibling_or_token();
+        while let Some(t) = before
+            .as_ref()
+            .and_then(|e| e.as_token())
+            .filter(|t| t.text().trim().is_empty() || self.comments.contains(&t.kind()))
+        {
+            before = t.prev_sibling_or_token();
+        }
+        if let Some(head) = before.and_then(|e| e.into_node())
             && let Some(chosen) =
                 (self.attach_call.0.iter()).find(|b| b.kinds.contains(&head.kind()))
         {
@@ -1138,6 +1365,10 @@ impl SpaceRules {
             return Some((chosen.option, loops.unwrap_or(chosen).word.as_str()));
         }
         let construct = block.parent()?;
+        // (a loop macro the parse took for a function head: `for_each(x) {` in a body of an unknown shape)
+        if let Some(l) = self.loop_call(&construct, options) {
+            return Some((l.option, l.word.as_str()));
+        }
         let mut of = self
             .attach
             .iter()

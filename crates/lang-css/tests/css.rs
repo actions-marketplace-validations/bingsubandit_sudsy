@@ -249,6 +249,35 @@ fn signs_join_and_split() {
     );
 }
 
+/// The blank that closes an escape (`\32 `) stays when the selector breaks at the next blank.
+#[test]
+fn an_escape_blank_survives_a_line_break() {
+    let text = "@c (w) {\n  .\\32    xl\\:list-group-horizontal > .list-group-item:first-child:not(:last-child) {\n  }\n}\n";
+    let out = assert_formats(lang_css::provider(Dialect::Css), "a.css", text);
+    assert!(out.contains("\\32 \n") || out.contains("\\32  xl"), "{out}");
+}
+
+/// A comma that ends a value is a token of it (`var(--a,)` has an empty fallback).
+#[test]
+fn a_trailing_comma_of_a_value_stays() {
+    let text = "a {\n  --a: red,;\n  --b: var(--f,);\n  --c: ,;\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Css), "a.css", text),
+        text
+    );
+}
+
+/// A trailing comma of an SCSS list or variable has no use and goes.
+#[test]
+fn an_scss_trailing_comma_goes() {
+    let out = assert_formats(
+        lang_css::provider(Dialect::Scss),
+        "a.scss",
+        "$a: 1px, 2px,;\na {\n  margin: 1px, 2px,;\n}\n",
+    );
+    assert_eq!(out, "$a: 1px, 2px;\na {\n  margin: 1px, 2px;\n}\n");
+}
+
 /// Less inline JavaScript with its own `//` comments and braces is kept as written.
 #[test]
 fn less_inline_javascript_is_kept() {
@@ -352,6 +381,10 @@ fn rules_values_comments_and_ignore() {
             "a[href=\"x\"]:nth-child(2n + 1):not(.b, .c) {\n  color: #fff !important;\n}\n",
         ),
         (
+            "a{--a:in oklab,!important}\n",
+            "a {\n  --a: in oklab, !important;\n}\n",
+        ),
+        (
             "@media (min-width:100px) and (max-width:200px){a{b:c}}\n@import url('a.css') screen;\n",
             "@media (min-width: 100px) and (max-width: 200px) {\n  a {\n    b: c;\n  }\n}\n@import url(\"a.css\") screen;\n",
         ),
@@ -415,6 +448,17 @@ fn exponent_after_a_dot_and_attribute_value_case() {
         ("a[HREF=Keep]{}\n", "a[HREF=\"Keep\"] {\n}\n"),
     ] {
         assert_eq!(format_with("a.css", input, &[]), expected, "{input}");
+    }
+}
+
+/// `py0.5` lexes as `py0` and `.5`: the number stays attached as written, at every format.
+#[test]
+fn number_attached_to_a_word_stays() {
+    for input in [
+        "a {\n  --x: py0.5 text-0.875em;\n}\n",
+        "a {\n  --x: p1.50 b-.5;\n}\n",
+    ] {
+        assert_eq!(format_with("a.css", input, &[]), input, "{input}");
     }
 }
 

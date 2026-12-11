@@ -173,6 +173,33 @@ impl CommandCheck {
         })
     }
 
+    /// The offset in `text` (the instruction's text) just after the subcommand word of the first
+    /// selected command (`install` in `apt-get -q install curl`), where a flag can be inserted. A
+    /// separator word (`&&`, `||`, `;`, `|`) ends the search in the command before it.
+    pub fn after_subcommand(&self, text: &str) -> Option<usize> {
+        let mut named = false;
+        let mut at = 0;
+        while let Some(start) = text[at..].find(|c: char| !c.is_whitespace()) {
+            let start = at + start;
+            let end = text[start..]
+                .find(char::is_whitespace)
+                .map_or(text.len(), |i| start + i);
+            let word = &text[start..end];
+            at = end;
+            if matches!(word, "&&" | "||" | "|" | ";") || word.ends_with(';') {
+                named = false;
+            } else if !named {
+                named = self.program.is_match(word);
+                if named && self.args.is_empty() {
+                    return Some(end);
+                }
+            } else if self.args.iter().any(|a| a == word) {
+                return Some(end);
+            }
+        }
+        None
+    }
+
     /// Whether a command of `cmds` is selected and breaks the check.
     pub fn hit(&self, cmds: &[Cmd]) -> bool {
         cmds.iter().enumerate().any(|(i, c)| {

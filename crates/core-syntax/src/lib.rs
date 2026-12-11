@@ -24,10 +24,13 @@ pub mod codegen;
 pub mod containers;
 pub mod embed_rows;
 pub mod embedded;
+pub mod end_tags;
 pub mod escaped;
 pub mod grammar;
 pub mod grammars;
+pub mod key_value_lines;
 pub mod kind;
+pub mod number;
 pub mod parse;
 pub mod regex;
 pub mod roles;
@@ -44,7 +47,7 @@ pub mod words;
 
 pub use embedded::Embedded;
 pub use grammar::{
-    Assoc, FieldAt, FormatRow, FormatVia, Grammar, ImportSyntax, KeySyntax, Precedence,
+    Assoc, FieldAt, FormatRow, FormatVia, Grammar, ImportSyntax, KeySyntax, Precedence, Suppression,
 };
 pub use kind::{LanguageId, SyntaxKind};
 pub use rowan::{Checkpoint, GreenNode, TextRange, TextSize, WalkEvent};

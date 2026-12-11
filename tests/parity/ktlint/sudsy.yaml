@@ -1,2 +1,6 @@
-# The Sudsy side of the comparison with `ktlint --format` 1.8.0 (no .editorconfig: the ktlint_official code style): Sudsy's own defaults.
-extends: []
+# The Sudsy side of the comparison with `ktlint --format` 1.8.0 (no .editorconfig: the ktlint_official code style): the layout of `preset:kotlin/ktlint`.
+kotlin:
+  format:
+    line_width: 140
+    function_signature_wrap_min_parameters: 2
+    assignment_layout: multiline

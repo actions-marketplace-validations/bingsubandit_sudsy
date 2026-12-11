@@ -5,7 +5,7 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
-fn sudsy(dir: &Path, args: &[&str]) -> Output {
+pub(crate) fn sudsy(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_sudsy"))
         .args(args)
         .current_dir(dir)
@@ -13,28 +13,29 @@ fn sudsy(dir: &Path, args: &[&str]) -> Output {
         .unwrap()
 }
 
-fn write(dir: &Path, rel: &str, content: &str) {
+pub(crate) fn write(dir: &Path, rel: &str, content: &str) {
     let p = dir.join(rel);
     fs::create_dir_all(p.parent().unwrap()).unwrap();
     fs::write(p, content).unwrap();
 }
 
-fn read(dir: &Path, rel: &str) -> String {
+pub(crate) fn read(dir: &Path, rel: &str) -> String {
     fs::read_to_string(dir.join(rel)).unwrap()
 }
 
-fn out(o: &Output) -> String {
+pub(crate) fn out(o: &Output) -> String {
     String::from_utf8_lossy(&o.stdout).replace("\r\n", "\n")
 }
 
-fn err(o: &Output) -> String {
+pub(crate) fn err(o: &Output) -> String {
     String::from_utf8_lossy(&o.stderr).replace("\r\n", "\n")
 }
 
-const CONFIG: &str = "lint:\n  rules:\n    sorted-keys: warn\n    ambiguous-booleans: warn\n";
+pub(crate) const CONFIG: &str =
+    "lint:\n  rules:\n    sorted-keys: warn\n    ambiguous-booleans: warn\n";
 
 /// A project with an error (duplicate key), warnings (unsorted keys, `yes`) and a fix for each.
-fn project() -> tempfile::TempDir {
+pub(crate) fn project() -> tempfile::TempDir {
     let t = tempfile::tempdir().unwrap();
     write(t.path(), "sudsy.yaml", CONFIG);
     write(
@@ -52,7 +53,7 @@ fn lint_human_output_and_exit_code() {
     let o = sudsy(t.path(), &["lint", "a.json", "b.yaml"]);
     assert_eq!(o.status.code(), Some(1));
     insta::assert_snapshot!(out(&o));
-    assert!(err(&o).contains("2 file(s) checked, 1 error(s), 3 warning(s)"));
+    assert!(err(&o).contains("2 file(s) checked, 1 error, 3 warnings"));
 }
 
 #[test]
@@ -207,7 +208,7 @@ fn fix_applies_safe_fixes_then_formats_and_reports_what_remains() {
         "lint:\n  rules:\n    document-start: warn\n    sorted-keys: warn\n    ambiguous-booleans: warn\n",
     );
     let o = sudsy(t.path(), &["fix"]);
-    // The duplicate key has no fix and stays an error.
+    // The duplicate key has only an unsafe fix and stays an error.
     assert_eq!(o.status.code(), Some(1), "{}", err(&o));
     // Safe fix (`---` on c.yaml) and the formatter; unsafe ones (sorting, quoting) wait.
     assert_eq!(read(t.path(), "c.yaml"), "---\na: 1\n");
@@ -221,13 +222,10 @@ fn fix_applies_safe_fixes_then_formats_and_reports_what_remains() {
 fn fix_unsafe_applies_every_fix_and_a_second_run_changes_nothing() {
     let t = project();
     let o = sudsy(t.path(), &["fix", "--unsafe"]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
     assert_eq!(read(t.path(), "b.yaml"), "---\na: 1\nz: \"yes\"\n");
-    // Sorted, then formatted (the object was expanded, so it stays expanded).
-    assert_eq!(
-        read(t.path(), "a.json"),
-        "{\n  \"a\": 2,\n  \"a\": 3,\n  \"b\": 1\n}\n"
-    );
+    // The earlier duplicate key is deleted, then the keys sorted and the file formatted.
+    assert_eq!(read(t.path(), "a.json"), "{\n  \"a\": 3,\n  \"b\": 1\n}\n");
     let again = sudsy(t.path(), &["fix", "--unsafe"]);
     assert!(err(&again).contains("0 file(s) changed"), "{}", err(&again));
 }
@@ -358,4 +356,34 @@ fn a_module_is_judged_as_a_whole_and_only_the_named_files_are_reported() {
     let text = out(&sudsy(t.path(), &["lint", "--format", "github", "m/a.tf"]));
     assert!(text.contains("`var.x` is declared but not used"), "{text}");
     assert!(!text.contains("var.y"), "{text}");
+}
+
+#[test]
+fn minified_files_are_left_out_of_a_walk_but_not_when_named() {
+    let t = tempfile::tempdir().unwrap();
+    let dup = "a: 1\na: 2\n";
+    write(t.path(), "plain.yaml", dup);
+    write(t.path(), "app.min.yaml", dup);
+    write(
+        t.path(),
+        "long.yaml",
+        &format!("# {}\n{dup}", "x".repeat(6000)),
+    );
+    let walked = sudsy(t.path(), &["lint"]);
+    assert!(out(&walked).contains("plain.yaml"), "{}", out(&walked));
+    assert!(!out(&walked).contains("app.min.yaml") && !out(&walked).contains("long.yaml"));
+    assert!(
+        err(&walked).contains("2 minified file(s) skipped"),
+        "{}",
+        err(&walked)
+    );
+    // named on the command line: handled
+    let named = sudsy(t.path(), &["lint", "app.min.yaml", "long.yaml"]);
+    assert!(out(&named).contains("app.min.yaml") && out(&named).contains("long.yaml"));
+    assert!(!err(&named).contains("minified"));
+    // the option turns the skip off
+    write(t.path(), "sudsy.yaml", "skip_minified: false\n");
+    let all = sudsy(t.path(), &["lint"]);
+    assert!(out(&all).contains("app.min.yaml") && out(&all).contains("long.yaml"));
+    assert!(!err(&all).contains("minified"));
 }

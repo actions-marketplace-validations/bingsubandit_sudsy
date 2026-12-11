@@ -22,7 +22,8 @@ category: suspicious
 ---
 id: apk-no-cache
 family: run-command
-params: { program: 'apk', args: 'add', needs: '--no-cache', cache-dir: '/var/cache/apk' }
+fix-kind: safe
+params: { program: 'apk', args: 'add', needs: '--no-cache', cache-dir: '/var/cache/apk', fix-insert: ' --no-cache', fix-title: 'Add --no-cache' }
 message: 'use apk add --no-cache'
 description: >-
   Reports an `apk add` without the `--no-cache` flag. A `RUN` with a `--mount` of type `cache` or

@@ -28,11 +28,16 @@ fn break_before(w: &Walk<'_>, link: &Link) -> bool {
 
 /// Does the element end in a closing parenthesis, brace or bracket?
 fn ends_closed(cx: &crate::FormatCtx<'_>, e: &SyntaxElement) -> bool {
+    ends_with(cx, e, ")") || ends_with(cx, e, "}") || ends_with(cx, e, "]")
+}
+
+/// Does the element end in the token `text`?
+fn ends_with(cx: &crate::FormatCtx<'_>, e: &SyntaxElement, text: &str) -> bool {
     let tok = match e {
         SyntaxElement::Token(t) => Some(t.clone()),
         SyntaxElement::Node(n) => cx.last_token(n),
     };
-    tok.is_some_and(|t| matches!(t.text(), ")" | "}" | "]"))
+    tok.is_some_and(|t| t.text() == text)
 }
 
 pub(super) fn wrapped(
@@ -75,6 +80,8 @@ pub(super) fn wrapped(
     let mut groups: Vec<Vec<Doc>> = Vec::new();
     // Does the group end in a block or list that spans lines in the source?
     let mut open_end: Vec<bool> = Vec::new();
+    // Does the group end in a block (a lambda)?
+    let mut block_end: Vec<bool> = Vec::new();
     let mut starts: Vec<usize> = Vec::new();
     for (i, l) in links.iter().enumerate() {
         let d = w.link_text(l, i + 1 == links.len(), false)?;
@@ -90,6 +97,9 @@ pub(super) fn wrapped(
             let spans = l.elems.last().is_some_and(|e| ends_closed(cx, e));
             open_end.resize(groups.len(), false);
             open_end[groups.len() - 1] = spans;
+            let block = l.elems.last().is_some_and(|e| ends_with(cx, e, "}"));
+            block_end.resize(groups.len(), false);
+            block_end[groups.len() - 1] = block;
         }
     }
     if groups.is_empty() {
@@ -111,11 +121,16 @@ pub(super) fn wrapped(
     let hugging = !has_line_comment(cx, links);
     let mut head = doc::concat(head_parts);
     let mut groups: Vec<Doc> = groups.into_iter().map(doc::concat).collect();
+    // A chain below `min_calls` calls stays together unless a block breaks: the line breaks of its
+    // argument list (a source break or trailing comma that format has printed) do not make it wrap.
+    let few = calls < policy.min_calls;
     let inner = !force
         && !keep
-        && groups
-            .split_last_mut()
-            .is_some_and(|(_, init)| init.iter_mut().any(Doc::propagate_breaks));
+        && groups.split_last_mut().is_some_and(|(_, init)| {
+            init.iter_mut()
+                .enumerate()
+                .any(|(i, g)| (!few || block_end[i]) && g.propagate_breaks())
+        });
     if keep || (!force && calls < policy.min_calls && !inner) {
         let mut parts = lead;
         parts.push(head);

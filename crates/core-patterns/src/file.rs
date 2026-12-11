@@ -244,6 +244,10 @@ struct FileSpec {
     #[serde(default)]
     constraints: BTreeMap<String, Constraint>,
     fix: Option<String>,
+    /// A regex over the text of a hit whose named groups the `fix` template and `fix-on` name,
+    /// instead of metavariables; built only when a fix is made.
+    #[serde(rename = "fix-regex")]
+    fix_regex: Option<String>,
     #[serde(rename = "fix-title")]
     fix_title: Option<String>,
     #[serde(rename = "fix-kind")]
@@ -256,6 +260,9 @@ struct FileSpec {
     fix_on: Option<String>,
     #[serde(rename = "fix-trim-before", default)]
     fix_trim_before: bool,
+    /// An empty `fix` deletes the statement that holds the match, with its lines.
+    #[serde(rename = "fix-statement", default)]
+    fix_statement: bool,
     #[serde(default)]
     options: Vec<OptionSpec>,
     /// Built-in shared rules only: the rule exists in a language only when its grammar has a
@@ -396,9 +403,13 @@ struct FixTemplate {
     /// The metavariable whose capture the fix replaces; the matched node without it.
     on: Option<String>,
     trim_before: bool,
+    /// Delete the enclosing statement (`fix-statement`).
+    statement: bool,
     /// The metavariables the template names: a hit that did not capture one of them (a `regex` group
     /// of an optional part) is reported without the fix.
     names: Vec<String>,
+    /// `fix-regex`: the fix is made from the text of the hit.
+    text: Option<core_rules::text_fix::TextFix>,
 }
 
 /// What compiling the patterns of a rule gives; needs the language's parser.
@@ -442,6 +453,9 @@ pub struct PatternRule {
     /// Why the last attempt to compile failed.
     failure: Mutex<Option<String>>,
     pending: Option<Pending>,
+    /// Top-level keys the file's text must contain for the rule to match at all (read from the
+    /// spec, so the rule is skipped before its patterns compile).
+    needs_keys: Vec<String>,
 }
 
 fn leak(s: String) -> &'static str {
@@ -562,9 +576,16 @@ fn compile_body(
     if (spec.fix_on.is_some() || spec.fix_trim_before) && spec.fix.is_none() {
         return Err("`fix-on` and `fix-trim-before` need a `fix`".into());
     }
+    if spec.fix_statement && spec.fix.as_deref() != Some("") {
+        return Err("`fix-statement` goes with `fix: ''`".into());
+    }
+    if spec.fix_regex.is_some() && (spec.fix.is_none() || spec.fix_trim_before) {
+        return Err("`fix-regex` needs a `fix`, and not `fix-trim-before`".into());
+    }
     let fix_on = spec
         .fix_on
         .as_deref()
+        .filter(|_| spec.fix_regex.is_none())
         .map(|t| {
             t.trim()
                 .strip_prefix('$')
@@ -584,7 +605,8 @@ fn compile_body(
             ));
         }
     }
-    let template_uses = [spec.message.as_ref(), spec.fix.as_ref()];
+    let fix_text = spec.fix.as_ref().filter(|_| spec.fix_regex.is_none());
+    let template_uses = [spec.message.as_ref(), fix_text];
     for text in template_uses.into_iter().flatten() {
         check_template(&names(text, true), &known)?;
     }
@@ -601,7 +623,7 @@ fn compile_body(
     let mut token = token;
     if let Some(t) = &mut token {
         let of_hit = |n: &str| n == "0" || t.groups.iter().any(|g| g == n);
-        let used = [spec.message.as_deref(), spec.fix.as_deref()]
+        let used = [spec.message.as_deref(), fix_text.map(String::as_str)]
             .into_iter()
             .flatten()
             .flat_map(|text| names(text, true))
@@ -615,6 +637,15 @@ fn compile_body(
     )?;
     kinds.sort();
     kinds.dedup();
+    let text = match (&spec.fix_regex, &spec.fix) {
+        (Some(re), Some(template)) => Some(core_rules::text_fix::TextFix::new(
+            re,
+            template.clone(),
+            spec.fix_on.clone(),
+            None,
+        )?),
+        _ => None,
+    };
     let fix = spec.fix.as_ref().map(|template| FixTemplate {
         title: spec
             .fix_title
@@ -624,7 +655,13 @@ fn compile_body(
         template: template.clone(),
         on: fix_on,
         trim_before: spec.fix_trim_before,
-        names: names(template, true).into_iter().map(|m| m.name).collect(),
+        statement: spec.fix_statement,
+        names: names(template, true)
+            .into_iter()
+            .map(|m| m.name)
+            .filter(|_| text.is_none())
+            .collect(),
+        text,
     });
     Ok(Body {
         kinds,
@@ -797,6 +834,7 @@ fn compile_eager(spec: FileSpec, parser: &dyn SnippetParser) -> Result<PatternRu
         has_layout: !spec.layout.is_empty(),
         body: OnceLock::from(body),
         failure: Mutex::default(),
+        needs_keys: Vec::new(),
         pending: None,
     })
 }
@@ -845,6 +883,7 @@ pub fn load_lazy(
                 has_layout: false,
                 body: OnceLock::new(),
                 failure: Mutex::default(),
+                needs_keys: Vec::new(),
                 pending: Some(Pending {
                     source: Source::Doc(docs[i]),
                     parser: parser.clone(),
@@ -1196,6 +1235,9 @@ impl Rule for LazyFamily {
     fn unavailable(&self) -> Option<String> {
         self.rule().unavailable()
     }
+    fn applies_to_text(&self, text: &str) -> bool {
+        self.rule().applies_to_text(text)
+    }
     fn reads_embedded(&self) -> bool {
         self.rule().reads_embedded()
     }
@@ -1282,6 +1324,11 @@ fn load_full(
                 has_layout: !spec.layout.is_empty(),
                 body: OnceLock::new(),
                 failure: Mutex::default(),
+                needs_keys: spec
+                    .rule
+                    .as_ref()
+                    .and_then(|r| r.top_level.as_ref())
+                    .map_or_else(Vec::new, |m| m.keys().cloned().collect()),
                 pending: Some(Pending {
                     source: Source::Spec(Box::new(spec)),
                     parser: parser.clone(),
@@ -1492,6 +1539,10 @@ impl Rule for PatternRule {
         self.compiled().map_or(&[], |b| &b.kinds)
     }
 
+    fn applies_to_text(&self, text: &str) -> bool {
+        self.needs_keys.iter().all(|k| text.contains(k.as_str()))
+    }
+
     fn unavailable(&self) -> Option<String> {
         let why = self.failure.lock().unwrap().clone()?;
         Some(format!(
@@ -1532,6 +1583,7 @@ impl Rule for PatternRule {
             budget: Cell::new(STEP_BUDGET),
             ranges,
             env: body.templated.then(Default::default),
+            cells: file.cells,
         };
         let found = body.expr.matches(node, &cx);
         if body.metered && cx.budget.get() == 0 {
@@ -1655,8 +1707,19 @@ impl PatternRule {
                 .as_ref()
                 .filter(|f| f.names.iter().all(|n| captures.get(n).is_some()))
             {
-                let edit = Self::fix_edit(fix, captures, range, file.text);
-                diagnostic.fix(Fix::new(fix.title.clone(), fix.kind, vec![edit]));
+                let edits = match &fix.text {
+                    _ if fix.statement => core_rules::remove_node::statement_at(
+                        file.root,
+                        range,
+                        file.grammar,
+                        file.text,
+                    ),
+                    Some(t) => t.edits(&file.text[range], range),
+                    None => Some(vec![Self::fix_edit(fix, captures, range, file.text)]),
+                };
+                if let Some(edits) = edits {
+                    diagnostic.fix(Fix::new(fix.title.clone(), fix.kind, edits));
+                }
             }
         }
     }

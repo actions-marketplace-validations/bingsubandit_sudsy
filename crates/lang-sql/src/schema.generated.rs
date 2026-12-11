@@ -53,10 +53,10 @@ pub enum KeywordCase { Consistent, Upper, Lower, Capitalise }
 #[allow(dead_code)]
 pub fn keyword_case(o: &core_config::ResolvedOptions) -> KeywordCase {
     match o.text(KEYWORD_CASE) {
-        "upper" => KeywordCase::Upper,
+        "consistent" => KeywordCase::Consistent,
         "lower" => KeywordCase::Lower,
         "capitalise" => KeywordCase::Capitalise,
-        _ => KeywordCase::Consistent,
+        _ => KeywordCase::Upper,
     }
 }
 #[allow(dead_code)]
@@ -121,7 +121,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::choice(core_config::opt::COMMA_POSITION, &["trailing", "leading"], "trailing", "Where a comma goes when a list is broken over lines: at the end of a line, or at the start of the next one."),
         core_config::OptionDef::boolean(core_config::opt::ALTER_TABLE_INDENT, false, "Indent the actions of `ALTER TABLE name` one level under the statement."),
         core_config::OptionDef::boolean(core_config::opt::BLOCK_INDENT, false, "Indent the bodies of `BEGIN`, `LOOP`, `WHILE`, `REPEAT`, `IF` and `CASE` blocks one level under their opener."),
-        core_config::OptionDef::choice(core_config::opt::KEYWORD_CASE, &["consistent", "upper", "lower", "capitalise"], "consistent", "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it."),
+        core_config::OptionDef::choice(core_config::opt::KEYWORD_CASE, &["consistent", "upper", "lower", "capitalise"], "upper", "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it."),
         core_config::OptionDef::choice(core_config::opt::IDENTIFIER_CASE, &["consistent", "upper", "lower", "capitalise"], "consistent", "Case of unquoted identifiers: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it."),
         core_config::OptionDef::choice(core_config::opt::FUNCTION_CASE, &["consistent", "upper", "lower", "capitalise"], "consistent", "Case of function names: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it."),
         core_config::OptionDef::choice(core_config::opt::LITERAL_CASE, &["consistent", "upper", "lower", "capitalise"], "consistent", "Case of `NULL`, `TRUE` and `FALSE`: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it."),

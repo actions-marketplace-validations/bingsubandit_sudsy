@@ -1,0 +1,244 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 91.92,
+   "signal": "clear",
+   "spread": 91.92,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 7.17,
+   "signal": "clear",
+   "spread": 7.17,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 86.54,
+   "signal": "clear",
+   "spread": 87.09,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 87.05,
+   "signal": "clear",
+   "spread": 87.05,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 4,
+     "tools": {
+      "editorconfig[*]": 4
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 5,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 4
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 3
+     }
+    },
+    "4": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 3
+     }
+    }
+   }
+  },
+  "projects": 20,
+  "projects_with_config": 5,
+  "tool_projects": {
+   "editorconfig": 5
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "google": "Google Protocol Buffers Style Guide"
+  },
+  "options": {
+   "indent_size": {
+    "google": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "google": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "google": 80
+   }
+  },
+  "tool": "buf format"
+ },
+ "section": "protobuf",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 70,
+    "failed": 0,
+    "lines": 1295
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 112,
+    "failed": 0,
+    "lines": 9624
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 113,
+    "failed": 0,
+    "lines": 10029
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 113,
+    "failed": 0,
+    "lines": 9998
+   }
+  },
+  "meta": {
+   "baseline_changed": 70,
+   "baseline_lines": 1295,
+   "files_per_project": {
+    "apache__dubbo": 6,
+    "bufbuild__buf": 6,
+    "cilium__cilium": 6,
+    "cockroachdb__cockroach": 6,
+    "containerd__containerd": 6,
+    "envoyproxy__envoy": 6,
+    "etcd-io__etcd": 6,
+    "googleapis__google-cloud-go": 6,
+    "googleapis__googleapis": 6,
+    "grpc-ecosystem__grpc-gateway": 6,
+    "grpc__grpc": 6,
+    "grpc__grpc-go": 6,
+    "hashicorp__vault": 6,
+    "istio__api": 6,
+    "kubernetes__kubernetes": 2,
+    "open-telemetry__opentelemetry-proto": 6,
+    "prometheus__prometheus": 4,
+    "protocolbuffers__protobuf": 6,
+    "temporalio__api": 6,
+    "tensorflow__tensorflow": 6
+   },
+   "files_rejected": 0,
+   "files_swept": 114,
+   "files_total": 114,
+   "projects": 20,
+   "projects_listed": 20,
+   "rejected_sample": [],
+   "runs": 12,
+   "runtime_s": 3.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 70,
+      "lines": 1295
+     },
+     "crlf": {
+      "changed": 114,
+      "lines": 16029
+     },
+     "lf": {
+      "changed": 70,
+      "lines": 1295
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 114,
+      "lines": 1395
+     },
+     "true": {
+      "changed": 70,
+      "lines": 1295
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 70,
+      "lines": 1295
+     },
+     "4": {
+      "changed": 112,
+      "lines": 9624
+     },
+     "8": {
+      "changed": 113,
+      "lines": 10029
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 70,
+      "lines": 1295
+     },
+     "tab": {
+      "changed": 113,
+      "lines": 9998
+     }
+    }
+   }
+  }
+ }
+}

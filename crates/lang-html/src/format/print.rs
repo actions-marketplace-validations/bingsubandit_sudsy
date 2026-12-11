@@ -6,13 +6,13 @@
 //! tools: markup-layout: Prettier printer-html
 
 use super::model::{Dialect, N, T, Tree, is_ws, pre_like};
-use crate::go_template::ACTIONS;
 use core_format::EmbedMode;
 use core_format::context::{comment_text, verbatim_text};
 use core_format::doc::{self, Doc, GroupId};
 use core_format::embed as embed_text;
 use core_format::requote::{Entities, requote};
 use core_format::shapes;
+use core_syntax::template_actions::GO as ACTIONS;
 
 mod angular;
 mod embed;
@@ -646,7 +646,12 @@ impl P<'_> {
                 return doc::concat(vec![s(prefix), verbatim_text(&n.value), s(suffix)]);
             }
             let body = dedent(trim_preserve_indentation(&n.value));
-            let lines: Vec<Doc> = body.split('\n').map(s).collect();
+            // (a script's template literal keeps its lines: they are the string)
+            let lines: Vec<Doc> = if p.name == "script" {
+                vec![embed_text::lines(&body, TEMPLATE)]
+            } else {
+                body.split('\n').map(s).collect()
+            };
             return doc::concat(vec![
                 s(prefix),
                 doc::join(&doc::hardline(), lines),

@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 mod data;
 mod render;
 
-pub use data::Langs;
+pub use data::{Langs, catalogs};
 
 /// A language crate's name without the prefix (`java` for `lang-java`).
 pub type Lang = String;

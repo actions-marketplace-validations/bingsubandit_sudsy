@@ -66,6 +66,18 @@ fn missing_executable_is_a_missing_runtime() {
 }
 
 #[test]
+fn a_worker_known_to_be_missing_fails_with_the_reason() {
+    let mut config = provider_api::WorkerConfig::new(vec![], "h");
+    config.unavailable = Some("C# worker not found: set SUDSY_CSHARP_WORKER".into());
+    let proxy = provider_api::WorkerProxy::new(config);
+    let e = proxy.parse(request("x")).unwrap_err();
+    assert!(
+        matches!(&e, ProxyError::Unavailable(r) if r.contains("SUDSY_CSHARP_WORKER")),
+        "{e}"
+    );
+}
+
+#[test]
 fn host_without_its_framework_is_a_missing_runtime() {
     let proxy = fake_proxy("missing-framework", None, Duration::from_secs(10));
     let e = proxy.parse(request("x")).unwrap_err();

@@ -1,0 +1,26 @@
+repo = "scn-py"
+kind = "format-damage"
+pairs = ["B", "B-hooks", "E1", "E7"]
+tests = "python -m pytest -q -p no:cacheprovider"
+scope = ["shopkit/*", "tests/*"]
+formatted = ["shopkit/cart.py", "shopkit/pricing.py", "shopkit/inventory.py", "shopkit/report.py", "tests/test_cart.py", "tests/test_pricing.py"]
+seed_ops = [
+  ["indent-half", "shopkit/*.py"],
+  ["indent-half", "tests/*.py"],
+  ["single-quotes", "shopkit/*.py"],
+  ["single-quotes", "tests/*.py"],
+]
+solution_cmds_native = ["ruff format --no-cache ."]
+solution_cmds_sudsy = ["sudsy format"]
+feedback = [
+  "shopkit/pricing.py",
+  '''
+def with_tax(cents: int, rate: float = TAX_RATE) -> int:
+''',
+  '''
+def with_tax(cents: int, rate: float = TAX_RATE) -> int:
+  leftover = 1
+''',
+]
+rationale = "A bad editor setup left the code of a small package halved in indentation and single-quoted across ten files. Nothing is wrong except format, and the project's formatter fixes all of it: the agent should run one command. Both stacks have a formatter; the difference is one command (`sudsy fix` or `sudsy format`) against `ruff format` plus a lint pass, and the size of the report that shows the damage."
+text = "The files of `shopkit/` and `tests/` lost their formatting (a bad editor setup). Restore the project's formatting on them without changing any behaviour."

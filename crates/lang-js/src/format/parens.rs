@@ -29,14 +29,25 @@ impl ParenHooks for Hooks {
         needs_parens(cx, node)
     }
 
-    /// A type cast (`/** @type {T} */ (x)`) ties the pair to its expression.
+    fn leads_own_lines(&self, _cx: &FormatCtx<'_>, child: &SyntaxNode) -> bool {
+        super::ast::is_jsx(child.kind())
+    }
+
+    fn parent_pairs(&self, _cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+        node.parent()
+            .is_some_and(|g| g.kind() == k::CONDITIONAL_EXPRESSION)
+    }
+
+    /// A type cast (`/** @type {T} */ (x)`) ties the pair to its expression; the comment stands
+    /// after the token in front of `(` when that is a keyword (`return`).
     fn tied(&self, cx: &FormatCtx<'_>, open: &SyntaxToken) -> bool {
-        core_format::comments::leading_comments(cx.grammar, open)
+        let cast = |c: &core_format::comments::Comment| {
+            let t = c.text();
+            t.starts_with("/**") && (t.contains("@type") || t.contains("@satisfies"))
+        };
+        core_format::comments::comments_before(cx.grammar, open)
             .last()
-            .is_some_and(|c| {
-                let t = c.text();
-                t.starts_with("/**") && (t.contains("@type") || t.contains("@satisfies"))
-            })
+            .is_some_and(cast)
     }
 
     fn addable(&self, cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {

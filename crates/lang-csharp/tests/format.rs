@@ -349,6 +349,13 @@ fn symbols_select_the_active_branch() {
 }
 
 #[test]
+fn a_directive_before_the_closing_paren_of_a_call_leaves_its_chain_whole() {
+    let input = "class C\n{\n    void M()\n    {\n        X(string.Join(\", \", Names.Select(n => n)\n#if !HAVE\n            .ToArray()\n#endif\n            ), t);\n    }\n}\n";
+    let out = assert_formats(&subject(&[]), input);
+    assert!(out.contains("string.Join("), "{out}");
+}
+
+#[test]
 fn syntax_errors_are_reported_and_nothing_is_formatted() {
     use core_format::testing::Subject;
     let err = subject(&[]).format("class C { void M( { }").unwrap_err();
@@ -628,6 +635,38 @@ snap!(
     ]
 );
 
+// A block written on one line that does not fit the width is laid out as usual: stable.
+snap!(
+    preserve_single_line_blocks_wide,
+    "class C { void M() { return SomeVeryLongMethodName(argumentNumberOne, argumentNumberTwo, argumentNumberThree, argumentNumberFour, argumentNumberFive); } }\n",
+    [("preserve_single_line_blocks", OptionValue::Bool(true))]
+);
+
+// The default keeps a one-line block; `false` expands it; a wide one expands either way.
+#[test]
+fn preserve_single_line_blocks_default_is_on() {
+    let input = "class C\n{\n    int R() { return 1; }\n}\n";
+    assert_eq!(assert_formats(&subject(&[]).with_defaults(), input), input);
+    assert_eq!(
+        fmt(
+            input,
+            &[("preserve_single_line_blocks", OptionValue::Bool(false))]
+        ),
+        "class C\n{\n    int R()\n    {\n        return 1;\n    }\n}\n"
+    );
+}
+
+// The width check counts the head of the line: a member after a doc comment, an accessor after the
+// property head.
+snap!(
+    preserve_single_line_blocks_wide_after_head,
+    "class C\n{\n    /// d\n    public virtual object GetValueDirect(TypedReference obj) { throw new E(SR.NotSupported); }\n    public override Type Prop { get { return _type; } }\n}\n",
+    [
+        ("preserve_single_line_blocks", OptionValue::Bool(true)),
+        ("line_width", n(60))
+    ]
+);
+
 #[test]
 fn member_attribute_line_keep_leaves_attributes_where_the_source_has_them() {
     let input = "class C {\n    [SerializeField] int a;\n    [Header(\"h\")]\n    int b;\n}\n";
@@ -678,5 +717,35 @@ fn skip_generated_false_formats_generated_files() {
     assert_eq!(
         format_named("A.g.cs", "class   A{}\n", &off),
         "class A { }\n"
+    );
+}
+
+/// The defaults: a multi-line list gets a trailing comma, and the `)` of a wrapped parameter list
+/// follows the last parameter.
+#[test]
+fn the_defaults_add_commas_and_close_the_paren_after_the_last_item() {
+    let src = "class C {\nenum E {\nA,\nB\n}\nvoid LongMethodName(int parameterNumberOne, int parameterNumberTwo, int parameterNumberThree, int parameterNumberFour) {}\n}\n";
+    let out = core_format::testing::assert_formats(&subject(&[]).with_defaults(), src);
+    assert_eq!(
+        out,
+        "class C\n{\n    enum E\n    {\n        A,\n        B,\n    }\n    void LongMethodName(\n        int parameterNumberOne,\n        int parameterNumberTwo,\n        int parameterNumberThree,\n        int parameterNumberFour) { }\n}\n"
+    );
+}
+
+/// A directive in front of an argument's comma stays on its own line (`a #if X , b #endif`).
+#[test]
+fn directive_before_the_comma_of_an_argument() {
+    assert_formats(
+        &subject(&[]),
+        "class A { void M() { F(\n a\n#if !X\n , c\n#endif\n ); } }\n",
+    );
+}
+
+/// An XML documentation comment that is never closed is a comment like any other (first-use 35).
+#[test]
+fn an_unclosed_doc_comment_formats() {
+    assert_formats(
+        &subject(&[]),
+        "class C {\n    /// <remarks>\n    void M() { }\n}\n",
     );
 }

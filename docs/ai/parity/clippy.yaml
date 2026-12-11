@@ -1,0 +1,517 @@
+tool: "clippy"
+version: "0.1.99 (Rust 1.99.0, the toolchain of rust-toolchain.toml)"
+languages: ["rust"]
+rule-url: https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#{id}
+sources:
+  - "https://doc.rust-lang.org/clippy/"
+  - "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html"
+scope: "The default lints of `cargo clippy` 0.1.99: the groups correctness, suspicious, style, complexity and perf (`clippy::all`), and the rustc lints that are on by default. The groups pedantic, restriction, nursery, cargo and the allow-by-default rustc lints are out of scope. Findings: `scripts/evidence_rust_clippy.py` on the Rust corpus (12 projects built with cargo, and the batch 2 files that compile with std only); the plan and the classes are in docs/ai/design/rust-lint.md. A lint with no corpus finding is `deferred`; one that needs types is `deferred` with its class."
+entries:
+  absurd_extreme_comparisons: deferred | no corpus finding
+  almost_complete_range: deferred | no corpus finding
+  almost_swapped: deferred | no corpus finding
+  approx_constant: planned | syntax (1 (lint, file) pairs, 1 findings)
+  arc_with_non_send_sync: deferred | no corpus finding
+  assertions_on_constants: planned | syntax (1 (lint, file) pairs, 1 findings)
+  assign_op_pattern: planned | syntax (2 (lint, file) pairs, 3 findings)
+  async_yields_async: deferred | no corpus finding
+  await_holding_invalid_type: deferred | no corpus finding
+  await_holding_lock: deferred | no corpus finding
+  await_holding_refcell_ref: deferred | no corpus finding
+  bad_bit_mask: deferred | no corpus finding
+  bind_instead_of_map: deferred | no corpus finding
+  blanket_clippy_restriction_lints: deferred | no corpus finding
+  block_scrutinee: deferred | no corpus finding
+  blocks_in_conditions: deferred | no corpus finding
+  bool_assert_comparison: planned | syntax (1 (lint, file) pairs, 164 findings)
+  bool_comparison: planned | syntax (1 (lint, file) pairs, 2 findings)
+  borrow_deref_ref: deferred | needs types (1 (lint, file) pairs, 2 findings)
+  borrow_interior_mutable_const: deferred | no corpus finding
+  borrowed_box: deferred | no corpus finding
+  box_collection: deferred | no corpus finding
+  box_default: deferred | no corpus finding
+  boxed_local: deferred | no corpus finding
+  builtin_type_shadow: deferred | no corpus finding
+  by_ref_peekable_peek: deferred | no corpus finding
+  byte_char_slices: planned | syntax (2 (lint, file) pairs, 9 findings)
+  bytes_count_to_len: deferred | no corpus finding
+  bytes_nth: deferred | no corpus finding
+  cast_abs_to_unsigned: deferred | no corpus finding
+  cast_enum_constructor: deferred | no corpus finding
+  cast_enum_truncation: deferred | no corpus finding
+  cast_nan_to_int: deferred | no corpus finding
+  cast_slice_different_sizes: deferred | no corpus finding
+  cast_slice_from_raw_parts: deferred | no corpus finding
+  char_indices_as_byte_indices: deferred | no corpus finding
+  char_lit_as_u8: deferred | no corpus finding
+  chars_last_cmp: deferred | no corpus finding
+  chars_next_cmp: deferred | no corpus finding
+  chunks_exact_to_as_chunks: deferred | needs types (2 (lint, file) pairs, 3 findings)
+  clone_on_copy: deferred | no corpus finding
+  cloned_ref_to_slice_refs: deferred | no corpus finding
+  cmp_null: deferred | no corpus finding
+  cmp_owned: deferred | no corpus finding
+  collapsible_if: planned | syntax (14 (lint, file) pairs, 46 findings)
+  collapsible_match: planned | syntax (1 (lint, file) pairs, 1 findings)
+  collapsible_str_replace: deferred | no corpus finding
+  comparison_to_empty: deferred | no corpus finding
+  confusing_method_to_numeric_cast: deferred | no corpus finding
+  const_is_empty: deferred | no corpus finding
+  crate_in_macro_def: planned | syntax (2 (lint, file) pairs, 7 findings)
+  crosspointer_transmute: deferred | no corpus finding
+  declare_interior_mutable_const: deferred | no corpus finding
+  default_constructed_unit_structs: deferred | no corpus finding
+  default_instead_of_iter_empty: deferred | no corpus finding
+  deprecated_cfg_attr: deferred | no corpus finding
+  deprecated_clippy_cfg_attr: deferred | no corpus finding
+  deprecated_semver: deferred | no corpus finding
+  deref_addrof: deferred | no corpus finding
+  derivable_impls: deferred | needs types (1 (lint, file) pairs, 4 findings)
+  derive_ord_xor_partial_ord: deferred | no corpus finding
+  derived_hash_with_manual_eq: deferred | no corpus finding
+  disallowed_fields: deferred | no corpus finding
+  disallowed_macros: deferred | no corpus finding
+  disallowed_methods: deferred | no corpus finding
+  disallowed_names: deferred | no corpus finding
+  disallowed_types: deferred | no corpus finding
+  diverging_sub_expression: deferred | no corpus finding
+  doc_lazy_continuation: planned | syntax (7 (lint, file) pairs, 80 findings)
+  doc_nested_refdefs: deferred | no corpus finding
+  doc_overindented_list_items: planned | syntax (1 (lint, file) pairs, 6 findings)
+  doc_suspicious_footnotes: deferred | no corpus finding
+  double_comparisons: deferred | no corpus finding
+  double_ended_iterator_last: deferred | no corpus finding
+  double_must_use: deferred | no corpus finding
+  double_parens: deferred | no corpus finding
+  drain_collect: deferred | no corpus finding
+  drop_non_drop: deferred | no corpus finding
+  duplicate_mod: deferred | no corpus finding
+  duplicate_underscore_argument: deferred | no corpus finding
+  duplicated_attributes: deferred | no corpus finding
+  duration_subsec: deferred | no corpus finding
+  eager_transmute: deferred | no corpus finding
+  empty_docs: deferred | no corpus finding
+  empty_line_after_doc_comments: deferred | no corpus finding
+  empty_line_after_outer_attr: deferred | no corpus finding
+  empty_loop: deferred | no corpus finding
+  enum_clike_unportable_variant: deferred | no corpus finding
+  enum_variant_names: deferred | no corpus finding
+  eq_op: deferred | no corpus finding
+  erasing_op: deferred | no corpus finding
+  err_expect: deferred | no corpus finding
+  excessive_nesting: deferred | no corpus finding
+  excessive_precision: deferred | no corpus finding
+  expect_fun_call: deferred | no corpus finding
+  explicit_auto_deref: deferred | needs types (5 (lint, file) pairs, 22 findings)
+  explicit_counter_loop: deferred | no corpus finding
+  explicit_write: deferred | no corpus finding
+  extend_with_drain: deferred | no corpus finding
+  extra_unused_lifetimes: deferred | no corpus finding
+  extra_unused_type_parameters: deferred | no corpus finding
+  field_reassign_with_default: deferred | no corpus finding
+  filter_map_bool_then: deferred | no corpus finding
+  filter_map_identity: deferred | no corpus finding
+  filter_next: deferred | no corpus finding
+  flat_map_identity: deferred | no corpus finding
+  float_equality_without_abs: deferred | no corpus finding
+  fn_to_numeric_cast: deferred | no corpus finding
+  fn_to_numeric_cast_with_truncation: deferred | no corpus finding
+  for_kv_map: deferred | no corpus finding
+  for_unbounded_range: deferred | no corpus finding
+  forget_non_drop: deferred | no corpus finding
+  format_in_format_args: deferred | no corpus finding
+  four_forward_slashes: deferred | no corpus finding
+  from_over_into: deferred | no corpus finding
+  from_raw_with_void_ptr: deferred | no corpus finding
+  from_str_radix_10: deferred | no corpus finding
+  get_first: planned | syntax (2 (lint, file) pairs, 8 findings)
+  get_last_with_len: deferred | no corpus finding
+  identity_op: planned | syntax (2 (lint, file) pairs, 4 findings)
+  if_let_mutex: deferred | no corpus finding
+  if_same_then_else: deferred | no corpus finding
+  ifs_same_cond: deferred | no corpus finding
+  impl_hash_borrow_with_str_and_bytes: deferred | no corpus finding
+  implicit_saturating_add: deferred | no corpus finding
+  implicit_saturating_sub: deferred | no corpus finding
+  implied_bounds_in_impls: deferred | no corpus finding
+  impossible_comparisons: deferred | no corpus finding
+  incompatible_msrv: deferred | no corpus finding
+  inconsistent_digit_grouping: deferred | no corpus finding
+  ineffective_bit_mask: deferred | no corpus finding
+  ineffective_open_options: deferred | no corpus finding
+  infallible_destructuring_match: deferred | no corpus finding
+  infallible_try_from: deferred | no corpus finding
+  infinite_iter: deferred | no corpus finding
+  inherent_to_string: deferred | no corpus finding
+  inherent_to_string_shadow_display: deferred | no corpus finding
+  init_numbered_fields: deferred | no corpus finding
+  inline_fn_without_body: deferred | no corpus finding
+  inspect_for_each: deferred | no corpus finding
+  int_plus_one: deferred | no corpus finding
+  into_iter_on_ref: deferred | no corpus finding
+  invalid_regex: deferred | no corpus finding
+  inverted_saturating_sub: deferred | no corpus finding
+  invisible_characters: deferred | no corpus finding
+  io_other_error: planned | syntax (10 (lint, file) pairs, 41 findings)
+  is_digit_ascii_radix: deferred | no corpus finding
+  items_after_test_module: deferred | no corpus finding
+  iter_cloned_collect: deferred | needs types (1 (lint, file) pairs, 2 findings)
+  iter_count: deferred | no corpus finding
+  iter_kv_map: deferred | no corpus finding
+  iter_next_loop: deferred | no corpus finding
+  iter_next_slice: deferred | no corpus finding
+  iter_nth: deferred | no corpus finding
+  iter_nth_zero: deferred | no corpus finding
+  iter_out_of_bounds: deferred | no corpus finding
+  iter_overeager_cloned: deferred | no corpus finding
+  iter_skip_next: deferred | no corpus finding
+  iter_skip_zero: deferred | no corpus finding
+  iterator_step_by_zero: deferred | no corpus finding
+  join_absolute_paths: deferred | no corpus finding
+  just_underscores_and_digits: deferred | no corpus finding
+  large_const_arrays: deferred | no corpus finding
+  large_enum_variant: deferred | no corpus finding
+  legacy_numeric_constants: deferred | no corpus finding
+  len_without_is_empty: deferred | no corpus finding
+  len_zero: planned | syntax (1 (lint, file) pairs, 2 findings)
+  let_and_return: planned | syntax (2 (lint, file) pairs, 4 findings)
+  let_underscore_future: deferred | no corpus finding
+  let_underscore_lock: deferred | no corpus finding
+  let_unit_value: deferred | needs types (1 (lint, file) pairs, 1 findings)
+  let_with_type_underscore: deferred | no corpus finding
+  lines_filter_map_ok: deferred | no corpus finding
+  lint_groups_priority: deferred | no corpus finding
+  macro_metavars_in_unsafe: deferred | no corpus finding
+  main_recursion: deferred | no corpus finding
+  manual_abs_diff: deferred | no corpus finding
+  manual_async_fn: deferred | no corpus finding
+  manual_bits: deferred | no corpus finding
+  manual_c_str_literals: deferred | no corpus finding
+  manual_checked_ops: planned | syntax (1 (lint, file) pairs, 1 findings)
+  manual_clamp: deferred | no corpus finding
+  manual_clear: deferred | no corpus finding
+  manual_contains: planned | syntax (2 (lint, file) pairs, 4 findings)
+  manual_dangling_ptr: deferred | no corpus finding
+  manual_div_ceil: deferred | no corpus finding
+  manual_filter: deferred | no corpus finding
+  manual_filter_map: deferred | no corpus finding
+  manual_find: deferred | no corpus finding
+  manual_find_map: deferred | no corpus finding
+  manual_flatten: deferred | no corpus finding
+  manual_hash_one: deferred | no corpus finding
+  manual_ignore_case_cmp: deferred | no corpus finding
+  manual_inspect: deferred | no corpus finding
+  manual_is_ascii_check: deferred | no corpus finding
+  manual_is_finite: deferred | no corpus finding
+  manual_is_infinite: deferred | no corpus finding
+  manual_is_multiple_of: deferred | no corpus finding
+  manual_isolate_lowest_one: deferred | no corpus finding
+  manual_main_separator_str: deferred | no corpus finding
+  manual_map: planned | syntax (1 (lint, file) pairs, 2 findings)
+  manual_memcpy: deferred | no corpus finding
+  manual_next_back: deferred | no corpus finding
+  manual_non_exhaustive: deferred | no corpus finding
+  manual_noop_waker: deferred | needs types (6 (lint, file) pairs, 6 findings)
+  manual_ok_err: deferred | no corpus finding
+  manual_ok_or: deferred | no corpus finding
+  manual_option_as_slice: deferred | no corpus finding
+  manual_option_zip: deferred | no corpus finding
+  manual_pattern_char_comparison: deferred | no corpus finding
+  manual_pop_if: deferred | no corpus finding
+  manual_range_contains: deferred | no corpus finding
+  manual_range_patterns: deferred | no corpus finding
+  manual_rem_euclid: deferred | no corpus finding
+  manual_repeat_n: deferred | no corpus finding
+  manual_retain: deferred | no corpus finding
+  manual_rotate: deferred | no corpus finding
+  manual_saturating_arithmetic: deferred | no corpus finding
+  manual_slice_fill: deferred | no corpus finding
+  manual_slice_size_calculation: deferred | no corpus finding
+  manual_split_once: deferred | no corpus finding
+  manual_str_repeat: deferred | no corpus finding
+  manual_strip: planned | syntax (1 (lint, file) pairs, 2 findings)
+  manual_swap: planned | syntax (1 (lint, file) pairs, 2 findings)
+  manual_take: deferred | no corpus finding
+  manual_try_fold: deferred | no corpus finding
+  manual_unwrap_or: deferred | no corpus finding
+  manual_unwrap_or_default: deferred | no corpus finding
+  manual_while_let_some: deferred | no corpus finding
+  map_all_any_identity: deferred | no corpus finding
+  map_clone: deferred | no corpus finding
+  map_collect_result_unit: deferred | no corpus finding
+  map_entry: deferred | no corpus finding
+  map_flatten: deferred | no corpus finding
+  map_identity: planned | syntax (1 (lint, file) pairs, 1 findings)
+  map_or_identity: deferred | no corpus finding
+  match_as_ref: deferred | no corpus finding
+  match_like_matches_macro: planned | syntax (7 (lint, file) pairs, 13 findings)
+  match_overlapping_arm: deferred | no corpus finding
+  match_ref_pats: planned | syntax (2 (lint, file) pairs, 3 findings)
+  match_result_ok: deferred | no corpus finding
+  match_single_binding: deferred | no corpus finding
+  match_str_case_mismatch: deferred | no corpus finding
+  mem_replace_option_with_none: deferred | no corpus finding
+  mem_replace_option_with_some: deferred | no corpus finding
+  mem_replace_with_default: deferred | no corpus finding
+  mem_replace_with_uninit: deferred | no corpus finding
+  min_max: deferred | no corpus finding
+  mismatched_bit_width_type: deferred | no corpus finding
+  misnamed_getters: deferred | no corpus finding
+  misrefactored_assign_op: deferred | no corpus finding
+  missing_const_for_thread_local: deferred | no corpus finding
+  missing_enforced_import_renames: deferred | no corpus finding
+  missing_safety_doc: planned | syntax (2 (lint, file) pairs, 2 findings)
+  missing_spin_loop: deferred | no corpus finding
+  missing_transmute_annotations: deferred | no corpus finding
+  mistyped_literal_suffixes: deferred | no corpus finding
+  mixed_attributes_style: deferred | no corpus finding
+  mixed_case_hex_literals: deferred | no corpus finding
+  module_inception: deferred | no corpus finding
+  modulo_one: deferred | no corpus finding
+  multi_assignments: deferred | no corpus finding
+  multiple_bound_locations: deferred | no corpus finding
+  must_use_unit: deferred | no corpus finding
+  mut_from_ref: deferred | no corpus finding
+  mut_mutex_lock: deferred | no corpus finding
+  mut_range_bound: deferred | no corpus finding
+  mutable_key_type: deferred | no corpus finding
+  needless_arbitrary_self_type: deferred | no corpus finding
+  needless_as_bytes: deferred | no corpus finding
+  needless_bool: deferred | no corpus finding
+  needless_bool_assign: deferred | no corpus finding
+  needless_borrow: deferred | needs types (14 (lint, file) pairs, 75 findings)
+  needless_borrowed_reference: planned | syntax (1 (lint, file) pairs, 4 findings)
+  needless_borrows_for_generic_args: deferred | needs types (14 (lint, file) pairs, 166 findings)
+  needless_character_iteration: deferred | no corpus finding
+  needless_doctest_main: deferred | no corpus finding
+  needless_else: deferred | no corpus finding
+  needless_ifs: deferred | no corpus finding
+  needless_late_init: planned | syntax (2 (lint, file) pairs, 4 findings)
+  needless_lifetimes: planned | syntax (5 (lint, file) pairs, 12 findings)
+  needless_match: deferred | no corpus finding
+  needless_maybe_sized: deferred | no corpus finding
+  needless_option_as_deref: deferred | no corpus finding
+  needless_option_take: deferred | no corpus finding
+  needless_parens_on_range_literals: deferred | no corpus finding
+  needless_pub_self: deferred | no corpus finding
+  needless_question_mark: deferred | no corpus finding
+  needless_range_loop: planned | syntax (2 (lint, file) pairs, 2 findings)
+  needless_return: planned | syntax (4 (lint, file) pairs, 42 findings)
+  needless_return_with_question_mark: deferred | no corpus finding
+  needless_splitn: deferred | no corpus finding
+  needless_update: deferred | no corpus finding
+  neg_cmp_op_on_partial_ord: deferred | no corpus finding
+  neg_multiply: planned | syntax (1 (lint, file) pairs, 1 findings)
+  never_loop: deferred | no corpus finding
+  new_ret_no_self: deferred | no corpus finding
+  new_without_default: planned | syntax (11 (lint, file) pairs, 20 findings)
+  no_effect: deferred | no corpus finding
+  no_effect_replace: deferred | no corpus finding
+  non_canonical_clone_impl: deferred | no corpus finding
+  non_canonical_partial_ord_impl: deferred | no corpus finding
+  non_minimal_cfg: deferred | no corpus finding
+  non_octal_unix_permissions: deferred | no corpus finding
+  nonnull_unchecked_on_box_ptr: deferred | no corpus finding
+  nonsensical_open_options: deferred | no corpus finding
+  nonstandard_macro_braces: planned | syntax (1 (lint, file) pairs, 10 findings)
+  not_unsafe_ptr_arg_deref: deferred | no corpus finding
+  obfuscated_if_else: deferred | no corpus finding
+  octal_escapes: deferred | no corpus finding
+  ok_expect: deferred | needs types (1 (lint, file) pairs, 1 findings)
+  only_used_in_recursion: deferred | no corpus finding
+  op_ref: deferred | no corpus finding
+  option_as_ref_deref: deferred | needs types (2 (lint, file) pairs, 4 findings)
+  option_env_unwrap: deferred | no corpus finding
+  option_filter_map: deferred | no corpus finding
+  option_map_or_none: deferred | no corpus finding
+  option_map_unit_fn: deferred | no corpus finding
+  or_then_unwrap: deferred | no corpus finding
+  out_of_bounds_indexing: deferred | no corpus finding
+  owned_cow: deferred | no corpus finding
+  panicking_overflow_checks: deferred | no corpus finding
+  panicking_unwrap: deferred | no corpus finding
+  partialeq_ne_impl: deferred | no corpus finding
+  partialeq_to_none: deferred | no corpus finding
+  path_ends_with_ext: deferred | no corpus finding
+  permissions_set_readonly_false: deferred | no corpus finding
+  pointers_in_nomem_asm_block: deferred | no corpus finding
+  possible_missing_comma: deferred | no corpus finding
+  possible_missing_else: deferred | no corpus finding
+  precedence: planned | syntax (1 (lint, file) pairs, 13 findings)
+  print_in_format_impl: deferred | no corpus finding
+  print_literal: deferred | no corpus finding
+  print_with_newline: deferred | no corpus finding
+  println_empty_string: planned | syntax (1 (lint, file) pairs, 1 findings)
+  ptr_arg: deferred | needs types (4 (lint, file) pairs, 5 findings)
+  ptr_eq: deferred | no corpus finding
+  ptr_offset_with_cast: deferred | no corpus finding
+  question_mark: planned | syntax (2 (lint, file) pairs, 8 findings)
+  range_zip_with_len: deferred | no corpus finding
+  rc_clone_in_vec_init: deferred | no corpus finding
+  read_line_without_trim: deferred | no corpus finding
+  readonly_write_lock: deferred | no corpus finding
+  recursive_format_impl: deferred | no corpus finding
+  redundant_allocation: deferred | no corpus finding
+  redundant_as_str: deferred | no corpus finding
+  redundant_async_block: deferred | no corpus finding
+  redundant_at_rest_pattern: deferred | no corpus finding
+  redundant_closure: deferred | needs types (2 (lint, file) pairs, 6 findings)
+  redundant_closure_call: deferred | no corpus finding
+  redundant_comparisons: deferred | no corpus finding
+  redundant_field_names: planned | syntax (1 (lint, file) pairs, 1 findings)
+  redundant_guards: planned | syntax (1 (lint, file) pairs, 8 findings)
+  redundant_iter_cloned: deferred | no corpus finding
+  redundant_locals: deferred | no corpus finding
+  redundant_pattern: planned | syntax (1 (lint, file) pairs, 1 findings)
+  redundant_pattern_matching: deferred | no corpus finding
+  redundant_slicing: deferred | no corpus finding
+  redundant_static_lifetimes: planned | syntax (27 (lint, file) pairs, 67 findings)
+  regex_creation_in_loops: deferred | no corpus finding
+  repeat_once: deferred | no corpus finding
+  repeat_vec_with_capacity: deferred | no corpus finding
+  replace_box: deferred | no corpus finding
+  repr_packed_without_abi: deferred | no corpus finding
+  reserve_after_initialization: deferred | no corpus finding
+  result_filter_map: deferred | no corpus finding
+  result_large_err: deferred | no corpus finding
+  result_map_or_into_option: deferred | no corpus finding
+  result_map_unit_fn: deferred | no corpus finding
+  result_unit_err: deferred | no corpus finding
+  reversed_empty_ranges: deferred | no corpus finding
+  same_item_push: planned | syntax (1 (lint, file) pairs, 1 findings)
+  seek_from_current: deferred | no corpus finding
+  seek_to_start_instead_of_rewind: deferred | no corpus finding
+  self_assignment: planned | syntax (1 (lint, file) pairs, 7 findings)
+  self_named_constructors: deferred | no corpus finding
+  serde_api_misuse: deferred | no corpus finding
+  short_circuit_statement: deferred | no corpus finding
+  should_implement_trait: planned | syntax (1 (lint, file) pairs, 4 findings)
+  single_char_add_str: planned | syntax (3 (lint, file) pairs, 7 findings)
+  single_component_path_imports: deferred | no corpus finding
+  single_element_loop: deferred | no corpus finding
+  single_match: planned | syntax (1 (lint, file) pairs, 2 findings)
+  single_range_in_vec_init: deferred | no corpus finding
+  size_of_in_element_count: deferred | no corpus finding
+  size_of_ref: deferred | no corpus finding
+  skip_while_next: deferred | no corpus finding
+  sliced_string_as_bytes: deferred | no corpus finding
+  slow_vector_initialization: deferred | no corpus finding
+  some_filter: deferred | no corpus finding
+  string_extend_chars: deferred | no corpus finding
+  string_from_utf8_as_bytes: deferred | no corpus finding
+  strlen_on_c_strings: deferred | no corpus finding
+  suspicious_arithmetic_impl: deferred | no corpus finding
+  suspicious_assignment_formatting: deferred | no corpus finding
+  suspicious_command_arg_space: deferred | no corpus finding
+  suspicious_doc_comments: deferred | no corpus finding
+  suspicious_else_formatting: deferred | no corpus finding
+  suspicious_map: deferred | no corpus finding
+  suspicious_op_assign_impl: deferred | no corpus finding
+  suspicious_open_options: deferred | no corpus finding
+  suspicious_splitn: deferred | no corpus finding
+  suspicious_to_owned: deferred | no corpus finding
+  suspicious_unary_op_formatting: deferred | no corpus finding
+  swap_ptr_to_ref: deferred | no corpus finding
+  swap_with_temporary: deferred | no corpus finding
+  tabs_in_doc_comments: deferred | no corpus finding
+  temporary_assignment: deferred | no corpus finding
+  test_attr_in_doctest: deferred | no corpus finding
+  to_digit_is_some: deferred | no corpus finding
+  to_string_in_format_args: deferred | no corpus finding
+  to_string_trait_impl: deferred | no corpus finding
+  too_many_arguments: deferred | no corpus finding
+  toplevel_ref_arg: deferred | no corpus finding
+  transmute_bytes_to_str: deferred | no corpus finding
+  transmute_int_to_bool: deferred | no corpus finding
+  transmute_int_to_non_zero: deferred | no corpus finding
+  transmute_null_to_fn: deferred | no corpus finding
+  transmute_ptr_to_ref: deferred | no corpus finding
+  transmutes_expressible_as_ptr_casts: deferred | no corpus finding
+  transmuting_null: deferred | no corpus finding
+  trim_split_whitespace: deferred | no corpus finding
+  type_complexity: planned | syntax (1 (lint, file) pairs, 4 findings)
+  type_id_on_box: deferred | no corpus finding
+  unbuffered_bytes: deferred | needs types (1 (lint, file) pairs, 1 findings)
+  unconditional_recursion: deferred | no corpus finding
+  uninit_assumed_init: deferred | no corpus finding
+  uninit_vec: deferred | no corpus finding
+  unit_arg: deferred | needs types (1 (lint, file) pairs, 4 findings)
+  unit_cmp: deferred | no corpus finding
+  unit_hash: deferred | no corpus finding
+  unit_return_expecting_ord: deferred | no corpus finding
+  unnecessary_cast: planned | syntax (1 (lint, file) pairs, 530 findings)
+  unnecessary_clippy_cfg: deferred | no corpus finding
+  unnecessary_fallible_conversions: deferred | no corpus finding
+  unnecessary_filter_map: deferred | no corpus finding
+  unnecessary_find_map: deferred | no corpus finding
+  unnecessary_first_then_check: deferred | no corpus finding
+  unnecessary_fold: deferred | no corpus finding
+  unnecessary_get_then_check: deferred | no corpus finding
+  unnecessary_lazy_evaluations: planned | syntax (1 (lint, file) pairs, 2 findings)
+  unnecessary_literal_unwrap: deferred | no corpus finding
+  unnecessary_map_on_constructor: deferred | no corpus finding
+  unnecessary_map_or: planned | syntax (10 (lint, file) pairs, 37 findings)
+  unnecessary_min_or_max: deferred | no corpus finding
+  unnecessary_mut_passed: deferred | needs types (1 (lint, file) pairs, 2 findings)
+  unnecessary_operation: deferred | no corpus finding
+  unnecessary_option_map_or_else: deferred | no corpus finding
+  unnecessary_owned_empty_strings: deferred | no corpus finding
+  unnecessary_result_map_or_else: deferred | no corpus finding
+  unnecessary_sort_by: deferred | no corpus finding
+  unnecessary_to_owned: deferred | no corpus finding
+  unnecessary_unwrap: deferred | needs types (1 (lint, file) pairs, 4 findings)
+  unnecessary_unwrap_unchecked: deferred | no corpus finding
+  unneeded_struct_pattern: deferred | no corpus finding
+  unneeded_wildcard_pattern: deferred | no corpus finding
+  unsafe_removed_from_name: deferred | no corpus finding
+  unsound_collection_transmute: deferred | no corpus finding
+  unused_enumerate_index: deferred | no corpus finding
+  unused_format_specs: deferred | no corpus finding
+  unused_io_amount: deferred | needs types (1 (lint, file) pairs, 1 findings)
+  unused_unit: deferred | no corpus finding
+  unusual_byte_groupings: deferred | no corpus finding
+  unwrap_or_default: deferred | no corpus finding
+  upper_case_acronyms: planned | syntax (4 (lint, file) pairs, 8 findings)
+  useless_asref: deferred | needs types (1 (lint, file) pairs, 2 findings)
+  useless_attribute: deferred | no corpus finding
+  useless_borrows_in_formatting: deferred | needs types (1 (lint, file) pairs, 2 findings)
+  useless_concat: deferred | no corpus finding
+  useless_conversion: deferred | needs types (3 (lint, file) pairs, 4 findings)
+  useless_format: planned | syntax (2 (lint, file) pairs, 5 findings)
+  useless_nonzero_new_unchecked: deferred | no corpus finding
+  useless_transmute: deferred | no corpus finding
+  useless_vec: deferred | needs types (2 (lint, file) pairs, 41 findings)
+  vec_box: deferred | no corpus finding
+  vec_init_then_push: deferred | no corpus finding
+  vec_resize_to_zero: deferred | no corpus finding
+  waker_clone_wake: deferred | no corpus finding
+  while_immutable_condition: deferred | no corpus finding
+  while_let_loop: deferred | no corpus finding
+  while_let_on_iterator: deferred | needs types (1 (lint, file) pairs, 2 findings)
+  wildcard_in_or_patterns: deferred | no corpus finding
+  write_literal: deferred | no corpus finding
+  write_with_newline: planned | syntax (1 (lint, file) pairs, 2 findings)
+  writeln_empty_string: planned | syntax (1 (lint, file) pairs, 1 findings)
+  wrong_self_convention: planned | syntax (1 (lint, file) pairs, 8 findings)
+  wrong_transmute: deferred | no corpus finding
+  zero_divided_by_zero: deferred | no corpus finding
+  zero_prefixed_literal: deferred | no corpus finding
+  zero_ptr: planned | syntax (1 (lint, file) pairs, 1 findings)
+  zero_repeat_side_effects: deferred | no corpus finding
+  zombie_processes: deferred | no corpus finding
+  zst_offset: deferred | no corpus finding
+  dead_code: planned | rustc lint, names (32 (lint, file) pairs, 161 findings)
+  deprecated: deferred | rustc lint, types (1 (lint, file) pairs, 2 findings)
+  method_call_on_diverging_infer_var: deferred | rustc lint, types (1 (lint, file) pairs, 1 findings)
+  missing_abi: planned | rustc lint, syntax (1 (lint, file) pairs, 3 findings)
+  non_camel_case_types: planned | rustc lint, syntax (3 (lint, file) pairs, 96 findings)
+  non_snake_case: planned | rustc lint, syntax (2 (lint, file) pairs, 10 findings)
+  non_upper_case_globals: planned | rustc lint, syntax (2 (lint, file) pairs, 37 findings)
+  suspicious_runtime_symbol_definitions: planned | rustc lint, syntax (1 (lint, file) pairs, 1 findings)
+  unknown_lints: planned | rustc lint, syntax (1 (lint, file) pairs, 1 findings)
+  unused_assignments: planned | rustc lint, names (1 (lint, file) pairs, 1 findings)
+  unused_imports: planned | rustc lint, names (2 (lint, file) pairs, 2 findings)
+  unused_must_use: deferred | rustc lint, types (1 (lint, file) pairs, 2 findings)
+  unused_mut: deferred | rustc lint, types (2 (lint, file) pairs, 106 findings)
+  unused_variables: planned | rustc lint, names (3 (lint, file) pairs, 7 findings)
+  while_true: planned | rustc lint, syntax (1 (lint, file) pairs, 1 findings)

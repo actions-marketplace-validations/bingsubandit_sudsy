@@ -21,7 +21,7 @@ mod props;
 mod region;
 
 use core_rules::checks::FileCache;
-use core_rules::{Family, FileContext, Params, Rule, RuleContext, RuleMeta};
+use core_rules::{Edit, Family, FileContext, Params, Rule, RuleContext, RuleMeta};
 use core_semantics::scopes::{Model, ScopeId};
 use core_syntax::{SyntaxNode, TextRange};
 use std::cell::OnceCell;
@@ -43,6 +43,8 @@ struct Hit {
     check: Check,
     range: TextRange,
     name: String,
+    /// The edits of the fix, in the file's offsets.
+    fix: Option<Vec<Edit>>,
 }
 
 struct Script {
@@ -80,7 +82,9 @@ impl Rule for Script {
             return;
         }
         for hit in hits(file).iter().filter(|h| h.check == self.check) {
-            ctx.report(hit.range, self.message.replace("{name}", &hit.name));
+            let message = self.message.replace("{name}", &hit.name);
+            let fix = hit.fix.clone().map(|e| ("Delete the repeated key", e));
+            ctx.report_fix(hit.range, message, fix);
         }
     }
 
@@ -149,6 +153,7 @@ fn analyze(file: &FileContext<'_>) -> Vec<Hit> {
                     check,
                     range: js::span(&p.node) + base,
                     name: p.label.clone(),
+                    fix: None,
                 });
             }
         }
@@ -159,6 +164,7 @@ fn analyze(file: &FileContext<'_>) -> Vec<Hit> {
                 check: Check::PropTypes,
                 range: js::span(node) + base,
                 name: m.name.clone(),
+                fix: None,
             });
         }
     }
@@ -169,10 +175,14 @@ fn analyze(file: &FileContext<'_>) -> Vec<Hit> {
     if !scan.props.is_empty() || !scan.models.is_empty() {
         keys::setup(&cx, &scan, &mut dupes);
     }
-    hits.extend(dupes.into_iter().map(|(range, name)| Hit {
+    hits.extend(dupes.into_iter().map(|(range, name, fix)| Hit {
         check: Check::DupeKeys,
         range: range + base,
         name,
+        fix: fix.map(|edits| {
+            let shift = |e: Edit| Edit::replace(e.range + base, e.text);
+            edits.into_iter().map(shift).collect()
+        }),
     }));
     hits
 }

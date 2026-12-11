@@ -26,4 +26,11 @@ pub static CppFormatter: LazyRules =
             keep_comment_gap: true,
             // `/*name=*/value`
             glued_comments: &["=*/"],
+            // `/* nothing */;`
+            glued_before: &[";", ")"],
+            // `#else // x` lines up with the `#endif // y` below it, over the code between
+            chain_from: &["else", "elif", "elifdef", "elifndef"],
+            chain_to: &["else", "elif", "elifdef", "elifndef", "endif"],
+            // `Guide(T) // c` then `->Type;`: clang-format reads that `->` as a member access
+            tight_after_comment: &["->"],
         });

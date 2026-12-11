@@ -19,7 +19,11 @@ category: performance
 ---
 id: pipefail-shell
 family: run-pipe-shell
-params: { option: 'pipefail' }
+fix-kind: unsafe
+params:
+  option: 'pipefail'
+  fix-insert: "SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]\n"
+  fix-title: 'Set the shell option pipefail before the RUN'
 message: 'set the SHELL option -o pipefail before a RUN with a pipe: a failing command in the pipe is hidden'
 description: >-
   Reports a `RUN` with a pipe (`a | b`) in a stage whose `SHELL` does not set `pipefail`. No earlier

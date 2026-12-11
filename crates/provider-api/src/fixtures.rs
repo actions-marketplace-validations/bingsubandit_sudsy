@@ -7,6 +7,8 @@
 //!   at (`// ^^^ rule-id`, see [`crate::testing::expect`]); no annotation means no diagnostic.
 //! - `<name>.fixed.<ext>` is the text after the safe fixes, `<name>.unsafe.<ext>` after the unsafe
 //!   ones too; a missing file means the fixes change nothing beyond the previous step.
+//! - `<name>.suggested.<ext>` is the text after the suggestions too (the fixes only `fix --apply
+//!   ID` applies); a missing file means the suggestions change nothing beyond the unsafe step.
 //! - `rules.yaml` in the folder holds the rule entries (the mapping under `lint.rules`); without
 //!   it the rule runs as `<rule-id>: warn`. `<name>.rules.yaml` next to an input replaces it for
 //!   that input alone (options, other rules). A folder of several rules lists them in `rules.yaml`.
@@ -63,8 +65,14 @@ pub fn rule_fixtures_dialects(provider: &dyn LanguageProvider, dialects: &[&dyn 
     let bless = std::env::var_os("SUDSY_BLESS").is_some();
     let (mut count, mut failures) = (0, Vec::new());
     let (mut named, mut seen) = (HashSet::new(), HashMap::new());
-    for p in std::iter::once(provider).chain(dialects.iter().copied()) {
-        count += run_folders(p, bless, &mut named, &mut seen, &mut failures);
+    // The base language's folders may hold inputs of a dialect (`.scss`): the dialect's provider
+    // runs them.
+    for (i, p) in std::iter::once(provider)
+        .chain(dialects.iter().copied())
+        .enumerate()
+    {
+        let own = if i == 0 { dialects } else { &[] };
+        count += run_folders(p, own, bless, &mut named, &mut seen, &mut failures);
     }
     let root = fixture_root(provider.language());
     assert!(count > 0, "no rule fixtures under {}", root.display());
@@ -94,6 +102,7 @@ pub fn rule_fixtures_dialects(provider: &dyn LanguageProvider, dialects: &[&dyn 
 /// Runs the fixture folders of one provider's language; returns the number of inputs.
 fn run_folders(
     provider: &dyn LanguageProvider,
+    dialects: &[&dyn LanguageProvider],
     bless: bool,
     named: &mut HashSet<String>,
     seen: &mut HashMap<(String, String), PathBuf>,
@@ -123,7 +132,10 @@ fn run_folders(
             if let Some(other) = seen.insert((annotated.text, rules.clone()), file.clone()) {
                 failures.push(format!("{}\nrepeats {}", file.display(), other.display()));
             }
-            let run = || check(provider, &file, &rules, bless);
+            let dialect = dialects
+                .iter()
+                .find(|d| d.file_matchers().iter().any(|m| m.matches(&file)));
+            let run = || check(dialect.copied().unwrap_or(provider), &file, &rules, bless);
             if let Err(panic) = catch_unwind(AssertUnwindSafe(run)) {
                 let message = panic
                     .downcast_ref::<String>()
@@ -179,6 +191,7 @@ pub fn examples(provider: &dyn LanguageProvider) -> Vec<Example> {
                     .collect(),
                 fixed: fs::read_to_string(sibling(&file, "fixed"))
                     .or_else(|_| fs::read_to_string(sibling(&file, "unsafe")))
+                    .or_else(|_| fs::read_to_string(sibling(&file, "suggested")))
                     .ok(),
                 config: fs::read_to_string(sibling(&file, "rules")).ok(),
             });
@@ -209,6 +222,7 @@ fn is_input(path: &Path) -> bool {
         && !name.ends_with(".rules.yaml")
         && !name.contains(".fixed.")
         && !name.contains(".unsafe.")
+        && !name.contains(".suggested.")
 }
 
 /// `a.json` -> `a.fixed.json`; the per-input config is `a.rules.yaml` whatever the extension.
@@ -239,6 +253,11 @@ fn check(provider: &dyn LanguageProvider, file: &Path, rules: &str, bless: bool)
             &sibling(file, "unsafe"),
             (all != safe).then_some(all.as_str()),
         );
+        let suggested = testing::fix_suggested(provider, &path, &clean, rules);
+        write_or_remove(
+            &sibling(file, "suggested"),
+            (suggested != all).then_some(suggested.as_str()),
+        );
     }
     let text = testing::expect(provider, &none, &path, &annotated, rules);
     let expected = |kind: &str, otherwise: &str| {
@@ -251,11 +270,18 @@ fn check(provider: &dyn LanguageProvider, file: &Path, rules: &str, bless: bool)
         "safe fixes differ from {}",
         sibling(file, "fixed").display()
     );
+    let all = expected("unsafe", &safe);
     assert_eq!(
         testing::fix(provider, &path, &text, rules, true),
-        expected("unsafe", &safe),
+        all,
         "fixes with unsafe differ from {}",
         sibling(file, "unsafe").display()
+    );
+    assert_eq!(
+        testing::fix_suggested(provider, &path, &text, rules),
+        expected("suggested", &all),
+        "fixes with suggestions differ from {}",
+        sibling(file, "suggested").display()
     );
 }
 

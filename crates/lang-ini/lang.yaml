@@ -1,19 +1,28 @@
+enabled_by_default: true
 vscode-languages: [ini]
 grammar-crate: tree-sitter-ini
 grammar-path: grammars/tree-sitter-ini
 extensions: [ini, cfg]
 file-names: [.gitconfig, .gitmodules]
 formatter: IniFormatter
+foreign:
+  - kind: non-INI
+    reason: the file is not INI
+    match: ['(?m)^[A-Za-z_][\w.-]*[ \t]+[^\s=:;#]']
 dev-deps: [insta]
 options:
   - final_newline: true
   - end_of_line
   - space_around_equals:
-      default: true
+      default: false
       doc: "Write `key = value` rather than `key=value`."
-  - max_blank_lines: [1, "Largest number of blank lines kept between settings, sections and comments."]
+  - max_blank_lines:
+      [
+        1,
+        "Largest number of blank lines kept between settings, sections and comments."
+      ]
 mapping:
-  same: 'document section setting comment continuation'
+  same: "document section setting comment continuation"
   SectionHeader: section_name
   Name: text
   Key: setting_name

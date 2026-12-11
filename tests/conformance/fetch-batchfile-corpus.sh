@@ -40,7 +40,6 @@ for line in \
   'emscripten-core/emscripten 26fa03e2ad5aba9a2be222c83cc980824fa3c0b1 $P' \
   'protocolbuffers/protobuf e5bed28d750c106809c00ab179f56ed5826474b0 $P' \
   'wireshark/wireshark 97b0826c248400788b03936a8f05151fd2369727 $P' \
-  'gradle/gradle 80e3397340ca2cdabb3a4f429ae3a7baa7f755e9 $P' \
-  ; do
+  'gradle/gradle 80e3397340ca2cdabb3a4f429ae3a7baa7f755e9 $P'; do
   fetch_tarballs batchfile <<<"${line//\$P/$P}" || echo "no batch file: ${line%% *}"
 done

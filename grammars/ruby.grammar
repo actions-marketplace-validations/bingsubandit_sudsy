@@ -16,6 +16,9 @@ suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress directive "rubocop:"
 suppress directive-group "Lint" "Style" "Layout" "Metrics" "Naming" "Security" "Gemspec" "Bundler" "Migration"
+suppress disable-line-or-block "rubocop:disable" "rubocop:todo" from rubocop
+suppress disable-next-line "rubocop:disable-next" "rubocop:todo-next" from rubocop
+suppress enable "rubocop:enable" from rubocop
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

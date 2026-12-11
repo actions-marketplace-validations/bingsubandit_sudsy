@@ -16,6 +16,7 @@ assignment_layout
 assignment_left_min_parameters
 assignment_left_unless_kinds
 assignment_op_token_skip_kinds
+binary_break_kinds
 binary_group_mixed_chains
 binary_group_single
 binary_hug
@@ -66,6 +67,7 @@ member_chain_min_calls
 member_chain_min_groups
 member_chain_short_head
 member_chain_style
+member_chain_width
 open_comment_inside_parents
 paren_line_end_parents
 raw_string_calls

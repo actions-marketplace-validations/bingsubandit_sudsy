@@ -18,6 +18,7 @@ go
 graphql
 groovy
 handlebars
+helm
 hcl
 html
 ignore
@@ -33,12 +34,14 @@ latex
 less
 lua
 makefile
+mako
 markdown
 objective-c
 objective-cpp
 perl
 php
 powershell
+procfile
 properties
 proto
 proto3

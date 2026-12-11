@@ -13,7 +13,9 @@ using Sudsy.Worker.Mapping;
 var corpus = args[0];
 var outDir = args[1];
 Directory.CreateDirectory(outDir);
-var files = Directory.EnumerateFiles(corpus, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToList();
+var files = Directory.EnumerateFiles(corpus, "*.cs", SearchOption.AllDirectories)
+    .Order(StringComparer.Ordinal)
+    .ToList();
 var texts = files.Select(f => Encoding.UTF8.GetString(File.ReadAllBytes(f))).ToList();
 var totalBytes = texts.Sum(t => (long)Encoding.UTF8.GetByteCount(t));
 Console.WriteLine($"{files.Count} files, {totalBytes / 1e6:F1} MB");

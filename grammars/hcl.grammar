@@ -12,6 +12,8 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-line-or-next "tflint-ignore" from tflint
+suppress disable-file "tflint-ignore-file" from tflint
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

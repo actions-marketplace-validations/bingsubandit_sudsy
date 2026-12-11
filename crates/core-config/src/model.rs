@@ -232,14 +232,54 @@ impl Depth {
     }
 }
 
-/// What the project says about a language that may not be installed (pack mode only).
+/// What the project says about a language (`languages:`): whether it is on, and whether it may be
+/// missing (pack mode only).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Need {
-    /// The project needs it; in a pack-mode build its files are skipped with a warning while missing.
+    /// The project needs it (so it is on); in a pack-mode build its files are skipped with a
+    /// warning while missing.
     Required,
     /// Its files are skipped silently when it is missing.
     Ignored,
+    /// On, also a language that is off by default.
+    On,
+    /// Off, also a language that is on by default; its files are skipped without a note.
+    Off,
+}
+
+/// Whether a language's files are handled in a project (`languages:` over the language's
+/// `enabled_by_default`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Enablement {
+    On,
+    /// Not named by the project, and off by default: the run says how to turn it on.
+    OffByDefault,
+    /// The project wrote `off`.
+    OffByProject,
+}
+
+/// The environment variable that turns every language on that the project does not turn off
+/// (the parity, bench and first-use scripts measure all of them).
+pub const ENABLE_ALL_ENV: &str = "SUDSY_ENABLE_ALL_LANGUAGES";
+
+/// Whether [`ENABLE_ALL_ENV`] is set.
+pub fn enable_all() -> bool {
+    std::env::var_os(ENABLE_ALL_ENV).is_some()
+}
+
+impl Need {
+    /// A language's enablement given what the project says (`named`, the closest file wins),
+    /// whether the language is on by default and whether every language is turned on
+    /// ([`enable_all`]).
+    pub fn enablement(named: Option<Need>, on_by_default: bool, all: bool) -> Enablement {
+        match named {
+            Some(Need::Off) => Enablement::OffByProject,
+            Some(Need::On | Need::Required) => Enablement::On,
+            _ if on_by_default || all => Enablement::On,
+            _ => Enablement::OffByDefault,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -252,6 +292,8 @@ pub struct Config {
     pub exclude: Vec<Spanned<String>>,
     /// Analysis depth for rules; `standard` when unset.
     pub analysis: Option<Depth>,
+    /// Leave minified files out of a walk (default true).
+    pub skip_minified: Option<bool>,
     /// Shared format options (every language).
     pub format: Options,
     pub lint: LintSection,
@@ -267,6 +309,7 @@ const CONFIG_KEYS: &[&str] = &[
     "include",
     "exclude",
     "analysis",
+    "skip_minified",
     "format",
     "lint",
     "plugins",
@@ -290,6 +333,7 @@ impl<'de> Deserialize<'de> for Config {
                         "include" => c.include = map.next_value()?,
                         "exclude" => c.exclude = map.next_value()?,
                         "analysis" => c.analysis = map.next_value()?,
+                        "skip_minified" => c.skip_minified = map.next_value()?,
                         "format" => c.format = map.next_value()?,
                         "lint" => c.lint = map.next_value()?,
                         "plugins" => c.plugins = map.next_value()?,
@@ -319,5 +363,44 @@ impl Config {
         self.languages
             .iter()
             .chain(self.overrides.iter().flat_map(|o| o.languages.iter()))
+    }
+}
+
+#[cfg(test)]
+mod enablement_tests {
+    use super::{Enablement, Need};
+
+    #[test]
+    fn the_project_beats_the_default_and_required_turns_a_language_on() {
+        assert_eq!(Need::enablement(None, true, false), Enablement::On);
+        assert_eq!(
+            Need::enablement(None, false, false),
+            Enablement::OffByDefault
+        );
+        assert_eq!(Need::enablement(None, false, true), Enablement::On);
+        assert_eq!(
+            Need::enablement(Some(Need::Off), false, true),
+            Enablement::OffByProject
+        );
+        assert_eq!(
+            Need::enablement(Some(Need::On), false, false),
+            Enablement::On
+        );
+        assert_eq!(
+            Need::enablement(Some(Need::Required), false, false),
+            Enablement::On
+        );
+        assert_eq!(
+            Need::enablement(Some(Need::Off), true, false),
+            Enablement::OffByProject
+        );
+        assert_eq!(
+            Need::enablement(Some(Need::Ignored), false, false),
+            Enablement::OffByDefault
+        );
+        assert_eq!(
+            Need::enablement(Some(Need::Ignored), true, false),
+            Enablement::On
+        );
     }
 }

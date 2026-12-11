@@ -59,6 +59,25 @@ pub fn last(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Option<SyntaxToken> {
     }
 }
 
+/// A token with its comments, line comments after a closer staying at the end of its line
+/// ([`token_deferring_comments`] with the closers of the comment style).
+pub fn tok_deferring(cx: &FormatCtx<'_>, t: &SyntaxToken) -> Doc {
+    token_deferring_comments(cx, t, cx.comment_style.trailing_counts_after)
+}
+
+/// [`el`] printing tokens by [`tok_deferring`].
+pub fn el_deferring(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Result<Doc, FormatError> {
+    match e {
+        SyntaxElement::Node(n) => cx.format(n),
+        SyntaxElement::Token(t) => Ok(tok_deferring(cx, t)),
+    }
+}
+
+/// Is the element a token with exactly this text?
+pub fn is_tok(e: &SyntaxElement, text: &str) -> bool {
+    matches!(e, SyntaxElement::Token(t) if t.text() == text)
+}
+
 /// The element as a document: a node formatted, a token with its comments.
 pub fn el(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Result<Doc, FormatError> {
     match e {
@@ -143,16 +162,22 @@ pub fn plain(
 ) -> Result<Doc, FormatError> {
     let mut parts = Vec::with_capacity(els.len() * 2);
     let mut prev: Option<SyntaxToken> = None;
+    // (no blank after an element that ends in a line break: it would start the next line)
+    let mut on_new_line = false;
     for e in els {
+        let d = doc(e)?;
+        let next_line = d.ends_in_hardline();
         let (Some(a), Some(b)) = (prev.take(), first(cx, e)) else {
             prev = last(cx, e).or(prev);
-            parts.push(doc(e)?);
+            parts.push(d);
+            on_new_line = next_line;
             continue;
         };
-        if rows.spaced(&a, &b) {
+        if rows.spaced(&a, &b) && !on_new_line {
             parts.push(gap(cx, &a));
         }
-        parts.push(doc(e)?);
+        parts.push(d);
+        on_new_line = next_line;
         prev = last(cx, e);
     }
     Ok(doc::concat(parts))
@@ -174,7 +199,12 @@ pub fn token_deferring_comments(cx: &FormatCtx<'_>, t: &SyntaxToken, closers: &[
         cx.leading_comments_doc(t)
     };
     let mut parts = vec![lead, cx.token_text(t)];
-    let ends = closers.contains(&t.text());
+    let ends = closers.contains(&t.text())
+        && !(cx.comment_style.annotation_free
+            && t.parent_ancestors().any(|p| {
+                cx.grammar.has_tag(p.kind(), "annotation")
+                    && cx.last_token(&p).is_some_and(|l| l == *t)
+            }));
     for c in &trailing {
         let text = doc::text(cx.comment_style.line_text(c).into_owned());
         if c.kind == CommentKind::Block {

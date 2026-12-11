@@ -13,8 +13,8 @@ namespace Sudsy.Worker.Semantics;
 /// without a message, and inheritdoc on members that inherit nothing.</summary>
 internal sealed class SymbolFindings
 {
-    private static readonly SymbolDisplayFormat Qualified =
-        SymbolDisplayFormat.FullyQualifiedFormat.WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted);
+    private static readonly SymbolDisplayFormat Qualified = SymbolDisplayFormat.FullyQualifiedFormat.WithGlobalNamespaceStyle(
+        SymbolDisplayGlobalNamespaceStyle.Omitted);
 
     private readonly Document document;
     private readonly SemanticModel model;
@@ -126,10 +126,19 @@ internal sealed class SymbolFindings
         {
             InheritDoc(node, true);
         }
-        else if (node is ConstructorDeclarationSyntax or DestructorDeclarationSyntax or EventDeclarationSyntax
-                 or MethodDeclarationSyntax or PropertyDeclarationSyntax or EventFieldDeclarationSyntax
-                 or FieldDeclarationSyntax or IndexerDeclarationSyntax or OperatorDeclarationSyntax
-                 or ConversionOperatorDeclarationSyntax)
+        else if (
+            node
+            is ConstructorDeclarationSyntax
+            or DestructorDeclarationSyntax
+            or EventDeclarationSyntax
+            or MethodDeclarationSyntax
+            or PropertyDeclarationSyntax
+            or EventFieldDeclarationSyntax
+            or FieldDeclarationSyntax
+            or IndexerDeclarationSyntax
+            or OperatorDeclarationSyntax
+            or ConversionOperatorDeclarationSyntax
+        )
         {
             InheritDoc(node, false);
         }
@@ -164,7 +173,10 @@ internal sealed class SymbolFindings
             return;
         }
 
-        var found = model.GetSpeculativeSymbolInfo(parent.SpanStart, speculative, SpeculativeBindingOption.BindAsExpression);
+        var found = model.GetSpeculativeSymbolInfo(
+            parent.SpanStart,
+            speculative,
+            SpeculativeBindingOption.BindAsExpression);
         if (SymbolEqualityComparer.Default.Equals(target, found.Symbol))
         {
             Add("base_call", b.Span, "this");
@@ -184,13 +196,21 @@ internal sealed class SymbolFindings
             case NameColonSyntax:
             case NameEqualsSyntax:
             case NameMemberCrefSyntax:
-            case AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax or AnonymousObjectMemberDeclaratorSyntax } a when a.Left == id:
+            case AssignmentExpressionSyntax {
+                Parent: InitializerExpressionSyntax or AnonymousObjectMemberDeclaratorSyntax
+            } a when a.Left == id:
                 return;
         }
 
-        if (id.Parent is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } }
-            || id.Ancestors().OfType<InvocationExpressionSyntax>().Any(i => i.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }
-                && model.GetSymbolInfo(i).Symbol is null))
+        if (
+            id.Parent
+            is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } }
+            || id.Ancestors()
+                .OfType<InvocationExpressionSyntax>()
+                .Any(
+                    i => i.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }
+                        && model.GetSymbolInfo(i).Symbol is null)
+        )
         {
             return;
         }
@@ -220,7 +240,11 @@ internal sealed class SymbolFindings
         {
             case IObjectCreationOperation o:
                 type = o.Constructor?.ContainingType ?? o.Type;
-                if (!o.Arguments.IsEmpty || o.Initializer is not null || o.Constructor is { IsImplicitlyDeclared: false })
+                if (
+                    !o.Arguments.IsEmpty
+                    || o.Initializer is not null
+                    || o.Constructor is { IsImplicitlyDeclared: false }
+                )
                 {
                     return;
                 }
@@ -243,7 +267,10 @@ internal sealed class SymbolFindings
             return;
         }
 
-        Add("default_value_constructor", node.Span, node is ObjectCreationExpressionSyntax e ? Replacement(e, type as INamedTypeSymbol) : "");
+        Add(
+            "default_value_constructor",
+            node.Span,
+            node is ObjectCreationExpressionSyntax e ? Replacement(e, type as INamedTypeSymbol) : "");
     }
 
     private static string Replacement(ObjectCreationExpressionSyntax node, INamedTypeSymbol? type)
@@ -251,7 +278,8 @@ internal sealed class SymbolFindings
         var text = node.Type.ToString().Trim();
         var inParameterDefault = node.Parent?.Parent is ParameterSyntax { Parent.Parent: BaseMethodDeclarationSyntax };
         var native = text is "nint" or "nuint";
-        var known = type?.ToDisplayString() is "System.Threading.CancellationToken" or "System.Guid"
+        var known =
+            type?.ToDisplayString() is "System.Threading.CancellationToken" or "System.Guid"
             || type?.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr;
         if (known && !inParameterDefault && !native)
         {
@@ -280,9 +308,13 @@ internal sealed class SymbolFindings
 
     private void UnqualifiedUsing(UsingDirectiveSyntax u)
     {
-        if (u.Parent is not BaseNamespaceDeclarationSyntax ns
+        if (
+            u.Parent is not BaseNamespaceDeclarationSyntax ns
             || u.Name is not { } name
-            || name.DescendantNodesAndSelf().OfType<AliasQualifiedNameSyntax>().Any(a => a.Alias.Identifier.IsKind(SyntaxKind.GlobalKeyword)))
+            || name.DescendantNodesAndSelf()
+                .OfType<AliasQualifiedNameSyntax>()
+                .Any(a => a.Alias.Identifier.IsKind(SyntaxKind.GlobalKeyword))
+        )
         {
             return;
         }
@@ -301,12 +333,16 @@ internal sealed class SymbolFindings
         var qualified = symbol.ToDisplayString(Qualified);
         var written = string.Concat(name.ToString().Where(c => !char.IsWhiteSpace(c)));
         var first = name.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().FirstOrDefault();
-        if (string.Concat(qualified.Where(c => !char.IsWhiteSpace(c))) == written || (first is not null && model.GetAliasInfo(first) is not null))
+        if (
+            string.Concat(qualified.Where(c => !char.IsWhiteSpace(c))) == written
+            || (first is not null && model.GetAliasInfo(first) is not null)
+        )
         {
             return;
         }
 
-        var report = symbol.Kind == SymbolKind.Namespace
+        var report =
+            symbol.Kind == SymbolKind.Namespace
             || (symbol.Kind == SymbolKind.NamedType && ns.Name.ToString() != symbol.ContainingNamespace.ToString());
         if (report)
         {
@@ -325,7 +361,11 @@ internal sealed class SymbolFindings
 
         foreach (var lambda in node.AncestorsAndSelf().OfType<AnonymousFunctionExpressionSyntax>())
         {
-            if (SymbolEqualityComparer.Default.Equals(model.GetTypeInfo(lambda).ConvertedType?.OriginalDefinition, expressionType))
+            if (
+                SymbolEqualityComparer.Default.Equals(
+                    model.GetTypeInfo(lambda).ConvertedType?.OriginalDefinition,
+                    expressionType)
+            )
             {
                 return true;
             }
@@ -363,14 +403,17 @@ internal sealed class SymbolFindings
             return;
         }
 
-        if (g.Identifier.ValueText == "ValueTuple"
+        if (
+            g.Identifier.ValueText == "ValueTuple"
             && model.GetSymbolInfo(g).Symbol is INamedTypeSymbol { IsTupleType: true } t
             && t.TupleElements.Length > 1
-            && !InExpressionTree(context))
+            && !InExpressionTree(context)
+        )
         {
-            var text = where is null
-                ? "(" + string.Join(", ", g.TypeArgumentList.Arguments.Select(a => a.ToString().Trim())) + ")"
-                : "";
+            var text =
+                where is null
+                    ? "(" + string.Join(", ", g.TypeArgumentList.Arguments.Select(a => a.ToString().Trim())) + ")"
+                    : "";
             Add("value_tuple", where ?? whole.Span, text);
             return;
         }
@@ -384,11 +427,13 @@ internal sealed class SymbolFindings
     private void Invocation(InvocationExpressionSyntax i)
     {
         DebugMessage(i);
-        if (i.ArgumentList.Arguments.Count >= 2
+        if (
+            i.ArgumentList.Arguments.Count >= 2
             && i.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Create" } access
             && model.GetSymbolInfo(i).Symbol is IMethodSymbol m
             && SymbolEqualityComparer.Default.Equals(m.ContainingType, valueTupleType)
-            && !InExpressionTree(i))
+            && !InExpressionTree(i)
+        )
         {
             // The report is on the member access; the fix replaces the whole call.
             var text = "(" + string.Join(", ", i.ArgumentList.Arguments.Select(a => a.ToString().Trim())) + ")";
@@ -396,7 +441,11 @@ internal sealed class SymbolFindings
         }
     }
 
-    private void Signature(SyntaxNode declaration, TypeSyntax? returns, ParameterListSyntax? parameters, bool isOverride)
+    private void Signature(
+        SyntaxNode declaration,
+        TypeSyntax? returns,
+        ParameterListSyntax? parameters,
+        bool isOverride)
     {
         var types = new List<TypeSyntax>();
         if (returns is not null)
@@ -482,8 +531,12 @@ internal sealed class SymbolFindings
             "Fail" => ("debug_fail_message", 0),
             _ => ("", 0),
         };
-        if (kind == "" || model.GetSymbolInfo(i).Symbol is not IMethodSymbol m2
-            || !SymbolEqualityComparer.Default.Equals(m2.ContainingType, debugType) || m2.Name != name)
+        if (
+            kind == ""
+            || model.GetSymbolInfo(i).Symbol is not IMethodSymbol m2
+            || !SymbolEqualityComparer.Default.Equals(m2.ContainingType, debugType)
+            || m2.Name != name
+        )
         {
             return;
         }
@@ -511,13 +564,20 @@ internal sealed class SymbolFindings
             return;
         }
 
-        if (!typeLike && declaration is MemberDeclarationSyntax member
-            && member.Modifiers.Any(SyntaxKind.OverrideKeyword))
+        if (
+            !typeLike
+            && declaration is MemberDeclarationSyntax member
+            && member.Modifiers.Any(SyntaxKind.OverrideKeyword)
+        )
         {
             return;
         }
 
-        var doc = declaration.GetLeadingTrivia().Select(t => t.GetStructure()).OfType<DocumentationCommentTriviaSyntax>().LastOrDefault();
+        var doc = declaration
+            .GetLeadingTrivia()
+            .Select(t => t.GetStructure())
+            .OfType<DocumentationCommentTriviaSyntax>()
+            .LastOrDefault();
         var element = doc?.Content.Select(Element).FirstOrDefault(e => e is not null && !HasCref(e));
         if (element is null)
         {
@@ -532,9 +592,14 @@ internal sealed class SymbolFindings
                 symbol = model.GetDeclaredSymbol(first);
             }
 
-            if (declaration is ConstructorDeclarationSyntax && symbol is IMethodSymbol { ContainingType.BaseType: { } baseType } ctor
-                && baseType.Constructors.Any(b => b.Parameters.Length == ctor.Parameters.Length
-                    && b.Parameters.Zip(ctor.Parameters).All(p => SymbolEqualityComparer.Default.Equals(p.First.Type, p.Second.Type))))
+            if (
+                declaration is ConstructorDeclarationSyntax
+                && symbol is IMethodSymbol { ContainingType.BaseType: { } baseType } ctor
+                && baseType.Constructors.Any(
+                    b => b.Parameters.Length == ctor.Parameters.Length
+                        && b.Parameters.Zip(ctor.Parameters).All(
+                            p => SymbolEqualityComparer.Default.Equals(p.First.Type, p.Second.Type)))
+            )
             {
                 return;
             }
@@ -551,9 +616,10 @@ internal sealed class SymbolFindings
     /// <summary>Implements an interface member, implicitly or explicitly.</summary>
     private static bool Inherits(ISymbol symbol) =>
         FileQueries.Implements(symbol)
-        || symbol is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 }
-            or IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 }
-            or IEventSymbol { ExplicitInterfaceImplementations.Length: > 0 };
+        || symbol
+        is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 }
+        or IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 }
+        or IEventSymbol { ExplicitInterfaceImplementations.Length: > 0 };
 
     private static XmlNodeSyntax? Element(XmlNodeSyntax node) => node switch
     {

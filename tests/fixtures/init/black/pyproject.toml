@@ -1,0 +1,11 @@
+[tool.black]
+line-length = 100
+target-version = ["py38", "py311", "py312"]
+skip-string-normalization = true
+skip-magic-trailing-comma = true
+preview = true
+extend-exclude = '''
+/(
+  migrations
+)/
+'''

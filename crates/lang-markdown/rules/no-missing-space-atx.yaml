@@ -1,7 +1,7 @@
 id: no-missing-space-atx
 message: there is no space after the # of the heading
 description: >-
-  Reports a paragraph that starts with one to six `#` and no space after them (`#Heading`).
+  Reports a paragraph that starts with one to six `#` and no space after them (`#Heading`). Not reported in a list item, where `- #20 item` is an issue number.
 why: >-
   To a reader this is a heading, but CommonMark needs a space after the `#`, so it is plain text
   with a `#` in front. The heading is missing from the outline and from the table of contents.
@@ -15,4 +15,10 @@ rule:
   kind: Inline
   regex: '^#{1,6}[^#\s]'
   not-inside:
-    kind: Heading
+    any:
+      - kind: Heading
+      - kind: ListItem
+fix-regex: '^(?<H>#{1,6})'
+fix: '$H '
+fix-on: $H
+fix-kind: unsafe

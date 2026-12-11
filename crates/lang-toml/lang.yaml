@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [toml]
 grammar-crate: tree-sitter-toml-ng
 grammar-version: "0.7"
@@ -8,7 +9,7 @@ deps: [rowan, tree-sitter, unicode-width]
 dev-deps: [insta]
 options:
   - line_width: 80
-  - indent_size: 2
+  - indent_size: 4
   - indent_style
   - final_newline: true
   - end_of_line
@@ -16,20 +17,33 @@ options:
   - array_bracket_spacing: false
   - collapse:
       values: ["preserve", "always", "never"]
-      default: "preserve"
+      default: "always"
       doc: "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines."
   - trailing_commas:
       values: ["never", "multiline"]
       default: "multiline"
       doc: "Trailing comma after the last item of a multi-line array."
-  - max_blank_lines: [1, "Largest number of blank lines kept between entries, tables and comments."]
+  - max_blank_lines:
+      [
+        1,
+        "Largest number of blank lines kept between entries, tables and comments."
+      ]
   - align_comments:
       default: false
       doc: "Start the trailing comments of consecutive entries in one column (entries with no              blank line or comment line between them); a run with an entry on several lines is not \n             aligned."
 presets: [taplo-compat]
 mapping:
-  wrap: {BareKey: Key, QuotedKey: Key, String: Literal, Integer: Literal, Float: Literal, Boolean: Literal, DateTime: Literal}
-  same: 'document table pair array inline_table comment bare_key quoted_key string integer float boolean'
+  wrap:
+    {
+      BareKey: Key,
+      QuotedKey: Key,
+      String: Literal,
+      Integer: Literal,
+      Float: Literal,
+      Boolean: Literal,
+      DateTime: Literal
+    }
+  same: "document table pair array inline_table comment bare_key quoted_key string integer float boolean"
   ArrayTable: table_array_element
   Key: dotted_key
   DateTime: offset_date_time local_date_time local_date local_time

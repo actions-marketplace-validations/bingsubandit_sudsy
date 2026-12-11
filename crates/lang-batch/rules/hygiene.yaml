@@ -41,7 +41,7 @@ why: >-
 
   To fix, write `if errorlevel 1 (...)` for a failure.
 example: "if not errorlevel 0 exit /b 1"
-severity: off
+severity: warn
 category: correctness
 rule:
   kind: IfCommand

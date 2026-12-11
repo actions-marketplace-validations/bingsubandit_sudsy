@@ -279,6 +279,16 @@ fn parenthesized_node(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     else {
         return Err(shape_error("Parenthesized"));
     };
+    // `((x for x in y))` is `(x for x in y)`: a generator has parentheses of its own.
+    let inner = shapes::unwrap(cx.grammar, node);
+    if inner.kind() == k::EXPR_GENERATOR
+        && inner.children_with_tokens().any(|c| c.kind() == k::LPAR)
+        && !node
+            .descendants_with_tokens()
+            .any(|e| e.kind() == k::COMMENT)
+    {
+        return expr(cx, &inner);
+    }
     // `((x))` is `(x)`: the shared pair rule drops a pair inside a pair.
     let nested = node.parent().is_some_and(|p| p.kind() == k::PARENTHESIZED)
         || node
@@ -291,7 +301,7 @@ fn parenthesized_node(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             .any(|e| e.kind() == k::COMMENT)
     {
         let policy = shapes::ParenPolicy {
-            layout: shapes::ParenLayout::Flat,
+            layout: shapes::ParenLayout::Group,
             unneeded: shapes::Unneeded::Drop,
         };
         return with_fluent(true, || {

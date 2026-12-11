@@ -1,0 +1,8 @@
+root = false
+
+[*.cs]
+Indent_Size = 2
+tab_width = 4
+
+[*.vb]
+indent_size = 4

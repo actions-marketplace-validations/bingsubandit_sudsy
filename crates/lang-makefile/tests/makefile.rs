@@ -3,7 +3,13 @@ use provider_api::format_testing::{assert_file_names, assert_formats, check_corp
 /// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
 #[track_caller]
 fn fmt(input: &str) -> String {
-    assert_formats(lang_makefile::provider(), "Makefile", input)
+    let mut formatting =
+        provider_api::format_testing::Formatting::new(lang_makefile::provider(), "Makefile");
+    formatting.options = vec![(
+        "spaced_assignments",
+        core_config::OptionValue::String("all".into()),
+    )];
+    core_format::testing::assert_formats(&formatting, input)
 }
 
 /// Every Makefile of the pinned corpus (`tests/conformance/fetch-makefile-corpus.sh`) parses,
@@ -101,6 +107,16 @@ fn the_trailing_blank_of_a_value_is_kept() {
     assert_eq!(fmt(src), src);
 }
 
+/// The same holds for a glued operator, a blank before a comment, an `export` and a conditional.
+#[test]
+fn the_trailing_blank_is_kept_in_every_assignment_form() {
+    let src = "A=b \nexport B = c \nC = d # e\nifdef X\nF = g \nendif\n";
+    assert_eq!(
+        fmt(src),
+        "A = b \nexport B = c \nC = d # e\nifdef X\nF = g \nendif\n"
+    );
+}
+
 /// The blanks before the backslash that continues a line after the first are one blank in make.
 #[test]
 fn blanks_before_a_value_continuation_are_one() {
@@ -195,8 +211,16 @@ fn plain_assignments_are_spaced_the_others_stay() {
         mbake(src),
         "A = 1\nB := 2\n  C=3\nexport D=4\nx: E=5\nF-G=6\nH=$(I:%=%.o)\nJ=a:b\nK = http://a\nL = M:N\n"
     );
-    // the default spaces all of them
+    // `all` spaces all of them; plain is the default
     assert_eq!(fmt("  C=3\nF-G=6\nJ=a:b\n"), "C = 3\nF-G = 6\nJ = a:b\n");
+    assert_eq!(
+        assert_formats(
+            lang_makefile::provider(),
+            "Makefile",
+            "  C=3\nF-G=6\nJ=a:b\nK=1\n"
+        ),
+        "  C=3\nF-G=6\nJ=a:b\nK = 1\n"
+    );
 }
 
 /// A line that stays as written keeps the blanks around its colon and in its value.

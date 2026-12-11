@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [ruby]
 extensions: [rb, rake, gemspec, ru]
 file-names: [Gemfile, Rakefile, Guardfile, Capfile]
@@ -14,7 +15,14 @@ format-rows:
     jump: [Return, Break, Next, Redo, Retry]
     jump-words: [raise, fail, throw]
     modifiers: [private, protected, public, module_function]
-    magic: [frozen_string_literal, encoding, coding, warn_indent, shareable_constant_value]
+    magic:
+      [
+        frozen_string_literal,
+        encoding,
+        coding,
+        warn_indent,
+        shareable_constant_value
+      ]
     body: [Class, Module, Def, Block]
     defs: [Def, Class, Module]
   indents:
@@ -42,7 +50,14 @@ options:
   - line_width: 120
   - indent_style
   - final_newline: true
-  - max_blank_lines: [1, "Largest number of blank lines kept between lines (RuboCop Layout/EmptyLines)."]
+  - max_blank_lines:
+      [
+        1,
+        "Largest number of blank lines kept between lines (RuboCop Layout/EmptyLines)."
+      ]
   - end_of_line
 families: rules::FAMILIES
 presets: [rubocop]
+lint-defaults:
+  no-assignment-in-condition: warn
+  no-broad-catch: off

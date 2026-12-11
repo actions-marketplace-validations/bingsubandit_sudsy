@@ -5,7 +5,12 @@ use core_format::testing::assert_formats;
 use provider_api::format_testing::Formatting;
 
 fn fmt(input: &str) -> String {
-    assert_formats(&Formatting::new(lang_js::provider(), "a.jsx"), input)
+    let mut subject = Formatting::new(lang_js::provider(), "a.jsx");
+    subject.options = vec![(
+        "quote_style",
+        core_config::OptionValue::String("double".into()),
+    )];
+    assert_formats(&subject, input)
 }
 
 #[test]
@@ -174,6 +179,10 @@ fn jsx_single_quote_and_bracket_same_line() {
     use core_config::OptionValue::Bool;
     let mut subject = Formatting::new(lang_js::provider(), "a.jsx");
     subject.options = vec![
+        (
+            "quote_style",
+            core_config::OptionValue::String("double".into()),
+        ),
         ("jsx_single_quote", Bool(true)),
         ("bracket_same_line", Bool(true)),
     ];

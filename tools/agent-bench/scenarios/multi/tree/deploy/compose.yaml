@@ -1,0 +1,11 @@
+---
+services:
+  web:
+    build: .
+    ports:
+      - "9000:9000"
+    environment:
+      LOG_LEVEL: info
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.main"]
+      interval: 30s

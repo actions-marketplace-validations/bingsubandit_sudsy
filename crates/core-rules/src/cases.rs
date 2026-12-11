@@ -1,5 +1,6 @@
 //! `no-duplicate-case`, on the `#switch` and `#case` roles: two arms of one switch with the same
-//! test (the `test` field of a case; an arm with several labels has one per label).
+//! test (the `test` field of a case; an arm with several labels has one per label) and the same
+//! `guard` field.
 //!
 //! concept: no-duplicate-case
 //! what: Two arms of one switch with the same test.
@@ -47,7 +48,7 @@ rule! {
         category: Suspicious,
         default: Warn,
         description: "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as \
-              the test of an earlier arm of the same statement (`case 1:` twice). The second arm \
+              the test of an earlier arm of the same statement (`case 1:` twice), with the same guard. The second arm \
               is reported, the first is shown as related.",
         why: "Only the first arm with that test can run, so the second is dead code. It is \
               usually a copy that should have had another value, and the case it was meant for \
@@ -63,9 +64,11 @@ rule! {
         cases(node, g, &mut found, 2);
         let mut seen = Repeats::default();
         for case in found {
+            // A guarded arm (`case 1 if x`) is another test than the same pattern with another guard.
+            let guard = g.slot(&case, "guard").map(|e| format!(" if {}", words(&e, g)));
             for test in g.slots(&case, "test") {
                 let range = significant_range(&case, g);
-                let key = words(&test, g);
+                let key = words(&test, g) + guard.as_deref().unwrap_or("");
                 seen.check(ctx, key, range, || "duplicate case label".to_string(), "first case");
             }
         }

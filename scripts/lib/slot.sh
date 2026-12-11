@@ -1,6 +1,11 @@
-# Sourced by the scripts that use the build slot, after `cd` to the worktree root. The worktree's
-# .cargo/tmp/SLOT (one line, the slot's absolute path) wins over CARGO_TARGET_DIR: subagents inherit
-# the lead's variable, which names another slot. Without the file, CARGO_TARGET_DIR is used as set.
-if [ -s .cargo/tmp/SLOT ]; then
-  CARGO_TARGET_DIR=$(tr -d '[:space:]' <.cargo/tmp/SLOT); export CARGO_TARGET_DIR
+# Sourced by the scripts that use a build slot, after `cd` to the worktree root. With $SUDSY_OPS set
+# (an outside setup of the machine), $SUDSY_OPS/scripts/slot.sh decides CARGO_TARGET_DIR and defines
+# claim_slot, touch_changed and sweep_slot. Without it, CARGO_TARGET_DIR is used as set (cargo's
+# default is target/) and the three functions do nothing.
+if [ -n "${SUDSY_OPS:-}" ] && [ -f "$SUDSY_OPS/scripts/slot.sh" ]; then
+  . "$SUDSY_OPS/scripts/slot.sh"
+else
+  claim_slot() { :; }
+  touch_changed() { :; }
+  sweep_slot() { :; }
 fi

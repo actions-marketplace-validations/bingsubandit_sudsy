@@ -51,6 +51,35 @@ entries:
   variables-in-allowed-position: planned
 deferred:
   - gap: "Possible without a schema; not built yet."
-    ids: [description-style, input-name, lone-executable-definition, match-document-filename, no-hashtag-description, no-root-type, require-deprecation-date, require-deprecation-reason, require-description, require-nullable-fields-with-oneof, require-type-pattern-with-oneof]
+    ids:
+      [
+        description-style,
+        input-name,
+        lone-executable-definition,
+        match-document-filename,
+        no-hashtag-description,
+        no-root-type,
+        require-deprecation-date,
+        require-deprecation-reason,
+        require-description,
+        require-nullable-fields-with-oneof,
+        require-type-pattern-with-oneof
+      ]
   - gap: "Needs a schema, the other files of the project or operation usage."
-    ids: [no-deprecated, no-one-place-fragments, no-scalar-result-type-on-mutation, no-unreachable-types, no-unused-fields, relay-arguments, relay-connection-types, relay-edge-types, relay-page-info, require-field-of-type-query-in-mutation-result, require-import-fragment, require-nullable-result-in-root, require-selections, strict-id-in-types]
+    ids:
+      [
+        no-deprecated,
+        no-one-place-fragments,
+        no-scalar-result-type-on-mutation,
+        no-unreachable-types,
+        no-unused-fields,
+        relay-arguments,
+        relay-connection-types,
+        relay-edge-types,
+        relay-page-info,
+        require-field-of-type-query-in-mutation-result,
+        require-import-fragment,
+        require-nullable-result-in-root,
+        require-selections,
+        strict-id-in-types
+      ]

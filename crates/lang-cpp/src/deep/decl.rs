@@ -76,6 +76,12 @@ impl Cx<'_> {
         }
         if self.word(s, b, "using") {
             let end = self.simple_end(a, b);
+            // (the operand of a `decltype` in an alias is an expression)
+            for i in a..end {
+                if self.type_operator(i, end) && self.open(i + 1, end, k::LPAR) {
+                    self.operand_group(i + 1);
+                }
+            }
             return Some((
                 end,
                 (!self.has_block(a, end)).then_some(k::SIMPLE_DECLARATION),
@@ -83,7 +89,19 @@ impl Cx<'_> {
         }
         if let Some((q, id)) = self.declarators_of(s, b) {
             // `type name (` in a declaration scope is a function.
-            if scope != BODY && self.open(id, b, k::LPAR) && self.params_like(id) {
+            // (a macro body is a body, and `type name(params) {` in it is a function, never a variable)
+            // (`void f(T &x);` in a body declares a function: no variable has the type `void`)
+            let defines = scope == BODY
+                && (self.is(self.skip(id), b, k::LBRACE)
+                    || (self.word(s, b, "void") && q == s + 1));
+            // (`DEFINE_PER_CPU(int, x) = {0};` declares a variable)
+            let valued =
+                self.is(self.skip(id), b, k::EQUAL) && self.is(self.skip(id) + 1, b, k::LBRACE);
+            if (scope != BODY || defines)
+                && !valued
+                && self.open(id, b, k::LPAR)
+                && self.params_like(id)
+            {
                 // (`RANGES_FUNC(count)(params)`: a macro call names the function)
                 let (next, (lo, hi)) = (self.skip(id), self.inner(id));
                 let named = hi == lo + 1 && self.open(next, b, k::LPAR) && self.params_like(next);
@@ -132,6 +150,8 @@ impl Cx<'_> {
                             && !self.word(p + 1, b, "operator"))
                             // (`noinline void f()`, `asmlinkage __visible int f()`: before a builtin type or `__attr`)
                             || self.builtin(p + 1, b)
+                            // (`CPP_member constexpr auto f()`: a macro before a specifier)
+                            || (self.is(p + 1, b, k::KEYWORD) && SPECIFIERS.contains(&self.text(p + 1)))
                             || (self.is(p + 1, b, k::IDENT)
                                 && self.text(p + 1).starts_with("__")
                                 && (self.is(p + 2, b, k::IDENT) || self.builtin(p + 2, b))))
@@ -155,6 +175,21 @@ impl Cx<'_> {
         self.quiet = false;
         // Once it is one, the names of its type are read again, this time with their nodes.
         probe.and_then(|_| self.probe_declarators(a, b))
+    }
+
+    /// [`Self::declarators_of`] where the token after the declarator's name satisfies `after` (its nodes are made only then).
+    pub(super) fn declarators_before(
+        &mut self,
+        a: usize,
+        b: usize,
+        after: impl Fn(&Self, usize) -> bool,
+    ) -> Option<(usize, usize)> {
+        self.quiet = true;
+        let probe = self.probe_declarators(a, b);
+        self.quiet = false;
+        probe
+            .filter(|&(_, id)| after(self, id))
+            .and_then(|_| self.probe_declarators(a, b))
     }
 
     fn probe_declarators(&mut self, a: usize, b: usize) -> Option<(usize, usize)> {
@@ -199,7 +234,15 @@ impl Cx<'_> {
             q += 1;
         }
         if !builtin {
-            if self.word(q, b, "decltype") && self.open(q + 1, b, k::LPAR) {
+            if self.type_operator(q, b) && self.open(q + 1, b, k::LPAR) {
+                q = self.operand_group(q + 1);
+            } else if self.is(q, b, k::IDENT)
+                && crate::structure::macro_name(self.text(q))
+                && self.open(q + 1, b, k::LPAR)
+                && (self.is(self.skip(q + 1), b, k::STAR) || self.is(self.skip(q + 1), b, k::AMP))
+                && self.is(self.skip(q + 1) + 1, b, k::IDENT)
+            {
+                // (`STACK_OF(X) *sk = ...`: a type macro with arguments)
                 q = self.skip(q + 1);
             } else {
                 if !(self.is(q, b, k::IDENT) || self.is(q, b, k::COLON_COLON)) {
@@ -229,6 +272,23 @@ impl Cx<'_> {
                     || (self.open(q + 1, b, k::LPAR) && self.is(self.inner(q + 1).0, b, k::STAR)))
             {
                 // (`void __init name(`, `void __iomem *name(`, `void *__init name(`: an attribute macro behind the type)
+                q += 1;
+            } else if self.is(q, b, k::IDENT)
+                && self.is(q + 1, b, k::IDENT)
+                && self.text(q + 1).starts_with("__")
+                && matches!(
+                    self.c.get(q + 2).map(|t| t.kind),
+                    Some(k::EQUAL | k::SEMI | k::COMMA | k::LSQB)
+                )
+            {
+                // (`u64 size __initdata = 1;`: the name, then an attribute macro that declares nothing)
+                q += 1;
+            } else if self.is(q, b, k::IDENT)
+                && self.is(q + 1, b, k::IDENT)
+                && !self.word(q + 1, b, "operator")
+                && (builtin || crate::structure::macro_name(self.text(q)))
+            {
+                // (`int SQLITE_API name(`, `void noinline name(`: a macro between a type and the name it declares)
                 q += 1;
             } else {
                 return Some(q);
@@ -271,6 +331,13 @@ impl Cx<'_> {
     pub(super) fn declarators(&mut self, mut q: usize, b: usize) -> usize {
         loop {
             let first = q;
+            // (`u8 a, __user *p`: an attribute macro in front of the marks)
+            while self.is(q, b, k::IDENT)
+                && self.text(q).starts_with("__")
+                && (self.is(q + 1, b, k::STAR) || self.is(q + 1, b, k::AMP))
+            {
+                q += 1;
+            }
             while self.is(q, b, k::STAR)
                 || self.is(q, b, k::AMP)
                 || self.is(q, b, k::AMP_AMP)
@@ -285,6 +352,14 @@ impl Cx<'_> {
                 self.retag(after, k::PARAMETER_LIST);
                 self.parameters(after);
                 q = self.skip(after);
+            }
+            // `int (*p)[3]`: the array bounds after the declarator group.
+            if fp && self.open(after, b, k::LSQB) && self.closed(after) {
+                q = after;
+                while self.open(q, b, k::LSQB) && self.closed(q) {
+                    self.args(q, k::ARGUMENTS);
+                    q = self.skip(q);
+                }
             }
             let e = if fp && q > after {
                 q
@@ -332,6 +407,18 @@ impl Cx<'_> {
 
     /// A function whose parameter list is the group at `lp`: parameters, trailing specifiers,
     /// constructor initializers and the body or `;`.
+    /// `decltype`, `typeof` and `__typeof__` stand for a type.
+    pub(super) fn type_operator(&self, q: usize, b: usize) -> bool {
+        self.word(q, b, "decltype") || self.word(q, b, "typeof") || self.word(q, b, "__typeof__")
+    }
+
+    /// The `( )` of a type operator at `lp` holds an expression (casts in it are read); the token after it.
+    pub(super) fn operand_group(&mut self, lp: usize) -> usize {
+        let (lo, hi) = self.inner(lp);
+        self.list(lo, hi);
+        self.skip(lp)
+    }
+
     fn function(&mut self, lp: usize, b: usize) -> Read {
         if self.closed(lp) && !self.crosses_in(lp) {
             self.retag(lp, k::PARAMETER_LIST);
@@ -342,8 +429,11 @@ impl Cx<'_> {
         let mut q = self.skip(lp);
         loop {
             if self.word(q, b, "noexcept") || self.word(q, b, "throw") {
+                let noexcept = self.word(q, b, "noexcept");
                 q += 1;
-                if self.open(q, b, k::LPAR) {
+                if noexcept && self.open(q, b, k::LPAR) {
+                    q = self.operand_group(q);
+                } else if self.open(q, b, k::LPAR) {
                     q = self.skip(q);
                 }
             } else if self.word(q, b, "const")
@@ -356,13 +446,26 @@ impl Cx<'_> {
                 q += 1;
             } else if self.is(q, b, k::LSQB) && self.groups.is_open(q) {
                 q = self.skip(q);
+            } else if self.is(q, b, k::IDENT)
+                && (self.text(q).starts_with("__") || crate::structure::macro_name(self.text(q)))
+                && (q + 1 >= b || self.open(q + 1, b, k::LPAR) || self.c[q + 1].kind != k::IDENT)
+            {
+                // (`void f(void) __acquires(lock)`: an attribute macro behind the parameters)
+                q += 1;
+                if self.open(q, b, k::LPAR) {
+                    q = self.skip(q);
+                }
             } else if self.is(q, b, k::ARROW) {
                 q += 1;
                 while q < b
                     && !matches!(self.c[q].kind, k::SEMI | k::EQUAL)
                     && !(self.c[q].kind == k::LBRACE && self.groups.is_open(q))
                 {
-                    q = self.skip(q);
+                    q = if self.type_operator(q, b) && self.open(q + 1, b, k::LPAR) {
+                        self.operand_group(q + 1)
+                    } else {
+                        self.skip(q)
+                    };
                 }
             } else if self.word(q, b, "requires") {
                 q += 1;
@@ -448,7 +551,12 @@ impl Cx<'_> {
         if !self.params_like(e) {
             return None;
         }
-        let body = self.is(q, b, k::COLON) || self.is(q, b, k::LBRACE) || self.is(q, b, k::EQUAL);
+        // (`A(T x) -> A<T>;`: a deduction guide)
+        let body = self.is(q, b, k::COLON)
+            || self.is(q, b, k::LBRACE)
+            // (`DEFINE_PER_CPU(int, x) = {0};` is a variable, not `= default`)
+            || (self.is(q, b, k::EQUAL) && !self.is(q + 1, b, k::LBRACE))
+            || self.is(q, b, k::ARROW);
         let tilde = self.is(s, b, k::TILDE);
         if body || tilde || (scope == CLASS && self.is(q, b, k::SEMI)) {
             return Some(self.function(e, b));
@@ -561,7 +669,15 @@ impl Cx<'_> {
         }
         self.own_block(q, SCOPE);
         let end = self.skip(q);
-        Some((end, Some(k::NAMESPACE_DECLARATION)))
+        let linkage = self.word(s, b, "extern");
+        Some((
+            end,
+            Some(if linkage {
+                k::LINKAGE_SPECIFICATION
+            } else {
+                k::NAMESPACE_DECLARATION
+            }),
+        ))
     }
 
     /// `class A : public B { }` with the declarators that may follow; none when no body follows.

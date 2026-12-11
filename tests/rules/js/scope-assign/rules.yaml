@@ -2,3 +2,6 @@ no-const-assign: warn
 no-class-assign: warn
 no-func-assign: warn
 no-import-assign: warn
+no-empty-block: warn
+no-empty-catch: warn
+unreachable-code: warn

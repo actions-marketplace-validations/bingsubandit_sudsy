@@ -46,6 +46,17 @@ fn formats_as_yaml() {
     );
     assert_eq!(
         out,
-        "on: push\njobs:\n  a:\n    steps:\n    - run: |\n        echo  hi\n"
+        "on: push\njobs:\n  a:\n    steps:\n      - run: |\n          echo  hi\n"
     );
+}
+
+/// A workflow quotes like YAML: double quotes, single where the value has a `"`.
+#[test]
+fn quotes_are_double_by_default() {
+    let out = assert_formats(
+        GithubActionsProvider::new(),
+        ".github/workflows/a.yml",
+        "a: \"x\"\nb: 'y'\nc: \"it's\"\n",
+    );
+    assert_eq!(out, "a: \"x\"\nb: \"y\"\nc: \"it's\"\n");
 }

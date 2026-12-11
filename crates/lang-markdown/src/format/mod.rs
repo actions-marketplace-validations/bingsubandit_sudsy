@@ -193,10 +193,6 @@ fn without_closing(text: &str) -> &str {
     }
 }
 
-fn word_char(c: Option<char>) -> bool {
-    c.is_some_and(char::is_alphanumeric)
-}
-
 fn is_ignore(comment: &str) -> bool {
     comment
         .trim_start_matches("<!--")

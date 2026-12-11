@@ -29,6 +29,7 @@
 
 use crate::generated::kind as k;
 use crate::ng_checks;
+mod fixes;
 mod vue;
 use core_rules::{Edit, Family, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange, TextSize};
@@ -58,6 +59,13 @@ enum Host {
     Checkable,
 }
 
+/// The fix of a directive rule (param `fix`): delete the attribute, or its banned modifiers.
+#[derive(Clone, Copy)]
+enum DirFix {
+    Delete,
+    DeleteBanned,
+}
+
 enum Modifiers {
     Any,
     None,
@@ -79,6 +87,7 @@ struct Directive {
     bad_host: Option<Host>,
     /// No condition at all: the attribute is reported wherever it is (a deprecated one).
     unconditional: bool,
+    fix: Option<DirFix>,
 }
 
 enum Check {
@@ -151,7 +160,7 @@ fn host(p: &mut Params, key: &str) -> Result<Option<Host>, String> {
 }
 
 impl Directive {
-    fn build(p: &mut Params) -> Result<Directive, String> {
+    fn build(p: &mut Params, meta: &RuleMeta) -> Result<Directive, String> {
         let name = p.text("name")?;
         let prefixes = match name.as_str() {
             "v-bind" => vec!["v-bind".into(), ":".into()],
@@ -190,6 +199,15 @@ impl Directive {
             host: host(p, "host")?,
             bad_host: host(p, "bad-host")?,
             unconditional: false,
+            fix: match p.optional("fix").as_deref() {
+                None => None,
+                Some(_) if meta.fix.is_none() => {
+                    return Err("param `fix` needs a `fix-kind`".into());
+                }
+                Some("delete") => Some(DirFix::Delete),
+                Some("delete-banned") => Some(DirFix::DeleteBanned),
+                Some(other) => return Err(format!("param `fix`: unknown fix `{other}`")),
+            },
         };
         d.unconditional = d.value == Value::Any
             && matches!(d.modifiers, Modifiers::Any)
@@ -204,62 +222,62 @@ impl Directive {
 }
 
 /// Reads the params of one `check`.
-type Make = fn(&mut Params) -> Result<Check, String>;
+type Make = fn(&mut Params, &RuleMeta) -> Result<Check, String>;
 
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
     let make = p.choice::<Make>(
         "check",
         false,
         &[
-            ("directive", |p| {
-                Ok(Check::Directive(Box::new(Directive::build(p)?)))
+            ("directive", |p, meta| {
+                Ok(Check::Directive(Box::new(Directive::build(p, meta)?)))
             }),
-            ("shorthand", |p| {
+            ("shorthand", |p, _| {
                 Ok(Check::Shorthand {
                     from: p.text("from")?,
                     to: p.text("to")?,
                 })
             }),
-            ("hyphenation", |p| {
+            ("hyphenation", |p, _| {
                 Ok(Check::Hyphenation { on: p.flag("on")? })
             }),
-            ("key-on-child", |_| Ok(Check::KeyOnChild)),
-            ("child-content", |_| Ok(Check::ChildContent)),
-            ("lone-template", |_| Ok(Check::LoneTemplate)),
-            ("textarea-mustache", |_| Ok(Check::TextareaMustache)),
-            ("component-is", |_| Ok(Check::ComponentIs)),
-            ("duplicate", |p| {
+            ("key-on-child", |_, _| Ok(Check::KeyOnChild)),
+            ("child-content", |_, _| Ok(Check::ChildContent)),
+            ("lone-template", |_, _| Ok(Check::LoneTemplate)),
+            ("textarea-mustache", |_, _| Ok(Check::TextareaMustache)),
+            ("component-is", |_, _| Ok(Check::ComponentIs)),
+            ("duplicate", |p, _| {
                 Ok(Check::Duplicate {
                     prefix: p.text("prefix")?,
                     strip: p.flag("strip-modifiers")?,
                     same_value: p.flag("same-value")?,
                 })
             }),
-            ("raw-special", |_| Ok(Check::RawSpecial)),
-            ("children-snippet", |_| Ok(Check::ChildrenSnippet)),
-            ("useless-mustache", |_| Ok(Check::UselessMustache)),
-            ("object-mustache", |_| Ok(Check::ObjectMustache)),
-            ("svelte-shorthand", |p| {
+            ("raw-special", |_, _| Ok(Check::RawSpecial)),
+            ("children-snippet", |_, _| Ok(Check::ChildrenSnippet)),
+            ("useless-mustache", |_, _| Ok(Check::UselessMustache)),
+            ("object-mustache", |_, _| Ok(Check::ObjectMustache)),
+            ("svelte-shorthand", |p, _| {
                 Ok(Check::SvelteShorthand {
                     directives: list(p.optional("directives")),
                 })
             }),
-            ("spaced-comment", |_| Ok(Check::SpacedComment)),
-            ("style-property", |_| Ok(Check::StyleProperty)),
-            ("target-blank", |_| Ok(Check::TargetBlank)),
-            ("nested-style", |_| Ok(Check::NestedStyle)),
-            ("banana-in-box", |_| Ok(Check::BananaInBox)),
-            ("loose-equality", |_| Ok(Check::LooseEquality)),
-            ("negated-async", |_| Ok(Check::NegatedAsync)),
-            ("for-track", |_| Ok(Check::ForTrack)),
-            ("for-key", |_| Ok(Check::ForKey)),
-            ("self-closing", |_| Ok(Check::SelfClosing)),
-            ("attributes-order", |_| Ok(Check::AttributesOrder)),
-            ("dupe-else-if", |_| Ok(Check::DupeElseIf)),
-            ("component-html", |_| Ok(Check::ComponentHtml)),
+            ("spaced-comment", |_, _| Ok(Check::SpacedComment)),
+            ("style-property", |_, _| Ok(Check::StyleProperty)),
+            ("target-blank", |_, _| Ok(Check::TargetBlank)),
+            ("nested-style", |_, _| Ok(Check::NestedStyle)),
+            ("banana-in-box", |_, _| Ok(Check::BananaInBox)),
+            ("loose-equality", |_, _| Ok(Check::LooseEquality)),
+            ("negated-async", |_, _| Ok(Check::NegatedAsync)),
+            ("for-track", |_, _| Ok(Check::ForTrack)),
+            ("for-key", |_, _| Ok(Check::ForKey)),
+            ("self-closing", |_, _| Ok(Check::SelfClosing)),
+            ("attributes-order", |_, _| Ok(Check::AttributesOrder)),
+            ("dupe-else-if", |_, _| Ok(Check::DupeElseIf)),
+            ("component-html", |_, _| Ok(Check::ComponentHtml)),
         ],
     )?;
-    let check = make(&mut p)?;
+    let check = make(&mut p, meta)?;
     let rule = Template {
         meta,
         check,
@@ -652,7 +670,12 @@ impl Rule for Template {
                 if let Some(a) = Attr::parse(node, text)
                     && ng_checks::banana_in_box(a.full)
                 {
-                    ctx.report(a.range(), self.message.clone());
+                    let fix = if self.meta.fix.is_some() {
+                        fixes::attr_fix(&self.check, node, &a, text)
+                    } else {
+                        None
+                    };
+                    ctx.report_fix(a.range(), self.message.clone(), fix);
                 }
             }
             Check::ForTrack => {
@@ -689,10 +712,15 @@ impl Rule for Template {
                     1
                 };
                 for i in hits {
-                    ctx.report(
-                        TextRange::at(TextSize::from((start + i) as u32), TextSize::from(len)),
-                        self.message.clone(),
-                    );
+                    let range =
+                        TextRange::at(TextSize::from((start + i) as u32), TextSize::from(len));
+                    let fix = (self.meta.fix.is_some() && len == 2).then(|| {
+                        (
+                            "Use the strict operator",
+                            vec![Edit::insert(range.end(), "=")],
+                        )
+                    });
+                    ctx.report_fix(range, self.message.clone(), fix);
                 }
             }
             Check::SpacedComment => {
@@ -831,20 +859,7 @@ impl Rule for Template {
                     Check::Duplicate {
                         strip, same_value, ..
                     } => {
-                        let key = |a: &Attr<'_>| {
-                            let name = a
-                                .full
-                                .split('|')
-                                .next()
-                                .filter(|_| *strip)
-                                .unwrap_or(a.full);
-                            if *same_value {
-                                let value: String = a.after.split_whitespace().collect();
-                                format!("{name}{value}")
-                            } else {
-                                name.to_string()
-                            }
-                        };
+                        let key = |a: &Attr<'_>| fixes::dup_key(a, *strip, *same_value);
                         let mine = key(&a);
                         // with `same-value` every one of the equal directives is reported, else the later ones
                         let before =
@@ -921,7 +936,12 @@ impl Rule for Template {
                         ("Use the shorthand", vec![Edit::replace(range, to.as_str())]),
                     );
                 } else {
-                    ctx.report(a.range(), self.message.clone());
+                    let fix = if self.meta.fix.is_some() {
+                        fixes::attr_fix(check, node, &a, text)
+                    } else {
+                        None
+                    };
+                    ctx.report_fix(a.range(), self.message.clone(), fix);
                 }
             }
         }

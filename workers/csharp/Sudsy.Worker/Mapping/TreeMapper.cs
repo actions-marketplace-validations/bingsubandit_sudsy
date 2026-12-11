@@ -131,9 +131,10 @@ internal sealed class Mapper
 
             scope.Top = top;
             var token = child.AsToken();
-            var added = _forceGeneral || token.IsMissing || (_scanForSkipped && HasSkipped(token))
-                ? VisitGeneral(token, scope, depth)
-                : VisitSimple(token, scope, depth);
+            var added =
+                _forceGeneral || token.IsMissing || (_scanForSkipped && HasSkipped(token))
+                    ? VisitGeneral(token, scope, depth)
+                    : VisitSimple(token, scope, depth);
             frames[top].Count += added;
         }
     }
@@ -506,7 +507,8 @@ internal sealed class Mapper
         }
     }
 
-    private static bool EndsTagOrText(CS.SyntaxKind kind) => kind
+    private static bool EndsTagOrText(CS.SyntaxKind kind) =>
+        kind
         is CS.SyntaxKind.GreaterThanToken
         or CS.SyntaxKind.SlashGreaterThanToken
         or CS.SyntaxKind.XmlTextLiteralToken

@@ -1,0 +1,24 @@
+tool: "rustfmt"
+version: "1.99.0 (the toolchain of rust-toolchain.toml; `scripts/parity.sh format rustfmt` uses the rustfmt on PATH)"
+languages: ["rust"]
+rule-url: none
+sources:
+  - "https://rust-lang.github.io/rustfmt/"
+  - "tests/parity/rustfmt (differential numbers, docs/ai/development/parity.md)"
+scope: "rustfmt's defaults (max_width 100, style edition of the file's edition). Differences in layout are measured by `scripts/parity.sh format rustfmt` on the Rust corpus (`tests/conformance/fetch-rust-corpus.sh`, test-data folders left out); rustfmt.toml files of the projects are not read. The causes left are listed in docs/ai/formatting/rust.md."
+entries:
+  max_width: option rust.format.line_width
+  hard_tabs: option rust.format.indent_style
+  tab_spaces: option rust.format.indent_size
+  newline_style: option rust.format.end_of_line
+  blank_lines_upper_bound: option rust.format.max_blank_lines
+  style_edition: option rust.format.style_edition
+  edition: formatter
+  use_small_heuristics: deferred | No option for the width heuristics of calls, chains and structs (the defaults are fixed).
+  imports_granularity: deferred | No option to merge or split `use` trees.
+  group_imports: deferred | No option for the groups of imports.
+  reorder_imports: formatter
+  wrap_comments: deferred | Comments are not rewrapped.
+  format_strings: wontfix rewrites string literals
+  format_code_in_doc_comments: deferred | Code in doc comments is kept as written.
+  normalize_comments: wontfix rewrites comments

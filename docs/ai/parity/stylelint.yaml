@@ -157,4 +157,10 @@ entries:
   value-no-vendor-prefix: rule value-no-vendor-prefix
 deferred:
   - gap: "Needs the CSS value-syntax grammar (the property and at-rule syntaxes of mdn-data), which the name tables do not provide."
-    ids: [at-rule-descriptor-value-no-unknown, at-rule-prelude-no-invalid, declaration-property-value-no-unknown, media-feature-name-value-no-unknown]
+    ids:
+      [
+        at-rule-descriptor-value-no-unknown,
+        at-rule-prelude-no-invalid,
+        declaration-property-value-no-unknown,
+        media-feature-name-value-no-unknown
+      ]

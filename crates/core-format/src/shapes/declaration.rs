@@ -158,12 +158,39 @@ fn glob(pattern: &str, text: &str) -> bool {
     }
 }
 
+/// [`lead_annotations_sep`], but annotations with nothing after them are not a lead (none, so the
+/// caller prints them as the rest).
+pub fn lead_annotations_or_none(
+    cx: &FormatCtx<'_>,
+    els: &[SyntaxElement],
+    print: &dyn Fn(&SyntaxElement) -> R,
+    sep: &Doc,
+) -> Result<(Doc, usize), FormatError> {
+    let (lead, n) = lead_annotations_sep(cx, els, print, sep)?;
+    Ok(if n == els.len() {
+        (doc::nil(), 0)
+    } else {
+        (lead, n)
+    })
+}
+
 /// The `#annotation` elements at the start of `els` (decorators, annotations), each followed by a
 /// line break, printed by `print`; and how many there are.
 pub fn lead_annotations(
     cx: &FormatCtx<'_>,
     els: &[SyntaxElement],
     print: &dyn Fn(&SyntaxElement) -> R,
+) -> Result<(Doc, usize), FormatError> {
+    lead_annotations_sep(cx, els, print, &doc::hardline())
+}
+
+/// [`lead_annotations`] with `sep` after each annotation (a blank: the annotations of a
+/// parameter stay on its line).
+pub fn lead_annotations_sep(
+    cx: &FormatCtx<'_>,
+    els: &[SyntaxElement],
+    print: &dyn Fn(&SyntaxElement) -> R,
+    sep: &Doc,
 ) -> Result<(Doc, usize), FormatError> {
     let lead = els
         .iter()
@@ -187,9 +214,18 @@ pub fn lead_annotations(
             if same_line {
                 doc::lit(" ")
             } else {
-                doc::hardline()
+                sep.clone()
             },
         ]);
+        if !same_line
+            && cx.comment_style.annotation_blank
+            && els
+                .get(i + 1)
+                .and_then(|n| first(cx, n))
+                .is_some_and(|t| comments::blank_lines_before(cx.grammar, &t) > 0)
+        {
+            parts.push(doc::hardline());
+        }
     }
     Ok((doc::concat(parts), lead))
 }

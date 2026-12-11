@@ -39,7 +39,7 @@ why: >-
 
   To fix, give each value its own number, and remove the option.
 example: 'enum E { option allow_alias = true; A = 0; B = 0; }'
-severity: off
+severity: warn
 category: suspicious
 rule: { kind: OptionDecl, parent: { kind: EnumBody }, regex: '^option\s+allow_alias\s*=\s*true\b' }
 ---

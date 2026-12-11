@@ -232,6 +232,11 @@ impl Render<'_> {
                 if nth.is_multiple_of(2) { "." } else { ")" }
             )
         };
+        let starts_with_break = items.iter().any(|item| {
+            significant(item)
+                .find(|t| !matches!(t.kind(), k::LIST_MARKER | k::TASK_MARKER))
+                .is_some_and(|t| t.kind() == k::THEMATIC_BREAK)
+        });
         let mut out: Vec<String> = Vec::new();
         for (i, item) in items.iter().enumerate() {
             let loose = self.item_spread(item);
@@ -239,6 +244,9 @@ impl Render<'_> {
                 format!("{} ", number(i))
             } else if nth.is_multiple_of(2) {
                 "- ".into()
+            } else if starts_with_break {
+                // `* ***` is one thematic break, not an item holding one.
+                "+ ".into()
             } else {
                 "* ".into()
             };

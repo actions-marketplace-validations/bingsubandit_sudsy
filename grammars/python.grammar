@@ -36,6 +36,10 @@ suppress ignore-end "fmt:on"
 suppress ignore-end "yapf: enable"
 suppress ignore-line "fmt: skip"
 suppress ignore-line "fmt:skip"
+suppress disable-line "noqa" from ruff
+suppress disable-file "ruff: noqa" from ruff
+suppress disable "ruff: disable" from ruff
+suppress enable "ruff: enable" from ruff
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline
@@ -189,9 +193,9 @@ node StmtTry #statement #try #branching =
 node StmtAssert #statement #assert =
     Assert test:#expression Comma? message:#expression?
 node StmtImport #statement #import =
-    Import path=names:Alias*
+    Lazy? Import path=names:Alias*
 node StmtImportFrom #statement #import =
-    From #dots* module:Identifier? Import path=names:Alias*
+    Lazy? From #dots* module:Identifier? Import path=names:Alias*
 node StmtGlobal #statement #opaque
 node StmtIpyEscapeCommand #statement #opaque
 node StmtNonlocal #statement #opaque

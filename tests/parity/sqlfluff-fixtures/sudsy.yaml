@@ -1,3 +1,4 @@
+sql: { format: { keyword_case: consistent } }
 # The Sudsy side of the comparison with `sqlfluff fix --rules layout,capitalisation`: Sudsy's own
 # defaults, and the dialect a fixture's name starts with.
 overrides:

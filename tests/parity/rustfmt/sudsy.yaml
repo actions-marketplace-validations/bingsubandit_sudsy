@@ -1,0 +1,6 @@
+# The Sudsy side of the comparison with rustfmt's defaults: Rust is off by default, so the language is switched on.
+# rustfmt writes LF to standard output, Sudsy keeps the file's line ending.
+languages:
+  rust: on
+format:
+  end_of_line: lf

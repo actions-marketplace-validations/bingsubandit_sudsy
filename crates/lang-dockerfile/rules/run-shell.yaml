@@ -61,7 +61,7 @@ why: >-
   prints a warning that it has no stable command line interface and should be used with caution in
   scripts. `apt-get` and `apt-cache` keep an interface that scripts can rely on.
 example: 'RUN apt install curl'
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-shell-symlink

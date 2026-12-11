@@ -36,12 +36,12 @@ fn body(g: &Grammar, c: &Comment) -> String {
 /// the line comment's own prefix (`# why # fmt: skip`).
 fn has_marker(g: &Grammar, role: &str, body: &str) -> bool {
     let line = g.comments.line.as_deref();
-    g.suppressions.iter().any(|s| {
+    g.suppressions().iter().any(|s| {
         s.role == role
             && match (role, line) {
                 ("ignore-line", Some(prefix)) => body.split(prefix).any(|p| p.trim() == s.marker),
                 _ => body
-                    .strip_prefix(s.marker.as_str())
+                    .strip_prefix(s.marker)
                     .is_some_and(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace)),
             }
     })

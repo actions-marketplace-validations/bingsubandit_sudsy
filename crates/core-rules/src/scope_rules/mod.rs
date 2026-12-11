@@ -11,6 +11,7 @@
 mod builtins;
 mod cx;
 mod expansions;
+mod import_fix;
 mod ordered;
 mod ordering;
 mod shadowed;
@@ -24,7 +25,7 @@ use crate::tree::significant_range;
 use crate::{FileContext, Params, Re};
 pub use core_semantics::scopes::Ordered;
 use core_semantics::scopes::{Access, Flags, Model, ScopeId, Spec, Table, bind};
-use core_syntax::{Grammar, SyntaxKind, SyntaxNode};
+use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
 use cx::Cx;
 use std::collections::HashSet;
 use std::path::Path;
@@ -39,6 +40,7 @@ pub struct ScopeLang {
     skip_unused: Option<fn(&SyntaxNode, SyntaxKind, &str) -> bool>,
     globals: &'static str,
     conditional_globals: &'static [(&'static str, &'static str)],
+    environments: &'static [(&'static str, &'static str)],
     expansions: &'static [&'static str],
     arithmetic: &'static [&'static str],
     identifiers: bool,
@@ -64,6 +66,7 @@ impl ScopeLang {
             skip_unused: None,
             globals: "",
             conditional_globals: &[],
+            environments: &[],
             expansions: &[],
             arithmetic: &[],
             identifiers: false,
@@ -92,6 +95,24 @@ impl ScopeLang {
     pub const fn globals_if(mut self, names: &'static [(&'static str, &'static str)]) -> Self {
         self.conditional_globals = names;
         self
+    }
+
+    /// Named sets of names the user's `environments` option turns on (`browser`, `node`),
+    /// from files.
+    pub const fn environments(mut self, sets: &'static [(&'static str, &'static str)]) -> Self {
+        self.environments = sets;
+        self
+    }
+
+    /// The names the rule's `globals` and `environments` options define.
+    fn option_globals<'a>(&'a self, options: &'a crate::options::RuleOptions) -> HashSet<&'a str> {
+        let mut names: HashSet<&str> = options.list("globals").into_iter().collect();
+        for env in options.list("environments") {
+            for (_, text) in self.environments.iter().filter(|(n, _)| *n == env) {
+                names.extend(text.split_whitespace());
+            }
+        }
+        names
     }
 
     /// Tokens of these kinds hold reads in their text: `$x`, `${x:-d}`, `${#x}`, `${!x}`
@@ -308,7 +329,7 @@ pub fn model(lang: &ScopeLang, file: &FileContext<'_>) -> Rc<Model> {
                 expansions::add_reads(&mut model, file, lang);
             }
             if !lang.spec().interpolated.is_empty() {
-                interpolation_reads(&mut model, file, lang.spec().interpolated);
+                interpolation_reads(&mut model, file, lang.spec());
             }
             model
         })
@@ -340,6 +361,8 @@ enum Check {
     AmbiguousName(Declared, &'static [&'static str]),
     /// A declaration named like a predeclared identifier (`globals`).
     RedefinesBuiltin,
+    /// A type parameter named like an earlier one of its list.
+    DuplicateTypeParameter,
 }
 
 /// What an `ambiguous-name` check looks at: functions, classes, or the other declarations that
@@ -418,11 +441,12 @@ pub fn build(
             Check::AmbiguousName(declared, Box::leak(names.into_boxed_slice()))
         }
         ("undefined-variable", Some("star-usage")) => Check::StarUsage,
+        ("redeclared-variable", Some("type-parameter")) => Check::DuplicateTypeParameter,
         ("unused-variable", Some("annotation")) => Check::UnusedAnnotation,
         ("unused-variable", Some("unpacked")) => Check::UnusedUnpacked,
         (_, Some(mode)) => return Err(format!("param `mode`: unknown mode `{mode}`")),
         (name, None) => match name {
-            "unused-import" if lang.is_ordered() => Check::UnusedImport,
+            "unused-import" => Check::UnusedImport,
             "undefined-export" if lang.is_ordered() => Check::UndefinedExport,
             "undefined-variable" => Check::UndefinedVariable,
             "unused-variable" => Check::UnusedVariable,
@@ -608,6 +632,7 @@ impl Rule for ScopeRule {
             | Check::StarUsage
             | Check::UndefinedExport
             | Check::RedefinesBuiltin
+            | Check::DuplicateTypeParameter
             | Check::AmbiguousName(..) => {
                 unreachable!("a row of the rule files gives its metadata")
             }
@@ -708,8 +733,17 @@ impl Rule for ScopeRule {
         {
             let cx = Cx::new(&m, file, lang);
             let template = self.template("'{name}' is not defined");
+            // `globals`: names the environment defines (undefined-variable's option).
+            let extra = lang.option_globals(ctx.options);
             for (range, name) in ordered::findings(&cx, file).get(which) {
-                ctx.report(*range, template.replace("{name}", name));
+                if !extra.contains(&name.as_ref()) {
+                    let message = template.replace("{name}", name);
+                    let fix = (which == ordered::Which::UnusedImport && ctx.meta.fix.is_some())
+                        .then(|| import_fix::remove_import(&cx, *range))
+                        .flatten()
+                        .map(|edits| ("Remove the unused import", edits));
+                    ctx.report_fix(*range, message, fix);
+                }
             }
             return;
         }
@@ -859,11 +893,7 @@ impl Rule for ScopeRule {
                         );
                     }
                 }
-                hits.sort_by_key(|(r, _)| r.start());
-                hits.dedup();
-                for (range, text) in hits {
-                    ctx.report(range, text);
-                }
+                report_hits(ctx, hits.into_iter().map(|h| (h, None)).collect(), "");
             }
             Check::RedefinesBuiltin => {
                 let o = &ctx.options;
@@ -879,7 +909,7 @@ impl Rule for ScopeRule {
                 }
             }
             Check::UndefinedVariable => {
-                let extra = ctx.options.list("globals");
+                let extra = lang.option_globals(ctx.options);
                 let template = self.template("the variable `{name}` is not defined");
                 for (range, name) in undefined::run(&Cx::new(&m, file, lang), &extra) {
                     ctx.report(range, template.replace("{name}", &name));
@@ -922,6 +952,19 @@ impl Rule for ScopeRule {
                     ctx.report(range, template.replace("{name}", &name));
                 }
             }
+            Check::DuplicateTypeParameter => {
+                let template = self.template("duplicate type parameter `{name}`");
+                for id in m.symbol_ids() {
+                    let s = m.symbol(id);
+                    let own = s
+                        .decls
+                        .iter()
+                        .filter(|d| d.flags.contains(Flags::TYPE_PARAMETER));
+                    for d in own.skip(1) {
+                        ctx.report(d.name, template.replace("{name}", &s.name));
+                    }
+                }
+            }
             Check::RedeclaredVariable => {
                 let template = self.template("'{name}' is already defined.");
                 for (range, name) in ordering::redeclared(&Cx::new(&m, file, lang)) {
@@ -947,14 +990,16 @@ impl Rule for ScopeRule {
     }
 }
 
-/// The names written in the `#{...}` of the tokens of kind `token` are reads in the scope the
-/// token is in.
-fn interpolation_reads(model: &mut Model, file: &FileContext<'_>, token: &str) {
+/// The names written in the interpolations (`#{...}`, or the opener the row names) of the tokens of
+/// the kind the `interpolated` row names are reads in the scope the token is in. A single-quoted
+/// token is not interpolated.
+fn interpolation_reads(model: &mut Model, file: &FileContext<'_>, spec: &Spec) {
+    let (token, open) = (spec.interpolated, spec.interpolated_open);
     let Some(kind) = file.grammar.kind_by_name(token) else {
         return;
     };
     let mut last = None;
-    for t in file.text.match_indices("#{").filter_map(|(at, _)| {
+    for t in file.text.match_indices(open).filter_map(|(at, _)| {
         file.root
             .token_at_offset(core_syntax::TextSize::new(at as u32))
             .right_biased()
@@ -965,6 +1010,9 @@ fn interpolation_reads(model: &mut Model, file: &FileContext<'_>, token: &str) {
             continue;
         }
         let Some(parent) = t.parent() else { continue };
+        if t.text().starts_with('\'') {
+            continue;
+        }
         // The body comes after the line of its opener, which is where the names are in scope:
         // the scopes that touch that line see the reads.
         let end = usize::from(at).saturating_sub(1);
@@ -982,7 +1030,7 @@ fn interpolation_reads(model: &mut Model, file: &FileContext<'_>, token: &str) {
         let mut words = Vec::new();
         for (i, c) in text.char_indices().chain([(text.len(), ' ')]) {
             if depth == 0 {
-                if text[i..].starts_with("#{") {
+                if text[i..].starts_with(open) {
                     depth = 1;
                 }
                 continue;
@@ -1045,4 +1093,16 @@ fn doc_text(file: &FileContext<'_>, prefix: &str) -> String {
         }
     }
     out
+}
+
+/// A report `(range, message)` and the edits that make it fixable.
+pub type Hit = ((TextRange, String), Option<Vec<crate::Edit>>);
+
+/// Reports `hits` in source order, one per range; a hit with edits carries a fix titled `title`.
+pub fn report_hits(ctx: &mut RuleContext<'_>, mut hits: Vec<Hit>, title: &str) {
+    hits.sort_by_key(|(h, _)| h.0.start());
+    hits.dedup_by(|a, b| a.0.0 == b.0.0);
+    for ((range, message), edits) in hits {
+        ctx.report_fix(range, message, edits.map(|e| (title, e)));
+    }
 }

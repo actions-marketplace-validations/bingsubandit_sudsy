@@ -1,6 +1,11 @@
+enabled_by_default: true
 vscode-languages: [javascript, typescript, javascriptreact, typescriptreact]
 extensions: [js, mjs, cjs, jsx, ts, mts, cts, tsx]
 formatter: JsFormatter
+foreign:
+  - kind: Flow
+    reason: Flow is not supported
+    match: ['@(no)?flow\b']
 parse: adapter::parse_file
 families: rules::FAMILIES
 options:
@@ -14,12 +19,12 @@ options:
       doc: "End statements with `;`. When false a statement that starts with `(`, `[`, a backtick, `+`, `-`, `/` or `<` gets a `;` in front, as a class property does before a member that starts with `[`, `(` or `*`."
   - quote_style:
       values: ["double", "single"]
-      default: "double"
+      default: "single"
       doc: "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes."
   - quote_props:
       values: ["as_needed", "consistent", "preserve"]
       default: "as_needed"
-      doc: "Quotes around property names of objects and destructuring patterns: `as_needed` removes quotes that are not required (`\"a\": 1` becomes `a: 1`), `consistent` quotes every name of an object when one of its names requires quotes and removes them otherwise, `preserve` keeps what the source has. Numeric names are left as written."
+      doc: 'Quotes around property names of objects and destructuring patterns: `as_needed` removes quotes that are not required (`"a": 1` becomes `a: 1`), `consistent` quotes every name of an object when one of its names requires quotes and removes them otherwise, `preserve` keeps what the source has. Numeric names are left as written.'
   - trailing_commas:
       values: ["all", "es5", "none"]
       default: "all"
@@ -40,8 +45,10 @@ options:
   - assignment_op_token_skip_kinds: [["AssignmentExpression"]]
   - assignment_destructure_kinds: [["ObjectPattern", "ObjectAssignmentTarget"]]
   - assignment_generic_closure_kinds: [["VariableDeclarator"]]
-  - rewrite_parenthesize_pairs: [["TSIntersectionType", "TSUnionType", "TSTypeQuery", "TSArrayType"]]
-  - type_argument_complex_kinds: [["TSUnionType", "TSIntersectionType", "TSTypeLiteral"]]
+  - rewrite_parenthesize_pairs:
+      [["TSIntersectionType", "TSUnionType", "TSTypeQuery", "TSArrayType"]]
+  - type_argument_complex_kinds:
+      [["TSUnionType", "TSIntersectionType", "TSTypeLiteral"]]
   - conditional_indent: [1]
   - conditional_layout: ["chained"]
   - bracket_spacing: true
@@ -55,4 +62,15 @@ options:
   - jsx_single_quote:
       default: false
       doc: "Single quotes for JSX attribute strings (a string with more of the preferred quote than of the other keeps the other one)."
-presets: [eslint-recommended, typescript-eslint-recommended, biome, biome-recommended, oxlint]
+presets:
+  [
+    eslint-recommended,
+    typescript-eslint-recommended,
+    biome,
+    biome-recommended,
+    oxlint
+  ]
+lint-defaults:
+  no-empty-block: off
+  no-empty-catch: off
+  no-misleading-character-class: warn

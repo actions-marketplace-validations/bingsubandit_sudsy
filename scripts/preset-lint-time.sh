@@ -3,9 +3,12 @@
 #   scripts/preset-lint-time.sh PRESET FOLDER [SUDSY]    e.g. batch/blinter bench/inputs/bat
 # Best of 5 runs each, in a scratch copy of FOLDER with a sudsy.yaml; SUDSY defaults to the optimized dev build of the slot.
 set -euo pipefail
+# Measures every language, also those that are off by default.
+export SUDSY_ENABLE_ALL_LANGUAGES=1
 preset=$1 folder=$2
-sudsy=${3:-${CARGO_TARGET_DIR:-$(cat "$(dirname "$0")/../.cargo/tmp/SLOT")}/debug/sudsy}
-work=$(mktemp -d "${TMPDIR:-/scratch/tmp}/preset-lint.XXXXXX")
+root=$(cd "$(dirname "$0")/.." && pwd)
+sudsy=${3:-$(cd "$root" && . scripts/lib/slot.sh && echo "${CARGO_TARGET_DIR:-$root/target}")/debug/sudsy}
+work=$(mktemp -d "${TMPDIR:-/tmp}/preset-lint.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cp -r "$folder"/. "$work"/
 best() {
@@ -19,7 +22,7 @@ best() {
   echo "$b"
 }
 rm -f "$work/sudsy.yaml"
-echo "files: $(find "$work" -type f | wc -l), bytes: $(cat $(find "$work" -type f) | wc -c)"
+echo "files: $(find "$work" -type f | wc -l), bytes: $(find "$work" -type f -exec cat {} + | wc -c)"
 echo "default rules: $(best) ms"
 printf 'extends:\n  - preset:%s\n' "$preset" >"$work/sudsy.yaml"
 echo "preset $preset: $(best) ms"

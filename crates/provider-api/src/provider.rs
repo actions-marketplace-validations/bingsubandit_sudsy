@@ -35,6 +35,28 @@ pub trait LanguageProvider: Send + Sync {
     /// provider may be unavailable.
     fn parse(&self, file: &SourceFile) -> Result<ParseResult, ProviderError>;
 
+    /// The host formats whose templates the formatter changes: a file `a.<host>.<ext>` (a template
+    /// of a text format, `script.py.mako`) is formatted only when `<host>` is listed, its text stays
+    /// as written otherwise, because its blanks may carry meaning. A file with no host in its name
+    /// is always formatted; empty (the default): every file is.
+    fn format_hosts(&self) -> &[&'static str] {
+        &[]
+    }
+
+    /// The quote bytes of the strings of the format that hold no structure, whose brackets the
+    /// nesting guard does not count when its plain count is over the limit (JSON: `"`); empty:
+    /// every bracket counts.
+    fn string_quotes(&self) -> &'static [u8] {
+        &[]
+    }
+
+    /// The rules of the embedded language `language` that run in its `no-lint` regions of this
+    /// host, each at its level (the user's config of that language sets another); empty: none.
+    fn embedded_rules(&self, language: &str) -> &[(&'static str, core_config::Level)] {
+        let _ = language;
+        &[]
+    }
+
     /// Does the tree of a file with [`SourceFile::for_format`] differ from the plain one?
     fn parses_for_format(&self) -> bool {
         false
@@ -55,6 +77,19 @@ pub trait LanguageProvider: Send + Sync {
 
     /// Contexts a pattern snippet is tried in before the common ones (`core_patterns::SnippetParser`).
     fn snippet_contexts(&self) -> &[(&'static str, &'static str)] {
+        &[]
+    }
+
+    /// The default level of rules in this language where it differs from the rule's own
+    /// (`lint_defaults` of `lang.yaml`): `(rule, "off" | "warn" | "error")`. A config that names the
+    /// rule wins.
+    fn lint_defaults(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
+    /// The kinds of foreign file (another dialect, a template) of the language, left untouched
+    /// when they match and do not parse.
+    fn foreign(&self) -> &[crate::Foreign] {
         &[]
     }
 
@@ -152,24 +187,20 @@ pub trait LanguageProvider: Send + Sync {
 pub enum FilePattern {
     /// Extension without the dot, e.g. `cs`.
     Extension(String),
-    /// Exact file name, e.g. `tsconfig.json`; a trailing `*` makes it a prefix (`Dockerfile.*`), a leading one a suffix (`*.component.html`); with a `/` it is a path suffix (`.git/info/exclude`).
+    /// Exact file name, e.g. `tsconfig.json`; one `*` stands for any text: a trailing one makes it a prefix (`Dockerfile.*`), a leading one a suffix (`*.component.html`), one inside both (`tsconfig*.json`); with a `/` it is a path suffix (`.git/info/exclude`); `dir/**/*.ext` is a file with that extension anywhere below a directory named `dir` (`templates/**/*.yaml`).
     FileName(String),
+    /// Any of these file names (patterns as of `FileName`, none with a `/`), found with one look
+    /// at the path.
+    FileNames(&'static [&'static str]),
     /// Files with this extension directly inside a directory of this name, e.g. `.vscode/*.json`.
     InDirectory { dir: String, extension: String },
-    /// `pattern`, but not the files whose name matches one of `except` (patterns as of `FileName`,
-    /// such as `*.h.cmake`: a template of another language).
-    Except {
-        pattern: Box<FilePattern>,
-        except: Vec<String>,
-    },
 }
 
 impl FilePattern {
-    /// The extension a pattern selects, if it is one (an `Except` of one).
+    /// The extension a pattern selects, if it is one.
     pub fn extension(&self) -> Option<&str> {
         match self {
             FilePattern::Extension(e) => Some(e),
-            FilePattern::Except { pattern, .. } => pattern.extension(),
             _ => None,
         }
     }
@@ -179,15 +210,16 @@ impl FilePattern {
         match self {
             FilePattern::Extension(e) => has_extension(e),
             FilePattern::FileName(n) => name_matches(n, path),
+            FilePattern::FileNames(names) => path
+                .file_name()
+                .and_then(|x| x.to_str())
+                .is_some_and(|x| names.iter().any(|n| str_name_matches(n, x))),
             FilePattern::InDirectory { dir, extension } => {
                 has_extension(extension)
                     && path
                         .parent()
                         .and_then(Path::file_name)
                         .is_some_and(|d| d == dir.as_str())
-            }
-            FilePattern::Except { pattern, except } => {
-                pattern.matches(path) && !except.iter().any(|n| name_matches(n, path))
             }
         }
     }
@@ -196,15 +228,40 @@ impl FilePattern {
 /// A file name pattern (`Name`, `prefix*`, `*suffix`, or a path tail with `/`) against a path.
 fn name_matches(n: &str, path: &Path) -> bool {
     if n.contains('/') {
+        if let Some((dir, extension)) = n.split_once("/**/*.") {
+            return path
+                .extension()
+                .is_some_and(|x| x.eq_ignore_ascii_case(extension))
+                && path
+                    .ancestors()
+                    .skip(1)
+                    .any(|a| a.file_name().is_some_and(|d| d == dir));
+        }
         return path.ends_with(n);
     }
-    path.file_name().is_some_and(|x| match n.strip_suffix('*') {
-        Some(prefix) => x.to_string_lossy().starts_with(prefix),
-        None => match n.strip_prefix('*') {
-            Some(suffix) => x.to_string_lossy().ends_with(suffix),
-            None => x == n,
-        },
-    })
+    file_name_matches(n, path.file_name())
+}
+
+/// [`name_matches`] of a name without `/`, against the file name of a path.
+fn file_name_matches(n: &str, name: Option<&std::ffi::OsStr>) -> bool {
+    name.and_then(|x| x.to_str())
+        .is_some_and(|x| str_name_matches(n, x))
+}
+
+/// A file name pattern without `/` (one `*` at most) against a file name.
+fn str_name_matches(n: &str, name: &str) -> bool {
+    // (most names differ at the first byte: no scan for the `*`)
+    if n.as_bytes().first() != name.as_bytes().first() && !n.starts_with('*') {
+        return false;
+    }
+    match n.split_once('*') {
+        Some((prefix, suffix)) => {
+            name.len() >= prefix.len() + suffix.len()
+                && name.starts_with(prefix)
+                && name.ends_with(suffix)
+        }
+        None => name == n,
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -212,6 +269,9 @@ pub struct FileMatcher {
     pub pattern: FilePattern,
     /// Dialect selected by this matcher (e.g. `jsonc`), if the language has several.
     pub dialect: Option<String>,
+    /// File names (patterns as of `FileName`, such as `*.h.cmake`: a template of another
+    /// language) that this matcher leaves out.
+    pub except: &'static [&'static str],
 }
 
 impl FileMatcher {
@@ -219,11 +279,12 @@ impl FileMatcher {
         FileMatcher {
             pattern: FilePattern::Extension(ext.into()),
             dialect: None,
+            except: &[],
         }
     }
 
     pub fn matches(&self, path: &Path) -> bool {
-        self.pattern.matches(path)
+        self.pattern.matches(path) && !self.except.iter().any(|n| name_matches(n, path))
     }
 
     /// When several matchers match a file, the most specific one wins.
@@ -232,8 +293,7 @@ impl FileMatcher {
             match pattern {
                 FilePattern::Extension(_) => 1,
                 FilePattern::InDirectory { .. } => 2,
-                FilePattern::FileName(_) => 3,
-                FilePattern::Except { pattern, .. } => of(pattern),
+                FilePattern::FileName(_) | FilePattern::FileNames(_) => 3,
             }
         }
         of(&self.pattern)
@@ -260,7 +320,9 @@ pub struct SourceFile {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("{id} is not valid UTF-8 text (or holds a NUL byte)")]
+#[error(
+    "{id} is not valid text: not UTF-8, or full of NUL bytes (binary, or UTF-16 without a mark)"
+)]
 pub struct SourceError {
     pub id: String,
 }
@@ -287,8 +349,9 @@ impl SourceFile {
     ) -> Result<Self, SourceError> {
         let id = id.into();
         let mut text = match String::from_utf8(bytes) {
-            // (a NUL byte means a binary or a wide encoding without a mark)
-            Ok(text) if text.contains('\0') => return Err(SourceError { id }),
+            // (many NUL bytes mean a binary or a wide encoding without a mark: that has one in
+            // two bytes; one in a string of valid source is kept)
+            Ok(text) if looks_wide(&text) => return Err(SourceError { id }),
             Ok(text) => text,
             Err(e) => crate::encoding::decode(e.as_bytes())
                 .ok_or_else(|| SourceError { id: id.clone() })?,
@@ -307,6 +370,11 @@ impl SourceFile {
             for_format: false,
         })
     }
+}
+
+/// Whether more than one byte in sixteen of `text` is NUL.
+fn looks_wide(text: &str) -> bool {
+    text.bytes().filter(|&b| b == 0).count() * 16 > text.len()
 }
 
 #[derive(Clone, Debug)]
@@ -365,10 +433,25 @@ mod tests {
                 extension: "json".into(),
             },
             dialect: None,
+            except: &[],
         };
         assert!(m.matches(Path::new("repo/.vscode/settings.json")));
         assert!(!m.matches(Path::new("repo/settings.json")));
         assert!(!m.matches(Path::new("repo/.vscode/a/settings.json")));
+    }
+
+    #[test]
+    fn below_directory_matcher() {
+        let m = FileMatcher {
+            pattern: FilePattern::FileName("templates/**/*.yaml".into()),
+            dialect: None,
+            except: &[],
+        };
+        assert!(m.matches(Path::new("chart/templates/a.yaml")));
+        assert!(m.matches(Path::new("chart/templates/tests/a.YAML")));
+        assert!(!m.matches(Path::new("chart/templates/a.yml")));
+        assert!(!m.matches(Path::new("chart/values.yaml")));
+        assert!(!m.matches(Path::new("templates.yaml")));
     }
 
     #[test]
@@ -379,14 +462,27 @@ mod tests {
     }
 
     #[test]
-    fn excepted_names_are_not_claimed() {
-        let pattern = FilePattern::Except {
-            pattern: Box::new(FilePattern::Extension("cmake".into())),
-            except: vec!["*.h.cmake".into(), "Skip.cmake".into()],
-        };
+    fn a_star_inside_a_name_stands_for_any_text() {
         let m = FileMatcher {
-            pattern,
+            pattern: FilePattern::FileName("tsconfig*.json".into()),
             dialect: None,
+            except: &[],
+        };
+        assert!(m.matches(Path::new("a/tsconfig.json")));
+        assert!(m.matches(Path::new("tsconfig.build.json")));
+        assert!(!m.matches(Path::new("tsconfig.jsonc")));
+        assert!(!m.matches(Path::new("tsconfig")));
+        let any = FilePattern::FileNames(&["a.b", "x*.json"]);
+        assert!(any.matches(Path::new("q/a.b")) && any.matches(Path::new("xy.json")));
+        assert!(!any.matches(Path::new("e")) && !any.matches(Path::new("b")));
+    }
+
+    #[test]
+    fn excepted_names_are_not_claimed() {
+        let m = FileMatcher {
+            pattern: FilePattern::Extension("cmake".into()),
+            dialect: None,
+            except: &["*.h.cmake", "Skip.cmake"],
         };
         assert!(m.matches(Path::new("a/FindX.cmake")));
         assert!(m.matches(Path::new("a/arm.toolchain.cmake")));

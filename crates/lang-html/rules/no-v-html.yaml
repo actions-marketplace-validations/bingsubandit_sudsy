@@ -8,7 +8,7 @@ why: >-
 
   To fix, render the text with `{{ }}`, or sanitize the value first.
 example: '<div v-html="comment"></div>   <div>{{ comment }}</div>'
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: StartTag

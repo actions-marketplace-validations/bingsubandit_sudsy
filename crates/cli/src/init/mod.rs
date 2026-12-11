@@ -1,21 +1,26 @@
-//! `sudsy init`: writes a starter `sudsy.yaml`; in a terminal it asks first (languages, style,
-//! tools to migrate, lint level, agents, editor, CI), with `--from <tool>` it writes the
+//! `sudsy init`: writes a starter `sudsy.yaml`; in a terminal it asks first (style and lint when
+//! another tool's config is found, agents, editor, CI), with `--from <tool>` it writes the
 //! equivalent of another tool's config in the working directory (docs/ai/config/cli.md).
 //! Questions and flags fill one `Answers` struct; `plan` turns it into files.
 
-mod agents;
 mod ask;
 mod biome;
+mod black;
 mod csharpier;
 mod editor;
 mod editorconfig;
 mod eslint;
+mod hooks;
 mod html;
+mod js_config;
 mod json_edit;
+mod mcp;
 mod out;
 mod plan;
 mod prettier;
 mod prompt;
+mod ruff;
+mod skill;
 mod sources;
 mod stylecop;
 mod stylelint;
@@ -27,6 +32,7 @@ mod tests;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, ValueEnum};
+use js_config::JsConfig;
 use languages::providers;
 use out::{Out, Report};
 use plan::{Action, Answers, Plan};
@@ -36,7 +42,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use world::{Found, World};
 
-#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 enum Tool {
     Yamllint,
     Prettier,
@@ -46,6 +52,8 @@ enum Tool {
     Stylecop,
     Stylelint,
     Csharpier,
+    Ruff,
+    Black,
     HtmlValidate,
     Htmlhint,
     HtmlEslint,
@@ -79,22 +87,44 @@ pub struct InitArgs {
     /// With `--from stylecop` or `csharpier`: append the `.editorconfig` entries to the file.
     #[arg(long, requires = "from")]
     write_editorconfig: bool,
-    /// Add a block about `sudsy check` and `sudsy fix` to `AGENTS.md` (`CLAUDE.md` when only that
-    /// exists). Alone it writes nothing else; once only.
+    /// Set up AI agents: the Claude Code skill, the MCP server and the Claude Code hooks. Alone it
+    /// writes nothing else.
     #[arg(long)]
     agents: bool,
+    /// A JavaScript config (`eslint.config.js`, `stylelint.config.js`, `prettier.config.js`) is
+    /// read by running the tool installed in `node_modules`; without this flag a terminal is asked.
+    #[arg(long)]
+    run_tools: bool,
     /// Answer every question with its default, also without a terminal.
     #[arg(long, short = 'y')]
     yes: bool,
-    /// Set up only these languages (names as in `sudsy.yaml`); the others found are excluded.
-    #[arg(long, value_delimiter = ',')]
-    languages: Vec<String>,
     /// Recommend the VS Code extension and format on save for the languages set up.
     #[arg(long)]
     vscode: bool,
     /// Write `.github/workflows/sudsy.yml`, a job that runs `sudsy check`.
     #[arg(long)]
     ci: bool,
+    /// Turn a language on in the config (`languages: { rust: on }`), also one that is off by
+    /// default; repeat for several. `init` only asks about those it found.
+    #[arg(long = "enable", value_name = "LANGUAGE")]
+    enable: Vec<String>,
+}
+
+/// `--enable` names known languages.
+fn check_enable(
+    names: &[String],
+    providers: &[Box<dyn provider_api::LanguageProvider>],
+) -> Result<()> {
+    let known: Vec<&str> = providers.iter().map(|p| p.language()).collect();
+    for name in names {
+        if !known.contains(&name.as_str()) {
+            bail!(
+                "unknown language `{name}` for --enable; known languages: {}",
+                known.join(", ")
+            );
+        }
+    }
+    Ok(())
 }
 
 /// Questions are asked only when a person is there: both ends are terminals and no CI variable
@@ -117,8 +147,7 @@ pub fn run(args: InitArgs) -> Result<ExitCode> {
     let only_agents = args.agents
         && args.presets.is_empty()
         && args.from.is_empty()
-        && args.languages.is_empty()
-        && !(args.force || args.yes || args.vscode || args.ci);
+        && !(args.force || args.yes || args.vscode || args.ci || args.run_tools);
     if only_agents {
         add_agents()?;
         return Ok(ExitCode::SUCCESS);
@@ -140,10 +169,20 @@ pub fn run(args: InitArgs) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
+/// The Claude Code hooks, the MCP server and the skill.
 fn add_agents() -> Result<()> {
-    match agents::add(Path::new("."))? {
-        (name, true) => eprintln!("added the Sudsy block to {name}"),
-        (name, false) => eprintln!("{name} already has the Sudsy block"),
+    let dir = Path::new(".");
+    let mut plan = Plan::default();
+    hooks::add(dir, &mut plan);
+    mcp::add(dir, &mut plan);
+    skill::add(dir, &mut plan);
+    write(&plan, dir)?;
+    for file in &plan.files {
+        let name = file.path.strip_prefix(dir).unwrap_or(&file.path);
+        eprintln!("added to {}: {}", name.display(), file.note);
+    }
+    for note in &plan.notes {
+        eprintln!("{note}");
     }
     Ok(())
 }
@@ -166,19 +205,6 @@ fn interactive(args: InitArgs) -> Result<()> {
     let providers = providers();
     let dir = std::env::current_dir()?;
     let mut world = World::load(&dir, &providers, true)?;
-    for &tool in &args.from {
-        if !world.tools.iter().any(|f| f.tool == tool) {
-            world.tools.push(detect_tool(tool)?);
-        }
-    }
-    let flags = ask::Flags {
-        languages: (!args.languages.is_empty()).then(|| args.languages.clone()),
-        presets: args.presets.clone(),
-        from: args.from.clone(),
-        agents: args.agents,
-        vscode: args.vscode,
-        ci: args.ci,
-    };
     let mut prompter: Box<dyn Prompter> = if args.yes {
         Box::new(prompt::Defaults)
     } else if std::env::var("TERM").is_ok_and(|t| t == "dumb") {
@@ -189,7 +215,28 @@ fn interactive(args: InitArgs) -> Result<()> {
     } else {
         Box::new(prompt::Terminal::new())
     };
-    let answers = ask::ask(&world, &flags, &dir, prompter.as_mut())?;
+    check_enable(&args.enable, &providers)?;
+    let flags = ask::Flags {
+        enable: args.enable.clone(),
+        presets: args.presets.clone(),
+        from: args.from.clone(),
+        agents: args.agents,
+        vscode: args.vscode,
+        ci: args.ci,
+    };
+    js_config::resolve(
+        &mut world,
+        &dir,
+        args.run_tools,
+        args.yes,
+        prompter.as_mut(),
+    )?;
+    for &tool in &args.from {
+        if !world.tools.iter().any(|f| f.tool == tool) {
+            world.tools.push(detect_tool(tool, None)?);
+        }
+    }
+    let answers = ask::ask(&world, &flags, prompter.as_mut())?;
     let header = header(&args.from);
     let plan = plan::plan(&world, &answers, &dir, &path, &header)?;
     for note in &plan.notes {
@@ -283,14 +330,32 @@ fn tool_name(tool: Tool) -> String {
         .to_string()
 }
 
-fn detect_tool(tool: Tool) -> Result<Found> {
-    let (out, source) = migrate(tool)?;
-    Ok(Found {
+/// The tool's config mapped; a JavaScript one is read by running the tool when `run` names the
+/// scanned world and directory (`--run-tools`).
+fn detect_tool(tool: Tool, run: Option<(&World, &Path)>) -> Result<Found> {
+    match migrate(tool) {
+        Err(e) if run.is_some() => match e.downcast::<JsConfig>() {
+            Ok(config) => {
+                let (world, dir) = run.expect("checked");
+                if js_config::installed(dir, config.tool).is_none() {
+                    return Err(config.into());
+                }
+                js_config::read(&config, world, dir)
+            }
+            Err(e) => Err(e),
+        },
+        Ok((out, source)) => Ok(found(tool, out, source)),
+        Err(e) => Err(e),
+    }
+}
+
+fn found(tool: Tool, out: Out, source: String) -> Found {
+    Found {
         tool,
         name: tool_name(tool),
         source,
         out,
-    })
+    }
 }
 
 /// Creates and updates the files of the plan. A file that is new is never replaced.
@@ -315,7 +380,7 @@ fn write(plan: &Plan, dir: &Path) -> Result<()> {
                         })?;
                     std::io::Write::write_all(&mut file, f.text.as_bytes())?;
                 }
-                Action::Update => crate::atomic::write(&f.path, f.text.as_bytes())?,
+                Action::Update => commands::atomic::write(&f.path, f.text.as_bytes())?,
             }
             Ok(())
         })();
@@ -368,7 +433,8 @@ fn init(args: InitArgs) -> Result<()> {
             .flat_map(|p| p.option_schema().presets())
             .map(|p| p.name.clone())
             .collect();
-        let text = starter(args.presets, &presets)?;
+        check_enable(&args.enable, &providers)?;
+        let text = plan::with_languages(starter(args.presets, &presets)?, &args.enable);
         std::fs::write(&path, text)?;
         eprintln!("wrote {}", path.display());
         return Ok(());
@@ -378,17 +444,27 @@ fn init(args: InitArgs) -> Result<()> {
         bail!("--write-editorconfig applies to --from stylecop and --from csharpier");
     }
     let providers = providers();
+    let dir = std::env::current_dir()?;
     let mut world = World::bare(&providers);
+    // The files to resolve a JavaScript config for, only when the tools may be run.
+    let scanned = args
+        .run_tools
+        .then(|| World::load(&dir, &providers, false))
+        .transpose()?;
     for &tool in &args.from {
-        world.tools.push(detect_tool(tool)?);
+        let run = scanned.as_ref().map(|w| (w, dir.as_path()));
+        world.tools.push(detect_tool(tool, run)?);
     }
+    let all: Vec<usize> = (0..world.tools.len()).collect();
+    check_enable(&args.enable, &providers)?;
     let mut answers = Answers {
-        tools: (0..world.tools.len()).collect(),
+        enable: args.enable.clone(),
+        tools: all.clone(),
+        lint_tools: all,
         ..Answers::default()
     };
     ask::apply_presets(&world, &args.presets, &mut answers)?;
     ask::keep_tool_styles(&world, &mut answers);
-    let dir = std::env::current_dir()?;
     let plan = plan::plan(&world, &answers, &dir, &path, &header(&args.from))?;
     write(&plan, &dir)?;
     finish(&plan, args.write_editorconfig)
@@ -441,7 +517,16 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
                             "{} is not JSON or YAML; only .prettierrc, .prettierrc.json/.yaml/.yml and package.json \"prettier\" are read",
                             p.display()
                         ),
-                        None => return Err(found("Prettier", &prettier::FILES).into()),
+                        None => match sources::find(&prettier::JS_CONFIGS) {
+                            Some(p) => {
+                                return Err(JsConfig::error(
+                                    Tool::Prettier,
+                                    &p,
+                                    "only .prettierrc, .prettierrc.json/.yaml/.yml and package.json \"prettier\" are read",
+                                ));
+                            }
+                            None => return Err(found("Prettier", &prettier::FILES).into()),
+                        },
                     },
                 },
             };
@@ -463,10 +548,13 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
                 None => match sources::package_json_key("eslintConfig")? {
                     Some(v) => (v, "package.json".to_string()),
                     None => match sources::find(&eslint::JS_CONFIGS) {
-                        Some(p) => bail!(
-                            "{} is JavaScript and cannot be read without running it; only JSON/YAML legacy configs (.eslintrc.json/.yaml/.yml, package.json \"eslintConfig\") are supported. Write the options by hand: docs/ai/parity/eslint.yaml, typescript-eslint.yaml and eslint-plugin-jsonc.yaml map each rule",
-                            p.display()
-                        ),
+                        Some(p) => {
+                            return Err(JsConfig::error(
+                                Tool::Eslint,
+                                &p,
+                                "only JSON/YAML legacy configs (.eslintrc.json/.yaml/.yml, package.json \"eslintConfig\") are supported. Write the options by hand: docs/ai/parity/eslint.yaml, typescript-eslint.yaml and eslint-plugin-jsonc.yaml map each rule",
+                            ));
+                        }
                         None => return Err(found("ESLint", &eslint::FILES).into()),
                     },
                 },
@@ -485,10 +573,13 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
                 None => match sources::package_json_key("stylelint")? {
                     Some(v) => (v, "package.json".to_string()),
                     None => match sources::find(&stylelint::JS_CONFIGS) {
-                        Some(p) => bail!(
-                            "{} is JavaScript and cannot be read without running it; only JSON/YAML configs (.stylelintrc, .stylelintrc.json/.yaml/.yml, package.json \"stylelint\") are supported. Write the rules by hand: docs/ai/parity/stylelint.yaml maps each rule",
-                            p.display()
-                        ),
+                        Some(p) => {
+                            return Err(JsConfig::error(
+                                Tool::Stylelint,
+                                &p,
+                                "only JSON/YAML configs (.stylelintrc, .stylelintrc.json/.yaml/.yml, package.json \"stylelint\") are supported. Write the rules by hand: docs/ai/parity/stylelint.yaml maps each rule",
+                            ));
+                        }
                         None => return Err(found("stylelint", &stylelint::FILES).into()),
                     },
                 },
@@ -557,6 +648,29 @@ fn migrate(tool: Tool) -> Result<(Out, String)> {
             };
             html::html_eslint(&config, &mut out).with_context(|| source.clone())?;
             Ok((out, source))
+        }
+        Tool::Ruff => {
+            let (config, source) = match sources::find(&ruff::FILES) {
+                Some(path) => (sources::parse(&path)?, path.display().to_string()),
+                None => match sources::pyproject_tool("ruff")? {
+                    Some(v) => (v, "pyproject.toml [tool.ruff]".to_string()),
+                    None => {
+                        let names = [&ruff::FILES[..], &["pyproject.toml [tool.ruff]"]].concat();
+                        return Err(found("ruff", &names).into());
+                    }
+                },
+            };
+            let mut out = Out::new("ruff");
+            ruff::migrate(&config, &mut out).with_context(|| source.clone())?;
+            Ok((out, source))
+        }
+        Tool::Black => {
+            let config = sources::pyproject_tool("black")?
+                .ok_or_else(|| found("Black", &["pyproject.toml [tool.black]"]))?;
+            // Black's options map through ruff's catalog.
+            let mut out = Out::new("ruff");
+            black::migrate(&config, &mut out).context("pyproject.toml")?;
+            Ok((out, "pyproject.toml [tool.black]".to_string()))
         }
         Tool::Csharpier => {
             let path = sources::find(&csharpier::FILES)

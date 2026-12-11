@@ -1,10 +1,10 @@
 # JSON / JSONC (`lang-json`)
 
 ## Parser
-Hand-written lexer + recursive descent; strings, numbers, escapes validated by the lexer. Stray tokens become `ERROR` nodes; every token is in the tree. One diagnostic per error site: a report overlapping an earlier one (the lexer already flagged that token) is dropped, and a bad member or element is skipped to the next `,` or closing delimiter without further reports; everything after a stray top-level token is one error. Comments and trailing commas are errors in the `json` dialect (same tree). Nesting beyond 256 is an error (rest of file is one `ERROR` node; bounds recursion in parser, formatter, drop). An empty file is an error.
+Hand-written lexer + recursive descent; strings, numbers, escapes validated by the lexer. Stray tokens become `ERROR` nodes; every token is in the tree. One diagnostic per error site: a report overlapping an earlier one (the lexer already flagged that token) is dropped, and a bad member or element is skipped to the next `,` or closing delimiter without further reports; everything after a stray top-level token is one error. Comments and trailing commas are errors in the `json` dialect (same tree); a `.json` file that does not parse and has a trailing comma is skipped as JSONC (`foreign:` row, one summary line). Nesting beyond 256 is an error (rest of file is one `ERROR` node; bounds recursion in parser, formatter, drop). An empty file is an error.
 
 ## Dialect
-`*.json`, `*.asmdef`, `*.asmref` and `*.inputactions` (Unity) are json; `*.jsonc`, `tsconfig.json`, `.vscode/*.json` are jsonc (most specific matcher wins). Override with option `dialect` (`auto`|`json`|`jsonc`). The effective dialect travels in `SourceFile::language_version`.
+`*.json`, `*.asmdef`, `*.asmref` and `*.inputactions` (Unity) are json; `*.jsonc`, `.vscode/*.json` and the files that their tools read as JSONC (`JSONC_FILES` in `lib.rs`: `tsconfig*.json`, `jsconfig*.json`, `devcontainer.json`, `.eslintrc.json`, `*.code-workspace`, ...) are jsonc (most specific matcher wins). Override with option `dialect` (`auto`|`json`|`jsonc`). The effective dialect travels in `SourceFile::language_version`.
 
 ## Options
 <!-- generated:options -->
@@ -17,7 +17,7 @@ Hand-written lexer + recursive descent; strings, numbers, escapes validated by t
 | `end_of_line` | `auto`, `lf`, `crlf` | `auto` | Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break. |
 | `bracket_spacing` | bool | `true` | Spaces inside the braces of a one-line mapping or object: `{ a: 1 }` or `{a: 1}`. |
 | `array_bracket_spacing` | bool | `false` | Spaces inside the brackets of a one-line sequence or array: `[ 1, 2 ]` or `[1, 2]`. |
-| `collapse` | `preserve`, `always`, `never`, `opening_break` | `preserve` | Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line. |
+| `collapse` | `preserve`, `always`, `never`, `opening_break` | `opening_break` | Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line. |
 | `trailing_commas` | `never`, `multiline` | `never` | Trailing commas after the last item of a multi-line object or array (JSONC only). |
 | `dialect` | `auto`, `json`, `jsonc` | `auto` | JSON or JSONC (comments, trailing commas); `auto` decides by file name. |
 <!-- /generated -->

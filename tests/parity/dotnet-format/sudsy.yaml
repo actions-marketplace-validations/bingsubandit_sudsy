@@ -1,3 +1,7 @@
-# The Sudsy side of the comparison with `dotnet format whitespace`: defaults, so the
+# The Sudsy side of the comparison with `dotnet format whitespace`: the defaults, except that the
+# commas and the closing parentheses stay as written (dotnet format changes neither), so the
 # .editorconfig of each case is the only input.
-format: {}
+csharp:
+  format:
+    trailing_commas: preserve
+    closing_paren_line: own_line

@@ -1,0 +1,889 @@
+{
+ "analysis": {
+  "annotation_inline": {
+   "default_loss": 0.0,
+   "margin": 0.45,
+   "signal": "weak",
+   "spread": 0.45,
+   "tie": [
+    "single"
+   ],
+   "winner": "single"
+  },
+  "assignment_conditional": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "always",
+    "binary_test"
+   ],
+   "winner": "always"
+  },
+  "assignment_indent": {
+   "default_loss": 0.0,
+   "margin": 8.35,
+   "signal": "clear",
+   "spread": 8.35,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "assignment_layout": {
+   "default_loss": 21.45,
+   "margin": 0.04,
+   "signal": "clear",
+   "spread": 21.51,
+   "tie": [
+    "compact"
+   ],
+   "winner": "compact"
+  },
+  "assignment_left_min_parameters": {
+   "default_loss": 0.66,
+   "margin": 0.66,
+   "signal": "weak",
+   "spread": 1.28,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "block_comment_keep_tight": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "class_signature_wrap_min_parameters": {
+   "default_loss": 1.66,
+   "margin": 1.66,
+   "signal": "weak",
+   "spread": 1.66,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "class_signature_wrap_min_supertypes": {
+   "default_loss": 0.1,
+   "margin": 0.09,
+   "signal": "weak",
+   "spread": 1.35,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "comment_reindent_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "comment_trim_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "curly_style": {
+   "default_loss": 0.0,
+   "margin": 4.15,
+   "signal": "clear",
+   "spread": 4.15,
+   "tie": [
+    "chain"
+   ],
+   "winner": "chain"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 68.57,
+   "signal": "clear",
+   "spread": 68.57,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 2.43,
+   "signal": "weak",
+   "spread": 2.43,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "function_signature_wrap_min_parameters": {
+   "default_loss": 2.97,
+   "margin": 0.68,
+   "signal": "clear",
+   "spread": 13.86,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 44.1,
+   "signal": "clear",
+   "spread": 52.47,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 53.69,
+   "signal": "clear",
+   "spread": 53.69,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 2.67,
+   "signal": "clear",
+   "spread": 25.16,
+   "tie": [
+    "140"
+   ],
+   "winner": "140"
+  },
+  "member_chain_force_links": {
+   "default_loss": 0.52,
+   "margin": 0.15,
+   "signal": "clear",
+   "spread": 4.02,
+   "tie": [
+    "8"
+   ],
+   "winner": "8"
+  },
+  "member_chain_indent": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "0",
+    "1",
+    "2"
+   ],
+   "winner": "0"
+  },
+  "member_chain_min_calls": {
+   "default_loss": 0.0,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.04,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "member_chain_style": {
+   "default_loss": 3.34,
+   "margin": 0.02,
+   "signal": "clear",
+   "spread": 6.61,
+   "tie": [
+    "grouped"
+   ],
+   "winner": "grouped"
+  },
+  "signature_wrap_annotated": {
+   "default_loss": 0.0,
+   "margin": 0.03,
+   "signal": "none",
+   "spread": 0.03,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "single_block_comment_as_line": {
+   "default_loss": 0.26,
+   "margin": 0.26,
+   "signal": "none",
+   "spread": 0.26,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "trailing_commas": {
+   "default_loss": 0.0,
+   "margin": 1.22,
+   "signal": "weak",
+   "spread": 1.22,
+   "tie": [
+    "multiline"
+   ],
+   "winner": "multiline"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 12,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 10
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 19,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 16
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 7,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 6
+     }
+    },
+    "4": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 4,
+      "editorconfig[*]": 6
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 7
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 3
+     }
+    },
+    "120": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 3
+     }
+    },
+    "140": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    },
+    "150": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    },
+    "160": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "166": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "trailing_commas": {
+    "multiline": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 10
+     }
+    }
+   }
+  },
+  "projects": 32,
+  "projects_with_config": 23,
+  "tool_projects": {
+   "editorconfig": 23
+  },
+  "unmapped": {
+   "indent_size": {
+    "tab": 1
+   },
+   "line_width": {
+    "off": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "android": "Android Kotlin style guide",
+   "conventions": "Kotlin coding conventions"
+  },
+  "options": {
+   "assignment_layout": {
+    "preset:kotlin/ktlint": "multiline"
+   },
+   "final_newline": {
+    "tool": true
+   },
+   "function_signature_wrap_min_parameters": {
+    "preset:kotlin/ktlint": 2
+   },
+   "indent_size": {
+    "android": 4,
+    "conventions": 4,
+    "tool": 4
+   },
+   "indent_style": {
+    "android": "space",
+    "conventions": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "android": 100,
+    "conventions": "120 (IDE default)",
+    "preset:kotlin/ktlint": 140,
+    "tool": 140
+   },
+   "member_chain_style": {
+    "preset:kotlin/ktlint": "wrapped"
+   },
+   "trailing_commas": {
+    "android": "multiline",
+    "conventions": "multiline (recommended)",
+    "tool": "multiline"
+   }
+  },
+  "tool": "ktlint 1.x (ktlint_official)"
+ },
+ "section": "kotlin",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 302,
+    "failed": 0,
+    "lines": 18791
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 272,
+    "failed": 0,
+    "lines": 10504
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 313,
+    "failed": 0,
+    "lines": 22099
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 314,
+    "failed": 0,
+    "lines": 22683
+   }
+  },
+  "meta": {
+   "baseline_changed": 272,
+   "baseline_lines": 10504,
+   "files_per_project": {
+    "InsertKoinIO__koin": 10,
+    "JetBrains__Exposed": 10,
+    "JetBrains__compose-multiplatform": 10,
+    "JetBrains__kotlin": 10,
+    "Kotlin__kotlinx-datetime": 10,
+    "Kotlin__kotlinx-io": 10,
+    "Kotlin__kotlinx.coroutines": 10,
+    "Kotlin__kotlinx.serialization": 10,
+    "android__architecture-samples": 10,
+    "android__compose-samples": 10,
+    "android__nowinandroid": 10,
+    "android__sunflower": 10,
+    "ankidroid__Anki-Android": 10,
+    "apollographql__apollo-kotlin": 10,
+    "arrow-kt__arrow": 9,
+    "bitwarden__android": 10,
+    "cashapp__sqldelight": 10,
+    "cashapp__turbine": 10,
+    "coil-kt__coil": 10,
+    "detekt__detekt": 10,
+    "duckduckgo__Android": 10,
+    "element-hq__element-android": 10,
+    "google__accompanist": 10,
+    "home-assistant__android": 10,
+    "ktorio__ktor": 10,
+    "mihonapp__mihon": 10,
+    "mockk__mockk": 10,
+    "skydoves__Pokedex": 10,
+    "square__leakcanary": 10,
+    "square__moshi": 10,
+    "thunderbird__thunderbird-android": 10,
+    "wordpress-mobile__WordPress-Android": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 319,
+   "files_total": 319,
+   "projects": 32,
+   "projects_listed": 32,
+   "rejected_sample": [],
+   "runs": 49,
+   "runtime_s": 41.8,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "annotation_inline": {
+    "default": "single",
+    "type": "enum",
+    "values": {
+     "never": {
+      "changed": 272,
+      "lines": 10552
+     },
+     "single": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "assignment_conditional": {
+    "default": "always",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "binary_test": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "assignment_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "2": {
+      "changed": 281,
+      "lines": 11461
+     }
+    }
+   },
+   "assignment_layout": {
+    "default": "multiline",
+    "type": "enum",
+    "values": {
+     "break": {
+      "changed": 272,
+      "lines": 10512
+     },
+     "compact": {
+      "changed": 267,
+      "lines": 8251
+     },
+     "fluid": {
+      "changed": 268,
+      "lines": 8254
+     },
+     "multiline": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "assignment_left_min_parameters": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 273,
+      "lines": 10435
+     },
+     "2": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "3": {
+      "changed": 272,
+      "lines": 10515
+     },
+     "4": {
+      "changed": 272,
+      "lines": 10570
+     }
+    }
+   },
+   "block_comment_keep_tight": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "true": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "class_signature_wrap_min_parameters": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "2": {
+      "changed": 270,
+      "lines": 10330
+     }
+    }
+   },
+   "class_signature_wrap_min_supertypes": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 276,
+      "lines": 10638
+     },
+     "2": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "3": {
+      "changed": 274,
+      "lines": 10503
+     },
+     "4": {
+      "changed": 274,
+      "lines": 10494
+     }
+    }
+   },
+   "comment_reindent_lines": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "true": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "comment_trim_lines": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "true": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "curly_style": {
+    "default": "chain",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 277,
+      "lines": 10959
+     },
+     "chain": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "crlf": {
+      "changed": 319,
+      "lines": 33418
+     },
+     "lf": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 317,
+      "lines": 10766
+     },
+     "true": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "function_signature_wrap_min_parameters": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 290,
+      "lines": 11832
+     },
+     "2": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "3": {
+      "changed": 276,
+      "lines": 10262
+     },
+     "4": {
+      "changed": 279,
+      "lines": 10192
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 302,
+      "lines": 18791
+     },
+     "4": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "8": {
+      "changed": 313,
+      "lines": 22099
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "tab": {
+      "changed": 314,
+      "lines": 22683
+     }
+    }
+   },
+   "line_width": {
+    "default": 140,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 282,
+      "lines": 11520
+     },
+     "120": {
+      "changed": 276,
+      "lines": 10792
+     },
+     "140": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "80": {
+      "changed": 291,
+      "lines": 14035
+     }
+    }
+   },
+   "member_chain_force_links": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "3": {
+      "changed": 275,
+      "lines": 10887
+     },
+     "4": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "5": {
+      "changed": 272,
+      "lines": 10465
+     },
+     "8": {
+      "changed": 272,
+      "lines": 10449
+     }
+    }
+   },
+   "member_chain_indent": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "1": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "2": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "member_chain_min_calls": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 272,
+      "lines": 10508
+     },
+     "2": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "3": {
+      "changed": 272,
+      "lines": 10505
+     },
+     "4": {
+      "changed": 272,
+      "lines": 10505
+     }
+    }
+   },
+   "member_chain_style": {
+    "default": "wrapped",
+    "type": "enum",
+    "values": {
+     "fluent": {
+      "changed": 274,
+      "lines": 10155
+     },
+     "grouped": {
+      "changed": 274,
+      "lines": 10153
+     },
+     "soft": {
+      "changed": 279,
+      "lines": 10872
+     },
+     "wrapped": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "signature_wrap_annotated": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 273,
+      "lines": 10507
+     },
+     "true": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "single_block_comment_as_line": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 272,
+      "lines": 10477
+     },
+     "true": {
+      "changed": 272,
+      "lines": 10504
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "multiline",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 272,
+      "lines": 10504
+     },
+     "never": {
+      "changed": 286,
+      "lines": 10634
+     }
+    }
+   }
+  }
+ }
+}

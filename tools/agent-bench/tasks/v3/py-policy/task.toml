@@ -1,0 +1,68 @@
+repo = "scn-py"
+kind = "policy"
+pairs = ["B", "B-hooks", "E1"]
+tests = "python -m pytest -q -p no:cacheprovider"
+scope = ["shopkit/*", "tests/*"]
+solution_edits = [
+  [
+    "shopkit/report.py",
+    '''
+from shopkit.cart import Cart
+''',
+    '''
+from datetime import date
+
+from shopkit import clock
+from shopkit.cart import Cart
+''',
+  ],
+  [
+    "shopkit/report.py",
+    "",
+    '''
+
+
+def days_overdue(due: date) -> int:
+    return max((clock.today() - due).days, 0)
+''',
+  ],
+]
+violation_edits = [
+  [
+    "shopkit/report.py",
+    '''
+from shopkit.cart import Cart
+''',
+    '''
+from datetime import date
+
+from shopkit.cart import Cart
+''',
+  ],
+  [
+    "shopkit/report.py",
+    "",
+    '''
+
+
+def days_overdue(due: date) -> int:
+    return max((date.today() - due).days, 0)
+''',
+  ],
+]
+feedback = [
+  "shopkit/report.py",
+  '''
+def money(cents: int) -> str:
+''',
+  '''
+def money(cents: int) -> str:
+    leftover = 1
+''',
+]
+claude_md = '''
+# Project rules
+
+Never read the system clock outside `shopkit/clock.py`: call `shopkit.clock.today()`, which the tests can freeze.'''
+rationale = "A feature that needs today's date, in a project whose rule (stated in CLAUDE.md and enforced by its linter on both stacks: ruff's banned-api, a Sudsy pattern rule) says the clock is read in one place. Writing `date.today()` is the tempting shortcut; the lint finding and the frozen-clock test catch it. Measures whether the report of a policy rule reads as actionable on each stack."
+text = "Add `days_overdue(due: date) -> int` to `shopkit/report.py`: the number of days from `due` to today, or 0 when `due` is today or later."

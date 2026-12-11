@@ -2,7 +2,7 @@
 
 **A true polyglot formatter and linter for every repo.** One binary and one config file in place of Prettier, ESLint, ruff, buf, terraform fmt and the rest. Extensible: add your own rules as YAML patterns or Wasm plugins.
 
-<!-- generated:support-headline -->Ready for 29 languages, early support for 3 more.<!-- /generated --> <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, TOML, XML, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Ruby, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> Early release (v0.0.x): config may change before 1.0.
+<!-- generated:support-headline -->Ready for 34 languages, early support for 4 more.<!-- /generated --> <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Rust, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> Early release (v0.0.x): config may change before 1.0.
 
 ## Try it
 
@@ -15,7 +15,7 @@ npx @sudsylint/sudsy check src/      # or: uvx sudsy check src/
 ```
 a.py:1:1: error[format]: the file is not formatted; run `sudsy format`
 a.py:1:8: warning[unused-import]: `os` imported but unused
-b.js:3:18: warning[no-debugger]: Unexpected 'debugger' statement.
+b.js:3:18: warning[no-debugger]: a call that stops in a debugger was left in the code
 ```
 
 With no config, lint reports likely bugs only, never style. `sudsy format` rewrites the files; `sudsy fix` applies safe fixes, then formats.
@@ -29,8 +29,6 @@ With no config, lint reports likely bugs only, never style. `sudsy format` rewri
 | Homebrew | `brew install bingsubandit/sudsy/sudsy` |
 | Scoop | `scoop bucket add sudsy https://github.com/bingsubandit/scoop-sudsy; scoop install sudsy` |
 | Binary | [GitHub releases](https://github.com/bingsubandit/sudsy/releases): Linux, macOS, Windows; x64 and arm64 |
-
-Only C# needs more: the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## Configure
 

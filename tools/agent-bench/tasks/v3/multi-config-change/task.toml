@@ -1,0 +1,69 @@
+repo = "scn-multi"
+kind = "multi-language"
+pairs = ["B", "B-hooks", "E1", "E7"]
+tests = "python -m pytest -q -p no:cacheprovider"
+scope = ["app/*", "config/*", "deploy/*", "scripts/*", "tests/*"]
+solution_edits = [
+  [
+    "app/config.py",
+    '''
+DEFAULTS = {"port": 8080, "workers": 2, "log_level": "info"}
+''',
+    '''
+DEFAULTS = {"port": 8080, "workers": 2, "log_level": "info", "log_format": "text"}
+''',
+  ],
+  [
+    "app/main.py",
+    '''
+    print(f"serving on port {settings['port']} with {settings['workers']} workers")
+''',
+    '''
+    print(f"serving on port {settings['port']} with {settings['workers']} workers")
+    print(f"log format {settings['log_format']}")
+''',
+  ],
+  [
+    "config/settings.yaml",
+    '''
+  log_level: info
+''',
+    '''
+  log_level: info
+  log_format: json
+''',
+  ],
+  [
+    "deploy/compose.yaml",
+    '''
+      LOG_LEVEL: info
+''',
+    '''
+      LOG_LEVEL: info
+      LOG_FORMAT: json
+''',
+  ],
+  [
+    "scripts/deploy.sh",
+    '''
+tag="${2:-latest}"
+''',
+    '''
+tag="${2:-latest}"
+LOG_FORMAT="${3:-text}"
+export LOG_FORMAT
+''',
+  ],
+]
+feedback = [
+  "app/main.py",
+  '''
+    args = parser.parse_args(argv)
+''',
+  '''
+    args = parser.parse_args(argv)
+    leftover = 1
+''',
+]
+rationale = "A feature that crosses five files in four languages: a setting with a default in Python, its value in the YAML config, the environment of the compose service, and the deploy script that passes it. The edits are small, so the cost is in the checks: each file type has its own tool on the native side. The hidden test covers the Python part; the verifier's lint and format checks cover the rest."
+text = "Add a `log_format` setting, `text` by default. `app/config.py` gets it in `DEFAULTS`, `app/main.py` prints a second line `log format <value>` after the serving line, `config/settings.yaml` sets `log_format: json`, `deploy/compose.yaml` passes `LOG_FORMAT: json` in the web service's environment, and `scripts/deploy.sh` takes an optional third argument, the log format (default `text`), and exports it as `LOG_FORMAT` before `docker compose` runs."

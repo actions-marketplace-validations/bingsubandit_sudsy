@@ -13,6 +13,7 @@
 
 pub mod allowed_values;
 pub mod argument_prefix;
+pub mod binding_keyword;
 pub mod blank_lines;
 pub mod block_indent;
 pub mod cases;
@@ -49,6 +50,8 @@ pub mod feature_state;
 pub mod feature_support;
 pub mod file_name;
 pub mod final_terminator;
+pub mod fingerprint;
+pub mod fix_ids;
 pub mod fixes;
 pub mod flow_rules;
 pub mod format_diff;
@@ -73,6 +76,7 @@ pub mod module_names;
 pub mod multiline_start;
 pub mod names;
 pub mod naming;
+pub mod number_precision;
 pub mod options;
 pub mod paths;
 pub mod project;
@@ -81,11 +85,13 @@ pub mod redundant_return_type;
 pub mod references;
 mod regex;
 pub mod regex_source;
+pub mod remove_node;
 pub mod repeated_command;
 pub mod rule;
 pub mod rule_text;
 pub mod scope_rules;
 mod sections;
+pub mod sentinel_default;
 pub mod shape;
 pub mod shared;
 pub mod simplify;
@@ -95,6 +101,8 @@ pub mod sorting;
 pub mod statement_blank_lines;
 pub mod statement_indent;
 pub mod suppress;
+mod suppress_ids;
+pub mod text_fix;
 pub mod todo_comment;
 pub mod token_case;
 pub mod tree;
@@ -103,11 +111,12 @@ pub mod unique;
 pub mod unit_doc;
 pub mod unknown_reference;
 pub mod unused_opener;
+pub mod value_rules;
 pub mod word_case;
 pub mod word_names;
 pub mod word_table;
 
-pub use configure::activate;
+pub use configure::{activate, with_lint_defaults};
 pub use diagnostic::{
     Category, Diagnostic, Edit, FORMAT, Fix, FixKind, Related, SYNTAX_ERROR, Severity,
 };
@@ -126,5 +135,7 @@ pub use lines::LineIndex;
 pub use options::{Check, Opt, OptionDecl, RuleOptions};
 pub use project::{DirectoryScope, Fact, ProjectContext, ProjectFacts, Scope};
 pub use regex::{Meta, Re, RegexCache, meta_regex};
-pub use rule::{BodyContext, EmbeddedTree, FileContext, Layer, Rule, RuleContext, RuleMeta};
+pub use rule::{
+    BodyContext, EmbeddedTree, FileContext, Layer, Rule, RuleContext, RuleMeta, cell_of,
+};
 pub use scope_rules::{ScopeLang, ScopeRule};

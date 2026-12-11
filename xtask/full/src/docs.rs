@@ -101,10 +101,17 @@ pub fn generate(providers: &[Box<dyn LanguageProvider>]) -> Result<Vec<(PathBuf,
         &in_order,
         &rule_count,
     )?);
-    let support = crate::support::render(
+    // The languages that work only when the project turns them on.
+    let off: Vec<String> = providers
+        .iter()
+        .filter(|p| !languages::enabled_by_default(p.crate_name()))
+        .map(|p| p.language().to_string())
+        .collect();
+    let support = crate::support::render_with(
         &xtask::repo_root(),
         include_str!("../support.yaml"),
         &rule_count,
+        &off,
     )?;
     out.extend(crate::discover::generate(
         providers,
@@ -112,6 +119,7 @@ pub fn generate(providers: &[Box<dyn LanguageProvider>]) -> Result<Vec<(PathBuf,
         include_str!("../support.yaml"),
         &support,
         &rule_count,
+        &off,
     )?);
     out.push(splice(
         "README.md",
@@ -310,9 +318,90 @@ pub(crate) fn splice_text(
         } else {
             ""
         };
+        // README.md is checked by `sudsy check`: its tables are written as the formatter writes them.
+        let body = if rel == "README.md" && !newline.is_empty() {
+            aligned(body)
+        } else {
+            body.clone()
+        };
         text.replace_range(from..from + len, &format!("{newline}{body}"));
     }
     Ok((rel.into(), text))
+}
+
+/// `body` with a blank line first and every pipe table padded to its column widths and set off by
+/// blank lines (the form of the Markdown formatter).
+fn aligned(body: &str) -> String {
+    let mut out = String::from(if body.starts_with('\n') { "" } else { "\n" });
+    let lines: Vec<&str> = body.split_inclusive('\n').collect();
+    let mut i = 0;
+    while i < lines.len() {
+        if !lines[i].starts_with('|') {
+            out += lines[i];
+            i += 1;
+            continue;
+        }
+        let end = lines[i..]
+            .iter()
+            .position(|l| !l.starts_with('|'))
+            .map_or(lines.len(), |n| i + n);
+        if !(out == "\n" || out.ends_with("\n\n")) {
+            out.push('\n');
+        }
+        out += &table(&lines[i..end]);
+        if lines.get(end).is_none_or(|l| !l.trim().is_empty()) {
+            out.push('\n');
+        }
+        i = end;
+    }
+    out
+}
+
+fn table(rows: &[&str]) -> String {
+    let cells: Vec<Vec<String>> = rows
+        .iter()
+        .map(|row| {
+            let inner = row.trim_end().trim_start_matches('|').trim_end_matches('|');
+            let mut cells = vec![String::new()];
+            let mut prev = ' ';
+            for c in inner.chars() {
+                if c == '|' && prev != '\\' {
+                    cells.push(String::new());
+                } else if let Some(cell) = cells.last_mut() {
+                    cell.push(c);
+                }
+                prev = c;
+            }
+            cells.into_iter().map(|c| c.trim().to_string()).collect()
+        })
+        .collect();
+    let columns = cells.iter().map(Vec::len).max().unwrap_or(0);
+    let width = |c: usize| {
+        cells
+            .iter()
+            .enumerate()
+            .filter(|(r, _)| *r != 1)
+            .filter_map(|(_, row)| row.get(c))
+            .map(|cell| cell.chars().count())
+            .max()
+            .unwrap_or(3)
+            .max(3)
+    };
+    let widths: Vec<usize> = (0..columns).map(width).collect();
+    let mut out = String::new();
+    for (r, row) in cells.iter().enumerate() {
+        out.push('|');
+        for (c, w) in widths.iter().enumerate() {
+            let cell = row.get(c).map_or("", String::as_str);
+            if r == 1 {
+                out += &format!(" {} |", "-".repeat(*w));
+            } else {
+                out += &format!(" {cell:<w$} |");
+            }
+        }
+        out.push('\n');
+    }
+    out
 }
 
 /// The role vocabulary of `core_syntax::roles`.
@@ -426,7 +515,15 @@ fn shared_options_table(schemas: &[(&str, &OptionSchema)]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::splice_text;
+    use super::{aligned, splice_text};
+
+    #[test]
+    fn a_readme_table_is_padded_with_a_blank_line_before_it() {
+        assert_eq!(
+            aligned("|a|bb|\n|---|---|\n|ccc|d|\n"),
+            "\n| a   | bb  |\n| --- | --- |\n| ccc | d   |\n\n"
+        );
+    }
 
     #[test]
     fn a_block_that_occurs_twice_fails() {

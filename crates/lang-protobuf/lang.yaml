@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [proto3, proto]
 grammar-crate: tree-sitter-proto
 grammar-version: "0.6"
@@ -13,7 +14,7 @@ options:
   - end_of_line
 presets: [buf-standard]
 mapping:
-  same: 'empty_statement syntax edition import package message message_name message_body enum enum_name enum_body enum_field enum_value_option extend group field field_options field_option oneof oneof_field map_field reserved extensions ranges range service service_name rpc rpc_name full_ident constant block_lit extension_name comment type key_type string bool'
+  same: "empty_statement syntax edition import package message message_name message_body enum enum_name enum_body enum_field enum_value_option extend group field field_options field_option oneof oneof_field map_field reserved extensions ranges range service service_name rpc rpc_name full_ident constant block_lit extension_name comment type key_type string bool"
   Document: source_file
   OptionDecl: option
   ReservedNames: reserved_field_names
@@ -21,5 +22,7 @@ mapping:
   Ident: identifier reserved_identifier
   Int: field_number int_lit
   Float: float_lit
-  Punct: '= . - + / ( ) [ ] < >'
+  Punct: "= . - + / ( ) [ ] < >"
   Keyword: '"syntax" "edition" "import" "package" "option" "enum" "message" "extend" "service" "rpc" "oneof" "reserved" "extensions" "group" weak public export local stream returns map to max optional required repeated'
+lint-defaults:
+  enum-first-value-zero: off

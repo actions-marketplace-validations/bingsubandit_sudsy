@@ -74,6 +74,16 @@ pub struct RuleFacts {
     pub keep_comment_gap: bool,
     /// Block comments that end with one of these (`=*/`) have no blank before the token after them.
     pub glued_comments: &'static [&'static str],
+    /// A block comment in front of one of these tokens (`;`) has no blank before it.
+    pub glued_before: &'static [&'static str],
+    /// The words of a preprocessor line (`else`) whose trailing comment lines up with the one of the
+    /// next preprocessor line named in `chain_to` over the lines of code between them.
+    pub chain_from: &'static [&'static str],
+    /// See `chain_from`.
+    pub chain_to: &'static [&'static str],
+    /// Words that stand first on the line after a comment and have no blank after them
+    /// ([`CommentStyle::tight_after_comment`]).
+    pub tight_after_comment: &'static [&'static str],
 }
 
 impl RuleFacts {
@@ -89,6 +99,10 @@ impl RuleFacts {
         max_blank_after: None,
         keep_comment_gap: false,
         glued_comments: &[],
+        glued_before: &[],
+        chain_from: &[],
+        chain_to: &[],
+        tight_after_comment: &[],
     };
 }
 
@@ -116,6 +130,10 @@ pub struct RuleFormatter {
     max_blank_after: usize,
     keep_comment_gap: bool,
     glued_comments: &'static [&'static str],
+    glued_before: &'static [&'static str],
+    chain_from: &'static [&'static str],
+    chain_to: &'static [&'static str],
+    tight_after_comment: &'static [&'static str],
 }
 
 impl RuleFormatter {
@@ -177,6 +195,10 @@ impl RuleFormatter {
             max_blank_after: facts.max_blank_after.unwrap_or(1),
             keep_comment_gap: facts.keep_comment_gap,
             glued_comments: facts.glued_comments,
+            glued_before: facts.glued_before,
+            chain_from: facts.chain_from,
+            chain_to: facts.chain_to,
+            tight_after_comment: facts.tight_after_comment,
         }
     }
 
@@ -328,6 +350,10 @@ impl RuleFormatter {
             keep_gap: self.keep_comment_gap,
             keep_attached: self.keep_comment_gap,
             glued: self.glued_comments,
+            glued_before: self.glued_before,
+            chain_from: self.chain_from,
+            chain_to: self.chain_to,
+            tight_after_comment: self.tight_after_comment,
             ..CommentStyle::default()
         }
     }

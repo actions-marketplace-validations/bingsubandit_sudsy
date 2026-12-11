@@ -9,20 +9,30 @@
 use super::Cx;
 use super::js::{self, args, calls, members, span, static_name, string};
 use super::props::{DefineProps, Scan, entries, init_of};
-use core_rules::Accessor;
+use core_rules::{Accessor, Edit, remove_node};
 use core_semantics::scopes::ScopeId;
-use core_syntax::{SyntaxNode, SyntaxNodeExt, TextRange};
+use core_syntax::{SyntaxNode, SyntaxNodeExt, TextRange, grammars};
 use lang_js::generated::kind as j;
 
 const GROUPS: &[&str] = &["props", "computed", "data", "methods", "setup"];
 const ROOT: ScopeId = ScopeId(0);
 
+/// A repeated name: where it is reported, the name and the edits that delete the repeat.
+pub(super) type Dupe = (TextRange, String, Option<Vec<Edit>>);
+
+/// Deletes an entry of a list or an object with its separator.
+fn delete_item(item: &SyntaxNode) -> Option<Vec<Edit>> {
+    let items: Vec<SyntaxNode> = item.parent()?.children().collect();
+    let i = items.iter().position(|n| n == item)?;
+    remove_node::from_list(&items, i, grammars::JS.get())
+}
+
 /// The names the groups of a component object define more than once, at the second.
-pub(super) fn options(obj: &SyntaxNode, out: &mut Vec<(TextRange, String)>) {
+pub(super) fn options(obj: &SyntaxNode, out: &mut Vec<Dupe>) {
     let mut used: Vec<String> = Vec::new();
-    let mut add = |node: &SyntaxNode, name: String| {
+    let mut add = |node: &SyntaxNode, item: &SyntaxNode, name: String| {
         if used.contains(&name) {
-            out.push((span(node), name));
+            out.push((span(node), name, delete_item(item)));
         } else {
             used.push(name);
         }
@@ -36,7 +46,7 @@ pub(super) fn options(obj: &SyntaxNode, out: &mut Vec<(TextRange, String)>) {
             j::ARRAY_EXPRESSION => {
                 for el in v.children() {
                     if let Some(name) = string(&el).filter(|n| !n.is_empty()) {
-                        add(&el, name);
+                        add(&el, &el, name);
                     }
                 }
             }
@@ -63,7 +73,7 @@ pub(super) fn options(obj: &SyntaxNode, out: &mut Vec<(TextRange, String)>) {
 }
 
 /// The objects a function body returns at its top level.
-fn returned(body: Option<SyntaxNode>, add: &mut impl FnMut(&SyntaxNode, String)) {
+fn returned(body: Option<SyntaxNode>, add: &mut impl FnMut(&SyntaxNode, &SyntaxNode, String)) {
     for stmt in body.into_iter().flat_map(|b| b.children()) {
         if stmt.kind() == j::RETURN_STATEMENT
             && let Some(o) = stmt
@@ -78,9 +88,9 @@ fn returned(body: Option<SyntaxNode>, add: &mut impl FnMut(&SyntaxNode, String))
 }
 
 /// The keys of an object; a setter is the key of its getter.
-fn object_keys(obj: &SyntaxNode, add: &mut impl FnMut(&SyntaxNode, String)) {
+fn object_keys(obj: &SyntaxNode, add: &mut impl FnMut(&SyntaxNode, &SyntaxNode, String)) {
     let mut getters_used: Vec<SyntaxNode> = Vec::new();
-    for (_, m) in members(obj) {
+    for (item, m) in members(obj) {
         let Some(name) = static_name(&m).filter(|n| !n.is_empty()) else {
             continue;
         };
@@ -95,7 +105,7 @@ fn object_keys(obj: &SyntaxNode, add: &mut impl FnMut(&SyntaxNode, String)) {
                 continue;
             }
         }
-        add(&m.key, name);
+        add(&m.key, &item, name);
     }
 }
 
@@ -224,7 +234,7 @@ fn clash(cx: &Cx, name: &str, refs: &[TextRange], alias_checked: bool) -> Option
 }
 
 /// The props and models of `<script setup>` that a top-level name of the script repeats.
-pub(super) fn setup(cx: &Cx, scan: &Scan, out: &mut Vec<(TextRange, String)>) {
+pub(super) fn setup(cx: &Cx, scan: &Scan, out: &mut Vec<Dupe>) {
     let mut names: Vec<&str> = Vec::new();
     let mut refs: Vec<TextRange> = Vec::new();
     let mut reported: Vec<SyntaxNode> = Vec::new();
@@ -245,7 +255,7 @@ pub(super) fn setup(cx: &Cx, scan: &Scan, out: &mut Vec<(TextRange, String)>) {
                 continue;
             }
             if let Some(decl) = clash(cx, name, &refs, true) {
-                out.push((span(&decl), name.to_string()));
+                out.push((span(&decl), name.to_string(), None));
                 reported.push(decl);
             }
         }
@@ -256,6 +266,7 @@ pub(super) fn setup(cx: &Cx, scan: &Scan, out: &mut Vec<(TextRange, String)>) {
                 out.push((
                     span(m.name_node.as_ref().unwrap_or(&m.call)),
                     m.name.clone(),
+                    None,
                 ));
             }
             continue;
@@ -267,7 +278,7 @@ pub(super) fn setup(cx: &Cx, scan: &Scan, out: &mut Vec<(TextRange, String)>) {
         }
         model_refs.push(span(&m.call));
         if let Some(decl) = clash(cx, &m.name, &model_refs, false) {
-            out.push((span(&decl), m.name.clone()));
+            out.push((span(&decl), m.name.clone(), None));
         }
     }
 }

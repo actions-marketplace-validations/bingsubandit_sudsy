@@ -29,18 +29,18 @@ differences:
   token-change: "gap  a token that differs between the outputs: a string literal clang-format splits where the comparison cannot join it, or a comment with trailing blanks (the tool's own artifacts; no token of Sudsy is changed or lost)"
   escaped-newline-align: "gap  the `\\` of a multi-line macro: the column it is padded to and the lines of the body clang-format re-wraps (AlignEscapedNewlines, ReflowComments off); Sudsy lays a body out as code but keeps the line breaks the author wrote inside a statement"
 files:
-  llvm: brace-own-line-in-source:27, comment-line-indent-or-join:12, comma-space:11, binary-op-space:8, space-before-paren:8, pointer-align:8, spacing-rare:7, angle-brackets-merged-by-reference:6, braced-list-padding:5, empty-body-braces:5, cast-space:4, trailing-comment-spacing:4, continuation-indent-of-non-wrap-line:3, statement-joined-by-reference:3, blank-lines-other:3, sort-using-declarations:3, brace-own-line-in-reference:2, ternary-colon-space:2, angle-space:1, assignment-space:1, format-off:1, statement-split-by-reference:1
-  fmt: spacing-rare:7, brace-own-line-in-reference:3, binary-op-space:3, escaped-newline-align:3, comment-line-indent-or-join:3, trailing-comment-spacing:2, pointer-align:2, angle-brackets-merged-by-reference:2, statement-joined-by-reference:1, ternary-colon-space:1, brace-own-line-in-source:1, statement-split-by-reference:1, assignment-space:1, continuation-indent-of-non-wrap-line:1
-  range-v3: angle-space:115, brace-own-line-in-source:86, angle-brackets-merged-by-reference:54, reference-align:37, comment-line-indent-or-join:20, binary-op-space:15, braced-list-padding:14, pointer-align:12, sort-using-declarations:11, trailing-comment-spacing:10, spacing-rare:10, continuation-indent-of-non-wrap-line:10, cast-space:8, format-off:6, blank-lines-other:6, escaped-newline-align:3, space-before-paren:2, token-change:1, statement-joined-by-reference:1, empty-body-braces:1, blank-before-close-brace:1, brace-own-line-in-reference:1, comma-space:1
-  folly: reference-align:208, brace-own-line-in-source:201, pointer-align:191, comment-line-indent-or-join:66, space-before-paren:24, trailing-comment-spacing:22, binary-op-space:21, angle-space:21, continuation-indent-of-non-wrap-line:18, assignment-space:16, format-off:15, cast-space:12, escaped-newline-align:12, brace-own-line-in-reference:11, braced-list-padding:8, spacing-rare:7, statement-joined-by-reference:7, comma-space:6, statement-split-by-reference:5, empty-body-braces:3, ternary-colon-space:1
-  linux: continuation-indent-of-non-wrap-line:132, escaped-newline-align:125, comment-line-indent-or-join:111, statement-split-by-reference:98, binary-op-space:97, statement-joined-by-reference:89, pointer-align:84, comma-space:80, cast-space:61, brace-own-line-in-reference:57, blank-before-close-brace:56, reference-align:50, spacing-rare:45, space-before-paren:35, brace-own-line-in-source:33, ternary-colon-space:33, preprocessor-token-space:25, trailing-comment-spacing:20, braced-list-padding:20, call-after-paren-space:13, string-macro-space:7, blank-lines-other:7, empty-body-braces:5, assignment-space:4, token-change:2, angle-space:1
-  sqlite: comment-line-indent-or-join:83, comma-space:32, binary-op-space:28, pointer-align:27, trailing-comment-spacing:19, braced-list-padding:19, space-before-paren:17, brace-own-line-in-source:12, cast-space:11, spacing-rare:11, angle-space:9, continuation-indent-of-non-wrap-line:7, reference-align:5, statement-joined-by-reference:3, empty-body-braces:3, assignment-space:3, ternary-colon-space:2, brace-own-line-in-reference:1, blank-before-close-brace:1, token-change:1, escaped-newline-align:1, statement-split-by-reference:1
-  google: trailing-comment-spacing:4, statement-joined-by-reference:2, angle-space:1, brace-own-line-in-source:1
-  chromium: trailing-comment-spacing:4, pointer-align:2, comment-line-indent-or-join:1, angle-space:1
-  mozilla: angle-space:3, brace-own-line-in-reference:2, continuation-indent-of-non-wrap-line:1, preprocessor-token-space:1, comment-line-indent-or-join:1, pointer-align:1, comma-space:1
-  webkit: continuation-indent-of-non-wrap-line:4, brace-own-line-in-reference:2, trailing-comment-spacing:2, pointer-align:1, comment-line-indent-or-join:1
-  gnu: space-before-paren:5, call-after-paren-space:2, brace-own-line-in-reference:2, comma-space:1
-  microsoft: brace-own-line-in-reference:8, continuation-indent-of-non-wrap-line:1, comment-line-indent-or-join:1
+  chromium: trailing-comment-spacing:5, comment-line-indent-or-join:1, spacing-rare:1
+  fmt: angle-space:6, binary-op-space:3, trailing-comment-spacing:2, angle-brackets-merged-by-reference:2, reference-align:1, pointer-align:1, comma-space:1, statement-joined-by-reference:1, ternary-colon-space:1, space-before-paren:1, comment-line-indent-or-join:1, statement-split-by-reference:1, continuation-indent-of-non-wrap-line:1, token-change:1
+  folly: comment-line-indent-or-join:65, angle-space:32, reference-align:29, continuation-indent-of-non-wrap-line:26, trailing-comment-spacing:25, pointer-align:25, space-before-paren:19, brace-own-line-in-reference:14, braced-list-padding:12, spacing-rare:11, binary-op-space:10, brace-own-line-in-source:7, blank-before-close-brace:5, statement-split-by-reference:5, escaped-newline-align:5, cast-space:3, empty-body-braces:2, comma-space:2, sort-using-declarations:2, unclassified:1, ternary-colon-space:1, format-off:1
+  gnu: space-before-paren:8, call-after-paren-space:2
+  google: trailing-comment-spacing:5, statement-joined-by-reference:2, spacing-rare:1
+  linux: comment-line-indent-or-join:102, continuation-indent-of-non-wrap-line:41, cast-space:38, comma-space:35, binary-op-space:25, trailing-comment-spacing:24, ternary-colon-space:22, spacing-rare:18, pointer-align:18, brace-own-line-in-source:16, braced-list-padding:15, statement-split-by-reference:13, blank-lines-other:13, escaped-newline-align:12, string-macro-space:11, preprocessor-token-space:8, assignment-space:7, reference-align:6, space-before-paren:6, unclassified:6, empty-body-braces:4, statement-joined-by-reference:3, blank-before-close-brace:2, token-change:2, angle-space:1
+  llvm: comment-line-indent-or-join:20, continuation-indent-of-non-wrap-line:7, trailing-comment-spacing:7, ternary-colon-space:3, cast-space:3, comma-space:3, brace-own-line-in-reference:2, empty-body-braces:2, spacing-rare:2, binary-op-space:2, braced-list-padding:2, statement-split-by-reference:2, assignment-space:1, angle-space:1, angle-brackets-merged-by-reference:1, reference-align:1, escaped-newline-align:1, space-before-paren:1
+  microsoft: brace-own-line-in-reference:9, comment-line-indent-or-join:1
+  mozilla: angle-space:3, preprocessor-token-space:2, comment-line-indent-or-join:1, brace-own-line-in-reference:1, pointer-align:1
+  range-v3: comment-line-indent-or-join:47, trailing-comment-spacing:40, reference-align:15, braced-list-padding:13, cast-space:11, spacing-rare:10, continuation-indent-of-non-wrap-line:7, space-before-paren:7, angle-space:4, binary-op-space:4, angle-brackets-merged-by-reference:4, pointer-align:3, brace-own-line-in-source:1, statement-split-by-reference:1, token-change:1, format-off:1, ternary-colon-space:1
+  sqlite: comment-line-indent-or-join:50, trailing-comment-spacing:44, continuation-indent-of-non-wrap-line:10, binary-op-space:9, statement-split-by-reference:9, pointer-align:6, space-before-paren:6, braced-list-padding:5, cast-space:4, spacing-rare:3, comma-space:3, brace-own-line-in-source:2, statement-joined-by-reference:2, preprocessor-token-space:2, ternary-colon-space:2, unclassified:1, token-change:1, assignment-space:1, blank-before-close-brace:1
+  webkit: continuation-indent-of-non-wrap-line:4, trailing-comment-spacing:3, comment-line-indent-or-join:1, escaped-newline-align:1
 fixes:
   sort-using-declarations: "an option in shared Rust next to import ordering, or turn it off in the styles like SortIncludes"
   pointer-align: "pointer_alignment as [space] rows by parent kind (Declarator, Parameter, Cast); `a * b` stays an operator"
@@ -72,45 +72,68 @@ fixes:
   token-change: "none: the pairs are listed (62 `> >` as `>>` are their own gap, 14 are the using sort, the rest are two split strings and two comments); no meaning bug"
   escaped-newline-align: "a payload mode of the shared directive layout that drops the source breaks inside a statement (a statement of the body is one flow, then wrapped)"
 sets:
-  - "tokens GreaterGreater|Greater in TemplateArguments (e.g. `bool`): +58 files, 58 equal after it"
-  - "blank-lines Semi|Rbrace in Block (e.g. `; }`): +33 files, 91 equal after it"
-  - "spacing Rpar|Amp in Unary (e.g. `) &`): +30 files, 121 equal after it"
-  - "statement-join Rpar|Semi in EmptyStatement (e.g. `) ;`): +25 files, 146 equal after it"
-  - "spacing Ident|Star in ParenGroup (e.g. `S *`): +25 files, 171 equal after it"
-  - "brace-placement Rpar|Lbrace in Block (e.g. `) {`): +23 files, 194 equal after it"
-  - "indent Rpar|Ident in Call (e.g. `) makeProgress`): +21 files, 215 equal after it"
-  - "statement-join Rpar|Ident in Call (e.g. `) seq_printf`): +21 files, 236 equal after it"
-  - "brace-placement Lbrace|Rbrace in Block (e.g. `{ }`): +22 files, 258 equal after it"
-  - "spacing Star|Ident in Line (e.g. `* __folly_memcpy`): +21 files, 279 equal after it"
-  - "spacing Keyword|Star in ParenGroup (e.g. `int *`): +20 files, 299 equal after it"
-  - "spacing Star|Ident in ParenGroup (e.g. `* buf`): +22 files, 321 equal after it"
-  - "spacing Rpar|Lbrace in Block (e.g. `) {`): +20 files, 341 equal after it"
-  - "spacing Ident|Amp in ParenGroup (e.g. `A &`): +16 files, 357 equal after it"
-  - "spacing Ident|Lpar in DeclaratorGroup (e.g. `ReturnT (`): +15 files, 372 equal after it"
-  - "statement-join Lbrace|Rbrace in Directive (e.g. `{ }`): +15 files, 387 equal after it"
-  - "tokens-reorder Ident|Ident in SimpleDeclaration (e.g. `::`): +14 files, 401 equal after it"
-  - "blank-lines Rbrace|Rbrace in Block (e.g. `} }`): +12 files, 413 equal after it"
-  - "comment-gap Lbrace|Comment in InitList (e.g. `{ /* 0 */`): +13 files, 426 equal after it"
-  - "spacing Comma|String in InitList (e.g. `, //:`): +12 files, 438 equal after it"
-  - "indent HeaderName|Tilde in Unary (e.g. `<asm-generic/audit_dir_write.h> ~`): +12 files, 450 equal after it"
-  - "indent Semi|Ident in LabelStatement (e.g. `; reloc_overflow`): +11 files, 461 equal after it"
-  - "spacing Keyword|Star in Line (e.g. `char *`): +11 files, 472 equal after it"
-  - "spacing Comma|Number in InitList (e.g. `, 53`): +10 files, 482 equal after it"
-  - "spacing Star|Ident in Binary (e.g. `* Token`): +9 files, 491 equal after it"
+  - "comment-gap Semi|Comment in Directive: +8 files, 8 equal after it"
+  - "spacing Comma|Number in InitList: +7 files, 15 equal after it"
+  - "spacing Comma|Ident in InitList: +10 files, 25 equal after it"
+  - "comment-gap Comma|Comment in InitList: +8 files, 33 equal after it"
+  - "comment-gap Lbrace|Comment in InitList: +7 files, 40 equal after it"
+  - "spacing Comma|Ident in Call: +8 files, 48 equal after it"
+  - "spacing Ident|Question in Ternary: +7 files, 55 equal after it"
+  - "spacing Rpar|Question in Ternary: +8 files, 63 equal after it"
+  - "blank-lines Rpar|Lbrace in Block: +7 files, 70 equal after it"
+  - "brace-placement Lbrace|Rbrace in Block: +6 files, 76 equal after it"
+  - "brace-placement Rpar|Lbrace in Block: +8 files, 84 equal after it"
+  - "statement-join Lbrace|Ident in Directive: +6 files, 90 equal after it"
+  - "comment-gap Comment|Keyword in QualifiedName: +6 files, 96 equal after it"
+  - "spacing Star|Ident in Binary: +6 files, 102 equal after it"
+  - "comment-gap Comment|Rbrace in Block: +6 files, 108 equal after it"
+  - "comment-gap Semi|Comment in ExpressionStatement: +6 files, 114 equal after it"
+  - "comment-gap Greater|Comment in TemplateArguments: +5 files, 119 equal after it"
+  - "comment-gap Rpar|Comment in ParameterList: +16 files, 135 equal after it"
+  - "comment-gap Comma|Comment in Arguments: +5 files, 140 equal after it"
+  - "spacing Keyword|Lpar in DeclaratorGroup: +5 files, 145 equal after it"
+  - "statement-join Colon|Semi in EmptyStatement: +5 files, 150 equal after it"
+  - "comment-gap Semi|Comment in SimpleDeclaration: +4 files, 154 equal after it"
+  - "comment-gap Comment|Rpar in Condition: +5 files, 159 equal after it"
+  - "spacing Ident|Lpar in Arguments: +4 files, 163 equal after it"
+  - "brace-placement String|Lbrace in Block: +4 files, 167 equal after it"
+  - "comment-gap Comment|Question in Ternary: +4 files, 171 equal after it"
+  - "spacing Greater|Rbrace in Arguments: +4 files, 175 equal after it"
+  - "blank-lines Rbrace|Rbrace in Block: +4 files, 179 equal after it"
+  - "comment-gap Keyword|Comment in FunctionDeclaration: +4 files, 183 equal after it"
+  - "brace-placement Rbrace|Rbrace in InitList: +4 files, 187 equal after it"
+  - "spacing Number|Question in Ternary: +4 files, 191 equal after it"
+  - "statement-join Lbrace|Number in Directive: +4 files, 195 equal after it"
+  - "spacing Rpar|Lbrace in Block: +4 files, 199 equal after it"
+  - "statement-join Rpar|Lbrace in BraceGroup: +4 files, 203 equal after it"
+  - "spacing Number|Rbrace in Line: +4 files, 207 equal after it"
+  - "spacing Star|Ident in ParenGroup: +3 files, 210 equal after it"
+  - "spacing Keyword|Star in ParenGroup: +4 files, 214 equal after it"
+  - "comment-gap Comment|Comment in InitList: +3 files, 217 equal after it"
+  - "spacing Amp|Ident in ParenGroup: +3 files, 220 equal after it"
+  - "comment-gap Comment|Keyword in ParenGroup: +4 files, 224 equal after it"
+  - "spacing Arrow|Ident in FunctionDeclaration: +7 files, 231 equal after it"
+  - "comment-gap Comment|Lbrace in Block: +5 files, 236 equal after it"
+  - "comment-gap Comment|Ident in InitList: +3 files, 239 equal after it"
+  - "comment-gap Comment|Number in InitList: +3 files, 242 equal after it"
+  - "capped | in : +12 files, 254 equal after it"
 unclassified: 0
 # Comparison change (not a formatter gain): a one-line against a multi-line short body is a wrap where the style's
 # AllowShort...OnASingleLine value permits the join (scripts/parity_wrap.py, docs/ai/development/parity.md): 4,668 -> 4,827 equal (+159).
+# Comparison change (not a formatter gain): a gap whose only difference is a line break that the reference's wrapping chose
+# (the formatter on the reference's own text agrees there) is ignored wherever it sits: 5,357 -> 5,407 equal (+50: folly 16, linux 21,
+# range-v3 9, llvm 3, mozilla 1).
 ratchet:
-  llvm: 340
-  fmt: 46
-  range-v3: 361
-  folly: 1840
-  linux: 2183
-  sqlite: 52
+  llvm: 367
+  fmt: 48
+  range-v3: 471
+  folly: 2057
+  linux: 2512
+  sqlite: 195
   google: 2
-  chromium: 2
-  mozilla: 0
-  webkit: 0
+  chromium: 3
+  mozilla: 3
+  webkit: 2
   gnu: 0
   microsoft: 0
 target-files:

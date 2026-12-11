@@ -12,6 +12,11 @@ suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress ignore-start "sudsy-ignore-start"
 suppress ignore-end "sudsy-ignore-end"
+suppress disable-line "yamllint disable-line" from yamllint
+suppress disable "yamllint disable" from yamllint
+suppress enable "yamllint enable" from yamllint
+suppress disable-file "yamllint disable-file" from yamllint
+suppress disable-line-or-next "noqa" from ansible-lint
 keys merge "<<"
 
 // Trivia. Indentation is whitespace; the formatter re-creates it. Newline tokens end a line for

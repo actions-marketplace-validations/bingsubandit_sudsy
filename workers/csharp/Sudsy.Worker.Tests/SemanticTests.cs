@@ -69,8 +69,9 @@ public class SemanticTests
         return Envelope.Payload<T>(ref reader);
     }
 
-    private static byte[] Update(string text = Source) =>
-        Envelope.Encode("UpdateText", new UpdateText { FileId = "t.cs", Version = 1, Text = text });
+    private static byte[] Update(string text = Source) => Envelope.Encode(
+        "UpdateText",
+        new UpdateText { FileId = "t.cs", Version = 1, Text = text });
 
     [Fact]
     public void QueryBeforeAnyTextIsABadRequest()
@@ -84,18 +85,24 @@ public class SemanticTests
     public void CompilerDiagnosticsAreReportedInUtf8Offsets()
     {
         var text = "class C { void M() { var s = \"é\"; int k = 5; } }";
-        var r = Converse(Update(text), Envelope.Encode("Query", new Query
-        {
-            FileId = "t.cs",
-            Version = 1,
-            Items = ["diagnostics"],
-            DiagnosticIds = ["CS0219"],
-        }));
+        var r = Converse(
+            Update(text),
+            Envelope.Encode(
+                "Query",
+                new Query
+                {
+                    FileId = "t.cs",
+                    Version = 1,
+                    Items = ["diagnostics"],
+                    DiagnosticIds = ["CS0219"],
+                }));
         var answers = Payload<Answers>(r[1].Frame);
         var d = answers.Diagnostics.Single(x => x.Message.Contains("'k'"));
         Assert.Equal("CS0219", d.Id);
         // 'é' is two bytes: the span starts one byte later than its UTF-16 index.
-        Assert.Equal(Encoding.UTF8.GetBytes(text[..text.IndexOf("k = 5", StringComparison.Ordinal)]).Length, (int)d.Start);
+        Assert.Equal(
+            Encoding.UTF8.GetBytes(text[..text.IndexOf("k = 5", StringComparison.Ordinal)]).Length,
+            (int)d.Start);
     }
 
     [Fact]
@@ -109,14 +116,19 @@ public class SemanticTests
         Assert.Contains(f.Blocks, b => b.BranchConst == false);
         // The two calls after the return sit in a block no edge leads to.
         var targets = f.Blocks.SelectMany(b => b.Succ.Select(e => e.To)).ToHashSet();
-        var dead = f.Blocks.Select((b, i) => (b, i)).Where(p => p.i > 0 && !targets.Contains((uint)p.i) && p.b.Ops.Length > 0).ToList();
+        var dead = f.Blocks
+            .Select((b, i) => (b, i))
+            .Where(p => p.i > 0 && !targets.Contains((uint)p.i) && p.b.Ops.Length > 0)
+            .ToList();
         Assert.Contains(dead, p => p.b.Ops.Count(o => o.Kind == 4) == 2);
     }
 
     [Fact]
     public void DeclarationsCarryTheFlagsRulesNeed()
     {
-        var r = Converse(Update(), Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["declarations"] }));
+        var r = Converse(
+            Update(),
+            Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["declarations"] }));
         var decls = Payload<Answers>(r[1].Frame).Declarations;
         var hidden = decls.Single(d => d.Name == "hidden");
         Assert.Equal((byte)2, hidden.Kind);
@@ -130,7 +142,9 @@ public class SemanticTests
     public void PrivateMethodsNameTheirBaseClasses()
     {
         var source = "class B : Missing { } class D : B { void Awake() { } }";
-        var r = Converse(Update(source), Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["declarations"] }));
+        var r = Converse(
+            Update(source),
+            Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["declarations"] }));
         Assert.Equal("B,Missing", Payload<Answers>(r[1].Frame).Declarations.Single(d => d.Name == "Awake").Bases);
     }
 
@@ -138,13 +152,17 @@ public class SemanticTests
     public void UnusedImportsAreWithheldWhileTheFileHasErrors()
     {
         var ok = "using System;\nusing System.Text;\nclass C { object o = new Exception(); }";
-        var r = Converse(Update(ok), Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["unused_imports"] }));
+        var r = Converse(
+            Update(ok),
+            Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["unused_imports"] }));
         var answers = Payload<Answers>(r[1].Frame);
         var unused = Assert.Single(answers.UnusedImports);
         Assert.Equal(ok.IndexOf("using System.Text;", StringComparison.Ordinal), (int)unused.Start);
 
         var broken = ok + "\nclass D { Missing m; }";
-        r = Converse(Update(broken), Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["unused_imports"] }));
+        r = Converse(
+            Update(broken),
+            Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["unused_imports"] }));
         answers = Payload<Answers>(r[1].Frame);
         Assert.Empty(answers.UnusedImports);
         Assert.True(answers.SemanticErrors > 0);
@@ -156,7 +174,9 @@ public class SemanticTests
         var r = Converse(
             Update("class A { int k() { int x = 1; return 0; } }"),
             Update("class A { int k() { return 0; } }"),
-            Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["diagnostics"], DiagnosticIds = ["CS0219"] }));
+            Envelope.Encode(
+                "Query",
+                new Query { FileId = "t.cs", Version = 1, Items = ["diagnostics"], DiagnosticIds = ["CS0219"] }));
         Assert.Empty(Payload<Answers>(r[2].Frame).Diagnostics);
     }
 
@@ -164,7 +184,9 @@ public class SemanticTests
     public void MaybeNullReceiversComeFromTheNullableAnalysis()
     {
         var text = "#nullable enable\nclass A { string? s; int N() => s.Length; int M() => s!.Length; }";
-        var r = Converse(Update(text), Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["maybe_null"] }));
+        var r = Converse(
+            Update(text),
+            Envelope.Encode("Query", new Query { FileId = "t.cs", Version = 1, Items = ["maybe_null"] }));
         var spans = Payload<Answers>(r[1].Frame).MaybeNull;
         var span = Assert.Single(spans);
         Assert.Equal(text.IndexOf("s.Length", StringComparison.Ordinal), (int)span.Start);
@@ -209,7 +231,9 @@ public class WorkspaceLimitsTests
             Directory.CreateDirectory(root);
             Directory.CreateDirectory(outside);
             File.WriteAllText(Path.Combine(root, "ok.cs"), "class Ok {}");
-            File.WriteAllText(Path.Combine(root, "big.cs"), "//" + new string('x', (int)Sudsy.Worker.Semantics.Workspace.MaxFileBytes));
+            File.WriteAllText(
+                Path.Combine(root, "big.cs"),
+                "//" + new string('x', (int)Sudsy.Worker.Semantics.Workspace.MaxFileBytes));
             File.WriteAllText(Path.Combine(outside, "out.cs"), "class Out {}");
 
             try
@@ -230,8 +254,9 @@ public class WorkspaceLimitsTests
             Assert.DoesNotContain("big.cs", names);
             Assert.DoesNotContain("out.cs", names);
 
-
-            File.WriteAllText(Path.Combine(root, "x.sln"), "Project(\"{1}\") = \"x\", \"..\\outside\\x.csproj\", \"{2}\"");
+            File.WriteAllText(
+                Path.Combine(root, "x.sln"),
+                "Project(\"{1}\") = \"x\", \"..\\outside\\x.csproj\", \"{2}\"");
             File.WriteAllText(Path.Combine(outside, "x.csproj"), "<Project/>");
             workspace.Open([Path.Combine(root, "x.sln")]);
             _ = workspace.Get(Path.Combine(root, "ok.cs"));

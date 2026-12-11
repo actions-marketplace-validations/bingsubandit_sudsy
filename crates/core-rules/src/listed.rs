@@ -67,6 +67,9 @@ struct Names<T: Targets> {
     target: T::Target,
     mode: Mode,
     message: String,
+    /// Param `skip-owned-files`: the rule leaves the files that name their own things alone
+    /// (`RuleHooks::owned_files`).
+    skip_owned: bool,
     /// The compiled `pattern` option, by its source.
     cache: Mutex<Option<(String, Option<Re>)>>,
     targets: PhantomData<fn() -> T>,
@@ -91,6 +94,7 @@ fn build<T: Targets>(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn R
         target,
         mode,
         message: p.text("message")?,
+        skip_owned: p.flag("skip-owned-files")?,
         cache: Mutex::new(None),
         targets: PhantomData,
     };
@@ -134,6 +138,9 @@ impl<T: Targets> Rule for Names<T> {
     }
 
     fn check(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+        if self.skip_owned && crate::hooks::is_owned_file(ctx.file.hooks, ctx.file.path) {
+            return;
+        }
         let mut names = Vec::new();
         T::collect(self.target, self.mode, node, ctx, &mut names);
         if names.is_empty() {

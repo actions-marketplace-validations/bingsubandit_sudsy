@@ -16,6 +16,7 @@ every cause of it is fixed, so the number that ranks a set is the files it makes
   --yaml       the steps as `sets:` lines for the C/C++ part of differences.yaml
   --classify   the `files:` lines of differences.yaml: per group the named gap (`gap_name`) of the first gap of each differing file, counted
 """
+
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -39,9 +40,31 @@ def load(path, group, by):
     for name, w in files.items():
         if w["ok"] or (group and w["group"] != group):
             continue
-        recs = w.get("gaps") or [{"c": "other", "a": "", "b": "", "p": "", "g": "", "o": "", "t": "", "x": ",".join(w["causes"])}]
+        recs = w.get("gaps") or [
+            {
+                "c": "other",
+                "a": "",
+                "b": "",
+                "p": "",
+                "g": "",
+                "o": "",
+                "t": "",
+                "x": ",".join(w["causes"]),
+            }
+        ]
         if len(recs) >= 400:
-            recs = recs + [{"c": "capped", "a": "", "b": "", "p": "", "g": "", "o": "", "t": "", "x": ""}]
+            recs = recs + [
+                {
+                    "c": "capped",
+                    "a": "",
+                    "b": "",
+                    "p": "",
+                    "g": "",
+                    "o": "",
+                    "t": "",
+                    "x": "",
+                }
+            ]
         out[name] = recs
         for r in recs:
             sample.setdefault(sig(r, by), r["x"].strip())
@@ -65,9 +88,33 @@ SPACING = [  # (kinds of either token, name): the first row with a kind of the t
     ({"Comma"}, "comma-space"),
     ({"Question", "Colon"}, "ternary-colon-space"),
     ({"Hash", "HashHash"}, "preprocessor-token-space"),
-    ({"Equal", "PlusEq", "MinusEq", "StarEq", "SlashEq", "PipeEq", "AmpEq", "CaretEq"}, "assignment-space"),
+    (
+        {
+            "Equal",
+            "PlusEq",
+            "MinusEq",
+            "StarEq",
+            "SlashEq",
+            "PipeEq",
+            "AmpEq",
+            "CaretEq",
+        },
+        "assignment-space",
+    ),
 ]
-OPERATORS = {"Plus", "Minus", "Slash", "Percent", "Pipe", "Caret", "EqEq", "BangEq", "LessLess", "GreaterGreater", "PipePipe"}
+OPERATORS = {
+    "Plus",
+    "Minus",
+    "Slash",
+    "Percent",
+    "Pipe",
+    "Caret",
+    "EqEq",
+    "BangEq",
+    "LessLess",
+    "GreaterGreater",
+    "PipePipe",
+}
 
 
 def gap_name(g):
@@ -98,15 +145,33 @@ def gap_name(g):
             return "binary-op-space"
         return "column-align" if len(o) > 3 or len(t) > 3 else "spacing-rare"
     if c == "comment-gap":
-        return "trailing-comment-spacing" if "nl" not in o + t else "comment-line-indent-or-join"
+        return (
+            "trailing-comment-spacing"
+            if "nl" not in o + t
+            else "comment-line-indent-or-join"
+        )
     if c == "brace-placement":
-        return "empty-body-braces" if (a, b) == ("Lbrace", "Rbrace") else "brace-own-line-in-reference" if "nl" in t else "brace-own-line-in-source"
+        return (
+            "empty-body-braces"
+            if (a, b) == ("Lbrace", "Rbrace")
+            else "brace-own-line-in-reference"
+            if "nl" in t
+            else "brace-own-line-in-source"
+        )
     if c == "statement-join":
-        return "statement-joined-by-reference" if "nl" in t else "statement-split-by-reference"
+        return (
+            "statement-joined-by-reference"
+            if "nl" in t
+            else "statement-split-by-reference"
+        )
     if c == "blank-lines":
         return "blank-before-close-brace" if b == "Rbrace" else "blank-lines-other"
     if c == "indent":
-        return "escaped-newline-align" if p == "Directive" else "continuation-indent-of-non-wrap-line"
+        return (
+            "escaped-newline-align"
+            if p == "Directive"
+            else "continuation-indent-of-non-wrap-line"
+        )
     return "unclassified"
 
 
@@ -141,7 +206,9 @@ def greedy(remaining, steps):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("run")
     ap.add_argument("--group")
     ap.add_argument("--by", choices=FIELDS, default="kinds")
@@ -154,8 +221,13 @@ def main():
     a = ap.parse_args()
     files, sample = load(a.run, a.group, a.by)
     assumed = [pattern(p) for p in a.assume]
-    causes = {n: {sig(r, a.by) for r in recs if not any(matches(r, p) for p in assumed)} for n, recs in files.items()}
-    print(f"{len(files)} differing files{f' of {a.group}' if a.group else ''}, {sum(1 for s in causes.values() if not s)} equal with the assumed causes fixed")
+    causes = {
+        n: {sig(r, a.by) for r in recs if not any(matches(r, p) for p in assumed)}
+        for n, recs in files.items()
+    }
+    print(
+        f"{len(files)} differing files{f' of {a.group}' if a.group else ''}, {sum(1 for s in causes.values() if not s)} equal with the assumed causes fixed"
+    )
     if a.top:
         cover, solo = Counter(), Counter()
         for s in causes.values():
@@ -165,18 +237,37 @@ def main():
         print("== causes by files (files whose only cause it is)")
         for s, n in cover.most_common(a.top):
             print(f"{n:5} ({solo[s]:4}) {label(s, a.by)}   e.g. {sample[s]!r}")
-        print("files by number of causes:", ", ".join(f"{k}:{v}" for k, v in sorted(Counter(min(len(s), 10) for s in causes.values()).items())))
+        print(
+            "files by number of causes:",
+            ", ".join(
+                f"{k}:{v}"
+                for k, v in sorted(
+                    Counter(min(len(s), 10) for s in causes.values()).items()
+                )
+            ),
+        )
     for text in a.fix:
         pats = [pattern(p) for p in text.split(";")]
-        left = {n: {s for s in c if not any(matches(dict(zip(FIELDS[a.by], s)), p) for p in pats)} for n, c in causes.items()}
+        left = {
+            n: {
+                s
+                for s in c
+                if not any(matches(dict(zip(FIELDS[a.by], s)), p) for p in pats)
+            }
+            for n, c in causes.items()
+        }
         gain = [n for n, s in left.items() if not s and causes[n]]
         by_group = defaultdict(int)
         for n in gain:
             by_group[n.split("/")[0]] += 1
-        print(f"== fix {text}: {len(gain)} files become equal ({', '.join(f'{g} {v}' for g, v in sorted(by_group.items()))})")
+        print(
+            f"== fix {text}: {len(gain)} files become equal ({', '.join(f'{g} {v}' for g, v in sorted(by_group.items()))})"
+        )
     if a.classify:
         for group, names in sorted(classify(files).items()):
-            print(f"  {group}: " + ", ".join(f"{k}:{v}" for k, v in names.most_common()))
+            print(
+                f"  {group}: " + ", ".join(f"{k}:{v}" for k, v in names.most_common())
+            )
     if a.steps:
         order = greedy({n: set(c) for n, c in causes.items()}, a.steps)
         print("== greedy set: cause (files made equal by it, files equal after it)")

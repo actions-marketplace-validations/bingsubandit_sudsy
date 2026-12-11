@@ -603,17 +603,7 @@
    "task": "Lint",
    "tool": "eslint-plugin-jsonc",
    "version": "3.4.2",
-   "corpus": "the JSON files of SchemaStore and the VS Code extension samples",
-   "files": 3213,
-   "bytes": 93769347,
-   "sudsy": {
-    "s": 0.869,
-    "mb": 866
-   },
-   "other": {
-    "s": 1.179,
-    "mb": 75
-   }
+   "not_measured": "run failed: ESLint did not load its config (exit 2, 0.2 s): measured again by the next speed run"
   },
   {
    "id": "stylelint/CSS/lint",
@@ -729,17 +719,7 @@
    "task": "Lint",
    "tool": "ShellCheck",
    "version": "0.11.0",
-   "corpus": "the shell script corpus",
-   "files": 81,
-   "bytes": 571008,
-   "sudsy": {
-    "s": 0.089,
-    "mb": 86
-   },
-   "other": {
-    "s": 170.251,
-    "mb": 9735
-   }
+   "not_measured": "run failed: ShellCheck never finishes on some files of one process (170 s, 9.7 GB): measured again by the next speed run"
   },
   {
    "id": "actionlint/GitHub Actions/lint",

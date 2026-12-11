@@ -91,6 +91,7 @@ struct Simplify {
     message: String,
     check: Check,
     tags: Vec<&'static str>,
+    whole_file: bool,
 }
 
 fn words(p: &mut Params, key: &str) -> Vec<String> {
@@ -193,6 +194,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         message: p.text("message")?,
         check,
         tags,
+        whole_file: p.flag("whole-file")?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -205,6 +207,10 @@ impl Rule for Simplify {
 
     fn bodies(&self) -> bool {
         false
+    }
+
+    fn whole_file(&self) -> bool {
+        self.whole_file
     }
 
     fn tags(&self) -> &[&'static str] {
@@ -251,8 +257,23 @@ impl Rule for Simplify {
                 self.report(ctx, range(), "", edits);
                 return;
             }
-            Check::RedundantCast(calls) => redundant_cast(g, node, calls),
-            Check::Jump { jump, inside } => jump_outside(g, node, jump, inside).then(String::new),
+            Check::RedundantCast(calls) => {
+                let Some(name) = redundant_cast(g, node, calls) else {
+                    return;
+                };
+                let edits = if g.has_tag(node.kind(), "unary") {
+                    negation(g, node)
+                        .and_then(|o| negation(g, &un(&o)))
+                        .and_then(|raw| negation_edits(ctx.file.text, node, &raw, None))
+                } else {
+                    unwrap_call_edits(g, node)
+                };
+                self.report(ctx, range(), &name, edits);
+                return;
+            }
+            Check::Jump { jump, inside } => {
+                jump_outside(g, node, jump, inside, !ctx.file.cells.is_empty()).then(String::new)
+            }
             Check::IdenticalOperands(operators) => identical_operands(g, node, ctx, operators),
             Check::RepeatOnce { method, max, with } => {
                 repeat_once(g, node, method, *max, with).then(String::new)
@@ -770,6 +791,35 @@ fn negation_edits(
     Some(edits)
 }
 
+/// The edits that drop `f(` and `)` around the only argument of the call `n`, when it stands as
+/// the test of a conditional or loop (any expression may stand there) and no comment is inside.
+fn unwrap_call_edits(g: &Grammar, n: &SyntaxNode) -> Option<Vec<Edit>> {
+    let parent = outer(n).parent()?;
+    if !(g.has_tag(parent.kind(), "conditional") || g.has_tag(parent.kind(), "loop")) {
+        return None;
+    }
+    let mut items = nodes(g, n, "arguments");
+    if let [list] = &items[..]
+        && g.has_tag(list.kind(), "arguments")
+    {
+        items = list.children().collect();
+    }
+    let [arg] = &items[..] else {
+        return None;
+    };
+    let has_comment = n
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .any(|t| g.has_tag(t.kind(), "comment"));
+    let (whole, inside) = (significant_range(n, g), significant_range(arg, g));
+    (!has_comment && whole.contains_range(inside)).then(|| {
+        vec![
+            Edit::delete(TextRange::new(whole.start(), inside.start())),
+            Edit::delete(TextRange::new(inside.end(), whole.end())),
+        ]
+    })
+}
+
 fn in_boolean_context(g: &Grammar, n: &SyntaxNode, calls: &[String]) -> bool {
     let outer = outer(n);
     let Some(parent) = outer.parent() else {
@@ -815,7 +865,9 @@ fn redundant_cast(g: &Grammar, n: &SyntaxNode, calls: &[String]) -> Option<Strin
 
 /// Is a `yield` or `await` outside a function: its nearest scope is a type, a comprehension
 /// (not for `await`) or the file?
-fn suspend_outside(g: &Grammar, n: &SyntaxNode) -> bool {
+/// Is the `yield` or `await` outside a function? `top_await`: the program runs in an event loop
+/// (the cells of a notebook), so an `await` at module level is fine.
+fn suspend_outside(g: &Grammar, n: &SyntaxNode, top_await: bool) -> bool {
     let is_await = g.has_tag(n.kind(), "await");
     for a in n.ancestors().skip(1) {
         let k = a.kind();
@@ -828,12 +880,18 @@ fn suspend_outside(g: &Grammar, n: &SyntaxNode) -> bool {
             return true;
         }
     }
-    true
+    !(is_await && top_await)
 }
 
-fn jump_outside(g: &Grammar, n: &SyntaxNode, jump: &[&str], inside: &[String]) -> bool {
+fn jump_outside(
+    g: &Grammar,
+    n: &SyntaxNode,
+    jump: &[&str],
+    inside: &[String],
+    top_await: bool,
+) -> bool {
     if jump.iter().any(|j| matches!(*j, "yield" | "await")) {
-        return suspend_outside(g, n);
+        return suspend_outside(g, n, top_await);
     }
     let jump = jump.first().copied().unwrap_or_default();
     if g.slot(n, "label").is_some() {

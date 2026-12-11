@@ -3,16 +3,29 @@ use provider_api::format_testing::{
     check_corpus,
 };
 
-/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
+/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments),
+/// with google-java-format's two columns (the default is four).
 #[track_caller]
 fn fmt(input: &str) -> String {
-    assert_formats(lang_java::provider(), "A.java", input)
+    let mut formatting =
+        provider_api::format_testing::Formatting::new(lang_java::provider(), "A.java");
+    formatting.options = vec![("indent_size", core_config::OptionValue::Int(2))];
+    core_format::testing::assert_formats(&formatting, input)
 }
 
 /// Every `.java` file of the pinned corpus (`tests/conformance/fetch-java-corpus.sh`) parses,
 /// formats with the same tokens (the safety check) and idempotently.
 ///
 /// `cargo test --profile corpus -p lang-java --test integration -- --ignored --nocapture conformance`
+/// A module declaration lays out like a class body: one directive per line, comments kept.
+#[test]
+fn module_directives_stand_on_their_own_lines() {
+    assert_eq!(
+        fmt("module m {\n    requires static a; // x.*\n    requires b; // y\n}\n"),
+        "module m {\n  requires static a; // x.*\n  requires b; // y\n}\n"
+    );
+}
+
 #[test]
 #[ignore]
 fn conformance() {
@@ -100,7 +113,11 @@ fn imports_sort_static_first() {
 fn rewrites_run_before_layout() {
     // (`fmt`'s checks compare the input's tokens with the output's, which the rewrites change)
     let provider = lang_java::provider();
-    let options = provider_api::LanguageProvider::option_schema(&provider).defaults();
+    let mut options = provider_api::LanguageProvider::option_schema(&provider).defaults();
+    options.set(
+        core_config::opt::INDENT_SIZE,
+        core_config::OptionValue::Int(2),
+    );
     let run = |text: &str| {
         let file = provider_api::SourceFile::new("A.java", 1, text);
         let directives = core_format::DirectiveTable::default();
@@ -195,16 +212,42 @@ fn line_comments_keep_their_line() {
 ");
 }
 
-/// The AOSP style is four columns of indentation (continuations double it).
+/// Three line comments in a call chain reach a fixed point: the third goes on a line of its own at
+/// the indent of the next chain line.
 #[test]
-fn aosp_is_a_four_column_indent() {
-    let mut subject =
-        provider_api::format_testing::Formatting::new(lang_java::provider(), "A.java");
-    subject
-        .options
-        .push(("indent_size", core_config::OptionValue::Int(4)));
+fn comment_chain_after_a_call_is_stable() {
+    fmt("class A {
+  void f() {
+    r().s( // a
+        \"\" // b
+    ) // c
+        .n();
+  }
+}
+");
+}
+
+/// The width of a line comment that ends the line counts for the text between it and the line
+/// break, so an enum constant that follows an annotation and its comment is laid out like one that
+/// has the comment after it.
+#[test]
+fn a_comment_after_an_annotation_counts_for_the_constant_after_it() {
+    fmt("enum E {
+  @SuppressLint(\"InlinedApi\") // introduced in API 23
+  EXTERNAL(\"external\", CameraCharacteristics.LENS_FACING_EXTERNAL);
+}
+");
+}
+
+/// The default is four columns of indentation (continuations double it).
+#[test]
+fn the_default_is_a_four_column_indent() {
     assert_eq!(
-        core_format::testing::assert_formats(&subject, "class A { void f() { g(); } }\n"),
+        assert_formats(
+            lang_java::provider(),
+            "A.java",
+            "class A { void f() { g(); } }\n"
+        ),
         "class A {\n    void f() {\n        g();\n    }\n}\n"
     );
 }
@@ -251,4 +294,19 @@ fn role_fields_resolve() {
 #[ignore]
 fn corpus_fits_the_grammar() {
     provider_api::format_testing::check_corpus_shapes(lang_java::provider(), "java", &["java"]);
+}
+
+#[test]
+fn two_line_comments_after_an_argument_and_its_parenthesis_are_stable() {
+    fmt(
+        "class A {\n  void m() {\n    new B(C.class) //\n      .p(\"x\") //\n      .q( //\n          \"y\" //\n      ) //\n      .r(new D()) //\n      .run();\n  }\n}\n",
+    );
+}
+
+#[test]
+fn wrapped_rows_of_an_array_table_are_read_back_as_rows() {
+    // The rows of the source are too wide at their depth: a row continues on an indented line.
+    fmt(
+        "class A {\n  void t() {\n    g(new UUID(1,2), C.f(new byte[] {\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff,\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff,\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff}, 0));\n  }\n}\n",
+    );
 }

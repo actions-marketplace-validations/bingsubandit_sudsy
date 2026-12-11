@@ -14,3 +14,4 @@ verbose-raise: warn
 bare-raise-outside-handler: warn
 no-eval: warn
 hasattr-call: warn
+unreachable-code: warn

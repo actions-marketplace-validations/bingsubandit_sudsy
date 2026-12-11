@@ -101,8 +101,9 @@ pub struct ProjectEntry {
     pub root: PathBuf,
     pub project: Project,
     /// A file of the language under the root (not in the dependencies folder) that the run left
-    /// out: the project is not complete.
-    pub left_out: bool,
+    /// out: the project is not complete. `None`: not looked at, the run did not read the whole
+    /// project (it is not complete either way).
+    pub left_out: Option<bool>,
 }
 
 /// The projects of a run or a workspace, empty until a caller that runs index rules opens them

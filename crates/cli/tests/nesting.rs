@@ -33,6 +33,7 @@ const NESTED: &[(&str, &str, &str, &str, &str)] = &[
     ("powershell", "a.ps1", "$x = ", "(", ")"),
     ("protobuf", "a.proto", "message A ", "{", "}"),
     ("python", "a.py", "x = ", "(", ")"),
+    ("rust", "a.rs", "fn f() { ", "(", ")"),
     ("ruby", "a.rb", "x = ", "(", ")"),
     ("shell", "a.sh", "x=", "$(", ")"),
     ("sql", "a.sql", "select ", "(", ")"),
@@ -46,7 +47,9 @@ const NESTED: &[(&str, &str, &str, &str, &str)] = &[
     ("csharp", "A.cs", "class A { int x = ", "(", ")"),
     ("cmake", "CMakeLists.txt", "f", "(", ")"),
     ("batch", "a.bat", "", "(", ")"),
+    ("mako", "a.mako", "", "<%def name=\"(\">", ")</%def>"),
     ("gradle", "build.gradle", "", "(", ")"),
+    ("helm", "templates/a.yaml", "a: {{ f ", "(", ")"),
 ];
 
 #[test]
@@ -54,6 +57,8 @@ fn nested_files_fail_alone_in_every_language() {
     let providers = languages::providers();
     let missing: Vec<_> = (providers.iter().map(|p| p.language()))
         .filter(|l| !NESTED.iter().any(|row| row.0 == *l))
+        // A Procfile has no construct that nests.
+        .filter(|l| *l != "procfile")
         .collect();
     assert!(missing.is_empty(), "NESTED has no row for {missing:?}");
     let t = tempfile::tempdir().unwrap();
@@ -67,6 +72,8 @@ fn nested_files_fail_alone_in_every_language() {
         fs::write(&path, text).unwrap();
     }
     fs::write(t.path().join("ok.json"), "{\"a\":   1}\n").unwrap();
+    // the nested files are one long line each: not skipped as minified
+    fs::write(t.path().join("sudsy.yaml"), "skip_minified: false\n").unwrap();
     for command in ["format", "lint"] {
         let mut run = Command::new(env!("CARGO_BIN_EXE_sudsy"));
         run.arg(command).current_dir(t.path());

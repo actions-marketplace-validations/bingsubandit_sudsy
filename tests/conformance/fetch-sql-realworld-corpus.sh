@@ -14,23 +14,28 @@ fetch_repo() {
   local repo=$1 sha=$2 tmp="$root/.tmp-${1#*/}" spec dialect pat out
   shift 2
   [ -f "$root/.done-${repo#*/}" ] && return
-  rm -rf "$tmp"; mkdir -p "$tmp"
+  rm -rf "$tmp"
+  mkdir -p "$tmp"
   local args=()
   for spec in "$@"; do args+=(--wildcards "${spec#*:}"); done
   curl -sSfL "https://codeload.github.com/$repo/tar.gz/$sha" | tar -xz -C "$tmp" --strip-components=1 "${args[@]}" || true
   for spec in "$@"; do
-    dialect=${spec%%:*}; pat=${spec#*:}
+    dialect=${spec%%:*}
+    pat=${spec#*:}
     out="$root/$dialect/${repo#*/}"
     mkdir -p "$out"
     (cd "$tmp" && find . -type f -path "*/${pat#\*/}" -size -200000c -print0) | while IFS= read -r -d '' f; do
-      mkdir -p "$out/$(dirname "$f")"; cp "$tmp/$f" "$out/$f"
+      mkdir -p "$out/$(dirname "$f")"
+      cp "$tmp/$f" "$out/$f"
     done
   done
-  rm -rf "$tmp"; touch "$root/.done-${repo#*/}"
+  rm -rf "$tmp"
+  touch "$root/.done-${repo#*/}"
 }
 
 while read -r repo sha specs; do
   [ -z "$repo" ] && continue
+  # sudsy-disable-next-line quote-variable
   fetch_repo "$repo" "$sha" $specs
 done <<'EOT'
 apache/hive 42d1cbc33bfaa76ba5e7c28b24add75d10e22d63 postgres:*/metastore-server/src/main/sql/postgres/*.sql mysql:*/metastore-server/src/main/sql/mysql/*.sql tsql:*/metastore-server/src/main/sql/mssql/*.sql

@@ -312,7 +312,8 @@ fn next_end(grammar: &Grammar, t: &SyntaxToken) -> Option<usize> {
 
 /// The `;` between and after statements, but not in a node of the kinds of `semicolon_keep_parents`:
 /// one at the end of a line, in front of a `}`, an `else` or a comment is dropped, one between
-/// two statements of a line becomes a line break. Edits `(from, to, text)`.
+/// two statements of a line becomes a line break; a `;` right after an empty node (the body of `while (a());`) stays. Edits
+/// `(from, to, text)`.
 pub fn redundant_semicolons(
     grammar: &Grammar,
     tree: &SyntaxNode,
@@ -331,6 +332,13 @@ pub fn redundant_semicolons(
     {
         if t.parent()
             .is_none_or(|p| keep.contains(&grammar.name(p.kind())))
+        {
+            continue;
+        }
+        // Right after an empty node (the missing body of `while (a());`): the `;` is that body.
+        if t.prev_sibling_or_token()
+            .and_then(|p| p.into_node())
+            .is_some_and(|p| p.text_range().is_empty())
         {
             continue;
         }
@@ -587,6 +595,12 @@ pub fn expression_body(
             _ if throws => "= throw ".to_string(),
             _ => "= ".to_string(),
         };
+        // (`List<P>{ return a }`: `>=` would read as one operator)
+        let prefix = if text[..usize::from(b.start())].ends_with(char::is_whitespace) {
+            prefix
+        } else {
+            format!(" {prefix}")
+        };
         edits.push((b.start().into(), v.start().into(), prefix));
         edits.push((v.end().into(), end.into(), String::new()));
     }
@@ -796,12 +810,26 @@ pub fn trailing_commas_before(
 /// Does the text have a line that starts with one of `keywords`, has a body after its
 /// parenthesized head on the same line that does not start a `{` block, and is followed by a
 /// deeper-indented line (a statement the layout wrapped, whose braces a rewrite that depends on
-/// the width decides again)?
-pub fn has_wrapped_statement(text: &str, keywords: &[&str]) -> bool {
+/// the width decides again), or a line wider than `width` with an `else` and a keyword's
+/// parenthesized head in it (an expression the layout moved to a later column)?
+pub fn has_wrapped_statement(text: &str, keywords: &[&str], width: usize) -> bool {
     let indent = |l: &str| l.len() - l.trim_start().len();
     let mut lines = text.lines().peekable();
     while let Some(l) = lines.next() {
         let t = l.trim_start();
+        // A trailing line comment does not count: the layout cannot move it.
+        let code = l.split(" //").next().unwrap_or(l);
+        if width > 0
+            && code.len() > width
+            && code.chars().count() > width
+            && t.contains(" else ")
+            && keywords.iter().any(|k| {
+                t.match_indices(k)
+                    .any(|(i, _)| t[i + k.len()..].starts_with(" ("))
+            })
+        {
+            return true;
+        }
         let Some(rest) = keywords
             .iter()
             .find_map(|k| t.strip_prefix(*k).filter(|r| r.starts_with([' ', '('])))
@@ -837,4 +865,19 @@ pub fn has_wrapped_statement(text: &str, keywords: &[&str]) -> bool {
         }
     }
     false
+}
+
+#[cfg(test)]
+mod settle_tests {
+    use super::has_wrapped_statement;
+
+    #[test]
+    fn a_wide_trailing_comment_does_not_ask_for_a_settle_round() {
+        let kw = ["if", "else"];
+        let long = "x".repeat(40);
+        let src = format!("val a = if (b) 0 else c // {long}\n");
+        assert!(!has_wrapped_statement(&src, &kw, 30));
+        let src = format!("val a = if (b) {long} else c\n");
+        assert!(has_wrapped_statement(&src, &kw, 30));
+    }
 }

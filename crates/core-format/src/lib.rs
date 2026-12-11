@@ -52,6 +52,7 @@ pub mod stream_blank;
 pub mod stream_indent;
 pub mod tabs;
 pub mod tag_layout;
+pub mod template_layout;
 pub mod testing;
 pub mod verbatim;
 
@@ -197,7 +198,7 @@ pub fn format_tree(root: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<String, Form
     if cx.comment_style.block_as_line {
         comments::settle_block_comments(cx.grammar, &mut printed, &mut keep);
     }
-    if cx.comment_style.align_lines {
+    {
         comments::align_marked_gaps(
             &mut printed,
             &mut keep,
@@ -206,6 +207,7 @@ pub fn format_tree(root: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<String, Form
             } else {
                 usize::MAX
             },
+            &cx.comment_style,
         );
     }
     // A document of ordinary depth drops the usual way; only a pathological one needs this.

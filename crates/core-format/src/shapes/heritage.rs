@@ -150,6 +150,44 @@ pub fn clause_list(
     Ok(doc::group(doc::concat(parts)))
 }
 
+/// A clause of a keyword and its items (`where A: B, C: D`) on lines of its own: the keyword (the
+/// first child) on a line, the items below it indented, one per line, each with a comma (the
+/// source's, or one added; none after the last when `last_comma` is not set); `lead` stands in front of the keyword (a line break, or a blank when
+/// the keyword may stay on the line before), `tail` follows.
+pub fn clause_lines(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    print: &dyn Fn(&SyntaxElement) -> Result<Doc, FormatError>,
+    lead: Doc,
+    last_comma: bool,
+    tail: Doc,
+) -> Result<Doc, FormatError> {
+    let els = seq::kids(cx, node);
+    let Some(keyword) = els.first() else {
+        return Ok(Doc::Nil);
+    };
+    let mut items = Vec::new();
+    for (i, e) in els.iter().enumerate().skip(1) {
+        if seq::is_tok(e, ",") {
+            continue;
+        }
+        let last = !els[i + 1..].iter().any(|e| !seq::is_tok(e, ","));
+        let comma = match els.get(i + 1) {
+            _ if last && !last_comma => Doc::Nil,
+            Some(c) if seq::is_tok(c, ",") => print(c)?,
+            _ => doc::lit(","),
+        };
+        items.push(doc::concat(vec![print(e)?, comma]));
+    }
+    let lines = doc::join(&doc::hardline(), items);
+    Ok(doc::concat(vec![
+        lead,
+        print(keyword)?,
+        doc::indent(doc::concat(vec![doc::hardline(), lines])),
+        tail,
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

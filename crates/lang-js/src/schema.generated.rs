@@ -63,8 +63,8 @@ pub enum QuoteStyle { Double, Single }
 #[allow(dead_code)]
 pub fn quote_style(o: &core_config::ResolvedOptions) -> QuoteStyle {
     match o.text(QUOTE_STYLE) {
-        "single" => QuoteStyle::Single,
-        _ => QuoteStyle::Double,
+        "double" => QuoteStyle::Double,
+        _ => QuoteStyle::Single,
     }
 }
 #[allow(dead_code)]
@@ -118,7 +118,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::shared::final_newline(true),
         shared::end_of_line(),
         core_config::OptionDef::boolean(core_config::opt::SEMI, true, "End statements with `;`. When false a statement that starts with `(`, `[`, a backtick, `+`, `-`, `/` or `<` gets a `;` in front, as a class property does before a member that starts with `[`, `(` or `*`."),
-        core_config::OptionDef::choice(core_config::opt::QUOTE_STYLE, &["double", "single"], "double", "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes."),
+        core_config::OptionDef::choice(core_config::opt::QUOTE_STYLE, &["double", "single"], "single", "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes."),
         core_config::OptionDef::choice(core_config::opt::QUOTE_PROPS, &["as_needed", "consistent", "preserve"], "as_needed", "Quotes around property names of objects and destructuring patterns: `as_needed` removes quotes that are not required (`\"a\": 1` becomes `a: 1`), `consistent` quotes every name of an object when one of its names requires quotes and removes them otherwise, `preserve` keeps what the source has. Numeric names are left as written."),
         core_config::OptionDef::choice(core_config::opt::TRAILING_COMMAS, &["all", "es5", "none"], "all", "Trailing comma of a list that breaks over several lines: `all` after every list including function parameters and call arguments, `es5` after objects, arrays, destructuring and import/export lists only, `none` never."),
         core_config::shared::member_chain_style("grouped"),

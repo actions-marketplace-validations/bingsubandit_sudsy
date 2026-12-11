@@ -2,7 +2,7 @@
 //! rpcs name, through the projects a run opens (`open_projects`).
 
 use core_config::{ConfigChain, EditorConfig};
-use core_incremental::{Database, File, lint, open_projects, reads_index};
+use core_incremental::{Database, File, Projects, lint, open_projects, reads_index};
 use provider_api::LanguageProvider;
 use salsa::EventKind;
 use std::sync::{Arc, Mutex};
@@ -365,4 +365,40 @@ fn a_file_the_run_left_out_or_a_run_on_a_subfolder_proves_nothing_absent() {
     let sub = [w3.dir.path().join("src")];
     open_projects(&mut w3.db, &[a3], &sub);
     assert_eq!(w3.findings(a3), [], "a subfolder run is not complete");
+}
+
+#[test]
+fn a_stray_file_in_node_modules_does_not_leave_the_project_incomplete() {
+    let mut w = World::new(PHP_ON);
+    std::fs::write(w.dir.path().join("composer.json"), COMPOSER).unwrap();
+    let a = w.file(
+        "src/A.php",
+        "<?php\nnamespace App;\nclass A { function f(Missing $x) {} }\n",
+    );
+    std::fs::create_dir_all(w.dir.path().join("node_modules/p")).unwrap();
+    std::fs::write(
+        w.dir.path().join("node_modules/p/Any.php"),
+        "<?php\nnamespace App;\nclass Missing {}\n",
+    )
+    .unwrap();
+    open(&mut w, &[a]);
+    assert_eq!(w.findings(a).len(), 1, "dependency folders are not walked");
+}
+
+#[test]
+fn a_project_is_walked_for_left_out_files_only_once_a_run_reads_it_whole() {
+    let mut w = World::new(PHP_ON);
+    std::fs::write(w.dir.path().join("composer.json"), COMPOSER).unwrap();
+    let a = w.file(
+        "src/A.php",
+        "<?php\nnamespace App;\nclass A { function f(Missing $x) {} }\n",
+    );
+    let left_out = |w: &World| Projects::get(&w.db).list(&w.db)[0].left_out;
+    let sub = [w.dir.path().join("src")];
+    open_projects(&mut w.db, &[a], &sub);
+    assert_eq!(left_out(&w), None, "a subfolder run does not walk");
+    assert_eq!(w.findings(a), []);
+    open(&mut w, &[a]);
+    assert_eq!(left_out(&w), Some(false), "the same files, now read whole");
+    assert_eq!(w.findings(a).len(), 1);
 }

@@ -2,6 +2,7 @@
 # `<<-` heredocs re-indented.
 shell:
   format:
+    indent_case_arms: false
     indent_style: tab
     comment_column: align
     heredoc_indent: reindent

@@ -7,7 +7,7 @@
 use crate::adapter::parse_snippet;
 use crate::generated::kind as k;
 use crate::semantic::Cx;
-use crate::text::{code_text, parts};
+use crate::text::parts;
 use core_syntax::TextRange;
 
 /// Where the quoted annotations of the file are no expression, and why.
@@ -17,21 +17,17 @@ pub fn syntax_errors(cx: &Cx) -> Vec<(TextRange, String)> {
         let string = t.node(&cx.root);
         let range = cx.range(&string);
         let pieces = parts(&string);
-        let [piece] = pieces.as_slice() else {
-            if pieces.len() > 1 {
-                errors.push((range, code_text(&string)));
-            }
-            continue;
-        };
-        if piece.bytes || piece.inner.contains('\\') {
+        if pieces.is_empty() || pieces.iter().any(|p| p.bytes || p.inner.contains('\\')) {
             continue;
         }
-        let parsed = parse_snippet(&piece.inner);
+        // Adjacent strings are one string: `"int" "str"` is `intstr`.
+        let inner: String = pieces.iter().map(|p| p.inner.as_str()).collect();
+        let parsed = parse_snippet(&inner);
         let body: Vec<_> = parsed.tree.children().collect();
         let fails = !matches!(body.as_slice(), [stmt] if stmt.kind() == k::STMT_EXPR)
             || !parsed.errors.is_empty();
         if fails {
-            errors.push((range, piece.inner.clone()));
+            errors.push((range, inner));
         }
     }
     errors

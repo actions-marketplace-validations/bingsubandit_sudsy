@@ -17,5 +17,5 @@ curl -fsSL -o "$dest/xmlts.tar.gz" https://www.w3.org/XML/Test/xmlts20130923.tar
 echo "$SHA256  $dest/xmlts.tar.gz" | sha256sum -c - >/dev/null
 tar xzf "$dest/xmlts.tar.gz" -C "$dest"
 rm "$dest/xmlts.tar.gz"
-echo "$SHA256" > "$dest/.sha256"
+echo "$SHA256" >"$dest/.sha256"
 echo "corpus ready: $dest/xmlconf"

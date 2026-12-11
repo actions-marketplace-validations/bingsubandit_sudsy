@@ -308,3 +308,20 @@ fn a_multi_line_action_stays_as_written() {
     // text right before an action does not take its `{{`
     core_format::testing::assert_formats(&open_subject(), "<div>Fuga.{{\n\n\nx\n}} Magni.</div>\n");
 }
+
+#[test]
+fn pre_after_a_crlf_break_keeps_one_break() {
+    assert_eq!(fmt("<pre>\r\nA\r\n</pre>\r\n"), "<pre>\r\nA\r\n</pre>\r\n");
+}
+
+#[test]
+fn script_template_literal_lines_stay_when_the_script_is_not_formatted() {
+    fmt("<script>\n  const a = `(function () {\n    var v = 1\n  })()`;\n</script>\n");
+}
+
+#[test]
+fn unparsed_svelte_expression_keeps_its_lines_relative_to_the_tag() {
+    let input = "<Field>\n  {#snippet children({ a })}\n    <Field a>\n      {@render b?.({\n        a,\n        value: value as T[U],\n      })}\n    </Field>\n  {/snippet}\n</Field>\n";
+    let f = Formatting::new(lang_html::svelte_provider(), "a.svelte");
+    assert_eq!(core_format::testing::assert_formats(&f, input), input);
+}

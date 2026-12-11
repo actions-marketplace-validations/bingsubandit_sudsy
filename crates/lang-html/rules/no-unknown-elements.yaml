@@ -1,6 +1,6 @@
 id: no-unknown-elements
 family: meta
-params: { check: unknown-element, owned-in: 'vue,svelte,component.html' }
+params: { check: unknown-element, skip-owned-files: true }
 message: "<{name}> is not an HTML element"
 description: >-
   Reports an element name that HTML does not define, custom elements (`<my-element>`) included.

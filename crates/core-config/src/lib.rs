@@ -30,8 +30,8 @@ pub use load::{
     CONFIG_FILE_NAMES, MAX_CONFIG_BYTES, discover, is_rule_id, load_file, parse_str, read_capped,
 };
 pub use model::{
-    Config, Depth, LanguageSection, LanguageSections, Level, LintSection, Need, OptionValue,
-    Options, Override, Plugins, RuleConfig, Semantics,
+    Config, Depth, ENABLE_ALL_ENV, Enablement, LanguageSection, LanguageSections, Level,
+    LintSection, Need, OptionValue, Options, Override, Plugins, RuleConfig, Semantics, enable_all,
 };
 pub use opt::OptId;
 pub use presets::{PRESET_PREFIX, Preset};

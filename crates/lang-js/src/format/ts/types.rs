@@ -418,7 +418,7 @@ fn intersection(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let mut parts = Vec::new();
     let mut was_indented = false;
     for (i, (op, m)) in members.iter().enumerate() {
-        let d = cx.format(m)?;
+        let d = cx.unbroken_by_line_comment_after(cx.format(m)?, cx.first_token(m));
         if i == 0 {
             parts.push(d);
             continue;

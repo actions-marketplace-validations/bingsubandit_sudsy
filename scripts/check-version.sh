@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 cargo_version=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
 ext_version=$(node -p "require('./editors/vscode/package.json').version")
 lock_version=$(node -p "require('./editors/vscode/package-lock.json').version")
-fail() { echo "version check failed: $*" >&2; exit 1; }
+fail() {
+  echo "version check failed: $*" >&2
+  exit 1
+}
 [ "$cargo_version" = "$ext_version" ] || fail "Cargo.toml is $cargo_version but package.json is $ext_version"
 [ "$cargo_version" = "$lock_version" ] || fail "Cargo.toml is $cargo_version but package-lock.json is $lock_version"
 if [ $# -gt 0 ]; then

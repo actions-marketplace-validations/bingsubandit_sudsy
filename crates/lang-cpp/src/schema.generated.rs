@@ -12,6 +12,8 @@ pub const INDENT_CASE_LABELS: core_config::OptId = core_config::opt::INDENT_CASE
 #[allow(dead_code)]
 pub const INDENT_GOTO_LABELS: core_config::OptId = core_config::opt::INDENT_GOTO_LABELS;
 #[allow(dead_code)]
+pub const ATTACH_CASE_BLOCK: core_config::OptId = core_config::opt::ATTACH_CASE_BLOCK;
+#[allow(dead_code)]
 pub const KEEP_LEADING_BLANK_LINES: core_config::OptId = core_config::opt::KEEP_LEADING_BLANK_LINES;
 #[allow(dead_code)]
 pub const INDENT_PP_DIRECTIVES: core_config::OptId = core_config::opt::INDENT_PP_DIRECTIVES;
@@ -33,6 +35,8 @@ pub const KEEP_BLANK_LINES_AT_END_OF_BLOCKS: core_config::OptId = core_config::o
 pub const JOIN_CLOSING_ANGLES: core_config::OptId = core_config::opt::JOIN_CLOSING_ANGLES;
 #[allow(dead_code)]
 pub const EMPTY_BODY_OWN_LINE: core_config::OptId = core_config::opt::EMPTY_BODY_OWN_LINE;
+#[allow(dead_code)]
+pub const KEEP_BLANK_BEFORE_ELSE: core_config::OptId = core_config::opt::KEEP_BLANK_BEFORE_ELSE;
 #[allow(dead_code)]
 pub const COLLAPSE_EMPTY_BLOCKS: core_config::OptId = core_config::opt::COLLAPSE_EMPTY_BLOCKS;
 #[allow(dead_code)]
@@ -64,6 +68,12 @@ pub const BIN_PACK_PARAMETERS: core_config::OptId = core_config::opt::BIN_PACK_P
 #[allow(dead_code)]
 pub const ALIGN_AFTER_OPEN_BRACKET: core_config::OptId = core_config::opt::ALIGN_AFTER_OPEN_BRACKET;
 #[allow(dead_code)]
+pub const KEEP_SPLIT_DECLARATIONS: core_config::OptId = core_config::opt::KEEP_SPLIT_DECLARATIONS;
+#[allow(dead_code)]
+pub const ALIGN_TERNARY_OPERATORS: core_config::OptId = core_config::opt::ALIGN_TERNARY_OPERATORS;
+#[allow(dead_code)]
+pub const COLUMN_LIST_MIN_COMMAS: core_config::OptId = core_config::opt::COLUMN_LIST_MIN_COMMAS;
+#[allow(dead_code)]
 pub const BREAK_BEFORE_BINARY_OPERATORS: core_config::OptId = core_config::opt::BREAK_BEFORE_BINARY_OPERATORS;
 #[allow(dead_code)]
 pub const BREAK_CONSTRUCTOR_INITIALIZERS: core_config::OptId = core_config::opt::BREAK_CONSTRUCTOR_INITIALIZERS;
@@ -89,23 +99,31 @@ pub const OPTION_KINDS: core_format::rules::OptionKinds = &[
     ("access_modifier_outdent", "outdent", "", &["AccessSpecifier"]),
     ("indent_case_labels", "outdent_unless", "", &["CaseClause"]),
     ("indent_goto_labels", "flush_unless", "", &["LabelStatement"]),
+    ("attach_case_block", "attach_block", "", &["CaseClause"]),
+    ("attach_case_block", "join_after_block", "", &["BreakStatement"]),
     ("indent_pp_directives", "tight", "", &["Directive"]),
-    ("namespace_indentation", "flat", "", &["NamespaceDeclaration"]),
+    ("namespace_indentation", "flat", "", &["NamespaceDeclaration", "LinkageSpecification"]),
+    ("pointer_alignment", "binary_after", "", &["Number"]),
     ("pointer_alignment", "binary_cast", "", &["Rpar"]),
-    ("pointer_alignment", "binary_clear", "", &["Assignment", "ReturnStatement", "Binary", "Ternary", "Index", "Unary", "Arguments"]),
+    ("pointer_alignment", "binary_clear", "", &["Assignment", "ReturnStatement", "Binary", "Ternary", "Index", "Unary", "Arguments", "Parenthesized", "Condition"]),
+    ("pointer_alignment", "binary_line", "", &["Directive"]),
+    ("pointer_alignment", "binary_line_name", "", &["Ident"]),
     ("pointer_alignment", "binary_node", "", &["Binary"]),
     ("pointer_alignment", "binary_operand", "", &["MemberAccess"]),
     ("pointer_alignment", "binary_spaced", "", &["Amp"]),
     ("pointer_alignment", "pointer", "", &["Star", "Amp", "AmpAmp"]),
     ("pointer_alignment", "pointer_bare", "", &["TemplateArguments"]),
+    ("pointer_alignment", "pointer_bare_end", "", &["Lpar"]),
     ("pointer_alignment", "pointer_end", "", &["Greater", "GreaterGreater", "Comma", "Rpar", "Ellipsis", "Lsqb"]),
-    ("pointer_alignment", "pointer_in", "", &["Parameter", "FunctionDeclaration", "SimpleDeclaration", "TemplateArguments", "Line", "Directive", "DeclaratorGroup"]),
+    ("pointer_alignment", "pointer_in", "", &["Parameter", "FunctionDeclaration", "SimpleDeclaration", "TemplateArguments", "Line", "Directive", "DeclaratorGroup", "Condition", "Lambda", "QualifiedName"]),
     ("pointer_alignment", "pointer_in_loose", "", &["ForStatement", "CatchClause", "Parameter"]),
     ("pointer_alignment", "pointer_in_under", "", &["Cast"]),
+    ("pointer_alignment", "pointer_member", "", &["ColonColon"]),
     ("pointer_alignment", "pointer_name", "", &["Ident", "Keyword", "Lsqb"]),
     ("pointer_alignment", "pointer_not_name", "", &["Captures"]),
     ("pointer_alignment", "pointer_ref", "", &["Amp", "AmpAmp"]),
-    ("pointer_alignment", "pointer_type", "", &["Ident", "Keyword", "Greater", "GreaterGreater"]),
+    ("pointer_alignment", "pointer_shaped", "", &["ParenGroup"]),
+    ("pointer_alignment", "pointer_type", "", &["Ident", "Keyword", "Greater", "GreaterGreater", "ColonColon"]),
     ("pointer_alignment", "tight_after", "", &["Ellipsis"]),
     ("pointer_alignment", "tight_behind", "", &["Star", "Amp", "AmpAmp"]),
     ("space_after_cast", "cast_close", "", &["Rpar"]),
@@ -115,8 +133,8 @@ pub const OPTION_KINDS: core_format::rules::OptionKinds = &[
     ("space_after_cast", "cast_tight", "", &["Star", "Amp", "Minus"]),
     ("empty_line_before_access_modifier", "blank_before", "", &["AccessSpecifier"]),
     ("keep_blank_lines_at_end_of_blocks", "keep_end", "", &["Block"]),
-    ("keep_blank_lines_at_end_of_blocks", "keep_end_before", "", &["Keyword", "CatchClause"]),
-    ("keep_blank_lines_at_end_of_blocks", "keep_end_under", "", &["NamespaceDeclaration", "EnumSpecifier"]),
+    ("keep_blank_lines_at_end_of_blocks", "keep_end_before", "", &["Keyword", "CatchClause", "Declarator"]),
+    ("keep_blank_lines_at_end_of_blocks", "keep_end_under", "", &["NamespaceDeclaration", "LinkageSpecification", "EnumSpecifier"]),
     ("join_closing_angles", "close_join", "", &["Greater"]),
     ("join_closing_angles", "close_join_in", "", &["TemplateArguments", "TemplateParameters"]),
     ("empty_body_own_line", "own_empty", "", &["IfStatement", "ForStatement", "WhileStatement"]),
@@ -128,6 +146,7 @@ pub const OPTION_KINDS: core_format::rules::OptionKinds = &[
     ("brace_wrapping", "attach", "class", &["ClassSpecifier"]),
     ("brace_wrapping", "attach", "control", &["IfStatement", "ForStatement", "WhileStatement", "SwitchStatement", "DoStatement", "TryStatement"]),
     ("brace_wrapping", "attach", "enum", &["EnumSpecifier"]),
+    ("brace_wrapping", "attach", "extern", &["LinkageSpecification"]),
     ("brace_wrapping", "attach", "function", &["FunctionDeclaration"]),
     ("brace_wrapping", "attach", "namespace", &["NamespaceDeclaration"]),
     ("brace_wrapping", "attach", "struct", &["ClassSpecifier"]),
@@ -136,13 +155,24 @@ pub const OPTION_KINDS: core_format::rules::OptionKinds = &[
     ("brace_wrapping", "attach_apart", "", &["Directive"]),
     ("brace_wrapping", "attach_call", "function", &["Call"]),
     ("brace_wrapping", "attach_in", "", &["Block"]),
-    ("for_each_macros", "loop_call", "control", &["Call"]),
+    ("for_each_macros", "loop_call", "control", &["Call", "FunctionDeclaration"]),
     ("short_functions", "fit", "", &["FunctionDeclaration", "Line"]),
     ("short_ifs", "head", "", &["Condition"]),
     ("short_ifs", "join", "", &["IfStatement"]),
     ("short_loops", "head", "", &["Condition"]),
     ("short_loops", "join", "", &["ForStatement", "WhileStatement"]),
     ("short_lambdas", "fit", "", &["Lambda"]),
+    ("align_after_open_bracket", "body_base", "", &["Assignment"]),
+    ("align_after_open_bracket", "comment_continue", "", &["FunctionDeclaration", "SimpleDeclaration"]),
+    ("align_after_open_bracket", "comment_flush", "", &["ParameterList"]),
+    ("align_after_open_bracket", "hug_brace_after", "", &["Ident", "Greater"]),
+    ("align_after_open_bracket", "hug_brace_hang", "", &["Equal"]),
+    ("align_after_open_bracket", "hug_comment_down", "", &["InitList"]),
+    ("align_after_open_bracket", "hug_unless", "", &["Lambda", "Block", "InitList"]),
+    ("align_after_open_bracket", "name_break", "", &["FunctionDeclaration"]),
+    ("align_after_open_bracket", "name_break_after", "", &["Keyword", "Star", "Greater"]),
+    ("keep_split_declarations", "verbatim_split", "", &["ParenGroup"]),
+    ("align_ternary_operators", "align_gap", "", &["Question"]),
     ("short_enums", "fit", "", &["EnumSpecifier"]),
     ("break_template_declarations", "break_after", "", &["TemplateDeclaration"]),
     ("break_template_declarations", "head", "", &["TemplateParameters"]),
@@ -163,11 +193,15 @@ pub fn access_modifier_outdent(o: &core_config::ResolvedOptions) -> usize {
 }
 #[allow(dead_code)]
 pub fn indent_case_labels(o: &core_config::ResolvedOptions) -> bool {
-    o.flag(INDENT_CASE_LABELS, false)
+    o.flag(INDENT_CASE_LABELS, true)
 }
 #[allow(dead_code)]
 pub fn indent_goto_labels(o: &core_config::ResolvedOptions) -> bool {
     o.flag(INDENT_GOTO_LABELS, true)
+}
+#[allow(dead_code)]
+pub fn attach_case_block(o: &core_config::ResolvedOptions) -> bool {
+    o.flag(ATTACH_CASE_BLOCK, true)
 }
 #[allow(dead_code)]
 pub fn keep_leading_blank_lines(o: &core_config::ResolvedOptions) -> bool {
@@ -200,9 +234,9 @@ pub enum PointerAlignment { Right, Left, Middle }
 #[allow(dead_code)]
 pub fn pointer_alignment(o: &core_config::ResolvedOptions) -> PointerAlignment {
     match o.text(POINTER_ALIGNMENT) {
-        "left" => PointerAlignment::Left,
+        "right" => PointerAlignment::Right,
         "middle" => PointerAlignment::Middle,
-        _ => PointerAlignment::Right,
+        _ => PointerAlignment::Left,
     }
 }
 #[allow(dead_code)]
@@ -236,6 +270,10 @@ pub fn join_closing_angles(o: &core_config::ResolvedOptions) -> bool {
 #[allow(dead_code)]
 pub fn empty_body_own_line(o: &core_config::ResolvedOptions) -> bool {
     o.flag(EMPTY_BODY_OWN_LINE, false)
+}
+#[allow(dead_code)]
+pub fn keep_blank_before_else(o: &core_config::ResolvedOptions) -> bool {
+    o.flag(KEEP_BLANK_BEFORE_ELSE, true)
 }
 #[allow(dead_code)]
 pub fn collapse_empty_blocks(o: &core_config::ResolvedOptions) -> bool {
@@ -314,6 +352,18 @@ pub fn align_after_open_bracket(o: &core_config::ResolvedOptions) -> AlignAfterO
         "always_break" => AlignAfterOpenBracket::AlwaysBreak,
         _ => AlignAfterOpenBracket::Align,
     }
+}
+#[allow(dead_code)]
+pub fn keep_split_declarations(o: &core_config::ResolvedOptions) -> bool {
+    o.flag(KEEP_SPLIT_DECLARATIONS, true)
+}
+#[allow(dead_code)]
+pub fn align_ternary_operators(o: &core_config::ResolvedOptions) -> bool {
+    o.flag(ALIGN_TERNARY_OPERATORS, true)
+}
+#[allow(dead_code)]
+pub fn column_list_min_commas(o: &core_config::ResolvedOptions) -> usize {
+    o.uint(COLUMN_LIST_MIN_COMMAS, 5)
 }
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -417,12 +467,13 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::WRAP_LINES, true, "Break lines that are longer than `line_width`. When false, every line keeps the line breaks of the source (only indentation and spacing change)."),
         core_config::OptionDef::int(core_config::opt::CONTINUATION_INDENT, 4, (0, 16), "Columns a wrapped line is indented more than the line it continues, where it is not aligned to a bracket."),
         core_config::OptionDef::int(core_config::opt::ACCESS_MODIFIER_OUTDENT, 2, (0, 16), "Columns `public:`, `private:` and `protected:` are outdented from the members of their class."),
-        core_config::OptionDef::boolean(core_config::opt::INDENT_CASE_LABELS, false, "Indent `case` labels one level inside their `switch`."),
+        core_config::OptionDef::boolean(core_config::opt::INDENT_CASE_LABELS, true, "Indent `case` labels one level inside their `switch`."),
         core_config::OptionDef::boolean(core_config::opt::INDENT_GOTO_LABELS, true, "A goto label stands one indent left of the statements of its block; when false it starts at column 0."),
+        core_config::OptionDef::boolean(core_config::opt::ATTACH_CASE_BLOCK, true, "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`)."),
         core_config::OptionDef::boolean(core_config::opt::KEEP_LEADING_BLANK_LINES, true, "Blank lines at the start of the file stay."),
         core_config::OptionDef::choice(core_config::opt::INDENT_PP_DIRECTIVES, &["none", "keep"], "none", "A preprocessor directive starts with `#` directly followed by its keyword (`none`) or keeps the blanks written after the `#` (`keep`)."),
         core_config::OptionDef::choice(core_config::opt::NAMESPACE_INDENTATION, &["none", "inner", "all"], "none", "Indent the contents of namespaces: `none`, only namespaces nested in another (`inner`), or `all`."),
-        core_config::OptionDef::choice(core_config::opt::POINTER_ALIGNMENT, &["right", "left", "middle"], "right", "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`)."),
+        core_config::OptionDef::choice(core_config::opt::POINTER_ALIGNMENT, &["right", "left", "middle"], "left", "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`)."),
         core_config::OptionDef::words(core_config::opt::POINTER_QUALIFIER_WORDS, &["noexcept", "override", "final", "requires"], "Words that are no name when they follow a `*`, `&` or `&&` of a declarator (`T &noexcept`): a blank stands before them."),
         core_config::OptionDef::boolean(core_config::opt::DERIVE_POINTER_ALIGNMENT, false, "Take `pointer_alignment` from the file: the side that most of its declarators of pointers and references use (a `*` or `&` with a blank before and none after against none before and a blank after); `pointer_alignment` stays where both sides are equal."),
         core_config::OptionDef::boolean(core_config::opt::SPACE_AFTER_CAST, false, "A blank after the `)` of a C cast (`(int) x` against `(int)x`)."),
@@ -430,6 +481,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::KEEP_BLANK_LINES_AT_END_OF_BLOCKS, false, "A blank line before the closing brace of a block stays."),
         core_config::OptionDef::boolean(core_config::opt::JOIN_CLOSING_ANGLES, false, "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart."),
         core_config::OptionDef::boolean(core_config::opt::EMPTY_BODY_OWN_LINE, false, "The `;` that is the whole body of an `if`, `for` or `while` goes on its own line below the head, indented (`while (x)\\n  ;`)."),
+        core_config::OptionDef::boolean(core_config::opt::KEEP_BLANK_BEFORE_ELSE, true, "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own."),
         core_config::OptionDef::boolean(core_config::opt::COLLAPSE_EMPTY_BLOCKS, false, "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`)."),
         core_config::OptionDef::boolean(core_config::opt::BRACED_LIST_PADDING, false, "A blank inside the braces of an initializer list (`{ 1, 2 }` against `{1, 2}`); an empty list is `{}`."),
         core_config::OptionDef::words(core_config::opt::BRACE_WRAPPING, &[], "Constructs whose opening brace goes on its own line: `class`, `struct`, `union`, `enum`, `function`, `namespace`, `extern`, `control` (if, for, while, switch, do, try), `case`, `else` (the `else` after a block starts a line), `catch` (the `catch` after a block starts a line), `while` (the `while` of a do loop starts a line). Empty: every brace stays on the line of its construct."),
@@ -444,7 +496,10 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::SHORT_CASE_LABELS, false, "A `case` label and its simple statement are kept on one line when they fit."),
         core_config::OptionDef::boolean(core_config::opt::BIN_PACK_ARGUMENTS, true, "Call arguments that do not fit on a line are filled; when false they go one per line (or all on one line)."),
         core_config::OptionDef::boolean(core_config::opt::BIN_PACK_PARAMETERS, true, "Function parameters that do not fit on a line are filled; when false they go one per line (or all on one line)."),
-        core_config::OptionDef::choice(core_config::opt::ALIGN_AFTER_OPEN_BRACKET, &["align", "dont_align", "always_break"], "align", "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`)."),
+        core_config::OptionDef::choice(core_config::opt::ALIGN_AFTER_OPEN_BRACKET, &["align", "dont_align", "always_break"], "align", "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`). Only a list with a comment at a line break is laid out by this option today: its first item goes on the line of the bracket when that line fits; any other list keeps the indentation of the source."),
+        core_config::OptionDef::boolean(core_config::opt::KEEP_SPLIT_DECLARATIONS, true, "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse."),
+        core_config::OptionDef::boolean(core_config::opt::ALIGN_TERNARY_OPERATORS, true, "The `?` of the lines of a ternary chain written over several lines line up in one column."),
+        core_config::OptionDef::int(core_config::opt::COLUMN_LIST_MIN_COMMAS, 5, (0, 100), "A braced list with at least this many commas is laid out in columns, every cell padded to the widest of its column; 0 turns the layout off."),
         core_config::OptionDef::choice(core_config::opt::BREAK_BEFORE_BINARY_OPERATORS, &["none", "non_assignment", "all"], "none", "A wrapped binary expression breaks after the operator (`none`), before it except for assignments (`non_assignment`) or before every operator (`all`)."),
         core_config::OptionDef::choice(core_config::opt::BREAK_CONSTRUCTOR_INITIALIZERS, &["before_colon", "before_comma"], "before_colon", "Constructor initializer lists that do not fit start on a new line before the colon (`before_colon`, one initializer per line when needed), or put a comma before each initializer, one per line (`before_comma`)."),
         core_config::OptionDef::int(core_config::opt::CONSTRUCTOR_INITIALIZER_INDENT, 4, (0, 16), "Columns a constructor initializer list is indented more than its constructor."),
@@ -464,6 +519,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::Preset::new("cpp/webkit", include_str!("../presets/webkit.yaml")),
         core_config::Preset::new("cpp/gnu", include_str!("../presets/gnu.yaml")),
         core_config::Preset::new("cpp/microsoft", include_str!("../presets/microsoft.yaml")),
+        core_config::Preset::new("cpp/cppcheck", include_str!("../presets/cppcheck.yaml")),
         ])
     })
 }

@@ -40,6 +40,9 @@ pub struct WorkerConfig {
     /// Source parsed once by each prestarted worker, so that the first real request does not pay
     /// for JIT compilation; empty for none.
     pub warmup_source: String,
+    /// Set when the worker is known not to exist: every request fails with this reason, nothing
+    /// is started.
+    pub unavailable: Option<String>,
 }
 
 impl WorkerConfig {
@@ -53,6 +56,7 @@ impl WorkerConfig {
             env: Vec::new(),
             pool_size: 1,
             warmup_source: String::new(),
+            unavailable: None,
         }
     }
 }
@@ -398,6 +402,9 @@ impl WorkerProxy {
     }
 
     fn start(&self) -> Result<Running, Transport> {
+        if let Some(why) = &self.config.unavailable {
+            return Err(Transport::Spawn(why.clone()));
+        }
         let (program, args) = self
             .config
             .command

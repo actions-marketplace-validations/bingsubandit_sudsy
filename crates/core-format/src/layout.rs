@@ -230,7 +230,11 @@ fn line_break_inside(els: impl Iterator<Item = SyntaxElement>) -> bool {
     let (mut code, mut pending) = (false, false);
     for t in els.filter_map(SyntaxElement::into_token) {
         let text = t.text();
-        if text.trim().is_empty() {
+        // (blanks and the `\` of line continuations)
+        if text
+            .trim_matches(|c: char| c.is_whitespace() || c == '\\')
+            .is_empty()
+        {
             pending |= code && text.contains('\n');
         } else {
             if pending || text.contains('\n') {
@@ -405,8 +409,9 @@ impl Layout {
         let (flow, level) = flows;
         let generic = || flow.seq(cx, &kids(cx, node));
         // The comments in front of a node that `outdent_unless` moves (a `case`) go with it, unless
-        // a blank line separates them; those in front of any other outdented node (an access
-        // specifier, a label) stay at the indentation of its neighbours.
+        // a blank line separates them or the source writes them deeper than the node; those in
+        // front of any other outdented node (an access specifier, a label) stay at the
+        // indentation of its neighbours.
         let outdent = self.outdent(cx, node);
         let lead = if outdent.is_some() {
             let with = self.bound("outdent_unless", node.kind()).is_some();
@@ -414,7 +419,9 @@ impl Layout {
                 !with
                     || comments::leading_comments(cx.grammar, t)
                         .last()
-                        .is_some_and(|c| c.breaks_after > 1)
+                        .is_some_and(|c| {
+                            c.breaks_after > 1 || comments::column(c.token()) > comments::column(t)
+                        })
             })
         } else {
             None
@@ -526,12 +533,24 @@ impl Layout {
                     }
                 }
                 // (`keep_end`: a bool option that is off removes the blank line before the `}`,
-                // except of a block in a `keep_end_under` parent or before a `keep_end_before` sibling)
+                // except of a block in a `keep_end_under` parent, before a `keep_end_before` sibling or with a comment after it)
                 style.keep_trailing_blank = self.bound("keep_end", node.kind()).is_none_or(|b| {
                     cx.options.flag(b.option, true)
                         || node.parent().is_some_and(|p| {
                             self.bound_kinds(b.option, "keep_end_under").contains(&p.kind())
                         })
+                        || std::iter::successors(node.last_token(), |t| t.prev_token())
+                            .find(|t| !cx.grammar.is_trivia(t.kind()))
+                            .is_some_and(|t| {
+                                // (a comment behind the `}` or behind the `;` that follows it)
+                                comments::comment_on_line_after(cx.grammar, &t)
+                                    || std::iter::successors(t.next_token(), |n| n.next_token())
+                                        .find(|n| !cx.grammar.is_trivia(n.kind()))
+                                        .is_some_and(|n| {
+                                            n.text() == ";"
+                                                && comments::comment_on_line_after(cx.grammar, &n)
+                                        })
+                            })
                         || node.next_sibling_or_token().is_some_and(|n| {
                             let kinds = self.bound_kinds(b.option, "keep_end_before");
                             let mut next = Some(n);
@@ -609,7 +628,7 @@ impl Layout {
                 shapes::block(cx, node, &style).or_else(|_| generic())
             }
             "compound" => compound(cx, node, self, flow).unwrap_or_else(generic),
-            "case" => case(cx, node, row, flow).unwrap_or_else(generic),
+            "case" => case(cx, node, row, flow, self).unwrap_or_else(generic),
             "colon_body" => colon_body(cx, node, row, flow).unwrap_or_else(generic),
             "list" => list(cx, node, row).unwrap_or_else(generic),
             "array" => array(cx, node, row, level),
@@ -773,7 +792,14 @@ fn compound(cx: &FormatCtx<'_>, node: &SyntaxNode, layout: &Layout, flow: &Flow<
     let empty = |e: &SyntaxElement| {
         let semi = match e {
             SyntaxElement::Token(t) => t.text() == ";",
-            SyntaxElement::Node(n) => n.text().to_string().trim() == ";",
+            // (the comment behind the `;` is part of the node)
+            SyntaxElement::Node(n) => {
+                let mut code = n
+                    .descendants_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .filter(|t| !cx.grammar.is_trivia(t.kind()));
+                code.next().is_some_and(|t| t.text() == ";") && code.next().is_none()
+            }
         };
         semi && first(cx, e).is_none_or(|t| comments::leading_comments(cx.grammar, &t).is_empty())
     };
@@ -803,7 +829,15 @@ fn compound(cx: &FormatCtx<'_>, node: &SyntaxNode, layout: &Layout, flow: &Flow<
                 let (a, b) = (crate::seq::last(cx, before)?, first(cx, e)?);
                 flow.attach(cx, &a, &b).map(|attached| !attached)
             };
-            if cx.grammar.has_tag(e.kind(), "block") && (ends_line(before) || apart() == Some(true))
+            // (a block comment that ends the head's line keeps the `{` below it)
+            let comment_ends = || {
+                crate::seq::last(cx, before).is_some_and(|t| {
+                    !comments::trailing_comments(cx.grammar, &t).is_empty()
+                        && comments::break_after(cx.grammar, &t)
+                })
+            };
+            if cx.grammar.has_tag(e.kind(), "block")
+                && (ends_line(before) || apart() == Some(true) || comment_ends())
             {
                 doc::concat(vec![doc::hardline(), printed])
             } else {
@@ -901,7 +935,14 @@ fn with_body(cx: &FormatCtx<'_>, node: &SyntaxNode, row: &Row, flow: &Flow<'_>) 
         .children()
         .find(|c| row.kinds_arg("params").contains(&c.kind()))
         .is_some_and(|l| own_break(cx, &l));
-    let gap = if multi || empty_braces(cx, &kids(cx, body)) {
+    // (a comment that ends the signature's line keeps the `{` below it)
+    let commented = crate::seq::last(cx, &els[els.len() - 2]).is_some_and(|t| {
+        !comments::trailing_comments(cx.grammar, &t).is_empty()
+            && comments::break_after(cx.grammar, &t)
+    });
+    let gap = if commented {
+        doc::hardline()
+    } else if multi || empty_braces(cx, &kids(cx, body)) {
         doc::lit(" ")
     } else {
         brace_gap(cx, row)
@@ -910,7 +951,13 @@ fn with_body(cx: &FormatCtx<'_>, node: &SyntaxNode, row: &Row, flow: &Flow<'_>) 
 }
 
 /// `case x:` and the statements below it.
-fn case(cx: &FormatCtx<'_>, node: &SyntaxNode, row: &Row, flow: &Flow<'_>) -> Option<R> {
+fn case(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    row: &Row,
+    flow: &Flow<'_>,
+    layout: &Layout,
+) -> Option<R> {
     let els = kids(cx, node);
     let colon = els
         .iter()
@@ -927,6 +974,28 @@ fn case(cx: &FormatCtx<'_>, node: &SyntaxNode, row: &Row, flow: &Flow<'_>) -> Op
         if items.is_empty() {
             return Ok(head);
         }
+        // An empty statement on the line of the colon stays there (`case 0:;`).
+        if let [empty] = &items[..]
+            && cx.grammar.has_tag(empty.kind(), "empty-statement")
+            && let Some(SyntaxElement::Token(c)) = els.get(colon)
+            && !comments::break_after(cx.grammar, c)
+            && cx
+                .first_token(empty)
+                .is_some_and(|t| comments::leading_comments(cx.grammar, &t).is_empty())
+        {
+            return Ok(doc::concat(vec![head, statements(cx, &items)?]));
+        }
+        // A comment that ends the label's line keeps the block below it.
+        let commented = matches!(els.get(colon), Some(SyntaxElement::Token(c))
+            if !comments::trailing_comments(cx.grammar, c).is_empty()
+                && comments::break_after(cx.grammar, c));
+        if commented && cx.grammar.has_tag(items[0].kind(), "block") {
+            return Ok(doc::concat(vec![
+                head,
+                doc::hardline(),
+                statements(cx, &items)?,
+            ]));
+        }
         // A block as the only body opens on the line of the label.
         if let [block] = &items[..]
             && cx.grammar.has_tag(block.kind(), "block")
@@ -936,6 +1005,27 @@ fn case(cx: &FormatCtx<'_>, node: &SyntaxNode, row: &Row, flow: &Flow<'_>) -> Op
                 doc::lit(" "),
                 statements(cx, &items)?,
             ]));
+        }
+        // A block first opens on the line of the label (`attach_block`); a statement of the
+        // `join_after_block` kinds stays on the line of its `}` (`} break;`).
+        let g = cx.grammar;
+        let attach = layout.on_kinds(cx.options, "attach_block");
+        let join = layout.on_kinds(cx.options, "join_after_block");
+        if attach.contains(&node.kind()) && g.has_tag(items[0].kind(), "block") {
+            let mut parts = vec![head, doc::lit(" "), statements(cx, &items[..1])?];
+            let mut rest = &items[1..];
+            if let Some(first) = rest.first().filter(|n| join.contains(&n.kind())) {
+                parts.push(doc::lit(" "));
+                parts.push(statements(cx, std::slice::from_ref(first))?);
+                rest = &rest[1..];
+            }
+            if !rest.is_empty() {
+                parts.push(doc::indent(doc::concat(vec![
+                    doc::hardline(),
+                    statements(cx, rest)?,
+                ])));
+            }
+            return Ok(doc::concat(parts));
         }
         Ok(doc::concat(vec![
             head,

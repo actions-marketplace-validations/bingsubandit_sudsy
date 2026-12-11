@@ -17,7 +17,7 @@ impl Render<'_> {
             && atx_level(self.src, n).is_none());
         open_fence
             || setext
-            || top && tab_matters(e, &self.src[from..usize::from(range.end())])
+            || top && tab_matters(e, from, &self.src[from..usize::from(range.end())])
             || top
                 && matches!(e, SyntaxElement::Node(n)
                 if (n.kind() == k::BLOCK_QUOTE || n.kind() == k::LIST)
@@ -33,8 +33,12 @@ impl Render<'_> {
     /// marker widths could pull it into the last item).
     pub(super) fn irregular(&self, n: &SyntaxNode) -> bool {
         let indented = |s: &str| s.starts_with([' ', '\t']);
+        // (The parser ends a list after the indentation it matched on the next line, so the line
+        // is read from its start.)
+        // (A list that ends the file without a line break has no next line.)
         if n.kind() == k::LIST
-            && self.src[usize::from(n.text_range().end())..]
+            && usize::from(n.text_range().end()) < self.src.len()
+            && self.src[self.cs().line_start(usize::from(n.text_range().end()))..]
                 .lines()
                 .find(|l| !l.trim().is_empty())
                 .is_some_and(indented)
@@ -84,11 +88,12 @@ const LISTS: core_format::tabs::ListFacts = core_format::tabs::ListFacts {
     bullets: &['-', '*', '+'],
     ordered: &['.', ')'],
     list: k::LIST,
+    code: k::FENCED_CODE,
     verbatim: &[k::FENCED_CODE, k::HTML],
 };
 
 /// Does a tab in the block change what the renderer writes? Not one that indents a list marker of
 /// a list without code or HTML in it: the tree tells the nesting.
-fn tab_matters(e: &SyntaxElement, text: &str) -> bool {
-    core_format::tabs::tab_changes_layout(e, text, &LISTS)
+fn tab_matters(e: &SyntaxElement, from: usize, text: &str) -> bool {
+    core_format::tabs::tab_changes_layout(e, from, text, &LISTS)
 }

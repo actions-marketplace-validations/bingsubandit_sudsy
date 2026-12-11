@@ -241,12 +241,20 @@ pub fn json_schema(languages: &[(&str, &OptionSchema)], rules: &[RuleSchema]) ->
         }),
     );
     properties.insert(
+        "skip_minified".into(),
+        json!({
+            "type": "boolean",
+            "default": true,
+            "description": "Leave minified files (a `.min.` name, or long lines on average) out of a walk; files named on the command line are always handled."
+        }),
+    );
+    properties.insert(
         "languages".into(),
         json!({
             "type": "object",
             "propertyNames": { "enum": languages.iter().map(|(l, _)| *l).collect::<Vec<_>>() },
-            "additionalProperties": { "enum": ["required", "ignored"] },
-            "description": "Languages the project needs (`required`) or can do without (`ignored`). Both only matter in a build where a language can be missing; the released builds contain every language."
+            "additionalProperties": { "enum": ["on", "off", "required", "ignored"] },
+            "description": "Turns a language `on` (also one that is off by default) or `off`. `required` also turns it on; `required` and `ignored` say whether a build where a language can be missing needs it or can do without it (the released builds contain every language)."
         }),
     );
     properties.insert("format".into(), options_object(shared_defs(languages)));

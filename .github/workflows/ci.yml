@@ -89,6 +89,20 @@ jobs:
       - run: cargo fmt --manifest-path tests/plugins/sample/Cargo.toml -- --check
       - run: cargo test --manifest-path tests/plugins/sample/Cargo.toml
 
+  # Licenses of every crates.io dependency (allow list in deny.toml) and RustSec advisories.
+  deny:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo install --locked --version 0.22.2 cargo-deny
+      - run: cargo deny check
+
   # The pack-mode code (installed set, `sudsy languages`, LSP install prompts) is not in any release:
   # this is the one job that compiles and tests it (scripts/pack-mode.sh).
   pack-mode:
@@ -215,7 +229,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/smoke"
           printf 'class  A{}\n' > "$RUNNER_TEMP/smoke/A.cs"
-          cd "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke" || exit 1
           "$GITHUB_WORKSPACE/editors/vscode/server/${{ matrix.exe }}" format A.cs
           grep -q 'class A' A.cs
       - run: npm run package -- --target ${{ matrix.target }}
@@ -227,7 +241,7 @@ jobs:
           retention-days: 3
 
   # Dry run of the package-manager packages (npm, PyPI, Homebrew, Scoop, winget) from the latest
-  # published release's assets; publishes nothing (publish.yml does, by hand).
+  # published release's assets; publishes nothing (release.yml does, in a run started by hand).
   packages:
     needs: changes
     if: needs.changes.outputs.package == 'true'
@@ -240,6 +254,17 @@ jobs:
         with:
           node-version: 24
       - run: scripts/package-dry-run.sh
+
+  # The repo checks itself (sudsy.yaml) with a released Sudsy through the action of this commit, as
+  # any project does with `bingsubandit/sudsy@<tag>`; the version is moved after each release (also
+  # in scripts/gate.sh). Runs for prose-only changes too.
+  self-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./
+        with:
+          version: 0.0.4
 
   # The composite action (action.yml) from the local path, with a debug build of this commit instead
   # of a release download (`version: local`): passes on a formatted file, fails on an unformatted one.
@@ -274,7 +299,23 @@ jobs:
   ci:
     name: CI ok
     if: always()
-    needs: [changes, dco, cost, rust, pack-mode, windows, bench, dotnet, vscode, package, packages, action]
+    needs:
+      [
+        changes,
+        dco,
+        cost,
+        rust,
+        pack-mode,
+        deny,
+        windows,
+        bench,
+        dotnet,
+        vscode,
+        package,
+        packages,
+        action,
+        self-check
+      ]
     runs-on: ubuntu-latest
     steps:
       - run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = false

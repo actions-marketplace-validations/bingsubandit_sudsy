@@ -87,7 +87,6 @@ for line in \
   'mastodon/mastodon 6c29cb4b9c1f8b3f9a1be23f0efb9c5ac64155a3 $P' \
   'nextcloud/helm 3d92e1448018dbbc3f6a295c7458b1dc082b7857 $P' \
   'aws-samples/eks-workshop-v2 26aa7eca6e6b24abf5604fea5b7c108d8d995f6e $P' \
-  'killercoda/scenarios-kubernetes 7aa5b409ef6fe257e45eaf1671388d1c04cf15d3 $P' \
-  ; do
+  'killercoda/scenarios-kubernetes 7aa5b409ef6fe257e45eaf1671388d1c04cf15d3 $P'; do
   fetch_tarballs kubernetes <<<"${line//\$P/$P}" || echo "no YAML: ${line%% *}"
 done

@@ -1,0 +1,802 @@
+{
+ "analysis": {
+  "dialect": {
+   "default_loss": null,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "ipython",
+    "python"
+   ],
+   "winner": "ipython"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 92.98,
+   "signal": "clear",
+   "spread": 92.98,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 4.77,
+   "signal": "clear",
+   "spread": 4.77,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 90.99,
+   "signal": "clear",
+   "spread": 91.41,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 91.2,
+   "signal": "clear",
+   "spread": 91.2,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "keep_final_semicolon": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "keep_statement_parentheses": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 10.06,
+   "signal": "clear",
+   "spread": 31.19,
+   "tie": [
+    "88"
+   ],
+   "winner": "88"
+  },
+  "magic_trailing_comma": {
+   "default_loss": 0.0,
+   "margin": 14.51,
+   "signal": "clear",
+   "spread": 14.51,
+   "tie": [
+    "respect"
+   ],
+   "winner": "respect"
+  },
+  "member_chain_indent": {
+   "default_loss": 0.0,
+   "margin": 0.66,
+   "signal": "weak",
+   "spread": 0.68,
+   "tie": [
+    "0"
+   ],
+   "winner": "0"
+  },
+  "member_chain_keep_accesses": {
+   "default_loss": 0.0,
+   "margin": 0.07,
+   "signal": "weak",
+   "spread": 1.6,
+   "tie": [
+    "always"
+   ],
+   "winner": "always"
+  },
+  "member_chain_min_groups": {
+   "default_loss": 0.0,
+   "margin": 0.72,
+   "signal": "weak",
+   "spread": 2.8,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "member_chain_style": {
+   "default_loss": 0.0,
+   "margin": 10.57,
+   "signal": "clear",
+   "spread": 17.98,
+   "tie": [
+    "soft"
+   ],
+   "winner": "soft"
+  },
+  "module_docstring": {
+   "default_loss": 0.65,
+   "margin": 0.65,
+   "signal": "weak",
+   "spread": 0.65,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "quote_style": {
+   "default_loss": 0.0,
+   "margin": 59.4,
+   "signal": "clear",
+   "spread": 59.4,
+   "tie": [
+    "double"
+   ],
+   "winner": "double"
+  },
+  "target_version": {
+   "default_loss": 1.76,
+   "margin": 0.0,
+   "signal": "weak",
+   "spread": 1.76,
+   "tie": [
+    "3.10",
+    "3.9"
+   ],
+   "winner": "3.10"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 18,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 16
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 19,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 16
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "4": {
+     "projects": 22,
+     "tools": {
+      "editorconfig": 10,
+      "editorconfig[*]": 11,
+      "ruff": 3
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 25,
+     "tools": {
+      "editorconfig": 8,
+      "editorconfig[*]": 12,
+      "ruff": 6
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "flake8": 1,
+      "ruff": 3
+     }
+    },
+    "110": {
+     "projects": 1,
+     "tools": {
+      "black": 1,
+      "editorconfig": 1,
+      "ruff": 1
+     }
+    },
+    "117": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1,
+      "flake8": 1
+     }
+    },
+    "119": {
+     "projects": 1,
+     "tools": {
+      "ruff": 1
+     }
+    },
+    "120": {
+     "projects": 3,
+     "tools": {
+      "ruff": 3
+     }
+    },
+    "130": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 2
+     }
+    },
+    "137": {
+     "projects": 1,
+     "tools": {
+      "ruff": 1
+     }
+    },
+    "160": {
+     "projects": 1,
+     "tools": {
+      "flake8": 1
+     }
+    },
+    "79": {
+     "projects": 6,
+     "tools": {
+      "black": 1,
+      "editorconfig[*]": 1,
+      "flake8": 2,
+      "ruff": 3
+     }
+    },
+    "80": {
+     "projects": 1,
+     "tools": {
+      "black": 1
+     }
+    },
+    "88": {
+     "projects": 17,
+     "tools": {
+      "editorconfig": 6,
+      "editorconfig[*]": 2,
+      "flake8": 3,
+      "ruff": 11
+     }
+    },
+    "90": {
+     "projects": 1,
+     "tools": {
+      "black": 1
+     }
+    }
+   },
+   "magic_trailing_comma": {
+    "respect": {
+     "projects": 4,
+     "tools": {
+      "ruff": 4
+     }
+    }
+   },
+   "quote_style": {
+    "double": {
+     "projects": 4,
+     "tools": {
+      "ruff": 4
+     }
+    },
+    "preserve": {
+     "projects": 2,
+     "tools": {
+      "ruff": 2
+     }
+    },
+    "single": {
+     "projects": 1,
+     "tools": {
+      "ruff": 1
+     }
+    }
+   },
+   "target_version": {
+    "3.10": {
+     "projects": 6,
+     "tools": {
+      "ruff": 6
+     }
+    },
+    "3.11": {
+     "projects": 6,
+     "tools": {
+      "ruff": 6
+     }
+    },
+    "3.13": {
+     "projects": 2,
+     "tools": {
+      "ruff": 2
+     }
+    },
+    "3.9": {
+     "projects": 1,
+     "tools": {
+      "ruff": 1
+     }
+    }
+   }
+  },
+  "projects": 49,
+  "projects_with_config": 39,
+  "tool_projects": {
+   "black": 4,
+   "editorconfig": 20,
+   "flake8": 8,
+   "ruff": 26
+  },
+  "unmapped": {
+   "target_version": {
+    "py38": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "google": "Google Python Style Guide",
+   "pep8": "PEP 8"
+  },
+  "options": {
+   "end_of_line": {
+    "tool": "keep first line break"
+   },
+   "final_newline": {
+    "pep8": true,
+    "tool": true
+   },
+   "indent_size": {
+    "google": 4,
+    "pep8": 4,
+    "tool": 4
+   },
+   "indent_style": {
+    "google": "space",
+    "pep8": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "google": 80,
+    "pep8": 79,
+    "tool": 88
+   },
+   "magic_trailing_comma": {
+    "tool": "respect"
+   },
+   "quote_style": {
+    "google": "consistent (single or double)",
+    "pep8": "no rule",
+    "tool": "double"
+   }
+  },
+  "tool": "Black 26 / ruff format"
+ },
+ "section": "python",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 465,
+    "failed": 0,
+    "lines": 101041
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 201,
+    "failed": 0,
+    "lines": 9100
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 465,
+    "failed": 0,
+    "lines": 105899
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 465,
+    "failed": 0,
+    "lines": 103357
+   }
+  },
+  "meta": {
+   "baseline_changed": 201,
+   "baseline_lines": 9100,
+   "files_per_project": {
+    "Textualize__rich": 10,
+    "Textualize__textual": 10,
+    "aio-libs__aiohttp": 10,
+    "ansible__ansible": 10,
+    "apache__airflow": 10,
+    "apache__superset": 10,
+    "aws__aws-cli": 10,
+    "boto__boto3": 10,
+    "bottlepy__bottle": 1,
+    "celery__celery": 10,
+    "certbot__certbot": 10,
+    "django__django": 10,
+    "encode__django-rest-framework": 10,
+    "encode__httpx": 10,
+    "fabric__fabric": 10,
+    "getsentry__sentry": 10,
+    "home-assistant__core": 10,
+    "httpie__cli": 10,
+    "huggingface__transformers": 10,
+    "ipython__ipython": 10,
+    "langchain-ai__langchain": 10,
+    "localstack__localstack": 10,
+    "marshmallow-code__marshmallow": 10,
+    "matplotlib__matplotlib": 10,
+    "mitmproxy__mitmproxy": 10,
+    "networkx__networkx": 10,
+    "numpy__numpy": 10,
+    "openai__openai-python": 10,
+    "pallets__click": 10,
+    "pallets__flask": 10,
+    "pandas-dev__pandas": 10,
+    "paramiko__paramiko": 10,
+    "psf__requests": 10,
+    "pydantic__pydantic": 10,
+    "pypa__pip": 10,
+    "pypa__pipenv": 10,
+    "pytest-dev__pytest": 10,
+    "python-pillow__Pillow": 10,
+    "python-poetry__poetry": 10,
+    "saltstack__salt": 10,
+    "scikit-learn__scikit-learn": 10,
+    "scipy__scipy": 10,
+    "scrapy__scrapy": 10,
+    "sqlalchemy__sqlalchemy": 10,
+    "streamlit__streamlit": 10,
+    "sympy__sympy": 10,
+    "tiangolo__fastapi": 10,
+    "tornadoweb__tornado": 10,
+    "yt-dlp__yt-dlp": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 481,
+   "files_total": 481,
+   "projects": 49,
+   "projects_listed": 49,
+   "rejected_sample": [],
+   "runs": 39,
+   "runtime_s": 38.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "dialect": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "ipython": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "python": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "crlf": {
+      "changed": 481,
+      "lines": 129614
+     },
+     "lf": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 481,
+      "lines": 9556
+     },
+     "true": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 465,
+      "lines": 101041
+     },
+     "4": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "8": {
+      "changed": 465,
+      "lines": 105899
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "tab": {
+      "changed": 465,
+      "lines": 103357
+     }
+    }
+   },
+   "keep_final_semicolon": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "true": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "keep_statement_parentheses": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "true": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "line_width": {
+    "default": 88,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 317,
+      "lines": 10118
+     },
+     "120": {
+      "changed": 336,
+      "lines": 11008
+     },
+     "80": {
+      "changed": 355,
+      "lines": 13225
+     },
+     "88": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "magic_trailing_comma": {
+    "default": "respect",
+    "type": "enum",
+    "values": {
+     "ignore": {
+      "changed": 297,
+      "lines": 10644
+     },
+     "respect": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "member_chain_indent": {
+    "default": 0,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "1": {
+      "changed": 207,
+      "lines": 9160
+     },
+     "2": {
+      "changed": 207,
+      "lines": 9162
+     }
+    }
+   },
+   "member_chain_keep_accesses": {
+    "default": "always",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "head": {
+      "changed": 202,
+      "lines": 9106
+     },
+     "never": {
+      "changed": 210,
+      "lines": 9248
+     }
+    }
+   },
+   "member_chain_min_groups": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 218,
+      "lines": 9362
+     },
+     "2": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "3": {
+      "changed": 204,
+      "lines": 9166
+     },
+     "4": {
+      "changed": 207,
+      "lines": 9200
+     }
+    }
+   },
+   "member_chain_style": {
+    "default": "soft",
+    "type": "enum",
+    "values": {
+     "fluent": {
+      "changed": 299,
+      "lines": 10176
+     },
+     "grouped": {
+      "cfg_error": true,
+      "changed": 0,
+      "err": "\nthread '<unknown>' (7348) has overflowed its stack\nfatal runtime error: stack overflow, aborting\n",
+      "lines": 0
+     },
+     "soft": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "wrapped": {
+      "changed": 301,
+      "lines": 11095
+     }
+    }
+   },
+   "module_docstring": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 201,
+      "lines": 9041
+     },
+     "true": {
+      "changed": 201,
+      "lines": 9100
+     }
+    }
+   },
+   "quote_style": {
+    "default": "double",
+    "type": "enum",
+    "values": {
+     "double": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "preserve": {
+      "changed": 193,
+      "lines": 6678
+     },
+     "single": {
+      "changed": 471,
+      "lines": 22416
+     }
+    }
+   },
+   "target_version": {
+    "default": "3.14",
+    "type": "enum",
+    "values": {
+     "3.10": {
+      "changed": 197,
+      "err": "error: home-assistant__core/homeassistant/components/http/ban.py: 97:21: Cannot use type parameter lists on Python 3.10 (syntax was added in Python 3.12)\nerror: home-assistant__core/homeassistant/components/ptdevices/coordinator.py: 26:1: Cannot use `type` alias statement on Python 3.10 (syntax was ",
+      "failed": 8,
+      "lines": 8940
+     },
+     "3.11": {
+      "changed": 198,
+      "err": "error: home-assistant__core/homeassistant/components/http/ban.py: 97:21: Cannot use type parameter lists on Python 3.11 (syntax was added in Python 3.12)\nerror: home-assistant__core/homeassistant/components/ptdevices/coordinator.py: 26:1: Cannot use `type` alias statement on Python 3.11 (syntax was ",
+      "failed": 7,
+      "lines": 9016
+     },
+     "3.12": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "3.13": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "3.14": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "3.15": {
+      "changed": 201,
+      "lines": 9100
+     },
+     "3.9": {
+      "changed": 197,
+      "err": "error: home-assistant__core/homeassistant/components/http/ban.py: 97:21: Cannot use type parameter lists on Python 3.9 (syntax was added in Python 3.12)\nerror: home-assistant__core/homeassistant/components/ptdevices/coordinator.py: 26:1: Cannot use `type` alias statement on Python 3.9 (syntax was ad",
+      "failed": 12,
+      "lines": 8940
+     }
+    }
+   }
+  }
+ }
+}

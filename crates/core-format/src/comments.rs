@@ -117,6 +117,15 @@ pub struct CommentStyle {
     /// Tokens after which the width of a comment at the end of the line counts when a group on that
     /// line is measured (a token that cannot break afterwards, like `;`).
     pub trailing_counts_after: &'static [&'static str],
+    /// A comment after an annotation (the closing token of a node tagged `annotation`) does not
+    /// count in the width of the line.
+    pub annotation_free: bool,
+    /// A blank line between an annotation and what follows it stays.
+    pub annotation_blank: bool,
+    /// A line comment under a trailing line comment, in its column in the source, stays under it.
+    pub continue_trailing: bool,
+    /// ... whatever its column in the source: the lines of comments right under it follow it.
+    pub continue_any_column: bool,
     /// The lines of a block comment lose their trailing blanks (`comment_trim_lines`).
     pub trim_lines: bool,
     /// A comment loses only trailing ASCII whitespace; a no-break space stays
@@ -135,12 +144,36 @@ pub struct CommentStyle {
     pub glued: &'static [&'static str],
     /// A comment on a line of its own starts in the column the source has (blanks as written).
     pub keep_indent: bool,
+    /// A block comment in front of a token with one of these texts has no blank before it.
+    pub glued_before: &'static [&'static str],
+    /// Preprocessor words whose trailing comment goes on with the next one of `chain_to`.
+    pub chain_from: &'static [&'static str],
+    /// See `chain_from`.
+    pub chain_to: &'static [&'static str],
+    /// A token with one of these texts that starts the line after a line comment has no blank
+    /// after it (the `->` of a deduction guide).
+    pub tight_after_comment: &'static [&'static str],
 }
 
 impl CommentStyle {
     /// Is the block comment `text` glued to the token after it?
     pub fn is_glued(&self, text: &str) -> bool {
         self.glued.iter().any(|g| text.ends_with(g))
+    }
+
+    /// Is the token after the comment one that a block comment touches?
+    pub fn glued_to_next(&self, c: &Comment) -> bool {
+        if self.glued_before.is_empty() {
+            return false;
+        }
+        let SyntaxElement::Token(t) = &c.element else {
+            return false;
+        };
+        let mut next = t.next_token();
+        while let Some(n) = next.as_ref().filter(|n| n.text().trim().is_empty()) {
+            next = n.next_token();
+        }
+        next.is_some_and(|n| self.glued_before.contains(&n.text()))
     }
 }
 
@@ -157,6 +190,10 @@ impl Default for CommentStyle {
             max_blank_after: 1,
             reflow_width: None,
             trailing_counts_after: &[],
+            annotation_free: false,
+            annotation_blank: false,
+            continue_trailing: false,
+            continue_any_column: false,
             trim_lines: false,
             keep_unicode_blanks: false,
             reindent: false,
@@ -164,6 +201,10 @@ impl Default for CommentStyle {
             keep_tight: false,
             glued: &[],
             keep_indent: false,
+            glued_before: &[],
+            chain_from: &[],
+            chain_to: &[],
+            tight_after_comment: &[],
         }
     }
 }
@@ -228,6 +269,16 @@ impl CommentStyle {
         if after_open {
             return crate::doc::Doc::Nil;
         }
+        // (a comment on the line a `\` continuation leads to stays on its own line)
+        if let SyntaxElement::Token(t) = &c.element {
+            let mut p = t.prev_token();
+            if p.as_ref().is_some_and(|p| p.text().trim().is_empty()) {
+                p = p.and_then(|p| p.prev_token());
+            }
+            if p.is_some_and(|p| p.text().starts_with('\\')) {
+                return crate::doc::hardline();
+            }
+        }
         if self.align_lines && ends_its_line(c) {
             return match self.gap {
                 1 => crate::doc::lit(GAP_MARK),
@@ -244,6 +295,7 @@ impl CommentStyle {
         if (self.keep_gap || self.keep_attached)
             && c.kind == CommentKind::Block
             && !self.blank_before(c)
+            && !ends_its_line(c)
         {
             // `f(/*name=*/x)`: a block comment written against the code stays against it.
             crate::doc::Doc::Nil
@@ -334,10 +386,11 @@ pub const GAP_MARK: &str = " \u{1}";
 /// Pads the [`GAP_MARK`]s of `out` so that the trailing comments of consecutive lines start in one
 /// column, one past the widest text before a comment of the run (characters, a tab counts one); a
 /// line without a trailing comment ends the run, and so does a line that would push a comment of
-/// the run past `limit` columns, or a change between a preprocessor line (starting with `#`) and a
-/// code line. `keep` (the output length up to which trailing
+/// the run past `limit` columns. The comment of a preprocessor line (starting with `#`) named in
+/// `chain_to` also goes on with the one of the line before it named in `chain_from` over lines of
+/// code, but not over another preprocessor line or a blank line right above it. `keep` (the output length up to which trailing
 /// blanks are significant) follows the padding.
-pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize) {
+pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize, style: &CommentStyle) {
     const MARK: char = '\u{1}';
     if !out.contains(MARK) && !out.contains(CONTINUATION) {
         return;
@@ -363,24 +416,77 @@ pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize) {
             directive,
         ));
     }
+    let lines: Vec<&str> = out.split('\n').collect();
     let mut pads = vec![0usize; cells.len()];
-    let mut i = 0;
-    while i < cells.len() {
-        let mut j = i + 1;
-        let mut widest = cells[i].2;
-        while j < cells.len() && cells[j].1 == cells[j - 1].1 + 1 && cells[j].4 == cells[i].4 {
-            let wider = widest.max(cells[j].2);
-            if cells[i..=j].iter().any(|c| wider + c.3 > limit) {
-                break;
+    let mut runs: Vec<Vec<usize>> = Vec::new();
+    let mut run_of: Vec<usize> = Vec::with_capacity(cells.len());
+    let mut last_directive: Option<usize> = None;
+    for k in 0..cells.len() {
+        // A directive comment goes on with the one of the directive before it over code lines;
+        // any other comment with the one on the line above.
+        let mut parent = None;
+        if let (true, Some(d)) = (cells[k].4, last_directive) {
+            let word = |at: usize| {
+                let text = lines[cells[at].1]
+                    .trim_start()
+                    .trim_start_matches('#')
+                    .trim_start();
+                text.split(|ch: char| !ch.is_alphanumeric())
+                    .next()
+                    .unwrap_or("")
+            };
+            let chained = style.chain_from.contains(&word(d)) && style.chain_to.contains(&word(k));
+            let between = &lines[cells[d].1 + 1..cells[k].1];
+            let code = |l: &&str| !l.trim_start().starts_with('#');
+            if chained
+                && between.iter().all(code)
+                && between.last().is_none_or(|l| !l.trim().is_empty())
+            {
+                parent = Some(d);
             }
-            widest = wider;
-            j += 1;
         }
-        let widest = cells[i..j].iter().map(|c| c.2).max().unwrap_or(0);
-        for k in i..j {
-            pads[k] = widest - cells[k].2;
+        // A comment behind a `}` in the first column documents what it closes and joins no run.
+        let closing = |c: &(usize, usize, usize, usize, bool)| {
+            lines[c.1]
+                .split(MARK)
+                .next()
+                .is_some_and(|code| code.trim_end() == "}")
+        };
+        if parent.is_none()
+            && k > 0
+            && cells[k - 1].1 + 1 == cells[k].1
+            && !closing(&cells[k - 1])
+            && !closing(&cells[k])
+        {
+            parent = Some(k - 1);
         }
-        i = j;
+        let run = parent.map(|p| run_of[p]).filter(|&r| {
+            let wider = runs[r]
+                .iter()
+                .map(|&m| cells[m].2)
+                .max()
+                .unwrap_or(0)
+                .max(cells[k].2);
+            !runs[r]
+                .iter()
+                .chain([&k])
+                .any(|&m| wider + cells[m].3 > limit)
+        });
+        let run = run.unwrap_or_else(|| {
+            runs.push(Vec::new());
+            runs.len() - 1
+        });
+        runs[run].push(k);
+        run_of.push(run);
+        if cells[k].4 {
+            last_directive = Some(k);
+        }
+    }
+    for run in &runs {
+        let widest = run.iter().map(|&m| cells[m].2).max().unwrap_or(0);
+        for &m in run {
+            pads[m] = widest - cells[m].2;
+        }
     }
     // A mark that no cell took (a second one on a line) is dropped.
     let mut result = String::with_capacity(out.len());
@@ -574,8 +680,27 @@ fn run_after(g: &Grammar, tok: &SyntaxToken) -> Vec<SyntaxElement> {
     run
 }
 
-fn trailing_cut(run: &[SyntaxElement]) -> usize {
-    run.iter().position(ends_line).map_or(run.len(), |i| i + 1)
+fn is_continuation(e: &SyntaxElement) -> bool {
+    matches!(e, SyntaxElement::Token(t) if t.text().starts_with('\\'))
+}
+
+fn trailing_cut(g: &Grammar, run: &[SyntaxElement]) -> usize {
+    // (a comment on the last line of a continued text, after its `\`, goes on with the line before)
+    let continued = |i: usize| {
+        let rest = &run[i + 1..];
+        let line = rest.iter().position(|e| ends_line(e) || is_continuation(e));
+        line.is_some_and(|n| ends_line(&rest[n]) && !is_continuation(&rest[n]))
+            && rest[..line.unwrap_or(0)]
+                .iter()
+                .any(|e| is_comment_like(g, e.kind()))
+    };
+    match run.iter().position(ends_line) {
+        None => run.len(),
+        Some(i) if is_continuation(&run[i]) => (i..run.len())
+            .find(|&i| ends_line(&run[i]) && !continued(i))
+            .map_or(run.len(), |i| i + 1),
+        Some(i) => i + 1,
+    }
 }
 
 /// Does the run between `prev` and the next token belong to that next token as a whole? So it
@@ -603,7 +728,7 @@ pub fn trailing_trivia(g: &Grammar, tok: &SyntaxToken) -> Vec<SyntaxElement> {
     if glued(g, tok, &run) {
         return Vec::new();
     }
-    run.truncate(trailing_cut(&run));
+    run.truncate(trailing_cut(g, &run));
     run
 }
 
@@ -612,7 +737,7 @@ pub fn leading_trivia(g: &Grammar, tok: &SyntaxToken) -> Vec<SyntaxElement> {
     let (mut run, prev) = run_before(g, tok);
     let cut = match prev {
         Some(SyntaxElement::Token(prev)) if glued(g, &prev, &run) => 0,
-        Some(_) => trailing_cut(&run),
+        Some(_) => trailing_cut(g, &run),
         None => 0,
     };
     run.drain(..cut);
@@ -1014,6 +1139,22 @@ fn comment_follows(g: &Grammar, tok: &SyntaxToken) -> bool {
     .unwrap_or(false)
 }
 
+/// A comment on the line of `tok`, after it.
+pub fn comment_on_line_after(g: &Grammar, tok: &SyntaxToken) -> bool {
+    walk_forward(g, tok, |kind, text| {
+        if !is_trivia(g, kind) {
+            ControlFlow::Break(false)
+        } else if is_comment_like(g, kind) {
+            ControlFlow::Break(true)
+        } else if text.chars().any(is_line_break) {
+            ControlFlow::Break(false)
+        } else {
+            ControlFlow::Continue(())
+        }
+    })
+    .unwrap_or(false)
+}
+
 pub fn leading_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
     if !scan_before(g, tok).has_comment {
         return Vec::new();
@@ -1038,6 +1179,19 @@ pub fn leading_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
     out
 }
 
+/// A comment in front of `tok` or after it on its line.
+pub fn token_has_comments(g: &Grammar, tok: &SyntaxToken) -> bool {
+    !leading_comments(g, tok).is_empty() || !trailing_comments(g, tok).is_empty()
+}
+
+/// A comment next to any of the tokens (the separator commas of a list).
+pub fn any_token_has_comments<'a>(
+    g: &Grammar,
+    toks: impl IntoIterator<Item = &'a SyntaxToken>,
+) -> bool {
+    toks.into_iter().any(|t| token_has_comments(g, t))
+}
+
 pub fn has_trailing_comment(g: &Grammar, tok: &SyntaxToken) -> bool {
     comment_follows(g, tok)
 }
@@ -1045,6 +1199,21 @@ pub fn has_trailing_comment(g: &Grammar, tok: &SyntaxToken) -> bool {
 /// A comment in front of `tok` or after it.
 pub fn token_has_comment(g: &Grammar, tok: &SyntaxToken) -> bool {
     !leading_comments(g, tok).is_empty() || has_trailing_comment(g, tok)
+}
+
+/// `node`, or its parent when the parent wraps it and has the grammar tag `tag` (`export`): the
+/// trivia of the whole construct start at the wrapper.
+pub fn wrapped_by(g: &Grammar, node: &SyntaxNode, tag: &str) -> SyntaxNode {
+    node.parent()
+        .filter(|p| g.has_tag(p.kind(), tag))
+        .unwrap_or_else(|| node.clone())
+}
+
+/// A line comment (not a block one) follows the token on its line: it waits for the end of the line.
+pub fn has_line_comment_after(g: &Grammar, tok: &SyntaxToken) -> bool {
+    trailing_comments(g, tok)
+        .iter()
+        .any(|c| c.kind != CommentKind::Block)
 }
 
 pub fn trailing_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
@@ -1061,6 +1230,16 @@ pub fn trailing_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
             })
         })
         .collect()
+}
+
+/// Every comment between the previous significant token and `tok`, in source order: those
+/// trailing that token and those leading `tok`.
+pub fn comments_before(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
+    let mut out = prev_significant(g, tok)
+        .map(|p| trailing_comments(g, &p))
+        .unwrap_or_default();
+    out.extend(leading_comments(g, tok));
+    out
 }
 
 /// Blank lines between the previous line and `tok` (or its first leading comment), 0 at the
@@ -1234,6 +1413,63 @@ pub fn break_after(g: &Grammar, tok: &SyntaxToken) -> bool {
     .unwrap_or(false)
 }
 
+/// `) // c` then `{` on the next line becomes `) { // c`: the line comments between the header
+/// of `node` and its `{` go inside the block (block comments in front of the first line comment
+/// stay in front of the `{`). A block that starts with its `{` and stands in a statement list has
+/// no header. Edits `(from, to, text)`; none when the node has no such comments.
+pub fn header_comment_into_block(
+    g: &Grammar,
+    node: &SyntaxNode,
+) -> Vec<(usize, usize, &'static str)> {
+    let Some(open) = node
+        .children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .find(|t| t.text() == "{")
+    else {
+        return Vec::new();
+    };
+    if (first_significant(g, node).as_ref() == Some(&open)
+        && core_syntax::roles::in_statement_list(node))
+        || !trailing_comments(g, &open).is_empty()
+    {
+        return Vec::new();
+    }
+    let (run, prev) = run_before(g, &open);
+    let Some(prev) = prev else {
+        return Vec::new();
+    };
+    let kinds: Vec<_> = run.iter().map(|e| kind_of(g, e)).collect();
+    let Some(first_line) = kinds.iter().position(|k| *k == Some(CommentKind::Line)) else {
+        return Vec::new();
+    };
+    if kinds[first_line..].contains(&Some(CommentKind::Block)) {
+        return Vec::new();
+    }
+    let at = kinds[..first_line]
+        .iter()
+        .rposition(|k| *k == Some(CommentKind::Block))
+        .map_or(prev.text_range().end(), |i| run[i].text_range().end());
+    let (start, end) = (
+        usize::from(open.text_range().start()),
+        usize::from(open.text_range().end()),
+    );
+    let mut edits = vec![(usize::from(at), usize::from(at), " {"), (start, end, "")];
+    // The line break after the old `{` goes too, or a blank line would follow.
+    if let Some(next) = open.next_token().filter(|t| g.has_tag(t.kind(), "newline")) {
+        let from = usize::from(next.text_range().start());
+        edits.push((
+            from,
+            from + if next.text().starts_with("\r\n") {
+                2
+            } else {
+                1
+            },
+            "",
+        ));
+    }
+    edits
+}
+
 /// The value of the parser directive `<marker> name=value` that stands among the comments before
 /// the first token of `root`'s text (names compare ignoring case, blanks around the value go).
 pub fn parser_directive(g: &Grammar, root: &SyntaxNode, name: &str) -> Option<String> {
@@ -1278,6 +1514,22 @@ mod tests {
     }
 
     #[test]
+    fn a_comment_next_to_a_separator_comma_is_found() {
+        let g = grammars::json();
+        let with = tree(&[
+            ("Number", "1"),
+            ("Comma", ","),
+            ("Whitespace", " "),
+            ("BlockComment", "/* c */"),
+            ("Number", "2"),
+        ]);
+        let without = tree(&[("Number", "1"), ("Comma", ","), ("Number", "2")]);
+        assert!(any_token_has_comments(g, [&token(&with, ",")]));
+        assert!(!any_token_has_comments(g, [&token(&without, ",")]));
+        assert!(!any_token_has_comments(g, []));
+    }
+
+    #[test]
     fn splits_trivia_between_trailing_and_leading() {
         let g = grammars::json();
         let root = tree(&[
@@ -1316,6 +1568,26 @@ mod tests {
         assert_eq!(trailing_comments(g, &token(&root, "1")).len(), 1);
         assert!(leading_comments(g, &token(&root, "2")).is_empty());
         assert!(!break_after(g, &token(&root, "1")));
+    }
+
+    #[test]
+    fn comments_before_joins_trailing_and_leading() {
+        let g = grammars::json();
+        let root = tree(&[
+            ("Number", "1"),
+            ("Whitespace", " "),
+            ("LineComment", "// a"),
+            ("Newline", "\n"),
+            ("LineComment", "// b"),
+            ("Newline", "\n"),
+            ("Number", "2"),
+        ]);
+        let texts: Vec<_> = comments_before(g, &token(&root, "2"))
+            .iter()
+            .map(|c| c.text().to_string())
+            .collect();
+        assert_eq!(texts, ["// a", "// b"]);
+        assert!(comments_before(g, &token(&root, "1")).is_empty());
     }
 
     #[test]

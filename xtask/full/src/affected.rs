@@ -34,7 +34,7 @@ const FULL: &[&str] = &[
     "xtask/",
     "scripts/gate.sh",
     "scripts/finish.sh",
-    "scripts/slot-run.sh",
+    "scripts/lib/slot.sh",
     "scripts/bench.sh",
     "scripts/bench-measure.sh",
 ];
@@ -60,6 +60,7 @@ const NO_CHECK: &[&str] = &[
     "README.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "AGENTS.md",
     "CLAUDE.md",
     "THIRD-PARTY-NOTICES.md",
     "LICENSE",

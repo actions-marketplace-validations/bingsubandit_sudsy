@@ -67,7 +67,7 @@ fn variable_declaration(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
                     .any(|c| matches!(&c, SyntaxElement::Token(t) if t.text() == "="));
                 declarators.push((comma.take(), cx.format(n)?));
             }
-            SyntaxElement::Token(t) if t.kind() == k::COMMA => comma = Some(cx.token(t)),
+            SyntaxElement::Token(t) if t.kind() == k::COMMA => comma = Some(cx.separator(t)),
             _ => {}
         }
     }
@@ -83,19 +83,27 @@ fn variable_declaration(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let rest: Vec<Doc> = declarators
         .map(|(comma, d)| concat(vec![comma.unwrap_or_else(|| lit(",")), sep.clone(), d]))
         .collect();
+    // A comment after the keyword (`let // c`) goes to the end of the declaration, outside the
+    // group: it would break the assignment layout of the declarator.
+    let keyword = first.checked_sub(1).and_then(|i| token_of(&kids[i]));
+    if let Some(t) = keyword {
+        cx.detach_trailing(t);
+    }
     let (lead, prefix) = inline_split(cx, &kids[..first])?;
+    let after_keyword = keyword.map_or(Doc::Nil, |t| cx.reattach_trailing(t));
     let mut parts = vec![prefix, lit(" "), head];
     if !rest.is_empty() {
         parts.push(indent(concat(rest)));
     }
     let declaration = concat(vec![lead, group(concat(parts))]);
     Ok(if in_for_head {
-        declaration
+        concat(vec![declaration, after_keyword])
     } else {
         concat(vec![
             declaration,
             semi(cx, node),
             super::util::reattach_asi(cx, asi),
+            after_keyword,
         ])
     })
 }
@@ -234,6 +242,12 @@ pub(crate) fn parameters_in(
     elems: &[SyntaxElement],
     ungrouped: Option<bool>,
 ) -> R {
+    cx.with_line_comment_after_held(elems.last().and_then(token_of).cloned(), || {
+        parameters_of(cx, elems, ungrouped)
+    })
+}
+
+fn parameters_of(cx: &FormatCtx<'_>, elems: &[SyntaxElement], ungrouped: Option<bool>) -> R {
     let (Some(open), Some(close)) = (
         elems.first().and_then(token_of),
         elems.last().and_then(token_of),

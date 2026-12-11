@@ -201,7 +201,8 @@ static inline bool scan_bare_dollar(TSLexer *lexer) {
         advance(lexer);
         lexer->result_symbol = BARE_DOLLAR;
         lexer->mark_end(lexer);
-        return iswspace(lexer->lookahead) || lexer->eof(lexer) || lexer->lookahead == '\"';
+        return iswspace(lexer->lookahead) || lexer->eof(lexer) || lexer->lookahead == '\"' ||
+               (lexer->lookahead != 0 && strchr(";&|)<>", lexer->lookahead) != NULL);
     }
 
     return false;

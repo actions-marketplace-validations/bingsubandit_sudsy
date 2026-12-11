@@ -34,7 +34,7 @@ snap!(
     "a:\n      b:\n            c: 1\n      d: 2\ne: 3\n"
 );
 snap!(
-    sequences_keep_their_indentation_by_default,
+    sequences_keep_their_indentation_with_preserve,
     "flush:\n- a\n- b\nindented:\n    - c\n    - d\n"
 );
 snap!(
@@ -81,7 +81,7 @@ snap!(
     "plain: first line\n    second line\n\n    after blank\nquoted: \"one\n    two\"\nsingle: 'a\n b'\nseq:\n- plain\n    more\n"
 );
 snap!(
-    quotes_are_kept_by_default,
+    quotes_are_kept_with_preserve,
     "a: 'single'\nb: \"double\"\nc: plain\nd: \"it's\"\ne: 'say \"hi\"'\n"
 );
 snap!(
@@ -344,3 +344,22 @@ snap!(
     comments_are_kept_as_written_by_default,
     "#nospace\na: 1   #c\n"
 );
+
+/// The defaults: sequences one level in, double quotes where the value allows them.
+#[test]
+fn the_defaults_indent_sequences_and_prefer_double_quotes() {
+    assert_eq!(
+        provider_api::format_testing::assert_formats(
+            lang_yaml::provider(),
+            "a.yml",
+            "k:\n- 'x'\n- \"y\"\n- 'it\"s'\n- 'it''s'\n"
+        ),
+        "k:\n  - \"x\"\n  - \"y\"\n  - 'it\"s'\n  - \"it's\"\n"
+    );
+}
+
+/// libyaml reads a quoted continuation in column 0, so the files written for it parse.
+#[test]
+fn a_quoted_scalar_continued_in_column_zero_is_read() {
+    assert_eq!(fmt("a:\n  b: 'x\ny'\n", &[]), "a:\n  b: 'x\n    y'\n");
+}

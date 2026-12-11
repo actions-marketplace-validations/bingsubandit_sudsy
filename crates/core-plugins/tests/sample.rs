@@ -141,10 +141,12 @@ fn the_project_phase_runs_in_the_plugin() {
             text,
             root: &parsed.tree,
             grammar: provider.grammar(),
+            language: provider.language(),
             lines: &lines,
             body_kinds: &[],
             hooks: provider.rule_hooks(),
             embedded: &[],
+            cells: &[],
             semantics: None,
         };
         facts.extend(&run_file(&file, &active, true).facts);

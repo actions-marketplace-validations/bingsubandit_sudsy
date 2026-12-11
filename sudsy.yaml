@@ -1,0 +1,51 @@
+# Sudsy checks and formats its own repository: `sudsy check` (scripts/gate.sh, CI).
+# Formatting uses the defaults of every language and lint the default level of every rule; only
+# paths are listed here. Fix a failure with `sudsy fix` (docs/ai/development/testing.md).
+
+exclude:
+  # Test inputs and expected outputs: a reformat or a fix changes what the tests read.
+  - tests/fixtures/** # a reformat breaks presets::every_preset_reproduces_its_samples, fixture_trees_are_stable
+  - tests/parity/** # inputs of the parity legs: the reference tool's output on them is the measure
+  - tests/rules/** # annotations name line and column: a reformat breaks every rule_fixtures test
+  - crates/*/starter.* # starter inputs of `cargo xtask new-rule`: a marker comment under a node
+  - crates/lang-csharp/tests/data/** # flow-agreement.cs: dead code on purpose, the lint rules are under test
+  - bench/** # inputs of the bench, kept small (xtask: bench_inputs_stay_under_150_kb_per_language)
+
+  # Pattern rules are parsed at every lint start of a language that embeds others, and the formatted text costs
+  # allocations there (bench: github-actions.lint-query +4.4% allocs, +14.7% instr; md.lint-query +7.4%, +2.2%).
+  - crates/*/rules/**
+  - crates/core-patterns/shared/**
+
+  # Upstream text: grammars with their generated sources and corpus tests, the vendored crates.
+  - grammars/**
+  - third_party/**
+
+  # Recorded or fetched data: task repositories, measured runs, sweep results.
+  - tools/agent-bench/tasks/**
+  - tools/agent-bench/scenarios/** # start trees formatted by the stacks under test; tasks seed damage on them
+  - tools/agent-ux/base/** # the repository the agents work on in the UX runs
+  - tools/defaults/data/**
+
+  # Written by tools or checked byte for byte elsewhere.
+  - "**/package-lock.json" # npm rewrites it
+  - assets/**
+  - packaging/** # templates with @VERSION@ placeholders, filled by scripts/package-channels.py
+  - site/demo/** # demo inputs of the site with findings on purpose
+  - site/public/** # the search console verification file must match its token exactly
+
+  # Written by `cargo xtask codegen` (its output is unformatted, and it must equal the file):
+  # the glue and the kit index of stage 1, the schema, tables and spliced blocks of stage 2.
+  - crates/languages/Cargo.toml
+  - docs/ai/kit/index.md
+  - schemas/**
+  - editors/vscode/src/selector.generated.ts
+  - docs/ai/rules/builtin.md
+  - docs/ai/rules/rules.json
+  - docs/ai/parity/site.json
+  - docs/ai/parity/queue.md
+  - docs/ai/parity/README.md
+  - docs/ai/formatting/*.md
+  - docs/ai/architecture/syntax-tree.md
+  - docs/languages.md
+  - docs/performance.md
+  - README.md # formatted by this build: cli test readme_is_formatted_by_this_build

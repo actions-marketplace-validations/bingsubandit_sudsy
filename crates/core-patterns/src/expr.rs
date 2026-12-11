@@ -14,7 +14,7 @@ use core_rules::doc_comments::{holder, leading_doc_text};
 use core_rules::paths::key_path;
 use core_rules::tree::TraversalCache;
 use core_rules::{Check, Opt, OptionDecl, Re, RegexCache, RuleHooks, RuleOptions};
-use core_syntax::{Grammar, SyntaxElement, SyntaxKind, SyntaxNode};
+use core_syntax::{Grammar, SyntaxElement, SyntaxKind, SyntaxNode, TextRange};
 use serde::Deserialize;
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
@@ -46,6 +46,9 @@ pub struct Spec {
     pub regex: Option<String>,
     /// The file path (with `/`) matches this regex; its named groups are captured.
     pub path: Option<String>,
+    /// The file is (`true`) or is not (`false`) one of the language's `owned_files` (framework templates).
+    #[serde(rename = "owned-file")]
+    pub owned_file: Option<bool>,
     /// The key path of the node (`a.b[0].c`: [`core_rules::paths`]) matches this regex.
     #[serde(rename = "key-path")]
     pub key_path: Option<String>,
@@ -76,6 +79,9 @@ pub struct Spec {
     /// The text of the node (a token: its text) is an item of this `list` option.
     #[serde(rename = "in-option")]
     pub in_option: Option<String>,
+    /// The kind name of the node's parent is not an item of this `list` option.
+    #[serde(rename = "parent-kind-not-in-option")]
+    pub parent_kind_not_in_option: Option<String>,
     /// A `#catch` whose body raises the caught error again: a `#throw` with no `value`, or a `value`
     /// or `cause` that is the catch's `binding` (nested `try`, functions and classes are not read).
     pub rethrows: Option<bool>,
@@ -114,6 +120,10 @@ pub struct Spec {
     /// node starts on, on that line or indented deeper than the node's line (the body of a clause
     /// with no brace: `pass  # why`).
     pub commented: Option<bool>,
+    /// The node is the last top-level statement of a cell of a program run piece by piece (a
+    /// notebook): its value is the cell's output. Never true outside cells.
+    #[serde(rename = "cell-output")]
+    pub cell_output: Option<bool>,
     /// The node, looked through parentheses and single-child wrappers, holds this rule.
     pub inner: Option<Box<Spec>>,
 }
@@ -142,6 +152,8 @@ pub struct Ctx<'a> {
     /// reads, also inside `inside`, `has` and `child`.
     /// Only for a rule with a `regex` that has `${NAME}`.
     pub env: Option<RefCell<Captures>>,
+    /// The cells of the file ([`core_rules::FileContext::cells`]).
+    pub cells: &'a [TextRange],
 }
 
 impl Ctx<'_> {
@@ -166,6 +178,8 @@ pub enum Expr {
     RegexTemplate(String, RegexCache),
     Doc(Re),
     Path(Re, Vec<String>),
+    /// The file is (`true`) or is not (`false`) an owned file of the language.
+    OwnedFile(bool),
     /// The key path of the node.
     KeyPath(Re),
     /// The entries of the top-level mapping, with the capture groups of each regex.
@@ -179,6 +193,7 @@ pub enum Expr {
     ChildToken(Vec<SyntaxKind>),
     Option(String),
     InOption(String),
+    ParentKindNotInOption(String),
     Rethrows,
     RegexOption(String, RegexCache),
     All(Vec<Expr>),
@@ -193,10 +208,12 @@ pub enum Expr {
     Empty,
     Bare,
     Commented,
+    CellOutput,
     Inner(Box<Expr>),
 }
 
-/// The node under parentheses and wrappers that hold nothing else (a Kotlin `Condition`).
+/// The node under parentheses and wrappers that hold nothing else (a Kotlin `Condition`) and
+/// under `#tail-wrapper` nodes (a postfix `!`).
 pub(crate) fn unwrap(node: &SyntaxNode, g: &Grammar) -> SyntaxNode {
     let mut n = node.clone();
     loop {
@@ -215,10 +232,13 @@ pub(crate) fn unwrap(node: &SyntaxNode, g: &Grammar) -> SyntaxNode {
         let (Some(only), None) = (kids.next(), kids.next()) else {
             return n;
         };
-        let plain = n
-            .children_with_tokens()
-            .filter_map(|e| e.into_token())
-            .all(|t| g.is_trivia(t.kind()) || matches!(t.text(), "(" | ")"));
+        let kind = SyntaxKind(n.kind().0);
+        // A call with no arguments holds one node and only brackets, and is no wrapper.
+        let plain = g.has_tag(kind, "tail-wrapper")
+            || (!g.has_tag(kind, "call")
+                && n.children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .all(|t| g.is_trivia(t.kind()) || matches!(t.text(), "(" | ")")));
         if !plain {
             return n;
         }
@@ -249,6 +269,10 @@ fn is_empty(node: &SyntaxNode, g: &Grammar) -> bool {
     if !is_bare(node, g) {
         return false;
     }
+    // (a directive such as `#if` in the block hides code this parse does not see)
+    if node.children().any(|n| g.has_tag(n.kind(), "directive")) {
+        return false;
+    }
     let end = node
         .children_with_tokens()
         .filter_map(|e| e.into_token())
@@ -261,6 +285,15 @@ fn is_empty(node: &SyntaxNode, g: &Grammar) -> bool {
         .any(|t| {
             g.has_tag(t.kind(), "comment") && end.is_none_or(|end| t.text_range().start() < end)
         })
+}
+
+/// Is `node` a top-level statement with no statement after it in its cell?
+fn is_cell_output(node: &SyntaxNode, cx: &Ctx<'_>) -> bool {
+    let cells = cx.cells;
+    let cell = |n: &SyntaxNode| core_rules::cell_of(cells, n, cx.grammar);
+    !cells.is_empty()
+        && node.parent().is_some_and(|p| p.parent().is_none())
+        && node.next_sibling().is_none_or(|n| cell(&n) != cell(node))
 }
 
 /// A comment on a later line than the node starts on (one that trails `rescue` is no comment of
@@ -339,6 +372,26 @@ fn same_words(a: &SyntaxElement, b: &SyntaxElement, g: &Grammar) -> bool {
 }
 
 impl Expr {
+    /// `has e`. On the root the walk is asked again for every node the rule reaches (an
+    /// `inside` document): once per file. A `${NAME}` regex reads what the node's other atoms
+    /// captured, so those walks are not shared.
+    #[inline(never)]
+    fn has(&self, e: &Expr, node: &SyntaxNode, cx: &Ctx<'_>) -> bool {
+        let walk = || {
+            node.descendants()
+                .skip(1)
+                .any(|d| cx.spend() && e.matches(&d, cx).is_some())
+        };
+        if cx.env.is_none() && node.parent().is_none() {
+            cx.ranges.answer(self as *const Expr as usize, node, || {
+                let hit = walk();
+                (cx.budget.get() > 0).then_some(hit)
+            })
+        } else {
+            walk()
+        }
+    }
+
     pub fn compile(
         spec: &Spec,
         parser: &dyn SnippetParser,
@@ -389,10 +442,8 @@ impl Expr {
             let groups = re.groups();
             all.push(Expr::Path(re, groups));
         }
-        if let Some(text) = &spec.key_path {
-            all.push(Expr::KeyPath(
-                regex(text).map_err(|e| format!("key-path regex `{text}`: {e}"))?,
-            ));
+        if let Some(owned) = spec.owned_file {
+            all.push(Expr::OwnedFile(owned));
         }
         if let Some(map) = &spec.top_level {
             let entries = map
@@ -524,6 +575,22 @@ impl Expr {
             };
             all.push(Expr::Same(a.clone(), b.clone()));
         }
+        // After the cheap atoms: read for the nodes that matched them only (the key path builds a
+        // string per ancestor).
+        if let Some(text) = &spec.key_path {
+            all.push(Expr::KeyPath(
+                regex(text).map_err(|e| format!("key-path regex `{text}`: {e}"))?,
+            ));
+        }
+        if let Some(name) = &spec.parent_kind_not_in_option {
+            if !options
+                .iter()
+                .any(|o| o.name == name && matches!(o.default, Opt::List(_)))
+            {
+                return Err(format!("option `{name}` is not a declared `list` option"));
+            }
+            all.push(Expr::ParentKindNotInOption(name.clone()));
+        }
         if spec.empty == Some(true) {
             all.push(Expr::Empty);
         }
@@ -533,14 +600,17 @@ impl Expr {
         if spec.commented == Some(true) {
             all.push(Expr::Commented);
         }
+        if spec.cell_output == Some(true) {
+            all.push(Expr::CellOutput);
+        }
         if let Some(s) = &spec.inner {
             all.push(Expr::Inner(Box::new(sub(s)?)));
         }
         match all.len() {
             0 => Err(
-                "a rule needs at least one of pattern, kind, regex, path, nth, inside, not-inside, \
-                      has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, all, any, not, role, operator, fields, \
-                      items, single, same, empty, bare, commented, inner, regex-option, rethrows"
+                "a rule needs at least one of pattern, kind, regex, path, owned-file, nth, inside, not-inside, \
+                      has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, all, any, not, role, operator, fields, \
+                      items, single, same, empty, bare, commented, cell-output, inner, regex-option, rethrows"
                     .into(),
             ),
             1 => Ok(all.remove(0)),
@@ -594,6 +664,9 @@ impl Expr {
                 });
                 Some(named.collect())
             }
+            Expr::OwnedFile(want) => {
+                (core_rules::hooks::is_owned_file(cx.hooks, cx.path) == *want).then(Captures::new)
+            }
             Expr::KeyPath(re) => re
                 .is_match(&key_path(node, cx.grammar, cx.hooks, cx.text))
                 .then(Captures::new),
@@ -610,11 +683,7 @@ impl Expr {
                 .ancestors()
                 .skip(1)
                 .find_map(|a| if cx.spend() { e.matches(&a, cx) } else { None }),
-            Expr::Has(e) => node
-                .descendants()
-                .skip(1)
-                .any(|d| cx.spend() && e.matches(&d, cx).is_some())
-                .then(Captures::new),
+            Expr::Has(e) => self.has(e, node, cx).then(Captures::new),
             Expr::Parent(e) => e.matches(&node.parent()?, cx),
             Expr::Child(e) => node
                 .children()
@@ -628,6 +697,10 @@ impl Expr {
                     .list_has(name, &cx.text[range], cx.grammar.is_case_insensitive())
                     .then(Captures::new)
             }
+            Expr::ParentKindNotInOption(name) => node
+                .parent()
+                .is_none_or(|p| !cx.options.list_has(name, cx.grammar.name(p.kind()), false))
+                .then(Captures::new),
             Expr::Rethrows => {
                 let g = cx.grammar;
                 let text = |e: SyntaxElement| match e {
@@ -724,6 +797,7 @@ impl Expr {
             Expr::Empty => is_empty(node, cx.grammar).then(Captures::new),
             Expr::Bare => is_bare(node, cx.grammar).then(Captures::new),
             Expr::Commented => is_commented(node, cx).then(Captures::new),
+            Expr::CellOutput => is_cell_output(node, cx).then(Captures::new),
             Expr::Inner(e) => e.matches(&unwrap(node, cx.grammar), cx),
         }
     }
@@ -784,6 +858,7 @@ impl Expr {
             | Expr::RegexTemplate(..)
             | Expr::Doc(_)
             | Expr::Path(..)
+            | Expr::OwnedFile(_)
             | Expr::KeyPath(_)
             | Expr::TopLevel(_)
             | Expr::TopLevelInOption(_)
@@ -791,6 +866,7 @@ impl Expr {
             | Expr::ChildToken(_)
             | Expr::Option(_)
             | Expr::InOption(_)
+            | Expr::ParentKindNotInOption(_)
             | Expr::RegexOption(..)
             | Expr::Rethrows
             | Expr::Role(..)
@@ -799,7 +875,8 @@ impl Expr {
             | Expr::Single(_)
             | Expr::Empty
             | Expr::Bare
-            | Expr::Commented => false,
+            | Expr::Commented
+            | Expr::CellOutput => false,
         }
     }
 
@@ -848,11 +925,13 @@ impl Expr {
             Expr::Kind(_)
             | Expr::RegexTemplate(..)
             | Expr::Doc(_)
+            | Expr::OwnedFile(_)
             | Expr::KeyPath(_)
             | Expr::TopLevelInOption(_)
             | Expr::Nth(_)
             | Expr::Option(_)
             | Expr::InOption(_)
+            | Expr::ParentKindNotInOption(_)
             | Expr::RegexOption(..)
             | Expr::Rethrows
             | Expr::Has(_)
@@ -868,6 +947,7 @@ impl Expr {
             | Expr::Empty
             | Expr::Bare
             | Expr::Commented
+            | Expr::CellOutput
             | Expr::Inner(_) => {}
         }
     }

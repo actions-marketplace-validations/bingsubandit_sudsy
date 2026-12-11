@@ -15,8 +15,8 @@ EOT
 deps="$(cd "$(dirname "$0")" && pwd)/corpus/php-deps/composer"
 if [ ! -f "$deps/composer.lock" ]; then
   mkdir -p "$deps"
-  curl -sSfL "https://codeload.github.com/composer/composer/tar.gz/5147ea1a01c124f461090a72bee6ea6de02a67a6" \
-    | tar -xz -C "$deps" --strip-components=1 --wildcards --no-wildcards-match-slash '*/composer.json' '*/composer.lock'
+  curl -sSfL "https://codeload.github.com/composer/composer/tar.gz/5147ea1a01c124f461090a72bee6ea6de02a67a6" |
+    tar -xz -C "$deps" --strip-components=1 --wildcards --no-wildcards-match-slash '*/composer.json' '*/composer.lock'
 fi
 # The tarball leaves out what .gitattributes marks export-ignore of Symfony (src/Symfony/Contracts, Component/Runtime, Bridge/PhpUnit and
 # the Bridge folders of Mailer, Messenger, Notifier and Translation), which a checkout has: a sparse checkout of them is
@@ -25,7 +25,8 @@ fi
 # Their `/Tests` folders are left out as in the tarball (export-ignore of each component). Bridge/PhpUnit is not part of it: the root requires symfony/phpunit-bridge from Packagist, and the same classes twice (corpus and vendor) crash PHPStan.
 mono="$(cd "$(dirname "$0")" && pwd)/php-deps/symfony/monorepo"
 if [ ! -d "$mono" ]; then
-  rm -rf "$mono.tmp"; mkdir -p "$mono.tmp"
+  rm -rf "$mono.tmp"
+  mkdir -p "$mono.tmp"
   git -C "$mono.tmp" init -q
   git -C "$mono.tmp" fetch -q --depth 1 --filter=blob:none https://github.com/symfony/symfony.git a9bd44fa9c1aec723ae497a41ead077c1986b4f4
   git -C "$mono.tmp" sparse-checkout set --no-cone /src/Symfony/Contracts /src/Symfony/Component/Runtime \

@@ -51,7 +51,7 @@ fn every_tool_fixture_migrates_to_a_loadable_config() {
         );
         tools += 1;
     }
-    assert_eq!(tools, 10);
+    assert_eq!(tools, 12);
 }
 
 #[test]
@@ -124,6 +124,35 @@ fn a_missing_oversized_or_broken_config_is_an_error() {
 }
 
 #[test]
+fn ruff_reads_ruff_toml_before_pyproject_and_the_most_specific_selector_wins() {
+    let t = tempfile::tempdir().unwrap();
+    let run = || sudsy(t.path(), &["init", "--from", "ruff", "--force"]);
+    assert_eq!(run().status.code(), Some(2));
+    fs::write(t.path().join("pyproject.toml"), "[tool.ruff\n").unwrap();
+    let out = run();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(
+        text(&out.stderr).contains("pyproject.toml"),
+        "{}",
+        text(&out.stderr)
+    );
+    fs::write(
+        t.path().join("pyproject.toml"),
+        "[tool.ruff]\nline-length = 70\n",
+    )
+    .unwrap();
+    // `ignore F` turns the F rules off, but `F841` is the more specific selector: it stays on.
+    let toml = "line-length = 120\n[lint]\nignore = [\"F\"]\nextend-select = [\"F841\"]\n";
+    fs::write(t.path().join("ruff.toml"), toml).unwrap();
+    let out = run();
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let yaml = fs::read_to_string(t.path().join("sudsy.yaml")).unwrap();
+    assert!(yaml.contains("line_width: 120"), "{yaml}");
+    assert!(yaml.contains("unused-import: \"off\""), "{yaml}");
+    assert!(!yaml.contains("unused-variable"), "{yaml}");
+}
+
+#[test]
 fn write_editorconfig_appends_once() {
     let t = copy_fixture("csharpier");
     let out = sudsy(
@@ -156,26 +185,55 @@ fn write_editorconfig_appends_once() {
 }
 
 #[test]
-fn agents_adds_one_block_to_the_instruction_file() {
+fn agents_sets_up_hooks_mcp_and_skill_and_writes_no_instruction_file() {
     let t = tempfile::tempdir().unwrap();
     let dir = t.path();
-    // Alone: no sudsy.yaml, a new AGENTS.md.
+    // Alone: no sudsy.yaml, and nothing in AGENTS.md or CLAUDE.md.
+    fs::write(dir.join("AGENTS.md"), "# Mine\n").unwrap();
     assert!(sudsy(dir, &["init", "--agents"]).status.success());
-    assert!(!dir.join("sudsy.yaml").exists());
-    let once = fs::read_to_string(dir.join("AGENTS.md")).unwrap();
-    assert!(once.contains("sudsy check") && once.contains("sudsy fix"));
+    assert!(!dir.join("sudsy.yaml").exists() && !dir.join("CLAUDE.md").exists());
+    assert_eq!(
+        fs::read_to_string(dir.join("AGENTS.md")).unwrap(),
+        "# Mine\n"
+    );
+    // The Claude Code hooks.
+    let settings = fs::read_to_string(dir.join(".claude/settings.json")).unwrap();
+    assert!(
+        settings.contains("\"Edit|Write|MultiEdit\"")
+            && settings.contains("hook post-edit\"")
+            && settings.contains("hook stop\""),
+        "{settings}"
+    );
+    // And the MCP server, pinned when `sudsy` is not on the PATH (the test's environment).
+    let servers = fs::read_to_string(dir.join(".mcp.json")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&servers).unwrap();
+    let args = v["mcpServers"]["sudsy"]["args"].as_array().unwrap();
+    assert_eq!(args.last().unwrap(), "mcp", "{servers}");
+    assert!(!servers.contains("@latest"), "{servers}");
+    // The skill says what the hooks do and the one command without them.
+    let skill = fs::read_to_string(dir.join(".claude/skills/sudsy/SKILL.md")).unwrap();
+    assert!(
+        skill.contains("sudsy fix --unsafe") && skill.contains("lint each edit"),
+        "{skill}"
+    );
     // Again: unchanged.
     assert!(sudsy(dir, &["init", "--agents"]).status.success());
-    assert_eq!(fs::read_to_string(dir.join("AGENTS.md")).unwrap(), once);
-    // Only CLAUDE.md: that file, its text kept.
+    assert_eq!(
+        fs::read_to_string(dir.join(".claude/settings.json")).unwrap(),
+        settings
+    );
+    assert_eq!(fs::read_to_string(dir.join(".mcp.json")).unwrap(), servers);
+    // Settings the user has stay; they are merged.
     let t = tempfile::tempdir().unwrap();
-    fs::write(t.path().join("CLAUDE.md"), "# Mine\n").unwrap();
+    fs::create_dir(t.path().join(".claude")).unwrap();
+    let mine = "{\n  \"model\": \"x\"\n}\n";
+    fs::write(t.path().join(".claude/settings.json"), mine).unwrap();
     assert!(sudsy(t.path(), &["init", "--agents"]).status.success());
-    assert!(!t.path().join("AGENTS.md").exists());
-    let text = fs::read_to_string(t.path().join("CLAUDE.md")).unwrap();
+    let merged = fs::read_to_string(t.path().join(".claude/settings.json")).unwrap();
     assert!(
-        text.starts_with("# Mine\n\n<!-- sudsy:start -->")
-            && text.matches("sudsy:start").count() == 1
+        merged.starts_with("{\n  \"model\": \"x\",\n  \"hooks\": {")
+            && merged.contains("hook stop"),
+        "{merged}"
     );
 }
 
@@ -213,10 +271,8 @@ fn mixed() -> tempfile::TempDir {
 /// (exit 0 or 1: findings are fine, a config error or a failed file is exit 2).
 #[test]
 fn every_tested_combination_leaves_a_config_that_checks() {
-    let cases: [&[&str]; 8] = [
+    let cases: [&[&str]; 5] = [
         &["--yes"],
-        &["--yes", "--languages", "python,json"],
-        &["--yes", "--languages", "yaml"],
         &["--yes", "--preset", "json/biome", "--preset", "python/ruff"],
         &[
             "--yes",
@@ -227,7 +283,6 @@ fn every_tested_combination_leaves_a_config_that_checks() {
         ],
         &["--yes", "--from", "yamllint", "--from", "prettier"],
         &["--yes", "--vscode", "--ci", "--agents"],
-        &["--yes", "--languages", "markdown", "--vscode", "--ci"],
     ];
     for case in cases {
         let t = mixed();
@@ -265,24 +320,6 @@ fn every_tested_combination_leaves_a_config_that_checks() {
 }
 
 #[test]
-fn deselected_languages_are_excluded_and_a_workflow_is_not_caught_with_yaml() {
-    let t = mixed();
-    assert!(
-        sudsy(t.path(), &["init", "--yes", "--languages", "yaml"])
-            .status
-            .success()
-    );
-    let yaml = fs::read_to_string(t.path().join("sudsy.yaml")).unwrap();
-    assert!(
-        yaml.contains("**/*.py") && yaml.contains("**/*.json"),
-        "{yaml}"
-    );
-    assert!(!yaml.contains("**/*.yml"), "{yaml}");
-    let out = text(&sudsy(t.path(), &["check"]).stdout);
-    assert!(!out.contains("a.py") && !out.contains("data.json"), "{out}");
-}
-
-#[test]
 fn init_never_overwrites_a_file_and_a_refused_run_writes_nothing() {
     let t = mixed();
     let dir = t.path();
@@ -302,7 +339,8 @@ fn init_never_overwrites_a_file_and_a_refused_run_writes_nothing() {
         read(".vscode/extensions.json"),
         "// mine\n{ \"recommendations\": [] }\n"
     );
-    assert!(read("AGENTS.md").starts_with("# Mine\n\n<!-- sudsy:start -->"));
+    assert_eq!(read("AGENTS.md"), "# Mine\n");
+    assert!(read(".claude/skills/sudsy/SKILL.md").contains("name: sudsy"));
     // The settings file was plain JSON: merged, with the extension as formatter per language.
     assert!(read(".vscode/settings.json").contains("sudsy.sudsy"));
     // An existing config stops the run before anything else is written.
@@ -316,7 +354,7 @@ fn init_never_overwrites_a_file_and_a_refused_run_writes_nothing() {
     );
     assert!(
         !t.path().join(".github/workflows/sudsy.yml").exists()
-            && !t.path().join("AGENTS.md").exists()
+            && !t.path().join(".mcp.json").exists()
     );
 }
 
@@ -329,7 +367,7 @@ fn without_a_terminal_init_writes_the_starter_only() {
         "# https://github.com/bingsubandit/sudsy\nextends: []   # e.g. preset:python/ruff\n"
     );
     assert!(
-        !t.path().join("AGENTS.md").exists()
+        !t.path().join(".claude").exists()
             && !t.path().join(".github/workflows/sudsy.yml").exists()
     );
 }
@@ -366,8 +404,7 @@ fn written_files_are_formatted_and_user_json_keeps_its_order() {
     );
     for file in [
         "sudsy.yaml",
-        "CLAUDE.md",
-        "AGENTS.md",
+        ".claude/skills/sudsy/SKILL.md",
         ".github/workflows/sudsy.yml",
     ] {
         if t.path().join(file).exists() {
@@ -380,4 +417,143 @@ fn written_files_are_formatted_and_user_json_keeps_its_order() {
             );
         }
     }
+}
+
+/// With configs of other tools found, `--yes` keeps their settings and says what it found.
+#[test]
+fn yes_keeps_the_settings_of_the_tools_found() {
+    let t = mixed();
+    let out = sudsy(t.path(), &["init", "--yes"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let said = text(&out.stderr);
+    assert!(
+        said.contains("Found: ") && said.contains("python 2"),
+        "{said}"
+    );
+    let yaml = fs::read_to_string(t.path().join("sudsy.yaml")).unwrap();
+    assert!(
+        yaml.contains("preset:yaml/yamllint") && yaml.contains("line_width: 100"),
+        "{yaml}"
+    );
+}
+
+/// Where nothing is found the config holds Sudsy's defaults.
+#[test]
+fn yes_with_no_tool_config_writes_no_style() {
+    let t = tempfile::tempdir().unwrap();
+    fs::write(t.path().join("a.py"), "x = 1\n").unwrap();
+    let out = sudsy(t.path(), &["init", "--yes"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let yaml = fs::read_to_string(t.path().join("sudsy.yaml")).unwrap();
+    assert!(
+        !yaml.contains("extends") && !yaml.contains("format"),
+        "{yaml}"
+    );
+}
+
+#[test]
+fn a_javascript_config_without_the_tool_installed_keeps_the_message_and_runs_nothing() {
+    let t = tempfile::tempdir().unwrap();
+    fs::write(t.path().join("eslint.config.js"), "export default [];\n").unwrap();
+    fs::write(t.path().join("a.js"), "let a = 1;\n").unwrap();
+    for flags in [&["--yes"][..], &["--yes", "--run-tools"]] {
+        let mut args = vec!["init"];
+        args.extend(flags);
+        let out = sudsy(t.path(), &args);
+        assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+        let said = text(&out.stderr);
+        assert!(
+            said.contains("eslint.config.js is JavaScript and cannot be read without running it")
+                && !said.contains("Running"),
+            "{said}"
+        );
+        fs::remove_file(t.path().join("sudsy.yaml")).unwrap();
+    }
+    // `--from` without the flag fails as before; with it and no tool installed, too.
+    let out = sudsy(t.path(), &["init", "--from", "eslint", "--run-tools"]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(text(&out.stderr).contains("eslint.config.js is JavaScript"));
+}
+
+/// Scripts in place of the tools, printing what the real ones printed for the fixture project
+/// (`tests/fixtures/init-resolved/`: ESLint 9, stylelint 16, Prettier 3). `node` is a script too.
+#[cfg(unix)]
+#[test]
+fn run_tools_reads_javascript_configs_through_the_installed_tools() {
+    use std::os::unix::fs::PermissionsExt;
+    let resolved = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/init-resolved");
+    let t = tempfile::tempdir().unwrap();
+    let dir = t.path();
+    let script = |path: &Path, body: String| {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, body).unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    let r = |name: &str| resolved.join(name).display().to_string();
+    for (name, config) in [
+        ("eslint", "eslint.config.js"),
+        ("stylelint", "stylelint.config.js"),
+        ("prettier", "prettier.config.js"),
+    ] {
+        fs::write(dir.join(config), "module.exports = {};\n").unwrap();
+        let print = match name {
+            "eslint" => format!(
+                "case \"$2\" in *.json) cat {};; *) cat {};; esac",
+                r("eslint-json.json"),
+                r("eslint-js.json")
+            ),
+            "stylelint" => format!("cat {}", r("stylelint.json")),
+            _ => String::new(),
+        };
+        script(
+            &dir.join("node_modules/.bin").join(name),
+            format!("#!/bin/sh\necho {name} >> ran\n{print}\n"),
+        );
+    }
+    let bin = dir.join("fakebin");
+    script(
+        &bin.join("node"),
+        format!("#!/bin/sh\necho node >> ran\ncat {}\n", r("prettier.json")),
+    );
+    for (file, body) in [
+        ("src/a.js", "let a = 1;\n"),
+        ("data.json", "{}\n"),
+        ("src/a.css", "a {}\n"),
+    ] {
+        fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+        fs::write(dir.join(file), body).unwrap();
+    }
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_sudsy"))
+            .args(args)
+            .env(
+                "PATH",
+                format!("{}:{}", bin.display(), std::env::var("PATH").unwrap()),
+            )
+            .current_dir(dir)
+            .output()
+            .unwrap()
+    };
+    // `--yes` alone runs nothing.
+    let out = run(&["init", "--yes"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert!(!dir.join("ran").exists(), "{}", text(&out.stderr));
+    fs::remove_file(dir.join("sudsy.yaml")).unwrap();
+    // With the flag every tool runs once per file and its settings are in the config.
+    let out = run(&["init", "--yes", "--run-tools"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let ran = fs::read_to_string(dir.join("ran")).unwrap();
+    assert_eq!(ran.matches("eslint").count(), 2, "{ran}");
+    assert!(ran.contains("stylelint") && ran.contains("node"), "{ran}");
+    let yaml = fs::read_to_string(dir.join("sudsy.yaml")).unwrap();
+    assert!(yaml.contains("line_width: 100"), "{yaml}");
+    // The default lint set leaves the tools' rules out; the answers decide (unit tests).
+    let said = text(&out.stderr);
+    assert!(
+        said.contains("Running eslint to read eslint.config.js")
+            && !said.contains("Cannot migrate"),
+        "{said}"
+    );
+    let printed = sudsy(dir, &["config", "print"]);
+    assert_eq!(printed.status.code(), Some(0), "{}", text(&printed.stderr));
 }

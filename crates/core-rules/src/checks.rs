@@ -8,6 +8,8 @@
 //! tools: none (plumbing of Rust checks)
 //! reads: family:check
 
+use crate::sentinel_default::SentinelFix;
+use crate::text_fix::{InsertFix, TextFix};
 use crate::tree::significant_range;
 use crate::{Diagnostic, FileContext, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, TextRange};
@@ -25,6 +27,14 @@ pub struct NodeCheck {
     pub message: String,
     kinds: &'static [SyntaxKind],
     run: Run,
+    whole_file: bool,
+    fix: Option<TextFix>,
+    /// `fix-statement`: the fix deletes the statement the report covers.
+    delete_statement: bool,
+    /// `fix-sentinel` and `fix-guard`: [`NodeCheck::hit_default`] carries the fix of [`SentinelFix`].
+    sentinel: Option<SentinelFix>,
+    /// `fix-insert`: the fix inserts a text at the start of the reported range.
+    insert: Option<InsertFix>,
 }
 
 /// The `build` of a `check` family over `table`; the rule's remaining param is `message`.
@@ -42,7 +52,15 @@ pub fn build(
         message: p.text("message")?,
         kinds,
         run: *run,
+        whole_file: p.flag("whole-file")?,
+        fix: TextFix::read_for(&mut p, meta)?,
+        delete_statement: p.flag("fix-statement")?,
+        sentinel: SentinelFix::read_for(&mut p, meta)?,
+        insert: InsertFix::read_for(&mut p, meta)?,
     };
+    if rule.delete_statement && meta.fix.is_none() {
+        return Err("`fix-statement` needs a `fix-kind`".into());
+    }
     p.done()?;
     Ok(Box::new(rule))
 }
@@ -56,6 +74,10 @@ impl Rule for NodeCheck {
         false
     }
 
+    fn whole_file(&self) -> bool {
+        self.whole_file
+    }
+
     fn kinds(&self) -> &[SyntaxKind] {
         self.kinds
     }
@@ -66,14 +88,54 @@ impl Rule for NodeCheck {
 }
 
 impl NodeCheck {
-    /// Reports at `range`; the message's `{name}` is `name`.
+    /// Reports at `range`; the message's `{name}` is `name`. A rule with `fix-regex` and `fix`
+    /// params carries the fix of [`TextFix`] when the text of `range` matches.
     pub fn hit<'a>(
         &self,
         ctx: &'a mut RuleContext<'_>,
         range: TextRange,
         name: &str,
     ) -> &'a mut Diagnostic {
-        ctx.report(range, self.message.replace("{name}", name))
+        let message = self.message.replace("{name}", name);
+        if self.delete_statement {
+            let file = ctx.file;
+            let edits = crate::remove_node::statement_at(file.root, range, file.grammar, file.text);
+            return ctx.report_fix(range, message, edits.map(|e| ("Delete the statement", e)));
+        }
+        if self.insert.is_some() {
+            return InsertFix::report(
+                self.insert.as_ref(),
+                Some(range.start()),
+                ctx,
+                range,
+                message,
+            );
+        }
+        TextFix::report(self.fix.as_ref(), ctx, range, message)
+    }
+
+    /// Reports at `range` a default of a parameter `name` of `function`; a rule with the
+    /// `fix-sentinel` params fixes it when `range` is the whole default.
+    pub fn hit_default<'a>(
+        &self,
+        ctx: &'a mut RuleContext<'_>,
+        function: &SyntaxNode,
+        name: &str,
+        default: &SyntaxNode,
+        range: TextRange,
+        message_name: &str,
+    ) -> &'a mut Diagnostic {
+        let message = self.message.replace("{name}", message_name);
+        let file = ctx.file;
+        let edits = self
+            .sentinel
+            .as_ref()
+            .filter(|_| range == significant_range(default, file.grammar))
+            .and_then(|s| {
+                s.edits(function, name, default, file.grammar, file.text)
+                    .map(|e| (s.title.clone(), e))
+            });
+        ctx.report_fix(range, message, edits)
     }
 
     /// Reports one item of a list at `item` (its range, when the item has one), else at the

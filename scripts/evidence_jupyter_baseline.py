@@ -6,6 +6,11 @@ Cells are the code cells ruff reads as Python (`ruff_notebook` `is_valid_python_
 statement before Sudsy sees them (nbQA and black do the same) and put back afterwards; `ruff format` of the same placeholder text as a `.py` file
 separates what is notebook-specific from what is the Python formatter's own gap.
 """
+
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import difflib
 import json
 import pickle
@@ -21,11 +26,23 @@ import evidence  # noqa: E402
 import evidence_jupyter as mod  # noqa: E402
 from evidence_jupyter_cells import load, source  # noqa: E402
 
-AUTOMAGIC = set("""alias alias_magic autoawait autocall automagic bookmark cd code_wrap colors conda config debug dhist dirs doctest_mode edit env gui history
+AUTOMAGIC = set(
+    """alias alias_magic autoawait autocall automagic bookmark cd code_wrap colors conda config debug dhist dirs doctest_mode edit env gui history
 killbgscripts load load_ext loadpy logoff logon logstart logstate logstop lsmagic macro magic mamba matplotlib micromamba notebook page pastebin pdb pdef pdoc
 pfile pinfo pinfo2 pip popd pprint precision prun psearch psource pushd pwd pycat pylab quickref recall rehashx reload_ext rerun reset reset_selective run save
-sc set_env sx system tb time timeit unalias unload_ext who who_ls whos xdel xmode""".split())
-PYCELL_MAGICS = {"capture", "debug", "ipytest", "prun", "pypy", "python", "python3", "time", "timeit"}
+sc set_env sx system tb time timeit unalias unload_ext who who_ls whos xdel xmode""".split()
+)
+PYCELL_MAGICS = {
+    "capture",
+    "debug",
+    "ipytest",
+    "prun",
+    "pypy",
+    "python",
+    "python3",
+    "time",
+    "timeit",
+}
 ASSIGN_OPS = ("=", "+=", "-=", "*=", "/=", "//=", "%=", "**=", "&=", "|=", "^=")
 
 
@@ -37,14 +54,25 @@ def is_magic_cell(src):
         return True
     for l in lines:
         t = l.split()
-        if t and len(t[0]) >= 2 and t[0].startswith("%%") and t[0][2:] not in PYCELL_MAGICS:
+        if (
+            t
+            and len(t[0]) >= 2
+            and t[0].startswith("%%")
+            and t[0][2:] not in PYCELL_MAGICS
+        ):
             return True
     return False
 
 
 def valid_cell(c):
-    vs = c.get("metadata", {}).get("vscode") if isinstance(c.get("metadata"), dict) else None
-    ok = c.get("cell_type") == "code" and (not isinstance(vs, dict) or vs.get("languageId") == "python")
+    vs = (
+        c.get("metadata", {}).get("vscode")
+        if isinstance(c.get("metadata"), dict)
+        else None
+    )
+    ok = c.get("cell_type") == "code" and (
+        not isinstance(vs, dict) or vs.get("languageId") == "python"
+    )
     return ok and not is_magic_cell(source(c))
 
 
@@ -92,7 +120,16 @@ def unmask(text, table):
 
 
 def run(cmd, cwd=None):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent"})
+    return subprocess.run(
+        cmd,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+        env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent"},
+    )
 
 
 def setup(work, corpus, dirs):
@@ -134,13 +171,18 @@ def format_baseline(sudsy, ruff, work):
                 if valid_cell(c):
                     masked, table = mask_ipy(source(c), lambda n: f"__ipy_{n}__")
                     for d in ("cells", "rpy"):
-                        (work / d / f"{i}_{k}.py").write_text(masked + "\n", encoding="utf-8")
+                        (work / d / f"{i}_{k}.py").write_text(
+                            masked + "\n", encoding="utf-8"
+                        )
                     rows.append((i, k, source(c), source(out["cells"][k]), table))
     print("files by class:", dict(cls.most_common()))
     (work / "cells" / "sudsy.yaml").write_text("extends: [preset:python/ruff]\n")
     run([ruff, "format", "--isolated", "--no-cache", str(work / "rpy")])
     ss = run([sudsy, "format", "."], cwd=work / "cells")
-    sfail = {m.group(1) for m in re.finditer(r"^error: (?:.*/)?([\d_]+)\.py", ss.stderr, re.M)}
+    sfail = {
+        m.group(1)
+        for m in re.finditer(r"^error: (?:.*/)?([\d_]+)\.py", ss.stderr, re.M)
+    }
     print("sudsy format:", (ss.stderr.strip() or ss.stdout.strip()).splitlines()[-1])
     cells, per_file, bad = Counter(), defaultdict(set), []
     for i, k, src, rout, table in rows:
@@ -149,9 +191,19 @@ def format_baseline(sudsy, ruff, work):
             res = "sudsy refuses"
             bad.append((i, k, res, src, rout, "", ""))
         else:
-            s_out = unmask((work / "cells" / f"{tag}.py").read_text(encoding="utf-8"), table).rstrip("\n")
-            r_py = unmask((work / "rpy" / f"{tag}.py").read_text(encoding="utf-8"), table).rstrip("\n")
-            res = "equal" if s_out == rout else "notebook only: ruff differs between the cell and the .py" if r_py != rout else "python gap: sudsy differs from ruff on the .py"
+            s_out = unmask(
+                (work / "cells" / f"{tag}.py").read_text(encoding="utf-8"), table
+            ).rstrip("\n")
+            r_py = unmask(
+                (work / "rpy" / f"{tag}.py").read_text(encoding="utf-8"), table
+            ).rstrip("\n")
+            res = (
+                "equal"
+                if s_out == rout
+                else "notebook only: ruff differs between the cell and the .py"
+                if r_py != rout
+                else "python gap: sudsy differs from ruff on the .py"
+            )
             if res != "equal":
                 bad.append((i, k, res, src, rout, s_out, r_py))
         cells[res] += 1
@@ -159,19 +211,36 @@ def format_baseline(sudsy, ruff, work):
         per_file[i].add(res)
     print("cells:", json.dumps(dict(sorted(cells.items())), indent=1))
     ok = [i for i in per_file if per_file[i] <= {"equal"}]
-    print(f"python files ruff handles: {len(per_file)}; all cells equal: {len(ok)} ({100 * len(ok) / max(len(per_file), 1):.1f}%)")
-    (work / "bad.pkl").write_bytes(pickle.dumps((bad, {i: sorted(v) for i, v in per_file.items()}, project_of)))
+    print(
+        f"python files ruff handles: {len(per_file)}; all cells equal: {len(ok)} ({100 * len(ok) / max(len(per_file), 1):.1f}%)"
+    )
+    (work / "bad.pkl").write_bytes(
+        pickle.dumps((bad, {i: sorted(v) for i, v in per_file.items()}, project_of))
+    )
 
 
 def ruff_catalog():
     import yaml
-    entries = yaml.safe_load((Path(__file__).resolve().parent.parent / "docs/ai/parity/ruff.yaml").read_text())["entries"]
-    mapped = {k: (v.split()[1] if v.startswith("rule ") else v.split()[0].rstrip(":")) for k, v in entries.items() if isinstance(v, str)}
-    return mapped, {v.split()[1] for v in entries.values() if isinstance(v, str) and v.startswith("rule ")}
+
+    entries = yaml.safe_load(
+        (
+            Path(__file__).resolve().parent.parent / "docs/ai/parity/ruff.yaml"
+        ).read_text()
+    )["entries"]
+    mapped = {
+        k: (v.split()[1] if v.startswith("rule ") else v.split()[0].rstrip(":"))
+        for k, v in entries.items()
+        if isinstance(v, str)
+    }
+    return mapped, {
+        v.split()[1]
+        for v in entries.values()
+        if isinstance(v, str) and v.startswith("rule ")
+    }
 
 
 def json_after(out):
-    return json.JSONDecoder().raw_decode(out[out.index("{"):])[0]
+    return json.JSONDecoder().raw_decode(out[out.index("{") :])[0]
 
 
 def module_of(nb, fill_stmt="pass", fill_assign="None"):
@@ -181,12 +250,21 @@ def module_of(nb, fill_stmt="pass", fill_assign="None"):
     for k, c in enumerate(nb["cells"]):
         if not valid_cell(c):
             continue
-        masked, table = mask_ipy(source(c), lambda n: f"pass  # ipy{n}", keep_lines=True)
-        masked = re.sub(r"^(\s*[\w.\[\], ]+?=\s*)pass  # ipy\d+$", lambda m: m.group(1) + "None  # ipy", masked, flags=re.M)
+        masked, table = mask_ipy(
+            source(c), lambda n: f"pass  # ipy{n}", keep_lines=True
+        )
+        masked = re.sub(
+            r"^(\s*[\w.\[\], ]+?=\s*)pass  # ipy\d+$",
+            lambda m: m.group(1) + "None  # ipy",
+            masked,
+            flags=re.M,
+        )
         start_of[k] = line
         n = masked.count("\n") + 1
         cell_of.extend([(k + 1, r + 1) for r in range(n)])
-        placeholders.update((k + 1, r + 1) for r, l in enumerate(masked.split("\n")) if "# ipy" in l)
+        placeholders.update(
+            (k + 1, r + 1) for r, l in enumerate(masked.split("\n")) if "# ipy" in l
+        )
         text.append(masked + "\n")
         line += n
     return "".join(text), cell_of, placeholders
@@ -202,7 +280,12 @@ def lint_baseline(sudsy, ruff, work):
     for i, (proj, name, f) in enumerate(corpus):
         project_of[i] = proj
         nb = load(f)
-        if isinstance(nb, dict) and nb.get("nbformat") == 4 and is_python_nb(nb) and isinstance(nb.get("cells"), list):
+        if (
+            isinstance(nb, dict)
+            and nb.get("nbformat") == 4
+            and is_python_nb(nb)
+            and isinstance(nb.get("cells"), list)
+        ):
             text, cell_of, ph = module_of(nb)
             cell_maps[i] = cell_of
             holes[i] = ph
@@ -213,13 +296,30 @@ def lint_baseline(sudsy, ruff, work):
         for p in list((work / d).glob("*.ipynb")):
             if int(p.stem) not in nbs:
                 p.unlink()
-    flags = ["check", "--isolated", "--no-cache", "--output-format", "json", "--exit-zero", "--ignore-noqa", "--target-version", "py314"]
+    flags = [
+        "check",
+        "--isolated",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "--exit-zero",
+        "--ignore-noqa",
+        "--target-version",
+        "py314",
+    ]
     rn = json.loads(run([ruff, *flags, str(work / "orig")]).stdout or "[]")
     rp = json.loads(run([ruff, *flags, str(work / "lintpy")]).stdout or "[]")
     (work / "lint" / "sudsy.yaml").write_text("extends: [preset:python/ruff]\n")
-    ss = json_after(run([sudsy, "lint", "--format", "json", "."], cwd=work / "lint").stdout)["diagnostics"]
+    ss = json_after(
+        run([sudsy, "lint", "--format", "json", "."], cwd=work / "lint").stdout
+    )["diagnostics"]
     idx = lambda path: int(re.search(r"(\d+)\.(?:ipynb|py)$", path).group(1))
-    R_nb = Counter((idx(d["filename"]), d["cell"], d["location"]["row"], d["code"]) for d in rn if d["code"] != "invalid-syntax" and (d["cell"], d["location"]["row"]) not in holes[idx(d["filename"])])
+    R_nb = Counter(
+        (idx(d["filename"]), d["cell"], d["location"]["row"], d["code"])
+        for d in rn
+        if d["code"] != "invalid-syntax"
+        and (d["cell"], d["location"]["row"]) not in holes[idx(d["filename"])]
+    )
     syn_nb = Counter(idx(d["filename"]) for d in rn if d["code"] == "invalid-syntax")
     R_py = Counter()
     for d in rp:
@@ -233,7 +333,9 @@ def lint_baseline(sudsy, ruff, work):
         cell, row = cell_maps[i][d["range"]["start"]["line"] - 1]
         if (cell, row) not in holes[i]:
             S[(i, cell, row, d["rule"])] += 1
-    print(f"notebooks linted: {len(nbs)}; ruff findings (default set, cells of Python notebooks): {sum(R_nb.values())} in {len({k[0] for k in R_nb})} files; syntax errors in {len(syn_nb)} files; Sudsy diagnostics: {sum(S.values())}")
+    print(
+        f"notebooks linted: {len(nbs)}; ruff findings (default set, cells of Python notebooks): {sum(R_nb.values())} in {len({k[0] for k in R_nb})} files; syntax errors in {len(syn_nb)} files; Sudsy diagnostics: {sum(S.values())}"
+    )
     covered = Counter()
     missing = defaultdict(Counter)
     for key, n in R_nb.items():
@@ -246,9 +348,13 @@ def lint_baseline(sudsy, ruff, work):
             missing[(code, rule if rule in rules else f"no rule ({rule})")][why] += n
             covered["missing " + why] += n
     tot = sum(R_nb.values())
-    print(f"coverage: covered {covered['covered']} of {tot} = {100 * covered['covered'] / tot:.1f}%; missing and ruff reports it on the .py as well {covered['missing in .py too']}, only in the notebook {covered['missing notebook only']}")
+    print(
+        f"coverage: covered {covered['covered']} of {tot} = {100 * covered['covered'] / tot:.1f}%; missing and ruff reports it on the .py as well {covered['missing in .py too']}, only in the notebook {covered['missing notebook only']}"
+    )
     print("missing by ruff code (in .py too / notebook only):")
-    for (code, rule), c in sorted(missing.items(), key=lambda t: -sum(t[1].values()))[:25]:
+    for (code, rule), c in sorted(missing.items(), key=lambda t: -sum(t[1].values()))[
+        :25
+    ]:
         print(f"  {code} -> {rule}: {c['in .py too']} / {c['notebook only']}")
     inv = {v: k for k, v in mapped.items() if mapped[k] in rules}
     extra = defaultdict(Counter)
@@ -256,17 +362,34 @@ def lint_baseline(sudsy, ruff, work):
         i, cell, row, rule = key
         code = inv.get(rule)
         if code and R_nb.get((i, cell, row, code), 0) == 0:
-            extra[rule]["also ruff .py" if R_py.get((i, cell, row, code)) else "sudsy only"] += n
-    print("Sudsy findings of mapped rules that ruff does not report on the notebook (also reported by ruff on the .py / by Sudsy only):")
+            extra[rule][
+                "also ruff .py" if R_py.get((i, cell, row, code)) else "sudsy only"
+            ] += n
+    print(
+        "Sudsy findings of mapped rules that ruff does not report on the notebook (also reported by ruff on the .py / by Sudsy only):"
+    )
     for rule, c in sorted(extra.items(), key=lambda t: -sum(t[1].values()))[:20]:
         print(f"  {rule} ({inv.get(rule)}): {c['also ruff .py']} / {c['sudsy only']}")
     # per half
-    for h, who in (("deciding", lambda p: p in deciding), ("held out", lambda p: p not in deciding)):
+    for h, who in (
+        ("deciding", lambda p: p in deciding),
+        ("held out", lambda p: p not in deciding),
+    ):
         t = sum(n for k, n in R_nb.items() if who(project_of[k[0]]))
-        c = sum(n for k, n in R_nb.items() if who(project_of[k[0]]) and mapped.get(k[3]) in rules and S.get((k[0], k[1], k[2], mapped[k[3]]), 0))
+        c = sum(
+            n
+            for k, n in R_nb.items()
+            if who(project_of[k[0]])
+            and mapped.get(k[3]) in rules
+            and S.get((k[0], k[1], k[2], mapped[k[3]]), 0)
+        )
         print(f"  {h}: covered {c} of {t} = {100 * c / max(t, 1):.1f}%")
-    NB_EXTRA = {"no-useless-expression": "notebook: last expression of a cell is no useless expression (B018, B015)", "unsorted-imports": "notebook: import blocks end at a cell",
-                "yield-outside-function": "notebook: top-level await is legal (F704)", "undefined-variable": "notebook: IPython builtins (display, get_ipython) (F821)"}
+    NB_EXTRA = {
+        "no-useless-expression": "notebook: last expression of a cell is no useless expression (B018, B015)",
+        "unsorted-imports": "notebook: import blocks end at a cell",
+        "yield-outside-function": "notebook: top-level await is legal (F704)",
+        "undefined-variable": "notebook: IPython builtins (display, get_ipython) (F821)",
+    }
     diffs = defaultdict(set)  # cause -> files
     counts = Counter()
     for key, n in R_nb.items():
@@ -275,7 +398,11 @@ def lint_baseline(sudsy, ruff, work):
         if rule in rules and S.get((i, cell, row, rule), 0):
             continue
         if not R_py.get(key):
-            c = "notebook: import blocks end at a cell" if code == "I001" else f"notebook: other ({code})"
+            c = (
+                "notebook: import blocks end at a cell"
+                if code == "I001"
+                else f"notebook: other ({code})"
+            )
         elif rule in rules:
             c = "python: a mapped rule misses a finding"
         else:
@@ -287,9 +414,13 @@ def lint_baseline(sudsy, ruff, work):
         code = inv.get(rule)
         if code and R_nb.get((i, cell, row, code), 0) == 0:
             if rule == "no-useless-expression":
-                c = NB_EXTRA[rule]  # a Sudsy-only report is on a last expression too (a tuple of calls), the same exemption hides it
+                c = NB_EXTRA[
+                    rule
+                ]  # a Sudsy-only report is on a last expression too (a tuple of calls), the same exemption hides it
             elif R_py.get((i, cell, row, code)):
-                c = NB_EXTRA.get(rule, "notebook: other (ruff .py reports it, ruff notebook not)")
+                c = NB_EXTRA.get(
+                    rule, "notebook: other (ruff .py reports it, ruff notebook not)"
+                )
             else:
                 c = "python: extra finding of Sudsy"
             diffs[c].add(i)
@@ -301,15 +432,38 @@ def lint_baseline(sudsy, ruff, work):
     for c, fs in diffs.items():
         for i in fs:
             broken[i].add(c)
-    halves = {"all": nbs, "deciding": {i for i in nbs if project_of[i] in deciding}, "held out": {i for i in nbs if project_of[i] not in deciding}}
-    print("cumulative: notebooks with every ruff finding covered and no extra Sudsy finding after the causes are fixed")
-    for label, fixed in (("only the notebook causes fixed", {c for c in order if c.startswith("notebook")}), ("only the python causes fixed", {c for c in order if c.startswith("python")})):
-        print(f"  {label}: " + "; ".join(f"{h} {100 * sum(1 for i in fs if broken[i] <= fixed) / len(fs):.1f}%" for h, fs in halves.items()))
+    halves = {
+        "all": nbs,
+        "deciding": {i for i in nbs if project_of[i] in deciding},
+        "held out": {i for i in nbs if project_of[i] not in deciding},
+    }
+    print(
+        "cumulative: notebooks with every ruff finding covered and no extra Sudsy finding after the causes are fixed"
+    )
+    for label, fixed in (
+        (
+            "only the notebook causes fixed",
+            {c for c in order if c.startswith("notebook")},
+        ),
+        ("only the python causes fixed", {c for c in order if c.startswith("python")}),
+    ):
+        print(
+            f"  {label}: "
+            + "; ".join(
+                f"{h} {100 * sum(1 for i in fs if broken[i] <= fixed) / len(fs):.1f}%"
+                for h, fs in halves.items()
+            )
+        )
     for step in range(len(order) + 1):
         fixed = set(order[:step])
-        row = [f"{h} {sum(1 for i in fs if broken[i] <= fixed)}/{len(fs)} = {100 * sum(1 for i in fs if broken[i] <= fixed) / len(fs):.1f}%" for h, fs in halves.items()]
+        row = [
+            f"{h} {sum(1 for i in fs if broken[i] <= fixed)}/{len(fs)} = {100 * sum(1 for i in fs if broken[i] <= fixed) / len(fs):.1f}%"
+            for h, fs in halves.items()
+        ]
         print(f"  {'now' if step == 0 else '+ ' + order[step - 1]}: " + "; ".join(row))
-    (work / "lint.pkl").write_bytes(pickle.dumps((R_nb, R_py, S, mapped, rules, project_of)))
+    (work / "lint.pkl").write_bytes(
+        pickle.dumps((R_nb, R_py, S, mapped, rules, project_of))
+    )
 
 
 def cause(res, src, rout, s_out, r_py):
@@ -317,7 +471,9 @@ def cause(res, src, rout, s_out, r_py):
     if res == "sudsy refuses":
         return "sudsy refuses (syntax Sudsy's parser rejects)"
     code = lambda t: re.sub(r"\s*#.*$", "", t.rstrip().split("\n")[-1])
-    if "notebook only" in res or (code(rout).endswith(";") and not code(s_out).endswith(";")):
+    if "notebook only" in res or (
+        code(rout).endswith(";") and not code(s_out).endswith(";")
+    ):
         if code(rout).endswith(";"):
             return "notebook: ; after the last statement kept (counts in the width)"
         if src.lstrip().startswith(('"""', "'''", '"', "'")):
@@ -326,7 +482,11 @@ def cause(res, src, rout, s_out, r_py):
     a, b = rout.split("\n"), s_out.split("\n")
     if [l for l in a if l.strip()] == [l for l in b if l.strip()]:
         return "python gap: blank lines"
-    diff = "\n".join(l for l in difflib.unified_diff(a, b, lineterm="", n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---"))
+    diff = "\n".join(
+        l
+        for l in difflib.unified_diff(a, b, lineterm="", n=0)
+        if l[:1] in "+-" and l[:3] not in ("+++", "---")
+    )
     if "#" in diff:
         return "python gap: trailing comments around brackets"
     if re.search(r'[fF]["\']|\\["\']', diff) and re.search(r"[fF]\"|[fF]\'", diff):
@@ -351,9 +511,17 @@ def classify(work):
         broken[i].add(c)
     for c, n in by.most_common():
         print(f"{n:6d} cells {len(files[c]):4d} files  {c}")
-    halves = {"all": set(per_file), "deciding": {i for i in per_file if project_of[i] in deciding}, "held out": {i for i in per_file if project_of[i] not in deciding}}
-    order = [c for c, _ in sorted(((c, len(files[c])) for c in files), key=lambda t: -t[1])]
-    print("cumulative: files whose cells are all equal after the causes are fixed, in order of files")
+    halves = {
+        "all": set(per_file),
+        "deciding": {i for i in per_file if project_of[i] in deciding},
+        "held out": {i for i in per_file if project_of[i] not in deciding},
+    }
+    order = [
+        c for c, _ in sorted(((c, len(files[c])) for c in files), key=lambda t: -t[1])
+    ]
+    print(
+        "cumulative: files whose cells are all equal after the causes are fixed, in order of files"
+    )
     for step in range(len(order) + 1):
         fixed = set(order[:step])
         row = []

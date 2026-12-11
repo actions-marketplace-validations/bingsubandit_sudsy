@@ -3,6 +3,7 @@
 The rule pages of the public site: what they say and how they read. Build and data flow today: [site.md](../development/site.md). Style references: the rule pages of Ruff and Biome, ESLint's rule list, Clippy's lint list (look for structure, never copy text or styling).
 
 ## Part A: site (one step)
+
 All work is in `site/`, `xtask/full/src/rules.rs` and the parity catalogs; no product code.
 
 1. **Configuration examples.** A rule without options is shown in the short form `rule-id: warn  # off (default), warn, error`; a rule with options keeps `level` and `options`. The schema and the config loader already accept both.
@@ -15,6 +16,7 @@ All work is in `site/`, `xtask/full/src/rules.rs` and the parity catalogs; no pr
 8. **Check.** Extend `site/test/smoke.mjs` (all rules listed, each filter, short config form, upstream links, badges); screenshots of the rule list, two rule pages, a language page and a tool page, light and dark, desktop and 360 px, before and after, handed to the lead. Page weight of the list and the time of the first filter are recorded in `docs/ai/performance/numbers.md`; `scripts/site.sh scale-test` must stay usable at 10,000 rules.
 
 ## Part B: rule descriptions (steps per language)
+
 State: 833 rules; the median description is 104 characters, 345 are under 90. A rule needs two texts.
 
 - `description` ("What it does"): what the rule reports, in plain words, complete enough to decide whether a case is reported, with the exceptions and the options that change it. Upstream rule names do not belong in it: the table has them.

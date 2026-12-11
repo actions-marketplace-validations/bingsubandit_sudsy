@@ -3,7 +3,7 @@
 //! concept: new untagged-base-image, new last-user-not-root, new copy-from-unknown-stage, new copy-from-own-stage, new from-first, new build-stage-checks
 //! what: untagged-base-image: A FROM image with neither a tag nor a digest, which builds on whatever `latest` is
 //! what: last-user-not-root: A stage whose last USER is root (`root`, `0`, `root:group`, `0:group`)
-//! what: copy-from-unknown-stage: A `COPY --from` that names no earlier stage: not a stage name, not the index of an earlier stage, and not an image (no `:`)
+//! what: copy-from-unknown-stage: A `COPY --from` that names no earlier stage: not a stage name, not the index of an earlier stage, and not an image (no `:` or `/`)
 //! what: copy-from-own-stage: A `COPY --from` that names the stage it is in
 //! what: from-first: An instruction other than ARG before the first FROM
 //! what: build-stage-checks: What each FROM starts and what refers to it.
@@ -171,7 +171,7 @@ rule! {
         category: Correctness,
         default: Warn,
         description: "Reports a `COPY --from=name` that names no stage defined earlier. Not reported: the number \
-                  of an earlier stage (`--from=0`) and an image reference with a `:` (`--from=nginx:1`). A \
+                  of an earlier stage (`--from=0`) and an image reference with a `:`, `/` or `@` (`--from=nginx:1`, `--from=owner/img`). A \
                   stage defined further down does not count. Names are compared without regard to case.",
         why: "Docker does not fail on an unknown name: it takes it for an image and pulls it from the \
                   registry. A typo in a stage name (`buidler`) or a reference to a stage defined further down \
@@ -190,8 +190,8 @@ rule! {
                 items.extend(i.option("from").map(|name| Item::Use { name, tag }));
             }
         }
-        // An image (`name:tag`) and the index of an earlier stage need no stage name.
-        let exempt = |from: &str, count: usize| from.contains(':') || from.parse::<usize>().is_ok_and(|n| n < count);
+        // An image (`name:tag`, `owner/name`, `name@digest`: a stage name has none of them) and the index of an earlier stage need no stage name.
+        let exempt = |from: &str, count: usize| from.contains([':', '/', '@']) || from.parse::<usize>().is_ok_and(|n| n < count);
         unknown_reference::check(&items, &Scope { earlier_only: true, ignore_case: true }, exempt, |tag, from| (significant_range(&all[tag].node, grammar), format!("`COPY --from` names no earlier stage: `{from}`")), ctx);
     }
 }
@@ -235,6 +235,7 @@ rule! {
                   rejects it.",
         example: "RUN echo hi\nFROM alpine:3   # the RUN comes first",
         kinds: &[k::DOCUMENT],
+        whole_file: true,
     }
 
     fn check(&self, doc: &SyntaxNode, ctx: &mut RuleContext<'_>) {

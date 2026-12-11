@@ -1,6 +1,15 @@
+enabled_by_default: true
 vscode-languages: [python]
 extensions: [py, pyi, pyw]
 formatter: PythonFormatter
+foreign:
+  - kind: Python 2
+    reason: Python 2 is not supported
+    match:
+      - '(?m)^[ \t]*print[ \t]+[^\s(=]'
+      - '(?m)^[ \t]*except[ \t]+[\w.]+[ \t]*,[ \t]*\w+[ \t]*:'
+      - '(?m)^[ \t]*raise[ \t]+\w+[ \t]*,'
+      - '[=(, \t]0[0-7]{2,}\b'
 parse: adapter::parse_file
 families: rules::FAMILIES
 hooks: hooks::PythonHooks
@@ -38,6 +47,9 @@ options:
       doc: "`ipython` also reads IPython syntax: lines of `%magic`, `!shell` and `?help` stay as written. `auto` is Python."
   - target_version:
       values: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-      default: "3.14"
+      default: "3.15"
       doc: "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15)."
 presets: [ruff]
+lint-defaults:
+  no-broad-catch: off
+  unreachable-code: off

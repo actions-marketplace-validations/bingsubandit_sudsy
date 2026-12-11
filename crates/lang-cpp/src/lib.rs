@@ -30,6 +30,18 @@ pub enum Dialect {
     Cpp,
 }
 
+/// The rules' questions about C/C++: how the text of a macro's expansion is read.
+struct CppHooks;
+
+impl core_rules::RuleHooks for CppHooks {
+    fn parse_fragment(&self, code: &str) -> Option<core_syntax::SyntaxNode> {
+        let read = parse(&format!("void f(void) {{\n{code}\n}}\n"), Dialect::Cpp);
+        read.errors.is_empty().then_some(read.tree)
+    }
+}
+
+static HOOKS: CppHooks = CppHooks;
+
 /// The provider of a dialect; `c` takes `cpp` as its config base. `.h` is C: a project whose
 /// headers are C++ writes its `cpp` options where the C ones would apply, or names the files.
 pub fn provider(dialect: Dialect) -> ParserProvider {
@@ -43,7 +55,7 @@ pub fn provider(dialect: Dialect) -> ParserProvider {
         file_names: &[],
         schema: option_schema(),
         formatter: &CppFormatter,
-        hooks: &core_rules::DEFAULT_HOOKS,
+        hooks: &HOOKS,
         rules: &[],
         pattern_files: provider_api::pattern_files!(),
         families: &[],

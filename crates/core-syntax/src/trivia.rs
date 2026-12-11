@@ -71,6 +71,15 @@ pub fn attach<'a>(
     }
 }
 
+/// The length of the line break (`\n` or `\r\n`) that starts `text`, 0 when it starts with none.
+pub fn line_break_len(text: &str) -> usize {
+    if text.starts_with("\r\n") {
+        2
+    } else {
+        usize::from(text.starts_with('\n'))
+    }
+}
+
 pub fn is_line_break(c: char) -> bool {
     matches!(c, '\n' | '\r' | '\u{85}' | '\u{2028}' | '\u{2029}')
 }

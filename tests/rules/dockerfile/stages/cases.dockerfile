@@ -25,6 +25,8 @@ COPY --from=0 /a /b
 COPY --from=99 /a /b
 ^^^^^^^^^^^^^^^^^^^^ copy-from-unknown-stage
 COPY --from=alpine:3 /a /b
+COPY --from=owner/img /a /b
+COPY --from=img@sha256:abc /a /b
 CMD ["a"]
 CMD ["b"]
 ^^^^^^^^^ single-cmd

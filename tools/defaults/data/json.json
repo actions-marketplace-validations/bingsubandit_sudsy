@@ -1,0 +1,528 @@
+{
+ "analysis": {
+  "array_bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 3.79,
+   "signal": "clear",
+   "spread": 3.79,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 0.8,
+   "signal": "weak",
+   "spread": 0.8,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "collapse": {
+   "default_loss": null,
+   "margin": 24.69,
+   "signal": "clear",
+   "spread": 25.25,
+   "tie": [
+    "opening_break"
+   ],
+   "winner": "opening_break"
+  },
+  "dialect": {
+   "default_loss": null,
+   "margin": 0.69,
+   "signal": "weak",
+   "spread": 0.69,
+   "tie": [
+    "json"
+   ],
+   "winner": "json"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 73.96,
+   "signal": "clear",
+   "spread": 73.96,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.82,
+   "signal": "weak",
+   "spread": 1.82,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 71.58,
+   "signal": "clear",
+   "spread": 74.93,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 71.79,
+   "signal": "clear",
+   "spread": 71.79,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 5.19,
+   "margin": 1.73,
+   "signal": "clear",
+   "spread": 5.19,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "trailing_commas": {
+   "default_loss": 0.0,
+   "margin": 1.36,
+   "signal": "weak",
+   "spread": 1.36,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  }
+ },
+ "configs": {
+  "options": {
+   "bracket_spacing": {
+    "false": {
+     "projects": 3,
+     "tools": {
+      "prettier": 3
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 19,
+     "tools": {
+      "editorconfig[*]": 19,
+      "prettier": 1
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 25,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 24
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 20,
+     "tools": {
+      "editorconfig": 6,
+      "editorconfig[*]": 15,
+      "prettier": 3
+     }
+    },
+    "4": {
+     "projects": 4,
+     "tools": {
+      "editorconfig[*]": 4,
+      "prettier": 1
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 22,
+     "tools": {
+      "biome": 1,
+      "editorconfig": 4,
+      "editorconfig[*]": 18,
+      "prettier": 1
+     }
+    },
+    "tab": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 2,
+      "prettier": 3
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 2
+     }
+    },
+    "120": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 1
+     }
+    },
+    "80": {
+     "projects": 4,
+     "tools": {
+      "editorconfig[*]": 4,
+      "prettier": 2
+     }
+    },
+    "92": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   }
+  },
+  "projects": 34,
+  "projects_with_config": 28,
+  "tool_projects": {
+   "biome": 1,
+   "editorconfig": 27,
+   "prettier": 10
+  },
+  "unmapped": {
+   "line_width": {
+    "100000000000": 1,
+    "9999": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "google": "Google JSON Style Guide",
+   "nbformat": "RFC 8259 examples"
+  },
+  "options": {
+   "array_bracket_spacing": {
+    "preset:json/biome": false,
+    "preset:json/dprint": false,
+    "preset:json/prettier-compat": false
+   },
+   "bracket_spacing": {
+    "preset:json/biome": true,
+    "preset:json/dprint": true,
+    "preset:json/prettier-compat": true,
+    "tool": true
+   },
+   "collapse": {
+    "preset:json/biome": "opening_break",
+    "preset:json/dprint": "opening_break",
+    "preset:json/prettier-compat": "opening_break"
+   },
+   "end_of_line": {
+    "preset:json/biome": "lf",
+    "preset:json/dprint": "lf",
+    "preset:json/prettier-compat": "lf"
+   },
+   "final_newline": {
+    "tool": true
+   },
+   "indent_size": {
+    "google": 2,
+    "preset:json/biome": 2,
+    "preset:json/dprint": 2,
+    "preset:json/prettier-compat": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "google": "space",
+    "preset:json/biome": "tab",
+    "tool": "space (Biome: tab)"
+   },
+   "line_width": {
+    "preset:json/biome": 80,
+    "preset:json/dprint": 120,
+    "preset:json/prettier-compat": 80,
+    "tool": 80
+   },
+   "trailing_commas": {
+    "google": "never",
+    "preset:json/biome": "never",
+    "preset:json/dprint": "never",
+    "preset:json/prettier-compat": "never",
+    "tool": "never"
+   }
+  },
+  "tool": "Prettier 3 / Biome"
+ },
+ "section": "json",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 97,
+    "failed": 0,
+    "lines": 8609
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 235,
+    "failed": 0,
+    "lines": 30288
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 252,
+    "failed": 0,
+    "lines": 34340
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 250,
+    "failed": 0,
+    "lines": 30515
+   }
+  },
+  "meta": {
+   "baseline_changed": 97,
+   "baseline_lines": 8609,
+   "files_per_project": {
+    "Azure__azure-rest-api-specs": 8,
+    "SchemaStore__schemastore": 8,
+    "TryGhost__Ghost": 7,
+    "android__nowinandroid": 8,
+    "angular__angular": 6,
+    "composer__composer": 3,
+    "dotnet__aspnetcore": 8,
+    "dotnet__runtime": 8,
+    "eslint__eslint": 7,
+    "excalidraw__excalidraw": 7,
+    "facebook__docusaurus": 6,
+    "facebook__react": 8,
+    "github__docs": 8,
+    "grafana__grafana": 7,
+    "home-assistant__frontend": 8,
+    "jupyterlab__jupyterlab": 8,
+    "kubernetes__website": 8,
+    "laravel__laravel": 2,
+    "mastodon__mastodon": 7,
+    "mdn__browser-compat-data": 8,
+    "microsoft__TypeScript": 8,
+    "microsoft__playwright": 8,
+    "microsoft__vscode-extension-samples": 8,
+    "mrdoob__three.js": 8,
+    "mui__material-ui": 8,
+    "nestjs__nest": 8,
+    "openai__openai-cookbook": 8,
+    "prometheus__prometheus": 8,
+    "puppeteer__puppeteer": 8,
+    "strapi__strapi": 8,
+    "symfony__symfony": 8,
+    "vercel__next.js": 8,
+    "vuejs__core": 8,
+    "webpack__webpack": 8
+   },
+   "files_rejected": 9,
+   "files_swept": 252,
+   "files_total": 261,
+   "projects": 34,
+   "projects_listed": 34,
+   "rejected_sample": [
+    "./TryGhost__Ghost/clients/admin/tsconfig.node.json",
+    "./angular__angular/integration/platform-server-zoneless/projects/standalone/tsconfig.app.json",
+    "./angular__angular/packages/tsec-exemption.json",
+    "./eslint__eslint/tsconfig.types-legacy.json",
+    "./excalidraw__excalidraw/examples/with-script-in-browser/.codesandbox/tasks.json"
+   ],
+   "runs": 22,
+   "runtime_s": 7.7,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "array_bracket_spacing": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 97,
+      "lines": 8609
+     },
+     "true": {
+      "changed": 152,
+      "lines": 8948
+     }
+    }
+   },
+   "bracket_spacing": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 102,
+      "lines": 8678
+     },
+     "true": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   },
+   "collapse": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 200,
+      "lines": 13083
+     },
+     "never": {
+      "changed": 152,
+      "lines": 13181
+     },
+     "opening_break": {
+      "changed": 140,
+      "lines": 9853
+     },
+     "preserve": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   },
+   "dialect": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 97,
+      "lines": 8609
+     },
+     "json": {
+      "changed": 91,
+      "err": "error: dotnet__runtime/github-merge-flow.jsonc: 1:1: comments are not allowed in JSON (use the jsonc dialect) (and 5 more)\nerror: dotnet__runtime/src/native/tsconfig.json: 8:5: comments are not allowed in JSON (use the jsonc dialect)\nerror: excalidraw__excalidraw/dev-docs/tsconfig.json: 2:3: comment",
+      "failed": 12,
+      "lines": 8550
+     },
+     "jsonc": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 97,
+      "lines": 8609
+     },
+     "crlf": {
+      "changed": 252,
+      "lines": 33062
+     },
+     "lf": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 223,
+      "lines": 8769
+     },
+     "true": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 97,
+      "lines": 8609
+     },
+     "4": {
+      "changed": 235,
+      "lines": 30288
+     },
+     "8": {
+      "changed": 252,
+      "lines": 34340
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 97,
+      "lines": 8609
+     },
+     "tab": {
+      "changed": 250,
+      "lines": 30515
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 82,
+      "lines": 8306
+     },
+     "120": {
+      "changed": 80,
+      "lines": 8162
+     },
+     "80": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "never",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 122,
+      "lines": 8728
+     },
+     "never": {
+      "changed": 97,
+      "lines": 8609
+     }
+    }
+   }
+  }
+ }
+}

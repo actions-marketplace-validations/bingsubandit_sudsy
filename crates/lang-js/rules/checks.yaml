@@ -105,6 +105,7 @@ why: >-
 
   To fix, remove the `!!` or the `Boolean(...)` call.
 example: "if (!!a) {}   # reported"
+fix-kind: safe
 severity: off
 category: suspicious
 ---
@@ -206,7 +207,8 @@ category: suspicious
 ---
 id: no-irregular-whitespace
 family: check
-params: { check: irregular-whitespace }
+params: { check: irregular-whitespace, fix-regex: '^[\s\S]+$', fix: ' ', fix-title: Replace by a space }
+fix-kind: unsafe
 message: "Irregular whitespace not allowed."
 description: >-
   Reports unusual whitespace characters: vertical tab, form feed, no-break space (U+00A0), the
@@ -261,12 +263,13 @@ why: >-
 
   To fix, remove the error with a proper type, or use `@ts-expect-error` with a short reason.
 example: "// @ts-ignore   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-extra-non-null-assertion
 family: check
-params: { check: extra-non-null }
+params: { check: extra-non-null, fix-regex: '^(?<E>[\s\S]*)!$', fix: '$E', fix-title: Remove the extra ! }
+fix-kind: safe
 message: "Forbidden extra non-null assertion."
 description: >-
   Reports a second non-null assertion in a row (`a!!.b`) and a `!` right before an optional chain
@@ -277,7 +280,7 @@ why: >-
 
   To fix, remove the extra `!`, or the `?.` if the value cannot be null.
 example: "a!!.b;   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-misused-new
@@ -439,7 +442,7 @@ why: >-
 
   To fix, give the member its own value.
 example: "enum E { A = 0, B = 0 }   # the second member is reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-lonely-if

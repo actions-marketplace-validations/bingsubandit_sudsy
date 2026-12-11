@@ -380,6 +380,14 @@ pub(crate) fn prefix(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
                 continue;
             }
         }
+        // `yield a, b`: the tuple is laid out like the value of a `return`.
+        if node.kind() == k::EXPR_YIELD
+            && let SyntaxElement::Node(n) = e
+            && n.kind() == k::EXPR_TUPLE
+        {
+            parts.push(super::paren::maybe_parenthesize(cx, n)?);
+            continue;
+        }
         parts.push(elem(cx, e)?);
     }
     Ok(concat(parts))

@@ -5,16 +5,12 @@
 //! what: Unary, update, await, yield, spread, return and throw expressions.
 //! tools: Prettier unary and keyword expressions
 
-use super::ast::{
-    has_leading_comment_in_parens, has_leading_own_line_comment, is_member, outer, parent,
-    starts_with, un,
-};
+use super::ast::{has_leading_comment_in_parens, is_member, outer, parent, starts_with, un};
 use super::util::{R, elem, keyword, kids, node_of, semi, shape_error, token_of};
 use crate::generated::kind as k;
 use core_format::doc::{Doc, concat, group, hardline, indent, line, lit, softline};
 use core_format::shapes;
 use core_format::{FormatCtx, FormatError};
-use core_syntax::roles::has;
 use core_syntax::{SyntaxElement, SyntaxNode, SyntaxToken};
 
 pub(crate) fn format(node: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<Option<Doc>, FormatError> {
@@ -53,7 +49,19 @@ fn unary(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let arg_doc = if let Some(doc) = commented_parenthesized(cx, &arg)? {
         doc
     } else if has_leading_comment_in_parens(cx, &arg) && !cx.is_ignored(&arg) {
-        shapes::enclosed(lit("("), cx.format(&arg)?, lit(")"))
+        // (the parentheses it adds are the ones the content needs: the comments in front of the
+        // argument's own go inside)
+        let lead = (arg.kind() == k::PARENTHESIZED_EXPRESSION)
+            .then(|| cx.first_token(&arg))
+            .flatten();
+        match lead {
+            Some(t) => shapes::enclosed(
+                lit("("),
+                cx.with_leading_held(Some(t), || cx.format(&core_syntax::roles::un(&arg)))?,
+                lit(")"),
+            ),
+            None => shapes::enclosed(lit("("), cx.format(&arg)?, lit(")")),
+        }
     } else {
         cx.format(&arg)?
     };
@@ -118,17 +126,13 @@ fn commented_parenthesized(
         }
         after_open.extend(trailing_comments(cx.grammar, open));
     }
-    let content = cx.format(&inner)?;
-    // (the content keeps the parentheses it needs of its own)
-    parts.push(
-        if super::parens::needs_parens(cx, &inner) == super::parens::Need::Yes
-            && !has(inner.kind(), "binary")
-        {
-            concat(vec![lit("("), content, lit(")")])
-        } else {
-            content
-        },
-    );
+    // (the pairs of the unary hold the content: it needs none of its own)
+    // (comments in front of an arrow go in front of its layout: a chain then lays out as it
+    // does anywhere else)
+    let lead = (inner.kind() == k::ARROW_FUNCTION_EXPRESSION)
+        .then(|| cx.first_token(&inner))
+        .flatten();
+    parts.push(cx.with_leading_held(lead, || cx.format(&inner))?);
     for (_, close) in pairs.iter().rev() {
         for c in &leading_comments(cx.grammar, close) {
             parts.extend([hardline(), comment_doc(c)]);
@@ -218,7 +222,13 @@ fn sequence(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
         parts.push(sep(comma));
         parts.push(d);
     }
-    Ok(group(concat(parts)))
+    // (the comment in front of the parentheses of a returned sequence stands in front of it as
+    // one in front of its first item does: the items go one per line)
+    let held = outer(node);
+    let returned = held != *node
+        && parent(node)
+            .is_some_and(|p| matches!(p.kind(), k::RETURN_STATEMENT | k::THROW_STATEMENT));
+    Ok(cx.group_broken_by_comment_before(returned, concat(parts), &held))
 }
 
 /// `return a;`, `throw b;`: a binary or sequence argument that does not fit goes in parentheses
@@ -233,7 +243,7 @@ fn return_or_throw(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let arg_u = un(arg);
     let asi = super::util::detach_asi(cx, node);
     let printed = cx.format(arg)?;
-    let body = if has_leading_own_line_comment(cx, arg) {
+    let body = if cx.has_leading_own_line_comment(arg) {
         concat(vec![
             lit(" ("),
             indent(concat(vec![hardline(), printed])),

@@ -1,8 +1,7 @@
 //! Rules about the text of literals: irregular whitespace and number precision.
 //!
-//! concept: new no-irregular-whitespace, new no-loss-of-precision
+//! concept: new no-irregular-whitespace, number-precision
 //! what: no-irregular-whitespace: Irregular whitespace characters in source.
-//! what: no-loss-of-precision: Number literals that lose precision.
 
 use super::{Check, code_text, span};
 use crate::generated::kind as k;
@@ -61,55 +60,8 @@ pub(super) fn irregular_whitespace(c: &Check, root: &SyntaxNode, ctx: &mut RuleC
     }
 }
 
-/// Does the number literal `raw` not read back as itself?
-fn loses_precision(raw: &str) -> bool {
-    let s = raw.replace('_', "").to_ascii_lowercase();
-    let legacy_octal =
-        s.len() > 1 && s.starts_with('0') && s.bytes().all(|b| (b'0'..=b'7').contains(&b));
-    let (radix, digits) = match (s.get(..2), s.as_str()) {
-        (Some("0x"), _) => (16, &s[2..]),
-        (Some("0o"), _) => (8, &s[2..]),
-        (Some("0b"), _) => (2, &s[2..]),
-        (_, _) if legacy_octal => (8, &s[1..]),
-        _ => (10, s.as_str()),
-    };
-    if radix != 10 {
-        // the value is exact when its significant bits (up to the last 1) fit in 53
-        let bits: String = digits
-            .chars()
-            .map(|d| {
-                format!(
-                    "{:0w$b}",
-                    d.to_digit(radix).unwrap_or(0),
-                    w = radix.ilog2() as usize
-                )
-            })
-            .collect();
-        let bits = bits.trim_start_matches('0');
-        return bits.len() > 1024 || bits.trim_end_matches('0').len() > 53;
-    }
-    let (mantissa, _) = s.split_once('e').unwrap_or((&s, ""));
-    let significant = mantissa.replace('.', "");
-    let significant = significant.trim_start_matches('0').trim_end_matches('0');
-    if significant.is_empty() {
-        return false;
-    }
-    let Ok(value) = s.parse::<f64>() else {
-        return false;
-    };
-    if !value.is_finite() {
-        return true;
-    }
-    let formatted = format!("{:.*e}", significant.len() - 1, value);
-    let digits = formatted
-        .split_once('e')
-        .map_or("", |m| m.0)
-        .replace('.', "");
-    digits.trim_end_matches('0') != significant
-}
-
 pub(super) fn loss_of_precision(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    if loses_precision(&code_text(n)) {
+    if core_rules::number_precision::loses_precision(&code_text(n)) {
         c.hit(ctx, span(ctx, n), "");
     }
 }

@@ -122,6 +122,9 @@ pub struct FileContext<'a> {
     pub text: &'a str,
     pub root: &'a SyntaxNode,
     pub grammar: &'a Grammar,
+    /// The language of the code: a dialect's own name (`scss`, `less`), also for code embedded in a
+    /// file of another language, whose `path` is the host's.
+    pub language: &'a str,
     pub lines: &'a LineIndex,
     /// The provider's methods, lambdas and local functions: body-scope rules are called once for
     /// each node of these kinds.
@@ -134,6 +137,20 @@ pub struct FileContext<'a> {
     /// The parsed code of other languages in the file, for rules that read it (a Dockerfile's
     /// `RUN` as shell).
     pub embedded: &'a [EmbeddedTree],
+    /// The cells of a program run piece by piece (a notebook's code cells), in order; empty for a
+    /// plain file. Rules with per-cell semantics read them: an import block ends at a cell's end,
+    /// a cell's last expression is its output, top-level `await` runs in the kernel's loop.
+    pub cells: &'a [TextRange],
+}
+
+/// The number of the cell of [`FileContext::cells`] that holds the code of `node` (its leading
+/// comments may belong to the cell before); 0 for a plain file.
+pub fn cell_of(cells: &[TextRange], node: &SyntaxNode, g: &Grammar) -> usize {
+    if cells.is_empty() {
+        return 0;
+    }
+    let at = crate::tree::code_start(node, g);
+    cells.partition_point(|c| c.end() <= at)
 }
 
 /// The formatter's side of a file for [`Rule::formats`] rules: its options.
@@ -400,6 +417,13 @@ pub trait Rule: Send + Sync {
         false
     }
 
+    /// Whether the rule judges a whole file (it must start with `FROM`, statements outside a
+    /// function are errors): it does not run on a fragment, a snippet embedded in a document
+    /// (`Embedded::fragment`).
+    fn whole_file(&self) -> bool {
+        false
+    }
+
     /// Whether the rule reads the symbol index ([`Rule::check_index`]): only then does a run build
     /// one.
     fn reads_index(&self) -> bool {
@@ -418,6 +442,12 @@ pub trait Rule: Send + Sync {
     /// Whether [`Rule::check_body`] does anything: a rule that returns false is not called at body
     /// nodes. The default is true; a rule with no body check says false to cost nothing there.
     fn bodies(&self) -> bool {
+        true
+    }
+
+    /// Can the rule report in a file with this text? A rule that says false is not run on the file
+    /// at all (no node of it is visited for the rule). The default is true.
+    fn applies_to_text(&self, _text: &str) -> bool {
         true
     }
 

@@ -111,23 +111,12 @@ fn node_doc(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     if kind == k::PROGRAM {
         return decl::program(cx, node);
     }
-    // The comments in front of a node that starts with a group go in front of the group: their
-    // line breaks must not break it.
-    let held = if starts_group(kind) {
-        cx.first_token(node).filter(|t| !cx.is_held_leading(t))
-    } else {
-        None
-    };
-    if let Some(t) = &held {
-        cx.hold_leading(t);
-    }
-    let doc = decl::rule(cx, node, kind)
-        .or_else(|| stmt::rule(cx, node, kind))
-        .or_else(|| expr::rule(cx, node, kind))
-        .unwrap_or_else(|| generic(cx, node))?;
-    Ok(match held {
-        Some(t) => doc::concat(vec![cx.held_leading(&t), doc]),
-        None => doc,
+    // The comments in front of a node that starts with a group go in front of the group.
+    cx.with_held_leading(node, starts_group(kind), || {
+        decl::rule(cx, node, kind)
+            .or_else(|| stmt::rule(cx, node, kind))
+            .or_else(|| expr::rule(cx, node, kind))
+            .unwrap_or_else(|| generic(cx, node))
     })
 }
 
@@ -158,21 +147,9 @@ fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
 
 pub(super) use core_format::seq::{first, flat, gap, kids, last, line_comment_after};
 
-pub(super) fn el(cx: &FormatCtx<'_>, e: &SyntaxElement) -> R {
-    match e {
-        SyntaxElement::Node(n) => cx.format(n),
-        SyntaxElement::Token(t) => Ok(tok(cx, t)),
-    }
-}
+pub(super) use core_format::seq::{el_deferring as el, tok_deferring as tok};
 
-/// A token with its comments (line comments after a closer stay at the end of the line).
-fn tok(cx: &FormatCtx<'_>, t: &SyntaxToken) -> Doc {
-    core_format::seq::token_deferring_comments(cx, t, cx.comment_style.trailing_counts_after)
-}
-
-pub(super) fn is_tok(e: &SyntaxElement, text: &str) -> bool {
-    matches!(e, SyntaxElement::Token(t) if t.text() == text)
-}
+pub(super) use core_format::seq::is_tok;
 
 /// The elements one after the other with the spacing of the `[space]` rows.
 pub(super) fn seq(cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> R {

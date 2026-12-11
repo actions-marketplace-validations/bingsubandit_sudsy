@@ -38,6 +38,15 @@ pub struct Embedded {
     /// Option values the host sets for the code's language (`dialect` `ipython`), as the config
     /// would write them.
     pub settings: Vec<(String, String)>,
+    /// The regions of the file that have it are one program run piece by piece (the cells of a
+    /// notebook): their code is parsed and linted as one module, in order.
+    pub joined: bool,
+    /// The code is a piece of a program (a snippet in a document), not a whole file: rules that
+    /// judge a whole file (`Rule::whole_file`) do not run on it.
+    pub fragment: bool,
+    /// Parts of `carved` that the blanked text fills with `_` instead of blanks: a hole of the host
+    /// that is glued to the text before it (`id="${x}"`) stays a word of the code.
+    pub filled: Vec<TextRange>,
 }
 
 impl Embedded {
@@ -68,6 +77,9 @@ impl Embedded {
             lint: true,
             escaped: None,
             settings: Vec::new(),
+            joined: false,
+            fragment: false,
+            filled: Vec::new(),
         }
     }
 
@@ -88,6 +100,11 @@ impl Embedded {
             let at = usize::from(c.start() - self.range.start())
                 ..usize::from(c.end() - self.range.start());
             out.replace_range(at.clone(), &" ".repeat(at.len()));
+        }
+        for c in &self.filled {
+            let at = usize::from(c.start() - self.range.start())
+                ..usize::from(c.end() - self.range.start());
+            out.replace_range(at.clone(), &"_".repeat(at.len()));
         }
         out
     }

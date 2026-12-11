@@ -1,11 +1,12 @@
 //! What `sudsy init` learns before it asks: the languages in the working directory, the presets
 //! the binary has, and the configs of other tools that can be migrated.
 
+use super::js_config::JsConfig;
 use super::out::Out;
 use super::{NotFound, Tool, migrate};
 use anyhow::Result;
 use clap::ValueEnum;
-use provider_api::{FilePattern, LanguageProvider};
+use provider_api::LanguageProvider;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -17,18 +18,19 @@ const MAX_TIME: Duration = Duration::from_secs(2);
 pub struct Lang {
     pub name: String,
     pub files: usize,
-    /// Globs that select the files of this language (from its file matchers).
-    pub globs: Vec<String>,
+    /// Off until the project names it (`languages: { <name>: on }`).
+    pub off: bool,
     /// VS Code language ids of its crate.
     pub vscode: Vec<String>,
 }
 
 pub struct PresetInfo {
     pub name: String,
-    pub description: String,
     pub text: &'static str,
     /// Sets formatting options (a style); otherwise it only sets rule levels.
     pub style: bool,
+    /// Sets lint levels.
+    pub rules: bool,
 }
 
 pub struct Found {
@@ -40,14 +42,17 @@ pub struct Found {
 
 pub struct World {
     pub langs: Vec<Lang>,
-    /// (path, index into `langs`) of every scanned file, for checking exclusion globs.
+    /// (path, index into `langs`) of every scanned file.
     pub files: Vec<(PathBuf, usize)>,
     pub capped: bool,
     pub presets: Vec<PresetInfo>,
     pub tools: Vec<Found>,
     /// Configs that exist but cannot be read, each with what to do.
     pub problems: Vec<String>,
-    pub agent_files: [bool; 2],
+    /// JavaScript configs that only the tool itself can resolve.
+    pub js: Vec<JsConfig>,
+    /// `.claude/` exists: the agent step is on by default.
+    pub claude_dir: bool,
     pub vscode_dir: bool,
     pub github: bool,
 }
@@ -57,7 +62,7 @@ impl World {
     /// working directory.
     pub fn load(dir: &Path, providers: &[Box<dyn LanguageProvider>], tools: bool) -> Result<World> {
         let (langs, files, capped) = scan(dir, providers)?;
-        let (tools, problems) = if tools { detect() } else { Default::default() };
+        let (tools, problems, js) = if tools { detect() } else { Default::default() };
         let github = dir.join(".github").is_dir()
             || std::fs::read_to_string(dir.join(".git/config"))
                 .is_ok_and(|c| c.contains("github.com"));
@@ -68,7 +73,8 @@ impl World {
             presets: presets(providers),
             tools,
             problems,
-            agent_files: ["AGENTS.md", "CLAUDE.md"].map(|n| dir.join(n).exists()),
+            js,
+            claude_dir: dir.join(".claude").is_dir(),
             vscode_dir: dir.join(".vscode").is_dir(),
             github,
         })
@@ -83,7 +89,8 @@ impl World {
             presets: presets(providers),
             tools: Vec::new(),
             problems: Vec::new(),
-            agent_files: [false; 2],
+            js: Vec::new(),
+            claude_dir: false,
             vscode_dir: false,
             github: false,
         }
@@ -96,33 +103,31 @@ impl World {
             .find(|p| self.preset(p).is_some_and(|i| i.style))
     }
 
-    /// The languages `out` sets something for that this repository has and that stay in the
-    /// config (all of them when nothing was scanned).
-    pub fn covered(
-        &self,
-        out: &Out,
-        deselected: &std::collections::BTreeSet<String>,
-    ) -> Vec<String> {
+    /// The languages `out` sets something for that this repository has (all of them when nothing
+    /// was scanned).
+    pub fn covered(&self, out: &Out) -> Vec<String> {
         out.languages()
             .into_iter()
-            .filter(|l| !deselected.contains(l))
             .filter(|l| self.langs.is_empty() || self.langs.iter().any(|x| &x.name == l))
             .collect()
     }
 
-    pub fn preset(&self, name: &str) -> Option<&PresetInfo> {
-        self.presets.iter().find(|p| p.name == name)
+    /// One scanned file of `language` per extension, at most `max`.
+    pub fn samples(&self, language: &str, max: usize) -> Vec<&Path> {
+        let mut seen: Vec<Option<&std::ffi::OsStr>> = Vec::new();
+        let mut files = Vec::new();
+        for (path, at) in &self.files {
+            let ext = path.extension();
+            if self.langs[*at].name == language && !seen.contains(&ext) && files.len() < max {
+                seen.push(ext);
+                files.push(path.as_path());
+            }
+        }
+        files
     }
 
-    /// The presets of a language, style or rule-only, in the order the language lists them.
-    pub fn presets_of<'a>(
-        &'a self,
-        language: &'a str,
-        style: bool,
-    ) -> impl Iterator<Item = &'a PresetInfo> {
-        self.presets
-            .iter()
-            .filter(move |p| super::out::language_of(&p.name) == language && p.style == style)
+    pub fn preset(&self, name: &str) -> Option<&PresetInfo> {
+        self.presets.iter().find(|p| p.name == name)
     }
 }
 
@@ -144,37 +149,17 @@ fn describe(name: &str, text: &'static str) -> PresetInfo {
             .values()
             .any(|s| s.get("format").is_some_and(|f| f.is_object()))
     });
-    // The first sentence of the comment at the top of the file.
-    let comment: Vec<&str> = text
-        .lines()
-        .take_while(|l| l.starts_with('#'))
-        .map(|l| l.trim_start_matches('#').trim())
-        .collect();
-    let comment = comment.join(" ");
+    let rules = tree.as_object().is_some_and(|sections| {
+        sections
+            .values()
+            .any(|s| s.get("lint").is_some_and(|f| f.is_object()))
+    });
     PresetInfo {
         name: name.to_string(),
         text,
-        description: short(&comment),
         style,
+        rules,
     }
-}
-
-/// The first sentence of a preset's comment, cut at its first clause and at 60 characters.
-fn short(comment: &str) -> String {
-    let first = comment.split_once(". ").map_or(comment, |(a, _)| a);
-    let clause = [": ", "; ", " (", ", "]
-        .iter()
-        .filter_map(|m| first.find(m))
-        .min()
-        .unwrap_or(first.len());
-    let mut text = first[..clause].trim_end_matches('.').to_string();
-    if text.chars().count() > 60 {
-        let cut: String = text.chars().take(60).collect();
-        text = cut
-            .rsplit_once(' ')
-            .map_or(cut.clone(), |(a, _)| a.to_string());
-    }
-    text
 }
 
 type Scanned = (Vec<Lang>, Vec<(PathBuf, usize)>, bool);
@@ -210,7 +195,11 @@ fn scan(dir: &Path, providers: &[Box<dyn LanguageProvider>]) -> Result<Scanned> 
                 langs.push(Lang {
                     name: name.to_string(),
                     files: 0,
-                    globs: Vec::new(),
+                    off: core_config::Need::enablement(
+                        None,
+                        languages::enabled_by_default(providers[i].crate_name()),
+                        core_config::enable_all(),
+                    ) != core_config::Enablement::On,
                     vscode: crate_ids(providers, name),
                 });
                 langs.len() - 1
@@ -218,9 +207,6 @@ fn scan(dir: &Path, providers: &[Box<dyn LanguageProvider>]) -> Result<Scanned> 
         };
         langs[at].files += 1;
         files.push((path, at));
-    }
-    for lang in &mut langs {
-        lang.globs = globs(providers, &lang.name);
     }
     // Most files first, by name among equals.
     let mut order: Vec<usize> = (0..langs.len()).collect();
@@ -244,32 +230,12 @@ fn crate_ids(providers: &[Box<dyn LanguageProvider>], language: &str) -> Vec<Str
         .collect()
 }
 
-/// Globs for the files of `language`; a pattern with exceptions cannot be written as one.
-fn globs(providers: &[Box<dyn LanguageProvider>], language: &str) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for m in providers
-        .iter()
-        .filter(|p| p.language() == language)
-        .flat_map(|p| p.file_matchers())
-    {
-        let glob = match &m.pattern {
-            FilePattern::Extension(e) => format!("**/*.{e}"),
-            FilePattern::FileName(n) => format!("**/{n}"),
-            FilePattern::InDirectory { dir, extension } => format!("**/{dir}/*.{extension}"),
-            FilePattern::Except { .. } => continue,
-        };
-        if !out.contains(&glob) {
-            out.push(glob);
-        }
-    }
-    out
-}
-
 /// Every tool whose config is here and maps to something; the ones that cannot be read are
-/// returned as messages.
-fn detect() -> (Vec<Found>, Vec<String>) {
+/// returned as messages, the JavaScript ones also as such.
+fn detect() -> (Vec<Found>, Vec<String>, Vec<JsConfig>) {
     let mut tools = Vec::new();
     let mut problems: Vec<String> = Vec::new();
+    let mut js = Vec::new();
     for &tool in Tool::value_variants() {
         match migrate(tool) {
             Ok((out, source)) if !out.is_empty() => {
@@ -287,13 +253,19 @@ fn detect() -> (Vec<Found>, Vec<String>) {
             }
             Ok(_) => {}
             Err(e) if e.downcast_ref::<NotFound>().is_some() => {}
-            Err(e) => {
-                let text = format!("{e:#}");
-                if !problems.contains(&text) {
-                    problems.push(text);
+            Err(e) => match e.downcast::<JsConfig>() {
+                Ok(config) => {
+                    problems.push(config.message.clone());
+                    js.push(config);
                 }
-            }
+                Err(e) => {
+                    let text = format!("{e:#}");
+                    if !problems.contains(&text) {
+                        problems.push(text);
+                    }
+                }
+            },
         }
     }
-    (tools, problems)
+    (tools, problems, js)
 }

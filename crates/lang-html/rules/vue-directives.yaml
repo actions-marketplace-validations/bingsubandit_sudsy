@@ -91,7 +91,7 @@ why: >-
 
   To fix, write `@click="go"`.
 example: "<b @click>   <b @click=\"go\">"
-severity: warn
+severity: off
 category: correctness
 ---
 id: valid-v-model

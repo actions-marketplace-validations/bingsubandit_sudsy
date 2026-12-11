@@ -10,6 +10,7 @@ mod bitset;
 mod build;
 mod graph;
 mod solver;
+mod values;
 
 pub use analyses::{
     DeadStore, Reachability, assigned_before_use, dead_stores, liveness, reachability,
@@ -21,3 +22,4 @@ pub use graph::{
     Block, BodyGraph, Edge, EdgeKind, Local, LocalKind, Op, OpFlags, OpKind, body_kind,
 };
 pub use solver::{Direction, Lattice, Solution, solve};
+pub use values::{Finding, Kind as ValueKind, Spec as ValueSpec, analyze as analyze_values};

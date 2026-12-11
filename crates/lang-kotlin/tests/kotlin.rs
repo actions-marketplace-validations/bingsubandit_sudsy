@@ -153,10 +153,29 @@ fn conformance() {
     );
 }
 
-/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
+/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments),
+/// with ktlint's layout (`presets/ktlint.yaml`), which the expectations were written for.
 #[track_caller]
 fn fmt(input: &str) -> String {
-    core_format::testing::assert_formats(&Formatting::new(provider(), "A.kt"), input)
+    use core_config::OptionValue::{Int, String as S};
+    let mut formatting = Formatting::new(provider(), "A.kt");
+    formatting.options = vec![
+        ("function_signature_wrap_min_parameters", Int(2)),
+        ("assignment_layout", S("multiline".into())),
+    ];
+    core_format::testing::assert_formats(&formatting, input)
+}
+
+#[test]
+fn the_defaults_wrap_at_four_parameters_and_keep_short_values_on_the_line() {
+    let out = core_format::testing::assert_formats(
+        &Formatting::new(provider(), "A.kt"),
+        "fun f(a: Int, b: Int, c: Int) = a\nfun g(a: Int, b: Int, c: Int, d: Int) = a\n",
+    );
+    assert_eq!(
+        out,
+        "fun f(a: Int, b: Int, c: Int) = a\n\nfun g(\n    a: Int,\n    b: Int,\n    c: Int,\n    d: Int,\n) = a\n"
+    );
 }
 
 #[test]
@@ -217,6 +236,16 @@ fn a_layout_wrapped_branch_is_stable() {
     assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
 }
 
+/// An `if` expression inside a longer expression that the layout moved to a later column: braces
+/// are decided on that column, and formatting the output changes nothing more.
+#[test]
+fn an_if_expression_moved_by_the_layout_is_stable() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = "class A {\n    fun f(): String =\n        \"TestScope[\" + (if (finished) \"test ended\" else if (entered) \"test started\" else \"test not started\") + \"]\"\n}\n";
+    let out = Subject::format(&formatting, src).unwrap();
+    assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
+}
+
 /// An annotated primary constructor goes below the name with everything after it one level in; a
 /// raw string before `trimIndent()` takes the indentation of its code; the arguments of a
 /// supertype call are one level deeper; the `;` after enum entries stays at the entries' level.
@@ -231,6 +260,15 @@ fn ktlint_class_header_raw_string_and_enum_semicolon() {
     assert_eq!(
         fmt("enum class E {\n    A,\n    B,\n    ;\n}\n"),
         "enum class E {\n    A,\n    B,\n    ;\n}\n"
+    );
+}
+
+/// The `;` that is the empty body of a loop stays.
+#[test]
+fn the_semicolon_of_an_empty_loop_body_stays() {
+    assert_eq!(
+        fmt("fun f() {\n    while (a());\n    for (i in b);\n}\n"),
+        "fun f() {\n    while (a());\n    for (i in b);\n}\n"
     );
 }
 
@@ -330,6 +368,7 @@ fn unit_body_template_braces_tight_comments_and_enum_semicolon() {
         fmt("fun f() {\n    throw E()\n}\n"),
         "fun f(): Unit = throw E()\n"
     );
+    assert_eq!(fmt("fun f(): L<T>{ return a }\n"), "fun f(): L<T> = a\n");
     assert_eq!(
         fmt("fun f(): T {\n    throw E()\n}\n"),
         "fun f(): T = throw E()\n"
@@ -358,4 +397,34 @@ fn unit_body_template_braces_tight_comments_and_enum_semicolon() {
         fmt("enum class E {\n    A,\n    B;\n}\n"),
         "enum class E {\n    A,\n    B,\n}\n"
     );
+}
+
+/// A one-call chain whose call ends in a lambda block wraps before the call (ktlint).
+#[test]
+fn a_one_call_chain_with_a_lambda_block_wraps() {
+    assert_eq!(
+        fmt("fun f() {\n    w.execute(T.S, { a }) {\n        g(it)\n    }.result\n}\n"),
+        "fun f() {\n    w\n        .execute(T.S, { a }) {\n            g(it)\n        }.result\n}\n"
+    );
+}
+
+/// A chain of one call whose arguments break (a trailing comma follows) stays hugged on the
+/// second format: the broken argument list of the output must not make the chain wrap.
+#[test]
+fn a_one_call_chain_with_broken_arguments_is_stable() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = format!(
+        "val x = zzz.providers.gradleProperty(\"{}\").orNull\n",
+        "k".repeat(78)
+    );
+    let out = Subject::format(&formatting, &src).unwrap();
+    assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
+}
+
+/// A line comment after an annotation does not push the value of the declaration below its `=`.
+#[test]
+fn a_comment_after_an_annotation_leaves_the_value_after_the_operator() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = "@Suppress(\"A\") // c\nfun f(): Int = g(1)\n";
+    assert_eq!(Subject::format(&formatting, src).unwrap(), src);
 }

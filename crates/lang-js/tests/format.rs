@@ -5,14 +5,28 @@ use core_config::OptionValue;
 use core_format::testing::assert_formats;
 use provider_api::format_testing::Formatting;
 
+/// Prettier's double quotes, which the expectations were checked with (the default is single).
+fn double() -> (&'static str, OptionValue) {
+    ("quote_style", OptionValue::String("double".into()))
+}
+
 fn fmt(input: &str) -> String {
-    assert_formats(&Formatting::new(lang_js::provider(), "a.ts"), input)
+    fmt_with(Vec::new(), input)
 }
 
 fn fmt_with(options: Vec<(&'static str, OptionValue)>, input: &str) -> String {
     let mut subject = Formatting::new(lang_js::provider(), "a.ts");
-    subject.options = options;
+    subject.options = [vec![double()], options].concat();
     assert_formats(&subject, input)
+}
+
+#[test]
+fn strings_are_single_quoted_by_default() {
+    let subject = Formatting::new(lang_js::provider(), "a.ts");
+    assert_eq!(
+        assert_formats(&subject, "a = \"x\" + 'y' + \"it's\";\n"),
+        "a = 'x' + 'y' + \"it's\";\n"
+    );
 }
 
 #[test]
@@ -67,6 +81,20 @@ fn literals_are_restyled_inside_unformatted_expressions() {
 fn comment_between_case_label_and_block_is_kept_once() {
     let out = fmt("switch(x) {\n  default: /* comment */\n    {break;}\n}\n");
     assert_eq!(out.matches("/* comment */").count(), 1);
+}
+
+#[test]
+fn comment_before_a_block_statement_does_not_move_into_it() {
+    let out = fmt("a(1)//\n{}\n");
+    assert_eq!(out, "a(1); //\n{\n}\n");
+}
+
+/// Each input once changed on a second format: a block comment after the last comma of a padded
+/// list, and a line comment right after a declaration keyword.
+#[test]
+fn comments_in_lists_and_after_keywords_are_stable() {
+    assert_eq!(fmt("x = {a: 1, /* c */}\n"), "x = { a: 1 /* c */ };\n");
+    assert_eq!(fmt("let//\nx=1\n"), "let x = 1; //\n");
 }
 
 #[test]
@@ -506,8 +534,51 @@ fn a_call_on_a_name_at_the_head_of_a_chain_keeps_its_argument_spacing() {
 }
 
 #[test]
+fn a_comment_after_the_dot_of_a_chain_moves_to_the_line_end() {
+    assert_eq!(
+        fmt("replace. // c\n  replace(/x/g, function (match) {\n  });\n"),
+        "replace.replace(/x/g, function (match) {}); // c\n"
+    );
+}
+
+#[test]
+fn a_line_comment_after_a_dropped_paren_in_a_ternary_moves_to_the_line_end() {
+    assert_eq!(
+        fmt("x = p ? null : ( // c\n  foo\n);\n"),
+        "x = p ? null : foo; // c\n"
+    );
+}
+
+#[test]
 fn a_comparison_inside_a_logical_chain_breaks_only_when_it_does_not_fit() {
     // `!=` is grouped with its right side although its parent is another kind of binary chain.
     let src = "const second =\n  thing != null &&\n  veryLongFunctionName(argumentNumberOne, argumentNumberTwo, argumentNumber3)\n    .x != null;\n";
     assert_eq!(fmt(src), src);
+}
+
+#[test]
+fn comment_after_the_trailing_comma_of_a_hugged_call_stays() {
+    // The hugged layouts print no trailing comma, which would lose the comment after it.
+    assert_eq!(fmt("f(() => {}, // c\n);\n"), "f(\n  () => {}, // c\n);\n");
+}
+
+#[test]
+fn a_type_cast_after_return_keeps_its_parentheses() {
+    // The comment is a trailing comment of `return`, not a leading one of the `(`.
+    let src = "function f() {\n  return /** @type {A} */ (/** @type {B} */ (x));\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
+#[test]
+fn comment_after_the_dot_of_a_chain_link_ends_the_line_before() {
+    fmt(
+        "function f() {\n  return String(x).\n    replace(/a/g, 'b'). // c1\n    replace(/c/g, function (m) {\n      return 1;\n    });\n}\n",
+    );
+}
+
+#[test]
+fn nested_conditional_after_a_line_comment_indents_its_test_once() {
+    fmt(
+        "a({x: [function () {\nmodule.exports = T ? classofRaw : function (it) {\n  return it === undefined ? 'Undefined' : it === null ? 'Null'\n    // @@toStringTag case\n    : typeof (tag = tryGet(O = Object(it), TO_STRING_TAG)) == 'string' ? tag\n    // builtinTag case\n    : CORRECT_ARGUMENTS ? classofRaw(O)\n    // ES3 arguments fallback\n    : (result = classofRaw(O)) == 'Object' && isCallable(O.callee) ? 'Arguments' : result;\n};\n}]});\n",
+    );
 }

@@ -13,6 +13,9 @@ category: suspicious
 rule:
   kind: SetOperator
   regex: '(?i)^union\s*$'
+fix-regex: '(?i)^(?<U>union)'
+fix: '$U DISTINCT'
+fix-kind: safe
 ---
 id: prefer-coalesce
 message: use COALESCE, which every dialect has, instead of IFNULL or NVL
@@ -75,11 +78,14 @@ why: >-
 
   To fix, remove the `ELSE NULL`.
 example: 'select case when a then 1 else null end from t'
-severity: warn
+severity: off
 category: cleanup
 rule:
   kind: ElseClause
   regex: '(?i)^else\s+null\s*$'
+fix: ''
+fix-trim-before: true
+fix-kind: safe
 ---
 id: implicit-alias
 message: write AS before the alias

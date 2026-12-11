@@ -5,8 +5,8 @@
 use crate::position::apply_change;
 use core_config::{ConfigError, EditorConfig};
 use core_incremental::{
-    Database, Db, File, Siblings, is_manifest, is_source, manifest_changed, manifests,
-    open_projects, reads_index, source_globs,
+    Database, Db, File, Siblings, for_one_file, is_manifest, is_source, lint, manifest_changed,
+    manifests, open_projects, reads_index, source_globs,
 };
 use languages::{Project, installed::Checker};
 use lsp_types::TextDocumentContentChangeEvent;
@@ -46,6 +46,8 @@ pub struct Workspace {
     index_dirty: bool,
     /// Source files that changed on disk while not open, applied by the next `refresh_index`.
     changed_sources: Vec<PathBuf>,
+    /// Set by the `new` diagnostics scope: the files at `HEAD` the findings are compared with.
+    pub(crate) head: Option<Arc<crate::scope::HeadFiles>>,
 }
 
 impl Workspace {
@@ -55,8 +57,13 @@ impl Workspace {
         root: PathBuf,
         providers: Vec<Box<dyn LanguageProvider>>,
     ) -> (Workspace, Option<String>) {
+        Self::with_database(root, Database::new(providers))
+    }
+
+    /// [`Workspace::new`] on a given database (tests hook its events).
+    pub fn with_database(root: PathBuf, db: Database) -> (Workspace, Option<String>) {
         let mut workspace = Workspace {
-            db: Database::new(providers),
+            db,
             root,
             project: None,
             docs: HashMap::new(),
@@ -65,6 +72,7 @@ impl Workspace {
             index_open: false,
             index_dirty: false,
             changed_sources: Vec::new(),
+            head: None,
         };
         workspace.db.prestart();
         let error = workspace.reload_config();
@@ -77,6 +85,11 @@ impl Workspace {
         let roots = [self.root.clone()];
         let found = core_workspace::discover_files(&roots, &project.filter()).unwrap_or_default();
         self.db.open_project(&roots, &found);
+    }
+
+    /// `new`: documents show only the findings their text at `HEAD` does not have.
+    pub fn set_new_scope(&mut self, new: bool) {
+        self.head = new.then(|| Arc::new(crate::scope::HeadFiles::new(&self.root)));
     }
 
     /// Reads the config and the `.editorconfig` values again, for every open document. Returns
@@ -124,6 +137,21 @@ impl Workspace {
                     .any(|f| f.file.as_deref() == Some(path))
                     || p.extensions.files.iter().any(|f| f == path)
             })
+    }
+
+    /// Whether the project handles the language of `path` (`languages:` over the language's
+    /// `enabled_by_default`); without a project, the defaults.
+    fn language_enabled(&self, path: &Path) -> bool {
+        let Some(index) = self.db.provider_index(path) else {
+            return false;
+        };
+        let provider = self.db.providers()[index].as_ref();
+        match &self.project {
+            Some(project) => project.enablement(provider).1 == core_config::Enablement::On,
+            None => {
+                languages::enabled_by_default(provider.crate_name()) || core_config::enable_all()
+            }
+        }
     }
 
     /// `(language, why)` when `path` is a known language that is not installed.
@@ -174,7 +202,9 @@ impl Workspace {
     pub fn open(&mut self, path: PathBuf, version: i32, text: String) -> bool {
         // A file the config excludes (a package cache, generated code) gets no diagnostics and no
         // formatting, though the editor opened it.
-        if !self.db.supports(&path) || self.project.as_ref().is_some_and(|p| p.is_excluded(&path)) {
+        if !self.language_enabled(&path)
+            || self.project.as_ref().is_some_and(|p| p.is_excluded(&path))
+        {
             return false;
         }
         let skipped = self.missing_language(&path).is_some();
@@ -233,6 +263,21 @@ impl Workspace {
             && let Some(background) = &mut self.background
         {
             Arc::make_mut(background).insert(path.to_path_buf(), file);
+            self.warm_background([file]);
+        }
+    }
+
+    /// Lints background files for the project phase of `analysis: deep` while holding their trees
+    /// only for the pass: they keep their facts, not their trees. Open documents keep the
+    /// memoized trees the editor features share.
+    fn warm_background(&self, files: impl IntoIterator<Item = File>) {
+        if !self.is_deep() {
+            return;
+        }
+        for file in files {
+            for_one_file(|| {
+                let _ = lint(&self.db, file);
+            });
         }
     }
 
@@ -332,7 +377,7 @@ impl Workspace {
         let mut checker = Checker::new(self.db.providers());
         let mut background = HashMap::new();
         for path in paths {
-            if !self.db.supports(&path) || self.docs.contains_key(&path) {
+            if !self.language_enabled(&path) || self.docs.contains_key(&path) {
                 continue;
             }
             let kept = old.get(&path).copied().filter(|_| !changed.contains(&path));
@@ -347,6 +392,7 @@ impl Workspace {
                 background.insert(path, file);
             }
         }
+        self.warm_background(background.values().copied());
         self.background = Some(Arc::new(background));
     }
 
@@ -369,7 +415,7 @@ impl Workspace {
         let mut background = HashMap::new();
         let mut checker = Checker::new(self.db.providers());
         for path in paths {
-            if self.db.supports(&path)
+            if self.language_enabled(&path)
                 && checker.missing(&path).is_none()
                 && !self.docs.contains_key(&path)
                 && let Some(file) = self.read(&path)
@@ -377,6 +423,7 @@ impl Workspace {
                 background.insert(path, file);
             }
         }
+        self.warm_background(background.values().copied());
         self.background = Some(Arc::new(background));
     }
 

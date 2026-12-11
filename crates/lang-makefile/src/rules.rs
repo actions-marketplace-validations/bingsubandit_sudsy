@@ -136,7 +136,7 @@ rule! {
     pub TimestampExpanded {
         id: "timestamp-expanded",
         category: Suspicious,
-        default: Warn,
+        default: Off,
         description: "Reports a variable whose value runs `date` and that is not simply expanded (`:=`, \
                   `::=`): every use runs `date` again and the values differ within one build.",
         why: "A recursively expanded variable (`=`) runs its text each time it is used, so a build \

@@ -24,7 +24,13 @@ for b in static packed; do
 done
 echo "packs: $(cat "$work"/sudsy-*-"$(rustc -vV | sed -n 's/^host: //p')".* 2>/dev/null | wc -c) bytes (all, raw)"
 
-us() { local s e; s=$(date +%s%N); "$@" >/dev/null 2>&1; e=$(date +%s%N); echo $(((e - s) / 1000))  ; }
+us() {
+  local s e
+  s=$(date +%s%N)
+  "$@" >/dev/null 2>&1
+  e=$(date +%s%N)
+  echo $(((e - s) / 1000))
+}
 mkdir -p "$work/small"
 printf '[package]\nname   = "x"\nversion="1"\n' >"$work/small/a.toml"
 for round in 1 2 3; do
@@ -32,7 +38,7 @@ for round in 1 2 3; do
     for what in version format; do
       sum=0
       for _ in $(seq 200); do
-        if [ $what = version ]; then t=$(us "$work/$b$exe" --version); else t=$(us "$work/$b$exe" format "$work/small/a.toml"); fi
+        if [ "$what" = version ]; then t=$(us "$work/$b$exe" --version); else t=$(us "$work/$b$exe" format "$work/small/a.toml"); fi
         sum=$((sum + t))
       done
       echo "$b round $round startup $what: mean $((sum / 200)) us"
@@ -46,7 +52,13 @@ done
 for i in $(seq 0 59999); do
   printf '[t%d]\nname = "item %d"\nvalues = [1, 2, 3, %d]\nenabled = true\n\n' "$i" "$i" "$i"
 done >"$work/big.toml"
-ms() { local s e; s=$(date +%s%N); "$@" >/dev/null 2>&1; e=$(date +%s%N); echo $(((e - s) / 1000000)); }
+ms() {
+  local s e
+  s=$(date +%s%N)
+  "$@" >/dev/null 2>&1
+  e=$(date +%s%N)
+  echo $(((e - s) / 1000000))
+}
 for round in 1 2 3; do
   for b in static packed; do
     t=()

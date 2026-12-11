@@ -29,17 +29,20 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | actionlint | 87.0% | `cbdd3e85` | 43 | 5 | 30 | 0 | 0 | 0 | 8 | 0 |
 | angular-eslint | 99.8% | `b314ffb4` | 44 | 10 | 4 | 20 | 0 | 0 | 10 | 20 |
+| ansible-lint | 86.5% | `81899480` | 54 | 12 | 0 | 33 | 0 | 9 | 0 | 33 |
 | biome | - | - | 34 | 13 | 6 | 2 | 0 | 13 | 0 | 2 |
 | blinter | 85.1% | `032e2f36` | 144 | 34 | 5 | 72 | 0 | 33 | 0 | 72 |
 | buf | 89.7% | `2a570ae8` | 47 | 22 | 3 | 0 | 0 | 0 | 22 | 0 |
 | checkmake | 100.0% | `7514c1f3` | 5 | 4 | 1 | 0 | 0 | 0 | 0 | 0 |
-| checkstyle | 88.6% | `f29ba2f0` | 132 | 37 | 24 | 65 | 0 | 6 | 0 | 65 |
+| checkstyle | 88.6% | `9129483d` | 132 | 37 | 24 | 65 | 0 | 6 | 0 | 65 |
 | clang-format | - | - | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| clippy | - | - | 508 | 0 | 0 | 66 | 0 | 0 | 442 | 66 |
 | cmake-lint | 97.2% | `92bc171a` | 35 | 8 | 0 | 24 | 0 | 0 | 3 | 24 |
+| cppcheck | 3.4% | `2fa2a439` | 45 | 0 | 3 | 26 | 0 | 5 | 11 | 26 |
 | csharpier | - | - | 16 | 11 | 5 | 0 | 0 | 0 | 0 | 0 |
 | dockerfmt | - | - | 7 | 3 | 0 | 0 | 0 | 3 | 1 | 0 |
 | dotnet-format-editorconfig | - | - | 56 | 50 | 3 | 0 | 1 | 1 | 1 | 0 |
-| eslint | 100.0% | `7514c1f3` | 292 | 95 | 22 | 135 | 0 | 19 | 21 | 135 |
+| eslint | 100.0% | `d5043d40` | 292 | 95 | 22 | 135 | 0 | 19 | 21 | 135 |
 | eslint-plugin-jsonc | 100.0% | `7514c1f3` | 44 | 35 | 7 | 0 | 0 | 2 | 0 | 0 |
 | eslint-plugin-svelte | 100.0% | `7514c1f3` | 85 | 19 | 9 | 54 | 0 | 3 | 0 | 54 |
 | eslint-plugin-vue | 88.8% | `7514c1f3` | 256 | 45 | 58 | 149 | 0 | 4 | 0 | 149 |
@@ -51,27 +54,30 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | html-validate | 92.5% | `2607e39a` | 97 | 34 | 40 | 20 | 0 | 1 | 2 | 20 |
 | htmlhint | 91.6% | `0c8a3dcc` | 44 | 10 | 7 | 27 | 0 | 0 | 0 | 27 |
 | ktlint | 92.3% | `bede0bee` | 100 | 53 | 11 | 36 | 0 | 0 | 0 | 36 |
+| kube-linter | 89.9% | `eb5d4d90` | 26 | 13 | 0 | 11 | 0 | 2 | 0 | 11 |
+| kubeconform | 96.1% | `81899480` | 10 | 2 | 0 | 8 | 0 | 0 | 0 | 8 |
 | markdownlint | 99.0% | `7514c1f3` | 53 | 23 | 19 | 0 | 0 | 0 | 11 | 0 |
 | mbake | - | - | 17 | 9 | 1 | 0 | 0 | 0 | 7 | 0 |
 | php-cs-fixer | - | - | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | phpstan | 36.3% | `062a8f18` | 19 | 0 | 7 | 10 | 0 | 2 | 0 | 10 |
 | prettier | - | - | 59 | 38 | 9 | 2 | 0 | 3 | 7 | 2 |
-| psscriptanalyzer | 87.1% | `7514c1f3` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
+| psscriptanalyzer | 87.1% | `eb292297` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
 | revive | 97.5% | `1d6de91f` | 105 | 12 | 4 | 7 | 0 | 0 | 82 | 7 |
 | roslynator | 0.4% | `66718389` | 340 | 28 | 7 | 286 | 18 | 1 | 0 | 286 |
 | rubocop | 96.2% | `7514c1f3` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |
-| ruff | 94.6% | `7514c1f3` | 980 | 134 | 1 | 687 | 0 | 18 | 140 | 687 |
+| ruff | 94.5% | `5f7a9ddb` | 981 | 135 | 1 | 687 | 0 | 18 | 140 | 687 |
+| rustfmt | - | - | 15 | 8 | 0 | 0 | 0 | 2 | 5 | 0 |
 | shellcheck | 86.6% | `7514c1f3` | 520 | 19 | 22 | 0 | 0 | 0 | 479 | 0 |
 | shfmt | - | - | 9 | 1 | 1 | 0 | 0 | 3 | 4 | 0 |
 | sqlfluff | 90.2% | `bede0bee` | 97 | 47 | 0 | 31 | 0 | 0 | 19 | 31 |
 | stylecop | 87.3% | `e98263ba` | 197 | 126 | 10 | 1 | 39 | 21 | 0 | 1 |
 | stylelint | 94.8% | `7514c1f3` | 150 | 90 | 11 | 45 | 0 | 0 | 4 | 45 |
-| stylelint-less | 85.4% | `7514c1f3` | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 5 |
+| stylelint-less | 85.2% | `` | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 5 |
 | stylelint-scss | 89.9% | `7514c1f3` | 71 | 16 | 2 | 52 | 0 | 0 | 1 | 52 |
 | taplo | - | - | 23 | 11 | 7 | 0 | 0 | 0 | 5 | 0 |
 | terraform | - | - | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | tflint | 93.0% | `7514c1f3` | 20 | 8 | 4 | 0 | 0 | 0 | 8 | 0 |
-| typescript-eslint | 100.0% | `7514c1f3` | 136 | 10 | 16 | 34 | 0 | 9 | 67 | 34 |
+| typescript-eslint | 100.0% | `` | 136 | 10 | 16 | 34 | 0 | 9 | 67 | 34 |
 | yamllint | 98.5% | `dc16e446` | 66 | 61 | 4 | 1 | 0 | 0 | 0 | 1 |
 <!-- /generated -->
 
@@ -108,7 +114,7 @@ Not measured:
 
 | Tool | Reason |
 |---|---|
-| clang-tidy | no catalog, and Sudsy has no C or C++ lint rules; a share would be 0 by construction |
+| clang-tidy | measured, no target: its no-config default is `clang-diagnostic-*` (compiler diagnostics), 5,613 of 6,594 corpus files do not compile without a compile database, see [development/parity.md](../development/parity.md) |
 | detekt, PMD, PHPCS | not catalogued |
 | eslint-plugin-jsonc | the JSON corpus is a parser test suite (JSONTestSuite), no real-world files |
 | stylelint-scss, stylelint-less | plugin rules without a recommended set of their own; need SCSS and Less configs and parsers |

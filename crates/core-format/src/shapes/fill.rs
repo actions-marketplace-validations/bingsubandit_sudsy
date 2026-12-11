@@ -200,3 +200,99 @@ fn merge(parts: &mut Vec<Part>, text: bool) {
         i -= 1;
     }
 }
+
+/// Which alternatives of [`alternatives`] are short enough to be filled.
+pub struct AlternativeStyle<'a> {
+    /// The separator token (`|`).
+    pub bar: &'a str,
+    /// An alternative of at most this many characters is short.
+    pub short: usize,
+    /// So is one of at most `plain` characters that has none of the characters in `complex` and
+    /// does not start with one in `not_first`.
+    pub plain: usize,
+    pub complex: &'a [char],
+    pub not_first: &'a [char],
+    /// Parents whose pattern stands at their own indentation.
+    pub flush_in: &'a [core_syntax::SyntaxKind],
+    /// Columns that the filled lines keep free behind an alternative that another follows.
+    pub reserve: usize,
+}
+
+/// `a | b | c`: on one line when it fits, else one alternative per line with the separator in
+/// front; alternatives that are all short (and have no comments) fill the lines instead.
+pub fn alternatives(
+    cx: &crate::FormatCtx<'_>,
+    node: &core_syntax::SyntaxNode,
+    style: &AlternativeStyle<'_>,
+    print: &dyn Fn(&core_syntax::SyntaxElement) -> Result<Doc, crate::FormatError>,
+) -> Result<Doc, crate::FormatError> {
+    use core_syntax::SyntaxElement;
+    let els = crate::seq::kids(cx, node);
+    let is_bar = |e: &SyntaxElement| crate::seq::is_tok(e, style.bar);
+    let has_comments = |e: &SyntaxElement| matches!(e, SyntaxElement::Token(t) if crate::comments::token_has_comments(cx.grammar, t));
+    let mut parts = Vec::new();
+    let mut first = true;
+    let mut bar = false;
+    for e in &els {
+        if is_bar(e) {
+            if first {
+                parts.push(doc::text(format!("{} ", style.bar)));
+            } else if has_comments(e) {
+                // (a comment after the bar: the bar stays at the end of its line)
+                parts.push(doc::lit(" "));
+                parts.push(print(e)?);
+            } else {
+                bar = true;
+            }
+            continue;
+        }
+        if !first {
+            parts.push(doc::line());
+            if bar {
+                parts.push(doc::text(format!("{} ", style.bar)));
+            }
+        }
+        bar = false;
+        parts.push(print(e)?);
+        first = false;
+    }
+    let short = |t: &str| {
+        t.len() <= style.short
+            || t.len() <= style.plain
+                && !t.contains(style.complex)
+                && !t.starts_with(style.not_first)
+    };
+    // (comments in front of the first alternative stand in front of the whole pattern)
+    let first_el = els.iter().find(|e| !is_bar(e));
+    let commented = |e: &SyntaxElement| match e {
+        SyntaxElement::Token(t) if first_el == Some(e) => {
+            !crate::comments::trailing_comments(cx.grammar, t).is_empty()
+        }
+        _ => has_comments(e),
+    };
+    let simple = !els.iter().any(commented)
+        && els.iter().filter(|e| !is_bar(e)).all(|e| match e {
+            SyntaxElement::Token(t) => short(t.text()),
+            _ => short(&e.to_string()),
+        });
+    let body = if simple {
+        let mut items = Vec::new();
+        let mut cur = Vec::new();
+        for p in parts {
+            if matches!(p, Doc::Line) {
+                items.push(doc::concat(std::mem::take(&mut cur)));
+                items.push(doc::fill_gap_by(p, style.reserve));
+            } else {
+                cur.push(p);
+            }
+        }
+        items.push(doc::concat(cur));
+        doc::fill(items)
+    } else {
+        doc::group(doc::concat(parts))
+    };
+    let flush = node
+        .parent()
+        .is_some_and(|p| style.flush_in.contains(&p.kind()));
+    Ok(if flush { body } else { doc::indent(body) })
+}

@@ -1,0 +1,676 @@
+{
+ "analysis": {
+  "bracket_same_line": {
+   "default_loss": 3.43,
+   "margin": 3.43,
+   "signal": "clear",
+   "spread": 3.43,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "content_newline_with_attributes": {
+   "default_loss": 0.0,
+   "margin": 6.65,
+   "signal": "clear",
+   "spread": 6.65,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "content_newline_with_elements": {
+   "default_loss": 0.0,
+   "margin": 1.72,
+   "signal": "weak",
+   "spread": 1.72,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "dialect": {
+   "default_loss": null,
+   "margin": 0.61,
+   "signal": "weak",
+   "spread": 1.13,
+   "tie": [
+    "template"
+   ],
+   "winner": "template"
+  },
+  "embedded_language_formatting": null,
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 22.43,
+   "signal": "clear",
+   "spread": 22.43,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 0.58,
+   "signal": "weak",
+   "spread": 0.58,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_comment_lines": {
+   "default_loss": 0.0,
+   "margin": 0.33,
+   "signal": "weak",
+   "spread": 0.33,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "indent_expression_operands": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 30.08,
+   "signal": "clear",
+   "spread": 50.81,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 17.28,
+   "signal": "clear",
+   "spread": 17.28,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 15.66,
+   "margin": 5.93,
+   "signal": "clear",
+   "spread": 15.66,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_attributes_per_line": {
+   "default_loss": 0.0,
+   "margin": 7.2,
+   "signal": "clear",
+   "spread": 19.25,
+   "tie": [
+    "0"
+   ],
+   "winner": "0"
+  },
+  "self_closing_space": {
+   "default_loss": 0.0,
+   "margin": 0.68,
+   "signal": "weak",
+   "spread": 0.68,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "single_attribute_per_line": {
+   "default_loss": 0.0,
+   "margin": 19.25,
+   "signal": "clear",
+   "spread": 19.25,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "void_element_style": {
+   "default_loss": 0.57,
+   "margin": 0.57,
+   "signal": "weak",
+   "spread": 0.57,
+   "tie": [
+    "omit"
+   ],
+   "winner": "omit"
+  },
+  "whitespace_sensitivity": {
+   "default_loss": 5.6,
+   "margin": 5.6,
+   "signal": "clear",
+   "spread": 9.61,
+   "tie": [
+    "strict"
+   ],
+   "winner": "strict"
+  }
+ },
+ "configs": {
+  "options": {
+   "bracket_same_line": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "true": {
+     "projects": 4,
+     "tools": {
+      "prettier": 4
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 18,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 17,
+      "prettier": 2
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 19,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 18
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 15,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 12,
+      "prettier": 2
+     }
+    },
+    "4": {
+     "projects": 5,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 4
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 18,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 17,
+      "prettier": 1
+     }
+    },
+    "tab": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "120": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    },
+    "80": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1,
+      "prettier": 2
+     }
+    },
+    "88": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "whitespace_sensitivity": {
+    "css": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   }
+  },
+  "projects": 30,
+  "projects_with_config": 21,
+  "tool_projects": {
+   "editorconfig": 20,
+   "prettier": 8
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "google": "Google HTML/CSS Style Guide",
+   "whatwg": "WHATWG HTML spec examples"
+  },
+  "options": {
+   "bracket_same_line": {
+    "tool": false
+   },
+   "content_newline_with_elements": {
+    "preset:html/html-eslint-recommended": true
+   },
+   "dialect": {
+    "preset:html/html-eslint-recommended": "template-open"
+   },
+   "embedded_language_formatting": {
+    "tool": "auto"
+   },
+   "indent_comment_lines": {
+    "preset:html/html-eslint-recommended": true
+   },
+   "indent_size": {
+    "google": 2,
+    "preset:html/html-eslint-recommended": 4,
+    "tool": 2
+   },
+   "indent_style": {
+    "google": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "google": "no limit",
+    "tool": 80
+   },
+   "max_attributes_per_line": {
+    "preset:html/html-eslint-recommended": 2
+   },
+   "self_closing_space": {
+    "preset:html/html-eslint-recommended": false
+   },
+   "void_element_style": {
+    "google": "omit self-closing slash on void elements (HTML5)",
+    "preset:html/html-eslint-recommended": "omit",
+    "whatwg": "either"
+   },
+   "whitespace_sensitivity": {
+    "preset:html/html-eslint-recommended": "ignore",
+    "tool": "css"
+   }
+  },
+  "tool": "Prettier 3 / html-validate"
+ },
+ "section": "html",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 138,
+    "failed": 0,
+    "lines": 14832
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 152,
+    "failed": 0,
+    "lines": 21213
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 152,
+    "failed": 0,
+    "lines": 30150
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 152,
+    "failed": 0,
+    "lines": 17931
+   }
+  },
+  "meta": {
+   "baseline_changed": 138,
+   "baseline_lines": 14832,
+   "files_per_project": {
+    "ColorlibHQ__AdminLTE": 1,
+    "StartBootstrap__startbootstrap-sb-admin-2": 8,
+    "discourse__discourse": 8,
+    "django__django": 4,
+    "facebook__docusaurus": 2,
+    "fastapi__full-stack-fastapi-template": 4,
+    "gohugoio__hugo": 8,
+    "h5bp__html5-boilerplate": 2,
+    "jekyll__jekyll": 7,
+    "mdbootstrap__mdb-ui-kit": 1,
+    "mdn__dom-examples": 8,
+    "mdn__html-examples": 7,
+    "mdn__js-examples": 8,
+    "mdn__learning-area": 8,
+    "mdn__pwa-examples": 8,
+    "mdn__web-components-examples": 8,
+    "mdn__webaudio-examples": 7,
+    "mdn__webgl-examples": 8,
+    "microsoft__Web-Dev-For-Beginners": 8,
+    "mozilla__pdf.js": 8,
+    "mrdoob__three.js": 8,
+    "pallets__flask": 7,
+    "puikinsh__Adminator-admin-dashboard": 8,
+    "wagtail__wagtail": 7
+   },
+   "files_rejected": 8,
+   "files_swept": 153,
+   "files_total": 161,
+   "projects": 24,
+   "projects_listed": 30,
+   "rejected_sample": [
+    "./django__django/django/contrib/admin/templates/admin/change_list.html",
+    "./django__django/django/contrib/admindocs/templates/admin_doc/template_tag_index.html",
+    "./django__django/django/forms/templates/django/forms/widgets/multiple_input.html",
+    "./django__django/django/forms/templates/django/forms/widgets/select.html",
+    "./jekyll__jekyll/docs/_layouts/default.html"
+   ],
+   "runs": 30,
+   "runtime_s": 9.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "bracket_same_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "true": {
+      "changed": 138,
+      "lines": 14324
+     }
+    }
+   },
+   "content_newline_with_attributes": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "true": {
+      "changed": 144,
+      "lines": 15888
+     }
+    }
+   },
+   "content_newline_with_elements": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "true": {
+      "changed": 139,
+      "lines": 15092
+     }
+    }
+   },
+   "dialect": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "html": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "template": {
+      "changed": 137,
+      "err": "error: django__django/django/contrib/admin/templates/admin/delete_confirmation.html: 10:22: template block is not closed in its element\n153 file(s) checked, 137 reformatted, 15 unchanged, 1 failed\n",
+      "failed": 1,
+      "lines": 14664
+     },
+     "template-open": {
+      "changed": 138,
+      "lines": 14754
+     }
+    }
+   },
+   "embedded_language_formatting": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "off": {
+      "changed": 138,
+      "lines": 13630
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "crlf": {
+      "changed": 153,
+      "lines": 19120
+     },
+     "lf": {
+      "changed": 138,
+      "lines": 14832
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 153,
+      "lines": 14918
+     },
+     "true": {
+      "changed": 138,
+      "lines": 14832
+     }
+    }
+   },
+   "indent_comment_lines": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "true": {
+      "changed": 139,
+      "lines": 14881
+     }
+    }
+   },
+   "indent_expression_operands": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "true": {
+      "changed": 138,
+      "lines": 14832
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "4": {
+      "changed": 152,
+      "lines": 21213
+     },
+     "8": {
+      "changed": 152,
+      "lines": 30150
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "tab": {
+      "changed": 152,
+      "lines": 17931
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 140,
+      "lines": 13298
+     },
+     "120": {
+      "changed": 139,
+      "lines": 12509
+     },
+     "80": {
+      "changed": 138,
+      "lines": 14832
+     }
+    }
+   },
+   "max_attributes_per_line": {
+    "default": 0,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "1": {
+      "changed": 149,
+      "lines": 18367
+     },
+     "2": {
+      "changed": 143,
+      "lines": 15982
+     }
+    }
+   },
+   "self_closing_space": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 151,
+      "lines": 14934
+     },
+     "true": {
+      "changed": 138,
+      "lines": 14832
+     }
+    }
+   },
+   "single_attribute_per_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "true": {
+      "changed": 149,
+      "lines": 18367
+     }
+    }
+   },
+   "void_element_style": {
+    "default": "selfclose",
+    "type": "enum",
+    "values": {
+     "omit": {
+      "changed": 150,
+      "lines": 14748
+     },
+     "selfclose": {
+      "changed": 138,
+      "lines": 14832
+     }
+    }
+   },
+   "whitespace_sensitivity": {
+    "default": "css",
+    "type": "enum",
+    "values": {
+     "css": {
+      "changed": 138,
+      "lines": 14832
+     },
+     "ignore": {
+      "changed": 143,
+      "lines": 15489
+     },
+     "strict": {
+      "changed": 138,
+      "lines": 14001
+     }
+    }
+   }
+  }
+ }
+}

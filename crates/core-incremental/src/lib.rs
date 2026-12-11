@@ -17,18 +17,23 @@ mod embedded;
 mod failure;
 mod file_symbols;
 mod fixing;
+mod foreign;
 mod index;
 mod index_view;
 mod inputs;
+mod intern;
 mod module;
 mod projects;
 mod queries;
 mod rules;
+#[cfg(test)]
+mod shared_tests;
 
 pub use db::{Database, Db, EventHook, Providers};
 pub use failure::{Failure, Stage};
 pub use file_symbols::symbols;
 pub use fixing::{fix_text, transient};
+pub use foreign::{Skipped, skipped};
 pub use index::{Answer, Found, Index};
 pub use inputs::{
     ConfigFile, ExtensionSet, File, Project, ProjectEntry, Projects, WorkspaceRevision,
@@ -38,9 +43,10 @@ pub use projects::{
     is_manifest, is_source, manifest_changed, manifests, open_projects, reads_index, source_globs,
 };
 pub use queries::{
-    FileOptions, Parsed, Selection, config, format, options, parse, parse_settings, selection,
+    FileOptions, Parsed, Selection, config, for_one_file, format, format_changes, options, parse,
+    parse_settings, selection,
 };
 pub use rules::{
-    LintSettings, Linted, layout, lint, lint_settings, project_diagnostics, semantics,
+    LintSettings, Linted, layout, lint, lint_settings, project_diagnostics, run_given, semantics,
 };
 pub use salsa::Cancelled;

@@ -1,0 +1,391 @@
+# Reference defaults per language section: the reference tool's own default and the main published style guides,
+# per Sudsy option (written from the tools' documentation and the guides; values are what the source states or its
+# default produces, a string when a source gives a rule instead of a number). `tool` is the tool named in `tool_name`;
+# every other key of an option names a guide listed in `guides`. Options a source does not speak of are absent.
+# The presets of crates/lang-*/presets are added by summarize.py. Not everything is covered: the options of the
+# layout algorithms (member chains, hugging, ...) have no published default outside the tool they come from.
+
+[python]
+tool_name = "Black 26 / ruff format"
+guides = { pep8 = "PEP 8", google = "Google Python Style Guide" }
+[python.options]
+line_width = { tool = 88, pep8 = 79, google = 80 }
+indent_size = { tool = 4, pep8 = 4, google = 4 }
+indent_style = { tool = "space", pep8 = "space", google = "space" }
+quote_style = { tool = "double", pep8 = "no rule", google = "consistent (single or double)" }
+magic_trailing_comma = { tool = "respect" }
+final_newline = { tool = true, pep8 = true }
+end_of_line = { tool = "keep first line break" }
+
+[js]
+tool_name = "Prettier 3"
+guides = { airbnb = "Airbnb JavaScript Style Guide", standard = "StandardJS", google = "Google JavaScript Style Guide" }
+[js.options]
+line_width = { tool = 80, airbnb = 100, standard = "no limit", google = 80 }
+indent_size = { tool = 2, airbnb = 2, standard = 2, google = 2 }
+indent_style = { tool = "space", airbnb = "space", standard = "space", google = "space" }
+semi = { tool = true, airbnb = true, standard = false, google = true }
+quote_style = { tool = "double", airbnb = "single", standard = "single", google = "single" }
+trailing_commas = { tool = "all", airbnb = "all (always-multiline)", standard = "none", google = "all (multiline)" }
+bracket_spacing = { tool = true, airbnb = true, standard = true, google = false }
+arrow_parens = { tool = "always", airbnb = "always", standard = "as needed" }
+quote_props = { tool = "as_needed", airbnb = "as_needed", google = "consistent" }
+jsx_single_quote = { tool = false, airbnb = false }
+bracket_same_line = { tool = false, airbnb = false }
+end_of_line = { tool = "lf" }
+final_newline = { tool = true, airbnb = true, standard = true, google = true }
+
+[json]
+tool_name = "Prettier 3 / Biome"
+guides = { google = "Google JSON Style Guide", nbformat = "RFC 8259 examples" }
+[json.options]
+line_width = { tool = 80 }
+indent_size = { tool = 2, google = 2 }
+indent_style = { tool = "space (Biome: tab)", google = "space" }
+bracket_spacing = { tool = true }
+final_newline = { tool = true }
+trailing_commas = { tool = "never", google = "never" }
+
+[yaml]
+tool_name = "Prettier 3 / yamllint 1.x"
+guides = { yamllint = "yamllint default config", k8s = "Kubernetes docs examples" }
+[yaml.options]
+line_width = { tool = 80, yamllint = 80 }
+indent_size = { tool = 2, yamllint = "consistent", k8s = 2 }
+bracket_spacing = { tool = true, yamllint = false }
+array_bracket_spacing = { tool = false, yamllint = false }
+quote_style = { tool = "double (singleQuote false)", yamllint = "any" }
+sequence_indent = { tool = "indented", yamllint = "indented (indent-sequences true)", k8s = "indented" }
+max_blank_lines = { tool = 1, yamllint = 2 }
+comment_spacing = { tool = 1, yamllint = 2 }
+document_start = { tool = "preserve", yamllint = "always (warning)" }
+final_newline = { tool = true, yamllint = true }
+
+[github-actions]
+tool_name = "actionlint (no formatter)"
+guides = { docs = "GitHub Actions documentation examples" }
+[github-actions.options]
+indent_size = { docs = 2 }
+quote_style = { docs = "mixed" }
+
+[toml]
+tool_name = "taplo 0.10"
+guides = { cargo = "Cargo Book / rustfmt ecosystem", toml = "TOML spec examples" }
+[toml.options]
+line_width = { tool = 80 }
+indent_size = { tool = 2, toml = 2 }
+indent_style = { tool = "space" }
+max_blank_lines = { tool = 2 }
+align_comments = { tool = true }
+trailing_commas = { tool = "multiline" }
+bracket_spacing = { tool = true }
+array_bracket_spacing = { tool = true }
+collapse = { tool = "always (array_auto_collapse true)" }
+
+[markdown]
+tool_name = "Prettier 3 (proseWrap preserve) / markdownlint"
+guides = { markdownlint = "markdownlint MD007", google = "Google Markdown style guide" }
+[markdown.options]
+indent_size = { tool = 2, markdownlint = 2, google = "4 (nested lists)" }
+final_newline = { tool = true, markdownlint = true }
+
+[css]
+tool_name = "Prettier 3 / stylelint-config-standard"
+guides = { google = "Google HTML/CSS Style Guide", stylelint = "stylelint-config-standard" }
+[css.options]
+line_width = { tool = 80, google = 80 }
+indent_size = { tool = 2, google = 2, stylelint = 2 }
+indent_style = { tool = "space", google = "space" }
+single_quote = { tool = false, google = true, stylelint = false }
+max_blank_lines = { tool = 1, stylelint = 1 }
+final_newline = { tool = true, google = true }
+
+[scss]
+tool_name = "Prettier 3 / stylelint-config-standard-scss"
+guides = { google = "Google HTML/CSS Style Guide", stylelint = "stylelint-config-standard-scss" }
+[scss.options]
+line_width = { tool = 80, google = 80 }
+indent_size = { tool = 2, google = 2, stylelint = 2 }
+single_quote = { tool = false, google = true, stylelint = false }
+max_blank_lines = { tool = 1, stylelint = 1 }
+
+[less]
+tool_name = "Prettier 3"
+guides = { google = "Google HTML/CSS Style Guide" }
+[less.options]
+line_width = { tool = 80, google = 80 }
+indent_size = { tool = 2, google = 2 }
+single_quote = { tool = false, google = true }
+
+[html]
+tool_name = "Prettier 3 / html-validate"
+guides = { google = "Google HTML/CSS Style Guide", whatwg = "WHATWG HTML spec examples" }
+[html.options]
+line_width = { tool = 80, google = "no limit" }
+indent_size = { tool = 2, google = 2 }
+indent_style = { tool = "space", google = "space" }
+whitespace_sensitivity = { tool = "css" }
+bracket_same_line = { tool = false }
+void_element_style = { google = "omit self-closing slash on void elements (HTML5)", whatwg = "either" }
+embedded_language_formatting = { tool = "auto" }
+
+[vue]
+tool_name = "Prettier 3 / eslint-plugin-vue"
+guides = { vue = "Vue Style Guide + vue/html-indent" }
+[vue.options]
+line_width = { tool = 80 }
+indent_size = { tool = 2, vue = 2 }
+indent_style = { tool = "space", vue = "space" }
+
+[svelte]
+tool_name = "prettier-plugin-svelte"
+guides = { svelte = "Svelte docs examples (tabs in sv create)" }
+[svelte.options]
+line_width = { tool = 80 }
+indent_size = { tool = 2 }
+indent_style = { tool = "space", svelte = "tab (sv create template)" }
+
+[angular]
+tool_name = "Prettier 3 (angular parser)"
+guides = { angular = "Angular style guide / angular/angular .prettierrc" }
+[angular.options]
+line_width = { tool = 80, angular = 120 }
+indent_size = { tool = 2, angular = 2 }
+indent_style = { tool = "space", angular = "space" }
+
+[jupyter]
+tool_name = "nbformat (writes JSON with indent 1)"
+guides = {}
+[jupyter.options]
+indent_size = { tool = 1 }
+final_newline = { tool = true }
+
+[c]
+tool_name = "clang-format (LLVM style)"
+guides = { google = "Google C++ Style Guide (clang-format Google)", mozilla = "Mozilla", webkit = "WebKit", microsoft = "Microsoft", linux = "Linux kernel coding style" }
+[c.options]
+line_width = { tool = 80, google = 80, mozilla = 80, webkit = "no limit (0)", microsoft = 120, linux = 80 }
+indent_size = { tool = 2, google = 2, mozilla = 2, webkit = 4, microsoft = 4, linux = 8 }
+indent_style = { tool = "space", google = "space", mozilla = "space", webkit = "space", microsoft = "space", linux = "tab" }
+pointer_alignment = { tool = "right", google = "left", mozilla = "left", webkit = "left", microsoft = "right" }
+indent_case_labels = { tool = false, google = true, mozilla = true, webkit = false, microsoft = false }
+namespace_indentation = { tool = "none", google = "none", mozilla = "none", webkit = "inner", microsoft = "none" }
+continuation_indent = { tool = 4, google = 4, mozilla = 2, webkit = 4, microsoft = 4 }
+max_blank_lines = { tool = 1, google = 1, mozilla = 1, webkit = 1, microsoft = 1 }
+short_functions = { tool = "all", google = "all", mozilla = "inline", webkit = "all", microsoft = "all" }
+short_ifs = { tool = "never", google = "without_else", mozilla = "never", webkit = "without_else", microsoft = "never" }
+short_loops = { tool = false, google = true, mozilla = false, webkit = false }
+bin_pack_arguments = { tool = true, google = true, mozilla = true, webkit = true, microsoft = true }
+bin_pack_parameters = { tool = true, google = true, mozilla = true, webkit = true, microsoft = true }
+align_after_open_bracket = { tool = "align", google = "align", mozilla = "align", webkit = "dont_align", microsoft = "align" }
+break_before_binary_operators = { tool = "none", google = "none", mozilla = "none", webkit = "all", microsoft = "none" }
+space_before_parens = { tool = "control_statements", google = "control_statements", mozilla = "control_statements", webkit = "control_statements", microsoft = "control_statements" }
+derive_pointer_alignment = { tool = false, google = true, mozilla = false, webkit = false }
+indent_goto_labels = { tool = true }
+final_newline = { tool = true }
+
+[cpp]
+tool_name = "clang-format (LLVM style)"
+guides = { google = "Google C++ Style Guide (clang-format Google)", mozilla = "Mozilla", webkit = "WebKit", microsoft = "Microsoft", cppcore = "C++ Core Guidelines (no layout rules)" }
+[cpp.options]
+line_width = { tool = 80, google = 80, mozilla = 80, webkit = "no limit (0)", microsoft = 120 }
+indent_size = { tool = 2, google = 2, mozilla = 2, webkit = 4, microsoft = 4 }
+indent_style = { tool = "space", google = "space", mozilla = "space", webkit = "space", microsoft = "space" }
+pointer_alignment = { tool = "right", google = "left", mozilla = "left", webkit = "left", microsoft = "right" }
+indent_case_labels = { tool = false, google = true, mozilla = true, webkit = false, microsoft = false }
+namespace_indentation = { tool = "none", google = "none", mozilla = "none", webkit = "inner", microsoft = "none" }
+continuation_indent = { tool = 4, google = 4, mozilla = 2, webkit = 4, microsoft = 4 }
+max_blank_lines = { tool = 1, google = 1, mozilla = 1, webkit = 1, microsoft = 1 }
+short_functions = { tool = "all", google = "all", mozilla = "inline", webkit = "all", microsoft = "all" }
+short_ifs = { tool = "never", google = "without_else", mozilla = "never", webkit = "without_else", microsoft = "never" }
+short_lambdas = { tool = "all", google = "all", mozilla = "all", webkit = "all" }
+short_loops = { tool = false, google = true, mozilla = false, webkit = false }
+bin_pack_arguments = { tool = true, google = true, mozilla = true, webkit = true, microsoft = true }
+bin_pack_parameters = { tool = true, google = true, mozilla = true, webkit = true, microsoft = true }
+align_after_open_bracket = { tool = "align", google = "align", mozilla = "align", webkit = "dont_align", microsoft = "align" }
+break_before_binary_operators = { tool = "none", google = "none", mozilla = "none", webkit = "all", microsoft = "none" }
+break_constructor_initializers = { tool = "before_colon", google = "before_colon", mozilla = "before_comma", webkit = "before_comma" }
+space_before_parens = { tool = "control_statements", google = "control_statements", mozilla = "control_statements", webkit = "control_statements", microsoft = "control_statements" }
+derive_pointer_alignment = { tool = false, google = true, mozilla = false, webkit = false }
+final_newline = { tool = true }
+
+[java]
+tool_name = "google-java-format"
+guides = { google = "Google Java Style Guide", oracle = "Oracle/Sun Code Conventions", aosp = "AOSP Java style", spring = "Spring Framework code style" }
+[java.options]
+line_width = { tool = 100, google = 100, oracle = 80, aosp = 100, spring = 90 }
+indent_size = { tool = 2, google = 2, oracle = 4, aosp = 4, spring = "tab" }
+indent_style = { tool = "space", google = "space", oracle = "space", aosp = "space", spring = "tab" }
+final_newline = { tool = true }
+
+[kotlin]
+tool_name = "ktlint 1.x (ktlint_official)"
+guides = { conventions = "Kotlin coding conventions", android = "Android Kotlin style guide" }
+[kotlin.options]
+line_width = { tool = 140, conventions = "120 (IDE default)", android = 100 }
+indent_size = { tool = 4, conventions = 4, android = 4 }
+indent_style = { tool = "space", conventions = "space", android = "space" }
+trailing_commas = { tool = "multiline", conventions = "multiline (recommended)", android = "multiline" }
+final_newline = { tool = true }
+
+[csharp]
+tool_name = "CSharpier 1.x"
+guides = { microsoft = "Microsoft C# coding conventions / .NET runtime coding style", stylecop = "StyleCop.Analyzers default" }
+[csharp.options]
+line_width = { tool = 100, microsoft = 120 }
+indent_size = { tool = 4, microsoft = 4, stylecop = 4 }
+indent_style = { tool = "space", microsoft = "space", stylecop = "space" }
+brace_newline = { tool = "all", microsoft = "all", stylecop = "all" }
+sort_usings = { tool = true, microsoft = false }
+sort_usings_system_first = { tool = true, microsoft = true, stylecop = true }
+separate_using_groups = { microsoft = false }
+trailing_commas = { tool = "multiline" }
+final_newline = { tool = true, microsoft = true }
+end_of_line = { tool = "keep" }
+
+[php]
+tool_name = "PHP-CS-Fixer @PSR12 / Laravel Pint"
+guides = { psr12 = "PSR-12", percs = "PER Coding Style 2.0", symfony = "Symfony coding standards" }
+[php.options]
+line_width = { psr12 = "120 (soft)", percs = "120 (soft)", symfony = "no rule" }
+indent_size = { tool = 4, psr12 = 4, percs = 4, symfony = 4 }
+indent_style = { tool = "space", psr12 = "space", percs = "space", symfony = "space" }
+declaration_brace = { tool = "next_line", psr12 = "next_line", percs = "next_line", symfony = "next_line" }
+trailing_commas = { tool = "multiline (Pint)", percs = "multiline", symfony = "multiline" }
+final_newline = { psr12 = true, percs = true }
+end_of_line = { psr12 = "lf" }
+
+[ruby]
+tool_name = "RuboCop 1.x"
+guides = { community = "Ruby Style Guide (rubocop)", standard = "Standard Ruby" }
+[ruby.options]
+line_width = { tool = 120, community = 120, standard = "no limit" }
+indent_size = { tool = 2, community = 2, standard = 2 }
+indent_style = { tool = "space", community = "space", standard = "space" }
+max_blank_lines = { tool = 1, community = 1, standard = 1 }
+final_newline = { tool = true, community = true, standard = true }
+
+[go]
+tool_name = "gofmt"
+guides = { effective = "Effective Go", google = "Google Go Style Guide" }
+[go.options]
+indent_style = { tool = "tab", effective = "tab", google = "tab" }
+final_newline = { tool = true }
+
+[shell]
+tool_name = "shfmt 3"
+guides = { google = "Google Shell Style Guide" }
+[shell.options]
+line_width = { google = 80 }
+indent_size = { tool = "tab (-i 0)", google = 2 }
+indent_style = { tool = "tab", google = "space" }
+indent_case_arms = { tool = false, google = true }
+space_redirects = { tool = false }
+binary_operator_line = { tool = "end (-bn off)", google = "start (pipe at line start)" }
+case_last_terminator = { tool = "keep" }
+final_newline = { tool = true, google = true }
+max_blank_lines = { tool = 1 }
+
+[sql]
+tool_name = "sqlfluff"
+guides = { holywell = "Simon Holywell's SQL Style Guide", dbt = "dbt Labs style guide" }
+[sql.options]
+line_width = { tool = 80, dbt = 80 }
+indent_size = { tool = 4, holywell = 4, dbt = 4 }
+indent_style = { tool = "space", holywell = "space", dbt = "space" }
+keyword_case = { tool = "consistent", holywell = "upper", dbt = "lower" }
+function_case = { tool = "consistent", holywell = "upper", dbt = "lower" }
+identifier_case = { tool = "consistent", holywell = "lower", dbt = "lower" }
+literal_case = { tool = "consistent", holywell = "upper", dbt = "lower" }
+type_case = { tool = "consistent", holywell = "upper", dbt = "lower" }
+comma_position = { tool = "trailing", holywell = "trailing", dbt = "trailing" }
+dialect = { tool = "ansi" }
+
+[xml]
+tool_name = "CSharpier XML / IDE defaults"
+guides = { msbuild = "Visual Studio / MSBuild project files", android = "Android resource XML" }
+[xml.options]
+line_width = { tool = 100 }
+indent_size = { tool = 2, msbuild = 2, android = 4 }
+indent_style = { tool = "space", msbuild = "space", android = "space" }
+
+[dockerfile]
+tool_name = "hadolint (no formatter)"
+guides = { docker = "Docker best practices examples" }
+[dockerfile.options]
+indent_size = { docker = 4 }
+indent_style = { docker = "space" }
+final_newline = { docker = true }
+
+[makefile]
+tool_name = "GNU make"
+guides = { gnu = "GNU make manual" }
+[makefile.options]
+indent_style = { gnu = "tab (recipe lines)" }
+indent_size = { gnu = 8 }
+max_blank_lines = { gnu = "no rule" }
+
+[cmake]
+tool_name = "cmake-format 0.6"
+guides = { gersemi = "gersemi", kitware = "Kitware CMake source style" }
+[cmake.options]
+line_width = { tool = 80, gersemi = 80, kitware = 80 }
+indent_size = { tool = 2, gersemi = 4, kitware = 2 }
+indent_style = { tool = "space", gersemi = "space", kitware = "space" }
+
+[gradle]
+tool_name = "CodeNarc (no formatter)"
+guides = { gradle = "Gradle docs examples", android = "Android Gradle style" }
+[gradle.options]
+indent_size = { gradle = 4, android = 4 }
+indent_style = { gradle = "space", android = "space" }
+
+[graphql]
+tool_name = "Prettier 3"
+guides = { spec = "GraphQL spec examples" }
+[graphql.options]
+line_width = { tool = 80 }
+indent_size = { tool = 2, spec = 2 }
+bracket_spacing = { tool = true }
+
+[hcl]
+tool_name = "terraform fmt"
+guides = { hashicorp = "HashiCorp Terraform style guide" }
+[hcl.options]
+indent_size = { tool = 2, hashicorp = 2 }
+final_newline = { tool = true }
+
+[powershell]
+tool_name = "PSScriptAnalyzer Invoke-Formatter"
+guides = { poshcode = "PoshCode PowerShell Practice and Style" }
+[powershell.options]
+line_width = { poshcode = 115 }
+indent_size = { tool = 4, poshcode = 4 }
+indent_style = { tool = "space", poshcode = "space" }
+
+[protobuf]
+tool_name = "buf format"
+guides = { google = "Google Protocol Buffers Style Guide" }
+[protobuf.options]
+indent_size = { tool = 2, google = 2 }
+indent_style = { tool = "space", google = "space" }
+line_width = { google = 80 }
+
+[editorconfig]
+tool_name = "EditorConfig spec"
+guides = {}
+[editorconfig.options]
+final_newline = { tool = true }
+end_of_line = { tool = "no rule" }
+
+[gitignore]
+tool_name = "gitignore docs"
+guides = {}
+[gitignore.options]
+final_newline = { tool = true }
+
+[ini]
+tool_name = "none (EditorConfig / .gitconfig style)"
+guides = {}
+[ini.options]
+space_around_equals = { tool = "no rule (git config writes `key = value`)" }

@@ -1,0 +1,21 @@
+{
+ "rules": {
+  "color-named": [
+   "never"
+  ],
+  "color-hex-length": [
+   "short"
+  ],
+  "block-no-empty": [
+   true
+  ],
+  "declaration-block-no-duplicate-properties": [
+   true,
+   {
+    "ignore": [
+     "consecutive-duplicates-with-different-syntaxes"
+    ]
+   }
+  ]
+ }
+}

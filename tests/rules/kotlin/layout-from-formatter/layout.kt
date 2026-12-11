@@ -9,7 +9,6 @@ class A(val a: Int,
 //                                                                                                                 ^ function-expression-body
 
     fun baz() = run {
-//              ^ function-signature
 //              ^^^^^ multiline-expression-wrapping
         1
     }
@@ -23,9 +22,14 @@ class A(val a: Int,
 
     fun bar(
         a: Int,
+//      ^ function-signature
+//      ^ parameter-list-wrapping
         b: Int
-//           ^ trailing-comma-on-declaration-site
+//      ^ function-signature
+//      ^ parameter-list-wrapping
     ) = a + b
+//  ^ function-signature
+//  ^ parameter-list-wrapping
 
     fun ok(a: Int) = a
 

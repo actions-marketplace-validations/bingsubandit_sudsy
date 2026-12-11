@@ -42,6 +42,9 @@ pub struct BlockStyle {
     /// `logical_block`: unless a comment stands in front); `leave` or no kinds: as the source has.
     pub blank_before: Vec<SyntaxKind>,
     pub blank_mode: &'static str,
+    /// A comment after the opening `{` moves inside, to a line of its own (a comment in front of
+    /// the brace stays there): see [`block_open_inside`].
+    pub open_comment_inside: bool,
 }
 
 impl BlockStyle {
@@ -60,6 +63,7 @@ impl BlockStyle {
         fit_prefix: 0,
         blank_before: Vec::new(),
         blank_mode: "leave",
+        open_comment_inside: false,
     };
 }
 
@@ -189,7 +193,12 @@ pub fn block(
     node: &SyntaxNode,
     style: &BlockStyle,
 ) -> Result<Doc, FormatError> {
-    block_of(cx, container(cx, node)?, style, false)
+    let inside = style.open_comment_inside
+        && node
+            .first_token()
+            .is_some_and(|t| t.text() == "{" && comments::has_trailing_comment(cx.grammar, &t))
+        && opens_inside(cx, node);
+    block_of(cx, container(cx, node)?, style, inside)
 }
 
 /// [`block`] where comments after the opening delimiter move inside, to lines of their own; with
@@ -276,6 +285,82 @@ pub fn single_line_body(
     Some(all.map(|d| doc::join(&doc::lit(" "), d)))
 }
 
+/// A statement `stmt` (printed as `d`) of one child node of a kind of `kinds` ends in `;` when
+/// the lines of its block break and stays as it is on one line (`{ return x }`, `{ return x; }`
+/// below each other). A block that is the body of a node of `except_in` (a match arm) never gets
+/// one.
+pub fn terminator_when_broken(
+    cx: &FormatCtx<'_>,
+    stmt: &SyntaxNode,
+    d: Doc,
+    kinds: &[SyntaxKind],
+    except_in: &[SyntaxKind],
+) -> Doc {
+    let ks = crate::seq::kids(cx, stmt);
+    let [SyntaxElement::Node(e)] = ks.as_slice() else {
+        return d;
+    };
+    let in_body = stmt
+        .parent()
+        .and_then(|b| b.parent())
+        .is_some_and(|a| except_in.contains(&a.kind()));
+    if in_body || !kinds.contains(&e.kind()) {
+        return d;
+    }
+    doc::concat(vec![d, doc::if_break(doc::lit(";"), doc::nil())])
+}
+
+/// `{ stmt }`: a block (its first `{` to its last `}`) of one statement of a kind of `kinds` that
+/// has one child (no terminator) and no comment, and prints on one line; `None` for any other.
+pub fn one_statement_block(
+    cx: &FormatCtx<'_>,
+    block: &SyntaxNode,
+    kinds: &[core_syntax::SyntaxKind],
+) -> Option<Doc> {
+    let all = crate::seq::kids(cx, block);
+    let from = all.iter().position(|e| crate::seq::is_tok(e, "{"))?;
+    let [open, SyntaxElement::Node(st), close] = &all[from..] else {
+        return None;
+    };
+    if !crate::seq::is_tok(open, "{")
+        || !crate::seq::is_tok(close, "}")
+        || !kinds.contains(&st.kind())
+        || crate::seq::kids(cx, st).len() != 1
+    {
+        return None;
+    }
+    // (comments in front of the block belong to it in the tree, but not to its inside)
+    let (SyntaxElement::Token(o), SyntaxElement::Token(c)) = (open, close) else {
+        return None;
+    };
+    let inside = o.text_range().end()..c.text_range().start();
+    let comment = block.descendants_with_tokens().any(|e| {
+        matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment")
+            && inside.contains(&t.text_range().start()))
+    });
+    if comment {
+        return None;
+    }
+    let d = cx.format(st).ok()?;
+    d.flat_width()?;
+    Some(doc::concat(vec![doc::lit("{ "), d, doc::lit(" }")]))
+}
+
+/// `head { stmt }` on one line when `block` is a [`one_statement_block`] and it fits, else
+/// `normal` (the head and the block on lines of their own).
+pub fn one_statement_or_block(
+    cx: &FormatCtx<'_>,
+    block: &SyntaxNode,
+    kinds: &[core_syntax::SyntaxKind],
+    head: Doc,
+    normal: Doc,
+) -> Doc {
+    match one_statement_block(cx, block, kinds) {
+        Some(b) => doc::conditional_group(vec![doc::concat(vec![head, doc::lit(" "), b]), normal]),
+        None => normal,
+    }
+}
+
 /// Comments in front of or after an opening delimiter, which move to the first body line
 /// (`if (c) // x` newline `{`).
 pub fn open_comments(cx: &FormatCtx<'_>, open: &SyntaxToken) -> Vec<Comment> {
@@ -288,6 +373,29 @@ pub fn open_comments(cx: &FormatCtx<'_>, open: &SyntaxToken) -> Vec<Comment> {
     };
     all.extend(comments::trailing_comments(g, open));
     all
+}
+
+/// Does a token of the header in front of the body's `open` (the tokens of the node that holds
+/// the body, before it) end in a line comment?
+fn header_line_comment(cx: &FormatCtx<'_>, open: &SyntaxToken) -> bool {
+    let g = cx.grammar;
+    let Some(header) = open.parent().and_then(|b| b.parent()) else {
+        return false;
+    };
+    let start = header.text_range().start();
+    let mut cur = open.prev_token();
+    while let Some(p) = cur.filter(|p| p.text_range().start() >= start) {
+        if !g.is_trivia(p.kind())
+            && comments::trailing_comments(g, &p).iter().any(|c| {
+                c.kind != comments::CommentKind::Block
+                    && c.element.text_range().start() >= p.text_range().end()
+            })
+        {
+            return true;
+        }
+        cur = p.prev_token();
+    }
+    false
 }
 
 /// `{ head body }`: an opening brace, an optional head on its line, the body indented below and
@@ -346,8 +454,9 @@ fn block_of(
     } else {
         Vec::new()
     };
+    let header_comment = open_inside && header_line_comment(cx, &c.open);
     let Some(first) = c.slots.first() else {
-        let ends = ends_of(cx, &c.open, &c.close, &moved);
+        let ends = ends_of(cx, &c.open, &c.close, &moved, header_comment);
         return Ok(braces_of(cx, ends, &c.close, None, false, &moved, style));
     };
     let lead_blank = if moved.is_empty() {
@@ -357,7 +466,7 @@ fn block_of(
         cx.first_token(&first.node)
             .is_some_and(|t| comments::blank_lines_before(g, &t) > 0)
     };
-    let ends = ends_of(cx, &c.open, &c.close, &moved);
+    let ends = ends_of(cx, &c.open, &c.close, &moved, header_comment);
     // (a body that holds a block of its own, `SCOPE_EXIT { a(); };`, is no short body; a lambda's is)
     let nested = |n: &SyntaxNode| {
         n.descendants().any(|d| {
@@ -402,8 +511,11 @@ fn block_of(
         && single
         && !lead_blank
         && comments::leading_comments(g, &c.close).is_empty()
+        && !(style.keep_trailing_blank && comments::blank_lines_before(g, &c.close) > 0)
     {
-        let Ends { opening, closing } = ends;
+        let Ends {
+            opening, closing, ..
+        } = ends;
         let parts = |items| {
             vec![
                 opening.clone(),
@@ -454,7 +566,7 @@ pub fn braces(
     lead_blank: bool,
     style: &BlockStyle,
 ) -> Doc {
-    let ends = ends_of(cx, open, close, &[]);
+    let ends = ends_of(cx, open, close, &[], false);
     braces_of(cx, ends, close, body, lead_blank, &[], style)
 }
 
@@ -463,16 +575,28 @@ pub fn braces(
 struct Ends {
     opening: Doc,
     closing: Doc,
+    /// A line comment of the header that waits for the end of the line goes inside the body.
+    inside: bool,
 }
 
-fn ends_of(cx: &FormatCtx<'_>, open: &SyntaxToken, close: &SyntaxToken, moved: &[Comment]) -> Ends {
+fn ends_of(
+    cx: &FormatCtx<'_>,
+    open: &SyntaxToken,
+    close: &SyntaxToken,
+    moved: &[Comment],
+    inside: bool,
+) -> Ends {
     let opening = if moved.is_empty() {
         cx.token(open)
     } else {
         cx.token_text(open)
     };
     let closing = doc::concat(vec![cx.token_text(close), cx.trailing_comments_doc(close)]);
-    Ends { opening, closing }
+    Ends {
+        opening,
+        closing,
+        inside,
+    }
 }
 
 fn braces_of(
@@ -486,20 +610,38 @@ fn braces_of(
 ) -> Doc {
     let g = cx.grammar;
     let dangling = comments::leading_comments(g, close);
-    let Ends { opening, closing } = ends;
+    let Ends {
+        opening,
+        closing,
+        inside,
+    } = ends;
+    let suffix = if inside {
+        doc::suffix_inside()
+    } else {
+        Doc::Nil
+    };
     if body.is_none() && dangling.is_empty() && moved.is_empty() {
+        let suffix = if inside {
+            doc::indent(suffix)
+        } else {
+            Doc::Nil
+        };
         let d = doc::concat(vec![
             opening,
+            suffix,
             if style.expand_empty {
                 doc::hardline()
             } else if style.empty_fits && style.empty.is_empty() {
                 doc::softline()
+            } else if inside {
+                // (the comments that moved inside end their last line: the group breaks)
+                doc::if_break(doc::softline(), doc::lit(style.empty))
             } else {
                 doc::lit(style.empty)
             },
             closing,
         ]);
-        return if style.empty_fits && !style.expand_empty {
+        return if (style.empty_fits || inside) && !style.expand_empty {
             doc::group(d)
         } else {
             d
@@ -510,17 +652,31 @@ fn braces_of(
             || style.keep_trailing_blank
             || style.max_blank_lines == usize::MAX)
         && comments::blank_lines_before(g, close) > 0;
+    // (a block of comments only keeps the blank line the source has behind its `{`)
+    let comments_lead = body.is_none()
+        && style.keep_leading_blank
+        && !dangling.is_empty()
+        && comments::blank_lines_before(g, close) > 0;
     let first_hardline = match (&body, lead_blank) {
         (None, _) => Doc::Nil,
         (Some(_), true) => doc::concat(vec![doc::hardline(), doc::hardline()]),
         (Some(_), false) => doc::hardline(),
     };
     let inner = doc::concat(vec![
+        suffix,
         super::dangling_comments_in(&cx.comment_style, moved, false),
         first_hardline,
+        if comments_lead {
+            doc::hardline()
+        } else {
+            Doc::Nil
+        },
         body.unwrap_or(Doc::Nil),
         super::dangling_comments_in(&cx.comment_style, &dangling, blank_before_close),
-        if dangling.is_empty() && blank_before_close {
+        // (a blank line between the last comment and the `}` stays where a blank before the `}` does)
+        if (dangling.is_empty() && blank_before_close)
+            || (style.keep_trailing_blank && dangling.last().is_some_and(|c| c.breaks_after >= 2))
+        {
             doc::hardline()
         } else {
             Doc::Nil
@@ -604,7 +760,10 @@ fn sequence_items(
 ) -> Doc {
     let mut parts = Vec::new();
     for i in 0..items.len() {
-        if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
+        let start = parts.len();
+        if i > 0 && label_then_empty(cx, &items[i - 1], &items[i]) {
+            // (`fail:;`)
+        } else if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
             parts.push(doc::lit(" "));
         } else if i > 0 {
             parts.push(gap(
@@ -621,8 +780,61 @@ fn sequence_items(
         if let Some(sep) = &items[i].sep {
             parts.push(cx.token(sep));
         }
+        // (the other branch of a conditional inside a statement continues it)
+        // (only a language with `#else`-like chains has them)
+        if i > 0
+            && !cx.comment_style.chain_from.is_empty()
+            && continues_statement(cx, &items[i].first)
+        {
+            let (hang, step) = (
+                cx.options.int(core_config::opt::CONTINUATION_INDENT).max(1),
+                cx.options.int(core_config::opt::INDENT_SIZE).max(1),
+            );
+            let item = doc::concat(parts.split_off(start));
+            parts.push((0..(hang / step).max(1)).fold(item, |d, _| doc::indent(d)));
+        }
     }
     doc::concat(parts)
+}
+
+/// Does `node` follow an `#else` or `#elif` whose `#if` stands inside the statement before it
+/// (`x =\n#if A\n  1;\n#else\n  2;\n#endif`)? Its tokens are a continuation line of that statement.
+fn continues_statement(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+    let g = cx.grammar;
+    let directive = |n: &SyntaxNode| g.has_tag(n.kind(), "directive");
+    let word = |n: &SyntaxNode| {
+        n.descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .map(|t| t.text().to_string())
+            .find(|t| !t.trim().is_empty() && t != "#")
+    };
+    // (a block after the `#else` is the body the `#if` branch has too: it is not a continuation)
+    if g.has_tag(node.kind(), "block") {
+        return false;
+    }
+    let Some(d) = node.prev_sibling().filter(directive) else {
+        return false;
+    };
+    if !matches!(
+        word(&d).as_deref(),
+        Some("else" | "elif" | "elifdef" | "elifndef")
+    ) {
+        return false;
+    }
+    d.prev_sibling().is_some_and(|p| {
+        !directive(&p)
+            && p.children().any(|c| {
+                directive(&c) && matches!(word(&c).as_deref(), Some("if" | "ifdef" | "ifndef"))
+            })
+    })
+}
+
+/// A label and the empty statement that follows it on the line of its colon (`fail:;`) stay together.
+fn label_then_empty(cx: &FormatCtx<'_>, prev: &Rendered, next: &Rendered) -> bool {
+    let g = cx.grammar;
+    g.has_tag(prev.last.kind(), "goto-target")
+        && g.has_tag(next.first.kind(), "empty-statement")
+        && shares_line(cx, prev, next)
 }
 
 /// Do two neighbouring items stand on one source line, each of them written on one line, with

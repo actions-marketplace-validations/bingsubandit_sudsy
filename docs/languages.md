@@ -54,8 +54,8 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-javascript-typescript -->
 - **Measured:** Ready.
   - Format, Prettier: 95% of the files identical (2,357 of 2,456 files).
-  - Lint, ESLint: 100% of its findings also reported (4,413 of 4,413 findings).
-  - Lint, typescript-eslint: 100% of its findings also reported (3,644 of 3,644 findings).
+  - Lint, ESLint: 100% of its findings also reported (4,409 of 4,409 findings).
+  - Lint, typescript-eslint: 100% of its findings also reported (3,050 of 3,050 findings).
 <!-- /generated -->
 
 - Config section: `js`.
@@ -77,7 +77,7 @@ The status and the numbers of every language are in the generated table "Languag
   - Format, Prettier: 92% of the files identical (494 of 533 files).
   - Lint, stylelint: 94% of its findings also reported (12,023 of 12,686 findings).
   - Lint, stylelint-scss: 89% of its findings also reported (1,818 of 2,022 findings).
-  - Lint, stylelint-less: 85% of its findings also reported (8,494 of 9,947 findings).
+  - Lint, stylelint-less: 85% of its findings also reported (8,376 of 9,829 findings).
 <!-- /generated -->
 
 - Config section: `css` (also `scss`, `less`).
@@ -115,7 +115,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-markdown -->
 - **Measured:** Ready.
-  - Format, Prettier: 92% of the files identical (106 of 114 files).
+  - Format, Prettier: 92% of the files identical (115 of 125 files).
   - Lint, markdownlint: 99% of its findings also reported (1,965 of 1,985 findings).
 <!-- /generated -->
 
@@ -134,7 +134,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-python -->
 - **Measured:** Ready.
   - Format, ruff format: 97% of the files identical (1,060 of 1,085 files).
-  - Lint, ruff: 94% of its findings also reported (4,132 of 4,367 findings).
+  - Lint, ruff: 94% of its findings also reported (3,996 of 4,230 findings).
 <!-- /generated -->
 
 - Config section: `python`.
@@ -168,19 +168,6 @@ The status and the numbers of every language are in the generated table "Languag
   - A broken flow sequence has no trailing comma; Prettier writes one.
   - A comment before a dedented item takes the next line's column; Prettier keeps its own.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format prettier`, `scripts/parity.sh coverage yamllint`.
-
-### Kubernetes (YAML)
-
-- Kubernetes manifests are YAML files, recognised by content (`apiVersion` and `kind` at the top). The preset `yaml/kubernetes` formats like Prettier and turns on `kubernetes-schema-missing` (a kind that has no schema in the Kubernetes API, as kubeconform reports; add your custom resources to its `known` option), `kubernetes-no-read-only-root-fs`, `kubernetes-run-as-non-root`, `kubernetes-unset-memory-requirements`, `kubernetes-unset-cpu-requirements` and `kubernetes-latest-tag` (kube-linter's checks).
-- **Linters:** kubeconform and kube-linter with default flags; the preset covers 89% of their pooled findings on real projects. Schema validation of fields and checks that read other objects of the project are not covered.
-- **Reproduce (needs a source checkout):** `scripts/evidence_kubernetes_baseline.py` (see [ai/design/kubernetes.md](ai/design/kubernetes.md)).
-
-### Ansible (YAML)
-
-- Ansible playbooks, roles, tasks and handlers are YAML files: the YAML formatter and the `yaml` config section apply. The preset `yaml/ansible-lint` turns on the Ansible rules (`ansible-module-fqcn`, `ansible-task-name-casing`, `ansible-task-name-missing`, `ansible-command-changed-when`, `ansible-no-free-form`, `ansible-role-var-prefix`) and the yamllint rules that ansible-lint runs (`block-indentation`, line length 160, truthy values, octal values, trailing spaces, comment spacing). They run on files named like Ansible's: `tasks/`, `handlers/`, `playbooks/`, `*playbook*.yml` and `molecule/<scenario>/`.
-- **Linter:** ansible-lint with its default rule set; the preset covers most of its findings on real projects. Rules that need the installed collections or the Ansible runtime (`fqcn[action]`, `args[module]`, `syntax-check`) are not covered.
-- **Jinja2 is not supported:** templates in values are not parsed, so template checks such as `jinja[spacing]` are not covered.
-- **Reproduce (needs a source checkout):** `scripts/evidence_ansible_baseline.py` (see [ai/design/ansible.md](ai/design/ansible.md)).
 
 ## Shell
 
@@ -237,7 +224,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-jupyter-notebook -->
 - **Measured:** Ready.
   - Format, ruff format: 88% of the files identical (861 of 974 files).
-  - Lint: 30 rules, no reference tool to compare with.
+  - Lint, ruff: 86% of its findings also reported (2,884 of 3,342 findings).
 <!-- /generated -->
 
 - Config section: `jupyter`, on top of `json`.
@@ -252,7 +239,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-java -->
 - **Measured:** Ready.
   - Format, google-java-format: 91% of the files identical (4,898 of 5,337 files).
-  - Lint, Checkstyle: 88% of its findings also reported (53,144 of 59,979 findings).
+  - Lint, Checkstyle: 88% of its findings also reported (53,092 of 59,966 findings).
 <!-- /generated -->
 
 - **Formatter:** google-java-format 2.0.0, run with `--skip-javadoc-formatting --skip-removing-unused-imports --skip-reflowing-long-strings`. Corpus: Guava, Gson, Error Prone, Commons Lang.
@@ -346,6 +333,20 @@ The status and the numbers of every language are in the generated table "Languag
 - **Differences:** `A+=b`, `A?=b` and `A!=b` without a blank before the operator are left as written.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh coverage checkmake` (lint), `scripts/parity.sh stability makefile` (stable).
 
+## Kubernetes manifests
+
+<!-- generated:measured-kubernetes-manifests -->
+- **Measured:** Ready.
+  - Format, Prettier: 86% of the files identical (3,299 of 3,826 files).
+  - Lint, kubeconform: 96% of its findings also reported (2,707 of 2,816 findings).
+  - Lint, kube-linter: 89% of its findings also reported (3,335 of 3,708 findings).
+<!-- /generated -->
+
+- Kubernetes manifests are YAML files, recognised by content (`apiVersion` and `kind` at the top). The preset `yaml/kubernetes` formats like Prettier and turns on `kubernetes-schema-missing` (a kind that has no schema in the Kubernetes API, as kubeconform reports; add your custom resources to its `known` option), `kubernetes-no-read-only-root-fs`, `kubernetes-run-as-non-root`, `kubernetes-unset-memory-requirements`, `kubernetes-unset-cpu-requirements`, `kubernetes-latest-tag`, `kubernetes-host-namespace`, `kubernetes-privileged-container`, `kubernetes-privilege-escalation`, `kubernetes-drop-net-raw-capability`, `kubernetes-job-ttl-seconds-after-finished` and `kubernetes-no-extensions-v1beta` (kube-linter's checks).
+- **Linters:** kubeconform and kube-linter with default flags; the preset reports what they report on real projects at the shares of the support table (kubeconform, kube-linter). Schema validation of fields and checks that read other objects of the project are not covered.
+- **Formatter:** Prettier, as for YAML; the manifests of the corpus are the ones with an `apiVersion` and a `kind`, at most 60 per project.
+- **Reproduce (needs a source checkout):** `scripts/parity.sh format prettier`, `scripts/parity.sh coverage kubeconform`, `scripts/parity.sh coverage kube-linter` (evidence: [ai/design/kubernetes.md](ai/design/kubernetes.md)).
+
 ## TOML
 
 <!-- generated:measured-toml -->
@@ -379,6 +380,17 @@ The status and the numbers of every language are in the generated table "Languag
 - **Options:** `max_blank_lines`. Default `line_width` is 100.
 - **Differences:** line width is counted differently in some `.resx` files.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format csharpier-xml`.
+
+## Rust
+
+<!-- generated:measured-rust -->
+- **Measured:** Ready.
+  - Format, rustfmt: 85% of the files identical (781 of 918 files).
+  - Lint: 30 rules, no reference tool to compare with.
+<!-- /generated -->
+- Files: `*.rs`.
+- **Formatter:** rustfmt's default style, with the style of the file's edition (`style_edition`). rustfmt is the reference.
+- **Linter:** off for now; Rust is on by default and ships format-only.
 
 ## Go
 
@@ -415,14 +427,14 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-kotlin -->
 - **Measured:** Ready.
-  - Format, ktlint: 85% of the files identical (4,924 of 5,776 files).
+  - Format, ktlint: 85% of the files identical (4,925 of 5,776 files).
   - Lint, ktlint: 92% of its findings also reported (109,638 of 118,837 findings).
 <!-- /generated -->
 
 - **Formatter:** ktlint 1.8.0 (`ktlint_official`). Corpus: coroutines, ktor, nowinandroid, ktlint.
 - **Linter:** ktlint.
 - **Presets:** `kotlin/ktlint`.
-- **Options:** `trailing_commas`, `function_signature_wrap_min_parameters`, `class_signature_wrap_min_parameters`, `member_chain_style`. Default `line_width` is 140.
+- **Options:** `trailing_commas`, `function_signature_wrap_min_parameters`, `class_signature_wrap_min_parameters`, `member_chain_style`. Default `line_width` is 120.
 - **Differences:**
   - ktlint rewrites not done: modifier order and comments in the modifier list.
   - Operator chains follow the source breaks.
@@ -460,6 +472,33 @@ The status and the numbers of every language are in the generated table "Languag
 - **Options:** `max_blank_lines`. INI adds `space_around_equals`.
 - **Rules:** invalid or duplicate entries, for example unknown EditorConfig properties and ignored `.gitignore` patterns.
 
+## Helm templates
+
+<!-- generated:measured-helm-templates -->
+- **Measured:** Ready.
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (3,014 of 3,014 files).
+  - Lint: 34 rules, no reference tool to compare with.
+<!-- /generated -->
+
+- Files: `*.yaml`, `*.yml` and `*.tpl` below a `templates` folder (Go template actions in YAML).
+- The formatter lays out the actions: one blank inside `{{ }}`, and an own-line `{{- if }}` / `{{- else }}` / `{{- end }}` at the indent of the content it opens. The YAML text around the actions, trims and `indent`/`nindent` stay as written. No reference formatter exists: the format column is the stable share and the agreement on held-out projects ([ai/design/helm.md](ai/design/helm.md)).
+- **Options:** `align_control_actions`.
+- **Differences:** the YAML indent step, blank lines inside the text and trailing blanks stay as written (they can be content of a block scalar).
+
+## Ansible
+
+<!-- generated:measured-ansible -->
+- **Measured:** Ready.
+  - Format, Prettier: 89% of the files identical (2,365 of 2,631 files).
+  - Lint, ansible-lint: 86% of its findings also reported (11,681 of 13,500 findings).
+<!-- /generated -->
+
+- Ansible playbooks, roles, tasks and handlers are YAML files: the YAML formatter and the `yaml` config section apply. The preset `yaml/ansible-lint` turns on the Ansible rules (`ansible-module-fqcn`, `ansible-task-name-casing`, `ansible-task-name-missing`, `ansible-command-changed-when`, `ansible-no-free-form`, `ansible-role-var-prefix`) and the yamllint rules that ansible-lint runs (`block-indentation`, line length 160, truthy values, octal values, trailing spaces, comment spacing). They run on files named like Ansible's: `tasks/`, `handlers/`, `playbooks/`, `*playbook*.yml` and `molecule/<scenario>/`.
+- **Formatter:** Prettier, as for YAML, on the files of Ansible's kinds (tasks, handlers, vars, playbooks, meta), at most 60 per project.
+- **Linter:** ansible-lint with its default rule set; the preset reports its findings in the shares of the support table. Rules that need the installed collections or the Ansible runtime (`fqcn[action]`, `args[module]`, `syntax-check`) are not covered.
+- **Jinja2 is not supported:** templates in values are not parsed, so template checks such as `jinja[spacing]` are not covered.
+- **Reproduce (needs a source checkout):** `scripts/parity.sh format prettier`, `scripts/parity.sh coverage ansible-lint` (evidence: [ai/design/ansible.md](ai/design/ansible.md)).
+
 ## Ruby
 
 <!-- generated:measured-ruby -->
@@ -473,6 +512,20 @@ The status and the numbers of every language are in the generated table "Languag
 - **Linter:** RuboCop Lint department. Other departments are not covered.
 - **Presets:** `ruby/rubocop`.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format rubocop`, `scripts/parity.sh coverage rubocop`.
+
+## Procfile
+
+<!-- generated:measured-procfile -->
+- **Measured:** Ready.
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (835 of 835 files).
+  - Lint: 37 rules, no reference tool to compare with.
+<!-- /generated -->
+
+- Files: `Procfile` and `Procfile.*` (`Procfile.dev`).
+- The formatter writes `name: command` with one blank after the colon, an indented line as written, one blank line at most, no blank lines at the start or end and no trailing blanks. No reference formatter exists: the format column is the stable share and the agreement with the corpus decision table on held-out projects ([ai/design/procfile.md](ai/design/procfile.md)).
+- The rules report what foreman, honcho and overmind skip or reject: a name outside `[A-Za-z0-9_-]`, a duplicate name, a line with no `name:`, no process line, an indented line, `name:command` (overmind) and an empty command.
+- **Options:** `max_blank_lines`, `final_newline`, `keep_final_newline`, `end_of_line`.
+- **Differences:** the command, the comment text and the final newline stay as written.
 
 ## GraphQL
 
@@ -508,7 +561,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-c-c -->
 - **Measured:** In progress.
-  - Format, clang-format: 72% of the files identical (4,826 of 6,639 files).
+  - Format, clang-format: 85% of the files identical (5,660 of 6,639 files).
   - Lint, clang-tidy: not measured.
   - clang-format: line wrapping is not compared.
 <!-- /generated -->
@@ -542,13 +595,23 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-gradle -->
 - **Measured:** In progress.
   - Format, stable: 99% of the files format stably, by the rules of the formatter (6,442 of 6,481 files).
-  - Lint: 30 rules, no reference tool to compare with.
+  - Lint: 48 rules, no reference tool to compare with.
 <!-- /generated -->
 
 - Files: `*.gradle` (Groovy DSL).
 - The formatter changes indentation (4 spaces by default), blanks around commas, braces and assignments, and blank lines. No reference formatter is compared: the format column is the stable share and the agreement with Spotless greclipse on held-out projects ([ai/design/gradle.md](ai/design/gradle.md)).
 - **Options:** `indent_size`, `indent_style`, `max_blank_lines`.
 - **Differences:** quotes, dependency parentheses and operator spacing stay as written.
+
+## Mako
+
+<!-- generated:measured-mako -->
+- **Measured:** In progress.
+  - Format, stable: 99% of the files format stably, by the rules of the formatter (1,034 of 1,036 files).
+  - Lint: 33 rules, no reference tool to compare with.
+<!-- /generated -->
+
+- Files: `*.mako` (`*.mak` is not claimed).
 
 ## Reproduce (needs a source checkout)
 

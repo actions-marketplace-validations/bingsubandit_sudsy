@@ -16,5 +16,5 @@ category: style
 rule:
   any: [{ kind: StartTag }, { kind: EndTag }]
   not-inside: { kind: Element, regex: '(?i)^<(svg|math)\b' }
-  not: { path: '\.(vue|svelte)$|\.component\.html$' }
+  not: { owned-file: true }
 token: { kind: [TagName], regex: '[A-Z]' }

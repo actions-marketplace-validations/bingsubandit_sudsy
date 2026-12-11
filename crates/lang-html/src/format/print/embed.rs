@@ -485,21 +485,23 @@ impl P<'_> {
             None => (String::new(), inner),
         };
         let out = self.format_expression(id, code);
+        // Code that does not parse stays as written, its lines indented relative to the tag.
+        let n = self.n(id);
+        let at = n.start + self.t.src[n.start..n.end].find(code).unwrap_or(0);
+        let raw = core_format::embed::strip_indent(code, self.t.src, at);
+        let text = out.as_deref().unwrap_or(&raw);
         if !keyword.is_empty() {
             // `{@const a = b}` hugs the braces.
             return doc::concat(vec![
                 s(self.open_start(id) + &keyword),
-                lines(out.as_deref().unwrap_or(code)),
+                lines(text),
                 s(self.close_end(id)),
             ]);
         }
         doc::concat(vec![
             s(self.open_start(id) + &keyword),
             doc::group(doc::concat(vec![
-                doc::indent(doc::concat(vec![
-                    doc::softline(),
-                    lines(out.as_deref().unwrap_or(code)),
-                ])),
+                doc::indent(doc::concat(vec![doc::softline(), lines(text)])),
                 doc::softline(),
             ])),
             s(self.close_end(id)),

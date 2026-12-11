@@ -7,9 +7,11 @@ use crate::db::Db;
 use crate::embedded::{EmbeddedRules, lint_embedded, parse_embedded};
 use crate::failure::{Failure, Stage, guarded};
 use crate::inputs::{ExtensionSet, File, WorkspaceRevision};
+use crate::intern::Interner;
 use crate::queries::{config, options, parse, parse_settings, provider_of, selection, source_file};
 use core_config::{Depth, FileInput, ResolvedRule};
 use core_format::DirectiveTable;
+use core_rules::Rule;
 use core_rules::engine::{ActiveRule, FileReport, run_rules_with};
 use core_rules::{
     Category, Diagnostic, FileContext, Layer, LineIndex, ProjectFacts, SYNTAX_ERROR, Severity,
@@ -20,6 +22,7 @@ use core_syntax::{TextRange, TextSize};
 use provider_api::{Capabilities, ParseError};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 /// The diagnostics of a file and the facts its rules collected for the project phase.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -71,7 +74,7 @@ pub struct LintSettings {
 }
 
 #[salsa::tracked(returns(ref))]
-pub fn lint_settings(db: &dyn Db, file: File) -> Result<LintSettings, Failure> {
+pub fn lint_settings(db: &dyn Db, file: File) -> Result<Arc<LintSettings>, Failure> {
     let provider = provider_of(db, file)?;
     let config = config(db).as_ref().map_err(Clone::clone)?;
     let input = FileInput::language(provider.language())
@@ -81,33 +84,70 @@ pub fn lint_settings(db: &dyn Db, file: File) -> Result<LintSettings, Failure> {
         .rules(&input, provider.option_schema())
         .map_err(|e| Failure::new(Stage::Config, &e))?;
     let semantics = config.semantics(&input);
-    Ok(LintSettings {
+    static SETTINGS: Interner<LintSettings> = Interner::new();
+    Ok(SETTINGS.intern(LintSettings {
         rules,
         depth: config.depth(),
         summaries: BehaviorSummaries::new(&semantics.does_not_return, &semantics.pure),
-    })
+    }))
 }
 
 /// The rules that run on `file`: the provider's, the shared ones and the project's pattern and
 /// plugin rules for its language, as configured. A query, so that the lint, the layers and the
 /// project phase of a file share one activation; it re-runs only when the file's rule settings or
 /// the extension set change.
+type ActiveSet = (Vec<ActiveRule<'static>>, Depth);
+
+/// The active rules of `file`; see [`active_rules_memo`].
+pub(crate) fn active_rules(db: &dyn Db, file: File) -> Result<&ActiveSet, &Failure> {
+    active_rules_memo(db, file).as_ref().map(|a| &**a)
+}
+
+/// One activation per distinct (rule settings, rule list, provider): the options of hundreds of
+/// rules are not kept once per file.
 #[salsa::tracked(returns(ref), no_eq)]
-pub(crate) fn active_rules(
-    db: &dyn Db,
-    file: File,
-) -> Result<(Vec<ActiveRule<'static>>, Depth), Failure> {
+fn active_rules_memo(db: &dyn Db, file: File) -> Result<Arc<ActiveSet>, Failure> {
+    static CACHE: Mutex<Vec<ActiveEntry>> = Mutex::new(Vec::new());
     let provider = provider_of(db, file)?;
+    let provider_index = selection(db, file).as_ref().map(|s| s.provider);
     let settings = lint_settings(db, file).as_ref().map_err(Clone::clone)?;
     let depth = settings.depth;
     let caps = provider.capabilities();
     let extensions = ExtensionSet::get(db).extensions(db);
-    let rules = extensions.with_own(provider.rules(), provider.language());
-    let mut active = activate(rules, &settings.rules, |l| has_layer(depth, caps, l))
+    let rules: Vec<&'static dyn Rule> = extensions
+        .with_own(provider.rules(), provider.language())
+        .collect();
+    let key: Vec<usize> = rules
+        .iter()
+        .map(|r| *r as *const dyn Rule as *const () as usize)
+        .collect();
+    let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(hit) = cache.iter().find(|e| {
+        Arc::ptr_eq(&e.settings, settings) && e.provider == provider_index && e.rules == key
+    }) {
+        return Ok(hit.active.clone());
+    }
+    let defaulted = core_rules::with_lint_defaults(&settings.rules, provider.lint_defaults());
+    let mut active = activate(rules, &defaulted, |l| has_layer(depth, caps, l))
         .map_err(|e| Failure::new(Stage::Config, &e))?;
     // A layout-only rule has nothing to report; `layout` runs it.
     active.retain(|a| a.rule.layout_role().reports());
-    Ok((active, depth))
+    let active = Arc::new((active, depth));
+    cache.retain(|e| Arc::strong_count(&e.settings) > 2);
+    cache.push(ActiveEntry {
+        settings: settings.clone(),
+        provider: provider_index,
+        rules: key,
+        active: active.clone(),
+    });
+    Ok(active)
+}
+
+struct ActiveEntry {
+    settings: Arc<LintSettings>,
+    provider: Option<usize>,
+    rules: Vec<usize>,
+    active: Arc<ActiveSet>,
 }
 
 /// The layout directives the file's layout rules attach (see `core_rules::layout`), for
@@ -127,7 +167,7 @@ pub fn layout(db: &dyn Db, file: File) -> Result<DirectiveTable, Failure> {
     if layout_rules().next().is_none() {
         return Ok(DirectiveTable::default());
     }
-    let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+    let parsed = parse(db, file)?;
     if !parsed.errors.is_empty() {
         return Ok(DirectiveTable::default());
     }
@@ -142,10 +182,12 @@ pub fn layout(db: &dyn Db, file: File) -> Result<DirectiveTable, Failure> {
         text,
         root: &root,
         grammar: provider.grammar(),
+        language: provider.language(),
         lines: &lines,
         body_kinds: provider.body_kinds(),
         hooks: provider.rule_hooks(),
         embedded: &[],
+        cells: &[],
         semantics: None,
     };
     run_layout(&context, &active).map_err(|e| Failure::message(Stage::Format, e))
@@ -155,7 +197,7 @@ pub fn layout(db: &dyn Db, file: File) -> Result<DirectiveTable, Failure> {
 /// provider's capabilities allow.
 fn wanted_layers(db: &dyn Db, file: File) -> Result<Layers, Failure> {
     let provider = provider_of(db, file)?;
-    let (active, depth) = active_rules(db, file).as_ref().map_err(Clone::clone)?;
+    let (active, depth) = active_rules(db, file).map_err(Clone::clone)?;
     let depth = *depth;
     let (needed, caps) = (layers_needed(active), provider.capabilities());
     let allowed = |layer| has_layer(depth, caps, layer);
@@ -220,7 +262,7 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
             semantics_unavailable: None,
         });
     }
-    let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+    let parsed = parse(db, file)?;
     if !parsed.errors.is_empty() {
         return Ok(Linted {
             diagnostics: parsed.errors.iter().map(syntax_error).collect(),
@@ -229,7 +271,7 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
             semantics_unavailable: None,
         });
     }
-    let (active, depth) = active_rules(db, file).as_ref().map_err(Clone::clone)?;
+    let (active, depth) = active_rules(db, file).map_err(Clone::clone)?;
     let depth = *depth;
     let (data, semantics_unavailable) = match semantics(db, file) {
         Ok(data) => (data.as_ref(), None),
@@ -245,7 +287,7 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
     let text = file.text(db);
     let root = parsed.root();
     let lines = LineIndex::new(text);
-    let embedded_rules = EmbeddedRules::default();
+    let embedded_rules = EmbeddedRules::new(provider);
     let host_reads = active.iter().any(|a| a.rule.reads_embedded());
     let embedded = parse_embedded(db, file, provider, host_reads, &embedded_rules, &root, text);
     let trees = provider_api::embedded::trees(&embedded);
@@ -268,10 +310,12 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
         text,
         root: &root,
         grammar: provider.grammar(),
+        language: provider.language(),
         lines: &lines,
         body_kinds: provider.body_kinds(),
         hooks: &hooks,
         embedded: &trees,
+        cells: &[],
         semantics: data.map(|data| SemanticView {
             data,
             summaries: &summaries,
@@ -302,6 +346,49 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
     })
 }
 
+/// The findings of `rules` alone on `file` at their default levels, syntax only (a rule that
+/// needs a semantic layer does not run), with no suppression comments applied: a pattern search
+/// or a rule being written. `None` when the file has syntax errors. Not a query: the rules are
+/// not an input.
+pub fn run_given(
+    db: &dyn Db,
+    file: File,
+    rules: &[&dyn core_rules::Rule],
+) -> Result<Option<Vec<Diagnostic>>, Failure> {
+    guarded(Stage::Lint, || {
+        let provider = provider_of(db, file)?;
+        let parsed = parse(db, file)?;
+        if !parsed.errors.is_empty() {
+            return Ok(None);
+        }
+        let active = activate(rules.iter().copied(), &BTreeMap::new(), |_| false)
+            .map_err(|e| Failure::new(Stage::Config, &e))?;
+        let (text, root) = (file.text(db), parsed.root());
+        let lines = LineIndex::new(text);
+        let version = parse_settings(db, file).and_then(|s| s.language_version);
+        let hooks = core_rules::WithVersion {
+            inner: provider.rule_hooks(),
+            version: version.as_deref(),
+        };
+        let context = FileContext {
+            path: file.path(db),
+            text,
+            root: &root,
+            grammar: provider.grammar(),
+            language: provider.language(),
+            lines: &lines,
+            body_kinds: provider.body_kinds(),
+            hooks: &hooks,
+            embedded: &[],
+            cells: &[],
+            semantics: None,
+        };
+        Ok(Some(
+            run_rules_with(&context, &active, false, None).diagnostics,
+        ))
+    })
+}
+
 /// The project phase of the rules (`analysis: deep`): the facts of all `files` go to the rules of
 /// their language. The options are those of the first file of each language, since a project
 /// diagnostic belongs to no single file.
@@ -319,7 +406,7 @@ pub fn project_diagnostics(
             continue;
         }
         done.push(sel.provider);
-        let (active, depth) = active_rules(db, file).as_ref().map_err(Clone::clone)?;
+        let (active, depth) = active_rules(db, file).map_err(Clone::clone)?;
         if *depth != Depth::Deep {
             return Ok(out);
         }

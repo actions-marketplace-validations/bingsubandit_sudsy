@@ -15,7 +15,7 @@ fixes:  # gap name or lint rule -> one line: where and what to change
   SingleSpaceSeparator: "cause: no rule. Token pattern rule: one space between tokens on a line"
   JavadocMissingLeadingAsterisk: "cause: no rule. Check on the shared doc-comment parser"
   JavadocTagContinuationIndentation: "cause: no rule. Check on the shared doc-comment parser"
-measured: {covered: 53144, total: 59979, main: 'f29ba2f0'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 53092, total: 59966, main: '9129483d'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   Indentation: 4344
   EmptyLineSeparator: 658
@@ -26,10 +26,11 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   OverloadMethodsDeclarationOrder: 72
   OperatorWrapNL: 71
   LocalFinalVariableName: 56
+  NonConstantFieldName: 43
   MissingJavadocMethod: 38
   JavadocLeadingAsteriskAlign: 33
+  SummaryJavadoc: 30
   JavadocMissingLeadingAsterisk: 29
-  SummaryJavadoc: 29
   LocalVariableName: 28
   PatternVariableName: 28
   JavadocTagContinuationIndentation: 27
@@ -38,10 +39,9 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   AnnotationLocationMethodsAndCtors: 20
   MultilineCommentLeadingAsteriskPresence: 19
   MethodTypeParameterName: 16
+  GenericWhitespace: 13
   InvalidJavadocPosition: 13
-  GenericWhitespace: 11
   RequireEmptyLineBeforeBlockTagGroup: 11
-  WhitespaceAround: 11
   AvoidEscapedUnicodeCharacters: 10
   JavadocParagraph: 10
   MultipleVariableDeclarations: 10
@@ -53,15 +53,15 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   LeftCurlyEol: 6
   NonEmptyAtclauseDescription: 6
   RightCurly: 6
-  WhitespaceAfter: 6
+  MethodName: 5
   SingleLineJavadoc: 5
+  TodoFormat: 5
   MissingSwitchDefault: 4
   ModuleDirectiveOrder: 4
   TextBlockGoogleStyleFormatting: 3
   ArrayBracketNoWhitespace: 2
   FallThrough: 2
   LambdaParameterName: 2
-  MethodName: 2
   NeedBraces: 2
   OuterTypeFilename: 2
   PackageDeclaration: 2
@@ -70,4 +70,6 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   ConstructorsDeclarationGrouping: 1
   JavadocContentLocation: 1
   OperatorWrapEOL: 1
+  WhitespaceAfter: 1
+  WhitespaceAround: 1
   whitespaceCharactersMustBeEscaped: 1

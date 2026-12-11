@@ -323,7 +323,7 @@ fn with_items_doc(
     let end = close
         .as_ref()
         .map_or_else(Vec::new, |c| comments::leading_comments(cx.grammar, c));
-    let comma_comment = commas.iter().any(|c| has_comments(cx, c));
+    let comma_comment = comments::any_token_has_comments(cx.grammar, &commas);
     if items.len() == 1 && !open_comment && end.is_empty() && !comma_comment {
         return expr::expr(cx, &items[0]);
     }

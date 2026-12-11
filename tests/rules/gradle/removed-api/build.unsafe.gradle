@@ -1,0 +1,54 @@
+dependencies {
+    compile 'a:b:1'
+    testCompile("junit:junit:4.13")
+    compile group: 'g', name: 'n', version: '1'
+    runtime project(':x')
+    compileOnly 'a:b:1'
+    testCompileOnly 'a:b:1'
+    implementation 'a:b:1'
+    constraints {
+        runtime 'a:b:1'
+    }
+}
+configurations {
+    compile
+}
+repositories {
+    mavenCentral()
+    mavenCentral()
+}
+android {
+    lint {
+        abortOnError false
+    }
+    lint {
+        abortOnError false
+    }
+}
+jar {
+    baseName = 'app'
+    archiveClassifier = 'x'
+}
+tasks.withType(Zip) {
+    classifier = 'y'
+}
+jar.extension = 'z'
+def lib = [classifier: 'sources']
+publishing {
+    artifact(file) {
+        classifier = 'sources'
+    }
+}
+mainClassName = 'a.Main'
+application {
+    mainClassName = 'a.Main'
+    mainClass = 'a.Main'
+}
+startScripts {
+    mainClassName = 'a.Main'
+}
+uploadArchives {
+    repositories { }
+}
+apply plugin: 'maven'
+apply plugin: 'java'

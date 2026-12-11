@@ -34,16 +34,16 @@ fn formats_sections_settings_and_comments() {
     );
     assert_eq!(
         out,
-        "# top\n\nroot = true\n\n[core]\nbare = false\neditor = vim ; kept\n\n; note\n[remote \"origin\"]\nurl = x\nempty =\n\n[x]\n"
+        "# top\n\nroot=true\n\n[core]\nbare=false\neditor=vim ; kept\n\n; note\n[remote \"origin\"]\nurl=x\nempty=\n\n[x]\n"
     );
 }
 
 #[test]
 fn comments_at_the_end_are_kept() {
-    assert_eq!(fmt("[a]\nb=1\n\n# end\n"), "[a]\nb = 1\n\n# end\n");
+    assert_eq!(fmt("[a]\nb=1\n\n# end\n"), "[a]\nb=1\n\n# end\n");
     assert_eq!(fmt("[a]\n# only\n"), "[a]\n# only\n");
     assert_eq!(fmt("[a]\n# only"), "[a]\n# only\n");
-    assert_eq!(fmt("[a]\nb=1\n# tail"), "[a]\nb = 1\n# tail\n");
+    assert_eq!(fmt("[a]\nb=1\n# tail"), "[a]\nb=1\n# tail\n");
     assert_eq!(fmt("\n\n# only\n"), "# only\n");
     assert_eq!(fmt("# only"), "# only\n");
     assert_eq!(fmt(""), "");
@@ -51,7 +51,7 @@ fn comments_at_the_end_are_kept() {
 
 #[test]
 fn a_file_without_a_final_newline_formats() {
-    assert_eq!(fmt("[a]\nb=1"), "[a]\nb = 1\n");
+    assert_eq!(fmt("[a]\nb=1"), "[a]\nb=1\n");
 }
 
 #[test]
@@ -59,15 +59,23 @@ fn continuation_lines_keep_their_indentation() {
     let input = "[options]\ninstall_requires=  \n    a>=1\n  # note\n\tb == 2  \n\n    c\nname=x\n";
     assert_eq!(
         fmt(input),
-        "[options]\ninstall_requires =\n    a>=1\n  # note\n\tb == 2\n\n    c\nname = x\n"
+        "[options]\ninstall_requires=\n    a>=1\n  # note\n\tb == 2\n\n    c\nname=x\n"
     );
 }
 
 #[test]
 fn indented_settings_and_bare_keys() {
     let input = "[core]\n\tbare\n\teditor=vim\n\t# c\n\tname = x\nflag\n";
+    assert_eq!(fmt(input), "[core]\nbare\neditor=vim\n# c\nname=x\nflag\n");
+}
+
+#[test]
+fn space_around_equals_is_an_option() {
+    let mut formatting =
+        provider_api::format_testing::Formatting::new(lang_ini::provider(), "a.ini");
+    formatting.options = vec![("space_around_equals", core_config::OptionValue::Bool(true))];
     assert_eq!(
-        fmt(input),
-        "[core]\nbare\neditor = vim\n# c\nname = x\nflag\n"
+        core_format::testing::assert_formats(&formatting, "[a]\nb=1\nc  =  2\n"),
+        "[a]\nb = 1\nc = 2\n"
     );
 }

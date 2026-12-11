@@ -33,16 +33,14 @@ internal static class FileQueries
                     answers.MaybeNull = MaybeNull(document, model);
                     break;
                 case "diagnostics":
-                    answers.Diagnostics = diagnostics
-                        .Where(d => query.DiagnosticIds.Contains(d.Id))
-                        .Select(d => new CompilerDiagnostic
+                    answers.Diagnostics = diagnostics.Where(d => query.DiagnosticIds.Contains(d.Id)).Select(
+                        d => new CompilerDiagnostic
                         {
                             Id = d.Id,
                             Start = document.Offsets.At(d.Location.SourceSpan.Start),
                             Length = document.Offsets.Width(d.Location.SourceSpan),
                             Message = d.GetMessage(),
-                        })
-                        .ToArray();
+                        }).ToArray();
                     break;
                 default:
                     throw new ArgumentException($"unknown query item {item}");
@@ -55,7 +53,10 @@ internal static class FileQueries
     private static Declaration[] Declarations(Document document, SemanticModel model)
     {
         var result = new List<Declaration>();
-        foreach (var node in document.Tree.GetRoot().DescendantNodes(n => n is not (BlockSyntax or ArrowExpressionClauseSyntax)))
+        foreach (
+            var node in document.Tree.GetRoot().DescendantNodes(
+                n => n is not (BlockSyntax or ArrowExpressionClauseSyntax))
+        )
         {
             switch (node)
             {
@@ -93,23 +94,29 @@ internal static class FileQueries
                 return;
             }
 
-            result.Add(new Declaration
-            {
-                Symbol = id,
-                Kind = kind,
-                Name = symbol.Name,
-                Start = document.Offsets.At(name.Span.Start),
-                Length = document.Offsets.Width(name.Span),
-                Accessibility = symbol.DeclaredAccessibility switch
+            result.Add(
+                new Declaration
                 {
-                    Accessibility.Internal => 1,
-                    Accessibility.Protected or Accessibility.ProtectedAndInternal or Accessibility.ProtectedOrInternal => 2,
-                    Accessibility.Public => 3,
-                    _ => 0,
-                },
-                Flags = FlagsOf(symbol),
-                Bases = kind == 1 && symbol.DeclaredAccessibility == Accessibility.Private ? BaseNames(symbol.ContainingType) : "",
-            });
+                    Symbol = id,
+                    Kind = kind,
+                    Name = symbol.Name,
+                    Start = document.Offsets.At(name.Span.Start),
+                    Length = document.Offsets.Width(name.Span),
+                    Accessibility = symbol.DeclaredAccessibility switch
+                    {
+                        Accessibility.Internal => 1,
+                        Accessibility.Protected
+                            or Accessibility.ProtectedAndInternal
+                            or Accessibility.ProtectedOrInternal => 2,
+                        Accessibility.Public => 3,
+                        _ => 0,
+                    },
+                    Flags = FlagsOf(symbol),
+                    Bases =
+                        kind == 1 && symbol.DeclaredAccessibility == Accessibility.Private
+                            ? BaseNames(symbol.ContainingType)
+                            : "",
+                });
         }
     }
 
@@ -142,8 +149,11 @@ internal static class FileQueries
             flags |= 4;
         }
 
-        if (symbol is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 }
-            or IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 })
+        if (
+            symbol
+            is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 }
+            or IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 }
+        )
         {
             flags |= 8;
         }
@@ -153,7 +163,12 @@ internal static class FileQueries
             flags |= 16;
         }
 
-        if (symbol is IMethodSymbol { IsExtern: true } or IMethodSymbol { PartialDefinitionPart: not null } or IMethodSymbol { PartialImplementationPart: not null })
+        if (
+            symbol
+            is IMethodSymbol { IsExtern: true }
+            or IMethodSymbol { PartialDefinitionPart: not null }
+            or IMethodSymbol { PartialImplementationPart: not null }
+        )
         {
             flags |= 32;
         }
@@ -172,8 +187,11 @@ internal static class FileQueries
     }
 
     private static bool IsTask(INamedTypeSymbol type) =>
-        type.OriginalDefinition.ToDisplayString() is "System.Threading.Tasks.Task" or "System.Threading.Tasks.Task<TResult>"
-            or "System.Threading.Tasks.ValueTask" or "System.Threading.Tasks.ValueTask<TResult>";
+        type.OriginalDefinition.ToDisplayString()
+        is "System.Threading.Tasks.Task"
+        or "System.Threading.Tasks.Task<TResult>"
+        or "System.Threading.Tasks.ValueTask"
+        or "System.Threading.Tasks.ValueTask<TResult>";
 
     internal static bool Implements(ISymbol symbol)
     {
@@ -203,8 +221,10 @@ internal static class FileQueries
         {
             var info = model.GetSymbolInfo(node);
             var symbol = info.Symbol ?? info.CandidateSymbols.FirstOrDefault();
-            if (symbol is not (IFieldSymbol or IMethodSymbol or IPropertySymbol or IEventSymbol or INamedTypeSymbol)
-                || !symbol.Locations.Any(l => l.IsInSource))
+            if (
+                symbol is not (IFieldSymbol or IMethodSymbol or IPropertySymbol or IEventSymbol or INamedTypeSymbol)
+                || !symbol.Locations.Any(l => l.IsInSource)
+            )
             {
                 continue;
             }
@@ -212,12 +232,13 @@ internal static class FileQueries
             var id = DocumentationCommentId.CreateDeclarationId(symbol.OriginalDefinition);
             if (id is not null)
             {
-                result.Add(new Reference
-                {
-                    Symbol = id,
-                    Start = document.Offsets.At(node.Span.Start),
-                    Length = document.Offsets.Width(node.Span),
-                });
+                result.Add(
+                    new Reference
+                    {
+                        Symbol = id,
+                        Start = document.Offsets.At(node.Span.Start),
+                        Length = document.Offsets.Width(node.Span),
+                    });
             }
         }
 
@@ -229,7 +250,10 @@ internal static class FileQueries
     private static Span[] UnusedImports(Document document, IReadOnlyList<Diagnostic> diagnostics)
     {
         var root = document.Tree.GetRoot();
-        if (root.ContainsDirectives && root.DescendantNodes(descendIntoTrivia: true).OfType<IfDirectiveTriviaSyntax>().Any())
+        if (
+            root.ContainsDirectives
+            && root.DescendantNodes(descendIntoTrivia: true).OfType<IfDirectiveTriviaSyntax>().Any()
+        )
         {
             return [];
         }
@@ -239,7 +263,8 @@ internal static class FileQueries
             .Select(d => root.FindNode(d.Location.SourceSpan))
             .OfType<UsingDirectiveSyntax>()
             .Where(u => u.GlobalKeyword.IsKind(SyntaxKind.None))
-            .Select(u => new Span { Start = document.Offsets.At(u.Span.Start), Length = document.Offsets.Width(u.Span) })
+            .Select(
+                u => new Span { Start = document.Offsets.At(u.Span.Start), Length = document.Offsets.Width(u.Span) })
             .ToArray();
     }
 
@@ -250,14 +275,22 @@ internal static class FileQueries
         {
             var receiver = node switch
             {
-                MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } m => m.Expression,
+                MemberAccessExpressionSyntax {
+                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+                } m => m.Expression,
                 ElementAccessExpressionSyntax e => e.Expression,
                 _ => null,
             };
-            if (receiver is not null
-                && model.GetTypeInfo(receiver).Nullability.FlowState == NullableFlowState.MaybeNull)
+            if (
+                receiver is not null && model.GetTypeInfo(receiver).Nullability.FlowState == NullableFlowState.MaybeNull
+            )
             {
-                result.Add(new Span { Start = document.Offsets.At(receiver.Span.Start), Length = document.Offsets.Width(receiver.Span) });
+                result.Add(
+                    new Span
+                    {
+                        Start = document.Offsets.At(receiver.Span.Start),
+                        Length = document.Offsets.Width(receiver.Span),
+                    });
             }
         }
 

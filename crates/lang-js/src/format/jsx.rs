@@ -18,14 +18,18 @@ use core_format::doc::{
 };
 use core_format::shapes;
 use core_format::{FormatCtx, FormatError};
+use core_syntax::parse::is_space;
 use core_syntax::roles::has;
 use core_syntax::{SyntaxNode, SyntaxToken};
 
 pub(crate) fn format(node: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<Option<Doc>, FormatError> {
     Ok(Some(match node.kind() {
         k::JSX_ELEMENT | k::JSX_FRAGMENT => {
-            let elem = element(node, cx)?;
-            wrap_in_parens(node, cx, elem)
+            // (a line comment after the `<` goes after the element)
+            cx.with_line_comment_after_held(cx.first_token(node), || {
+                let elem = element(node, cx)?;
+                Ok::<Doc, FormatError>(wrap_in_parens(node, cx, elem))
+            })?
         }
         k::JSX_OPENING_ELEMENT => opening(node, cx)?,
         k::JSX_ATTRIBUTE => attribute(node, cx)?,
@@ -218,14 +222,15 @@ fn opening(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
             .map(|t| cx.token(t))
             .collect()
     };
-    let mut head = vec![cx.token(open), cx.format(name)?];
+    let (lead, open_doc) = cx.split_leading(open);
+    let mut head = vec![open_doc, cx.format(name)?];
     if let Some(t) = type_args {
         head.push(cx.format(t)?);
     }
     if self_closing && attrs.is_empty() && !name_comments {
         head.push(lit(" "));
         head.extend(close_tokens(cx));
-        return Ok(concat(head));
+        return Ok(concat(vec![lead, concat(head)]));
     }
     let value_string = |a: &SyntaxNode| {
         a.children()
@@ -243,7 +248,7 @@ fn opening(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
             head.push(lit(" "));
         }
         head.extend(close_tokens(cx));
-        return Ok(group(concat(head)));
+        return Ok(concat(vec![lead, group(concat(head))]));
     }
     let should_break = attrs
         .iter()
@@ -279,11 +284,14 @@ fn opening(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     }
     head.append(&mut tail);
     let d = concat(head);
-    Ok(if should_break {
-        group_broken(d)
-    } else {
-        group(d)
-    })
+    Ok(concat(vec![
+        lead,
+        if should_break {
+            group_broken(d)
+        } else {
+            group(d)
+        },
+    ]))
 }
 
 /// One piece of an element's children.
@@ -293,10 +301,6 @@ enum Child {
 }
 
 use shapes::fill::Part as P;
-
-fn is_space(c: char) -> bool {
-    matches!(c, ' ' | '\n' | '\r' | '\t')
-}
 
 /// Text with a word or a newline-free space in it: whitespace between lines is not.
 fn meaningful(t: &str) -> bool {
@@ -509,6 +513,10 @@ fn wrap_in_parens(node: &SyntaxNode, cx: &FormatCtx<'_>, elem: Doc) -> Doc {
     let Some(p) = parent(node) else {
         return elem;
     };
+    // `( // c` then the element: the pair holds the comment and the element.
+    if shapes::in_comment_pair(cx, node) {
+        return elem;
+    }
     if matches!(
         p.kind(),
         k::ARRAY_EXPRESSION

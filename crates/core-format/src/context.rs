@@ -372,6 +372,10 @@ pub struct FormatCtx<'a> {
     pub(crate) consumed: Mutex<HashMap<TextSize, usize>>,
     /// Is any token in `held_leading`? Asked for every token, so without the lock.
     any_held_leading: std::sync::atomic::AtomicBool,
+    /// The chain printed behind the head of an arm or a closure (see [`FormatCtx::with_hugged`]).
+    hugged: Mutex<Option<TextRange>>,
+    /// The body printed as the statement of a block it was wrapped into (see [`FormatCtx::with_statement`]).
+    statement: Mutex<Option<TextRange>>,
     /// A provider's per-run data derived from the options (see [`FormatCtx::cached`]).
     cache: std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>,
     /// The widths for `align_comments` (see [`crate::align`]), measured when first asked for.
@@ -386,7 +390,7 @@ pub struct FormatCtx<'a> {
     /// The source ranges copied through as written (start to end), see [`FormatCtx::mostly_copied`].
     copied: Mutex<Vec<TextRange>>,
     /// The option `max_blank_lines`, read once (all the blank lines of the source without it).
-    pub(crate) max_blank_lines: usize,
+    pub max_blank_lines: usize,
 }
 
 impl<'a> FormatCtx<'a> {
@@ -417,6 +421,8 @@ impl<'a> FormatCtx<'a> {
             held_leading: Mutex::new(std::collections::HashSet::new()),
             consumed: Mutex::new(HashMap::new()),
             any_held_leading: std::sync::atomic::AtomicBool::new(false),
+            hugged: Mutex::new(None),
+            statement: Mutex::new(None),
             cache: std::sync::OnceLock::new(),
             comment_align: std::sync::OnceLock::new(),
             pointer_net: std::sync::OnceLock::new(),
@@ -558,6 +564,65 @@ impl<'a> FormatCtx<'a> {
         Ok(d)
     }
 
+    /// Does `node`, written on one line, fit the line width when kept on one line? `is_body` tells
+    /// the nodes that hold indented members or statements (they give the indentation); with
+    /// `with_header` the member or statement `node` is the body of counts too, from its first
+    /// token to `node` and from `node` to its end.
+    pub fn one_line_fits(
+        &self,
+        node: &SyntaxNode,
+        with_header: bool,
+        is_body: impl Fn(&SyntaxNode) -> bool,
+    ) -> bool {
+        let depth = node.ancestors().skip(1).filter(|a| is_body(a)).count();
+        let mut header = None;
+        if with_header {
+            for a in node.ancestors().skip(1) {
+                if is_body(&a) || a.parent().is_none() {
+                    break;
+                }
+                let last = a
+                    .parent()
+                    .is_none_or(|p| is_body(&p) || p.parent().is_none());
+                header = Some(a);
+                if last {
+                    break;
+                }
+            }
+        }
+        let header = header.as_ref();
+        // The text of the header around `node`, as one line: its signature may stand on several
+        // lines in the source, and the one-line form is the shortest it can print.
+        let flat_len = |h: &SyntaxNode, from: u32, to: u32| {
+            let text = h
+                .text()
+                .slice(TextRange::new(from.into(), to.into()))
+                .to_string();
+            match text
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .chars()
+                .count()
+            {
+                0 => 0,
+                n => n + 1,
+            }
+        };
+        let (head, tail) = header.map_or((0, 0), |h| {
+            let at = u32::from(node.text_range().start() - h.text_range().start());
+            let end = u32::from(node.text_range().end() - h.text_range().start());
+            let all = u32::from(h.text_range().len());
+            let first = self.first_token(h).map_or(0, |t| {
+                u32::from(t.text_range().start() - h.text_range().start())
+            });
+            (flat_len(h, first, at), flat_len(h, end, all))
+        });
+        let width = node.text().to_string().trim().chars().count() + head + tail;
+        let indent = self.options.uint(core_config::opt::INDENT_SIZE, 4) * depth;
+        indent + width <= self.options.uint(core_config::opt::LINE_WIDTH, 120)
+    }
+
     /// Does the source contain a line break (`\n` or `\r`) within `range`, which is given in the
     /// offsets of the tree `node` is in?
     pub fn has_line_break(&self, node: &SyntaxNode, range: TextRange) -> bool {
@@ -571,6 +636,16 @@ impl<'a> FormatCtx<'a> {
 
     pub fn directives_of(&self, node: &SyntaxNode) -> NodeDirectives<'a> {
         self.directives.of(node)
+    }
+
+    /// Does a layout rule put a directive on `node` or on a node inside it? A construct kept on
+    /// one line must not hold one: the directive breaks lines in it, and a second format would
+    /// read them.
+    pub fn has_directive_within(&self, node: &SyntaxNode) -> bool {
+        !self.directives.is_empty()
+            && node
+                .descendants()
+                .any(|n| !self.directives_of(&n).is_empty())
     }
 
     /// Formats a child node. Honors `sudsy-ignore` comments before the node and the `Preserve`
@@ -661,7 +736,6 @@ impl<'a> FormatCtx<'a> {
         // The first token of the node, after the trivia in front of it, is nearly always the answer.
         let range = node.text_range();
         let mut cur = node.first_token();
-        let found = cur.is_some();
         while let Some(t) = cur {
             if !self.grammar.is_trivia(t.kind()) && !self.in_trivia_node(&t, node) {
                 return Some(t);
@@ -670,9 +744,7 @@ impl<'a> FormatCtx<'a> {
                 .next_token()
                 .filter(|n| range.contains_range(n.text_range()));
         }
-        if found {
-            return None;
-        }
+        // (`next_token` ends at a node with no token, a missing token's empty `ERROR` node: walk the tree)
         let mut walk = node.preorder_with_tokens();
         while let Some(event) = walk.next() {
             match event {
@@ -703,7 +775,25 @@ impl<'a> FormatCtx<'a> {
                 .prev_token()
                 .filter(|p| p.parent_ancestors().any(|a| a == *node));
         }
-        None
+        // (`prev_token` ends at a node with no token: walk the tree)
+        let mut last = None;
+        let mut walk = node.preorder_with_tokens();
+        while let Some(event) = walk.next() {
+            match event {
+                rowan::WalkEvent::Enter(SyntaxElement::Node(n))
+                    if self.grammar.is_trivia(n.kind()) =>
+                {
+                    walk.skip_subtree();
+                }
+                rowan::WalkEvent::Enter(SyntaxElement::Token(t))
+                    if !self.grammar.is_trivia(t.kind()) =>
+                {
+                    last = Some(t);
+                }
+                _ => {}
+            }
+        }
+        last
     }
 
     /// Is `t` inside a structured trivia node (a doc comment) below `node`?
@@ -780,8 +870,50 @@ impl<'a> FormatCtx<'a> {
         verbatim_text(tok.text())
     }
 
+    /// The first token of a construct that lays out its parts in a group, split for it: the comments
+    /// in front of it (lines of their own, to print before the group, or they would break it) and
+    /// its text with the comments after it (the start of the group's contents).
+    pub fn split_leading(&self, tok: &SyntaxToken) -> (Doc, Doc) {
+        (
+            self.leading_comments_doc(tok),
+            crate::doc::concat(vec![self.token_text(tok), self.trailing_comments_doc(tok)]),
+        )
+    }
+
     pub fn leading_comments_doc(&self, tok: &SyntaxToken) -> Doc {
         leading_comments_doc_with(&self.leading(tok), &self.comment_style)
+    }
+
+    /// Prints `f` with the chain at `range` marked as one that follows a head on its line (the
+    /// body of an arm or a closure): its short head stays alone ([`FormatCtx::is_hugged`]).
+    pub fn with_hugged<T>(&self, range: TextRange, f: impl FnOnce() -> T) -> T {
+        let before = self.hugged.lock().expect("hugged lock").replace(range);
+        let out = f();
+        *self.hugged.lock().expect("hugged lock") = before;
+        out
+    }
+
+    /// Is the chain at `range` the one [`FormatCtx::with_hugged`] marked?
+    pub fn is_hugged(&self, range: TextRange) -> bool {
+        *self.hugged.lock().expect("hugged lock") == Some(range)
+    }
+
+    /// Prints `f` with the node at `range` marked as the statement of a block that wraps it (the
+    /// body of an arm or a closure moved into braces): see [`FormatCtx::is_statement`].
+    pub fn with_statement<T>(&self, range: TextRange, f: impl FnOnce() -> T) -> T {
+        let before = self
+            .statement
+            .lock()
+            .expect("statement lock")
+            .replace(range);
+        let out = f();
+        *self.statement.lock().expect("statement lock") = before;
+        out
+    }
+
+    /// Is the node at `range` the one [`FormatCtx::with_statement`] marked?
+    pub fn is_statement(&self, range: TextRange) -> bool {
+        *self.statement.lock().expect("statement lock") == Some(range)
     }
 
     /// Holds back the leading comments of `tok` for the rest of the run, so that a shape can
@@ -793,6 +925,43 @@ impl<'a> FormatCtx<'a> {
         held.insert(at);
         self.any_held_leading
             .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Ends the hold of [`FormatCtx::hold_leading`] once the document that needed it is built (the
+    /// same node formatted again, as a second layout of a hugged argument, holds anew).
+    pub fn release_leading(&self, tok: &SyntaxToken) {
+        let at = tok.text_range().start();
+        self.held_leading
+            .lock()
+            .expect("held leading lock")
+            .remove(&at);
+    }
+
+    /// Builds the document of `node` with the leading comments of its first token held back when
+    /// `active` (a node that starts with a group: the comments' line breaks must not break it),
+    /// and prints them in front of the result.
+    pub fn with_held_leading(
+        &self,
+        node: &SyntaxNode,
+        active: bool,
+        build: impl FnOnce() -> Result<Doc, crate::FormatError>,
+    ) -> Result<Doc, crate::FormatError> {
+        let held = if active {
+            self.first_token(node).filter(|t| !self.is_held_leading(t))
+        } else {
+            None
+        };
+        if let Some(t) = &held {
+            self.hold_leading(t);
+        }
+        let d = build()?;
+        Ok(match held {
+            Some(t) => {
+                self.release_leading(&t);
+                crate::doc::concat(vec![self.held_leading(&t), d])
+            }
+            None => d,
+        })
     }
 
     /// Were the leading comments of `tok` held back?
@@ -898,6 +1067,14 @@ impl<'a> FormatCtx<'a> {
         trailing_comments_doc(&self.comment_style, &self.trailing(tok))
     }
 
+    /// [`FormatCtx::trailing_comments_doc`] for a token whose comment does not count in the width of its line (the
+    /// `,` after a match arm: the arm fits without it).
+    pub fn trailing_comments_doc_free(&self, tok: &SyntaxToken) -> Doc {
+        let mut style = self.comment_style;
+        style.trailing_counts_after = &[];
+        trailing_comments_doc(&style, &self.trailing(tok))
+    }
+
     /// The trailing comments of `tok`, none while a shape has detached them.
     fn trailing(&self, tok: &SyntaxToken) -> Vec<Comment> {
         let cs = comments::trailing_comments(self.grammar, tok);
@@ -949,6 +1126,96 @@ impl<'a> FormatCtx<'a> {
             .map_or(Doc::Nil, |cs| {
                 trailing_comments_doc(&self.comment_style, cs)
             })
+    }
+
+    /// Does a comment on a line of its own (or one that spans lines, which ends a line for ASI)
+    /// stand in front of `n` or of a node that starts it (the left side of a call, member,
+    /// binary, ...; a parenthesized node's content)?
+    pub fn has_leading_own_line_comment(&self, n: &SyntaxNode) -> bool {
+        let mut cur = n.clone();
+        loop {
+            let first = self.first_token(&cur);
+            if first.as_ref().is_some_and(|t| {
+                comments::leading_comments(self.grammar, t)
+                    .iter()
+                    .any(|c| c.breaks_after > 0 || c.text().contains('\n'))
+            }) {
+                return true;
+            }
+            let next = if self.grammar.has_tag(cur.kind(), "parenthesized") {
+                cur.children().next()
+            } else {
+                cur.first_child().filter(|c| self.first_token(c) == first)
+            };
+            match next {
+                Some(c) => cur = c,
+                None => return false,
+            }
+        }
+    }
+
+    /// A group of `d` that is broken when `applies` and such a comment stands in front of `n`.
+    pub fn group_broken_by_comment_before(&self, applies: bool, d: Doc, n: &SyntaxNode) -> Doc {
+        doc::group_broken_if(applies && self.has_leading_own_line_comment(n), d)
+    }
+
+    /// `build` with the line comment after `tok` (if any) moved behind what it builds: the comment
+    /// waits for the end of the line and breaks no group of the document.
+    pub fn with_line_comment_after_held<E>(
+        &self,
+        tok: Option<SyntaxToken>,
+        build: impl FnOnce() -> Result<Doc, E>,
+    ) -> Result<Doc, E> {
+        let tok = tok.filter(|t| comments::has_line_comment_after(self.grammar, t));
+        let Some(t) = tok else {
+            return build();
+        };
+        self.hold_trailing(&t);
+        let d = build()?;
+        Ok(doc::concat(vec![
+            d,
+            self.held_trailing(&t).without_break_parents(),
+        ]))
+    }
+
+    /// `d` where a line comment after `tok` breaks none of its groups.
+    pub fn unbroken_by_line_comment_after(&self, d: Doc, tok: Option<SyntaxToken>) -> Doc {
+        match tok {
+            Some(t) if comments::has_line_comment_after(self.grammar, &t) => {
+                d.without_break_parents()
+            }
+            _ => d,
+        }
+    }
+
+    /// `build` with the comments in front of `tok` (if any) printed in front of what it builds
+    /// instead of where the token stands (inside, after a delimiter the caller adds).
+    pub fn with_leading_held<E>(
+        &self,
+        tok: Option<SyntaxToken>,
+        build: impl FnOnce() -> Result<Doc, E>,
+    ) -> Result<Doc, E> {
+        let Some(t) = tok else {
+            return build();
+        };
+        self.hold_leading(&t);
+        let d = build()?;
+        Ok(doc::concat(vec![self.held_leading(&t), d]))
+    }
+
+    /// A separator token (`,`) whose block comments in front of it stay behind the item before it:
+    /// `a /* c */,`; any other comments stay where [`FormatCtx::token`] puts them.
+    pub fn separator(&self, tok: &SyntaxToken) -> Doc {
+        let lead = comments::leading_comments(self.grammar, tok);
+        if lead.is_empty() || !lead.iter().all(|c| c.kind == CommentKind::Block) {
+            return self.token(tok);
+        }
+        let mut parts = Vec::new();
+        for c in &lead {
+            parts.extend([doc::lit(" "), comment_doc_in(c, &self.comment_style)]);
+        }
+        parts.extend([self.token_text(tok), self.trailing_comments_doc(tok)]);
+        doc::concat(parts)
     }
 
     /// Ends [`FormatCtx::detach_trailing`]: the comments of a token that was printed without them
@@ -1011,6 +1278,53 @@ impl<'a> FormatCtx<'a> {
             (Some(first), Some(last)) => self.verbatim_range(&first, &last),
             _ => Doc::Nil,
         }
+    }
+
+    /// The node as written when it has a direct token of kind `token` and a comment anywhere
+    /// inside (`[value; length]` with comments).
+    pub fn verbatim_if_commented(
+        &self,
+        node: &SyntaxNode,
+        token: core_syntax::SyntaxKind,
+    ) -> Option<Doc> {
+        let has = node
+            .children_with_tokens()
+            .any(|e| matches!(&e, SyntaxElement::Token(t) if t.kind() == token));
+        (has && node.descendants_with_tokens().any(|e| {
+            matches!(&e, SyntaxElement::Token(t)
+                if self.grammar.is_trivia(t.kind()) && !t.text().trim().is_empty())
+        }))
+        .then(|| self.verbatim_node(node))
+    }
+
+    /// Does an attribute of `node` (of kind `attr`), or one at the start of its child `body`
+    /// (an inner attribute of a module), read as one of `marks` (its tokens without blanks and
+    /// comments)? What it marks is kept as written.
+    pub fn marked_as_written(
+        &self,
+        node: &SyntaxNode,
+        attr: core_syntax::SyntaxKind,
+        body: core_syntax::SyntaxKind,
+        marks: &[&str],
+    ) -> bool {
+        let text = |a: &SyntaxNode| -> String {
+            a.descendants_with_tokens()
+                .filter_map(|e| e.into_token())
+                .map(|t| t.text().to_string())
+                .filter(|t| !t.starts_with("//") && !t.starts_with("/*"))
+                .flat_map(|t| t.split_whitespace().map(str::to_string).collect::<Vec<_>>())
+                .collect()
+        };
+        let has = |n: &SyntaxNode| {
+            n.children()
+                .take_while(|c| c.kind() == attr)
+                .any(|a| marks.contains(&text(&a).as_str()))
+        };
+        has(node)
+            || node
+                .children()
+                .find(|c| c.kind() == body)
+                .is_some_and(|b| has(&b))
     }
 
     /// The source text from `from` to the end of `last`, as written.
@@ -1319,11 +1633,17 @@ pub fn leading_comments_doc_with(cs: &[Comment], st: &CommentStyle) -> Doc {
         return Doc::Nil;
     }
     let mut parts = Vec::new();
+    let mut continued = false;
     for (i, c) in cs.iter().enumerate() {
         // A comment that was on its own line starts one, wherever the formatter put the code
         // before it (a later one is on the line of the comment before it, or that comment ended
         // the line already).
-        if i == 0 && (st.keep_gap || st.align_lines) && continues_trailing(c) {
+        let under = (i == 0
+            && (st.keep_gap || st.align_lines || st.continue_trailing)
+            && continues_trailing(c, st.continue_any_column))
+            || (i > 0 && continued && c.kind == CommentKind::Line && cs[i - 1].breaks_after == 1);
+        continued = under && st.continue_any_column;
+        if under {
             // The next line of a comment that began after code stays under it.
             parts.push(continuing_comment_doc(c, st));
         } else {
@@ -1349,6 +1669,7 @@ pub fn leading_comments_doc_with(cs: &[Comment], st: &CommentStyle) -> Doc {
             }
         } else if (!st.keep_gap || gap_follows(c))
             && !st.is_glued(&c.text())
+            && !(c.kind == CommentKind::Block && st.glued_to_next(c))
             && !(st.keep_tight && !gap_follows(c))
         {
             parts.push(doc::lit(" "));
@@ -1370,7 +1691,7 @@ pub(crate) fn continuing_comment_doc(c: &Comment, st: &CommentStyle) -> Doc {
 }
 
 /// Is `c` a line comment on its own line right under a trailing `//` comment, in its column?
-pub(crate) fn continues_trailing(c: &Comment) -> bool {
+pub(crate) fn continues_trailing(c: &Comment, any_column: bool) -> bool {
     let SyntaxElement::Token(t) = &c.element else {
         return false;
     };
@@ -1399,7 +1720,10 @@ pub(crate) fn continues_trailing(c: &Comment) -> bool {
         before = w.prev_token();
     }
     let after_code = before.is_some_and(|x| !ws(&x));
-    after_code && comments::column(&p) == comments::column(t)
+    // (a doc comment `///` does not continue a plain `//` one)
+    after_code
+        && (any_column || comments::column(&p) == comments::column(t))
+        && p.text().starts_with("///") == t.text().starts_with("///")
 }
 
 /// Is the comment followed by a blank in the source (`/*x=*/0` has none)?

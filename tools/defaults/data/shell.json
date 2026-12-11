@@ -1,0 +1,474 @@
+{
+ "analysis": {
+  "binary_operator_line": {
+   "default_loss": 0.2,
+   "margin": 0.2,
+   "signal": "none",
+   "spread": 0.2,
+   "tie": [
+    "start"
+   ],
+   "winner": "start"
+  },
+  "case_last_terminator": null,
+  "comment_column": null,
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 47.09,
+   "signal": "clear",
+   "spread": 47.09,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.24,
+   "signal": "weak",
+   "spread": 1.24,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "heredoc_indent": null,
+  "indent_case_arms": {
+   "default_loss": 3.38,
+   "margin": 3.38,
+   "signal": "clear",
+   "spread": 3.38,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "2",
+    "4",
+    "8"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 2.13,
+   "margin": 2.13,
+   "signal": "weak",
+   "spread": 2.13,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.03,
+   "margin": 0.03,
+   "signal": "clear",
+   "spread": 11.79,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "space_redirects": {
+   "default_loss": 0.16,
+   "margin": 0.16,
+   "signal": "none",
+   "spread": 0.16,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  }
+ },
+ "configs": {
+  "options": {
+   "binary_operator_line": {
+    "end": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 11,
+     "tools": {
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 12,
+     "tools": {
+      "editorconfig[*]": 12
+     }
+    }
+   },
+   "indent_case_arms": {
+    "true": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 10,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 7
+     }
+    },
+    "5": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 11,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 9
+     }
+    },
+    "tab": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "space_redirects": {
+    "true": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    }
+   }
+  },
+  "projects": 34,
+  "projects_with_config": 16,
+  "tool_projects": {
+   "editorconfig": 16
+  },
+  "unmapped": {
+   "indent_size": {
+    "tab": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "google": "Google Shell Style Guide"
+  },
+  "options": {
+   "binary_operator_line": {
+    "google": "start (pipe at line start)",
+    "tool": "end (-bn off)"
+   },
+   "case_last_terminator": {
+    "preset:shell/shfmt": "add",
+    "tool": "keep"
+   },
+   "comment_column": {
+    "preset:shell/shfmt": "align"
+   },
+   "final_newline": {
+    "google": true,
+    "tool": true
+   },
+   "heredoc_indent": {
+    "preset:shell/shfmt": "reindent"
+   },
+   "indent_case_arms": {
+    "google": true,
+    "preset:shell/shfmt": false,
+    "tool": false
+   },
+   "indent_size": {
+    "google": 2,
+    "tool": "tab (-i 0)"
+   },
+   "indent_style": {
+    "google": "space",
+    "preset:shell/shfmt": "tab",
+    "tool": "tab"
+   },
+   "line_width": {
+    "google": 80
+   },
+   "max_blank_lines": {
+    "tool": 1
+   },
+   "space_redirects": {
+    "tool": false
+   }
+  },
+  "tool": "shfmt 3"
+ },
+ "section": "shell",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 166,
+    "failed": 0,
+    "lines": 10538
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 193,
+    "failed": 0,
+    "lines": 15536
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 199,
+    "failed": 0,
+    "lines": 18271
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 185,
+    "failed": 0,
+    "lines": 15874
+   }
+  },
+  "meta": {
+   "baseline_changed": 185,
+   "baseline_lines": 15874,
+   "files_per_project": {
+    "ChrisTitusTech__linutil": 10,
+    "Homebrew__install": 2,
+    "StreisandEffect__streisand": 10,
+    "acmesh-official__acme.sh": 10,
+    "asdf-vm__asdf": 4,
+    "bash-it__bash-it": 10,
+    "bats-core__bats-core": 10,
+    "direnv__direnv": 2,
+    "docker-library__mysql": 6,
+    "docker-library__postgres": 10,
+    "docker__docker-bench-security": 3,
+    "docker__docker-install": 4,
+    "dokku__dokku": 3,
+    "dotnet__install-scripts": 10,
+    "drwetter__testssl.sh": 6,
+    "junegunn__fzf": 5,
+    "k3s-io__k3s": 10,
+    "kubernetes-sigs__kind": 9,
+    "kubernetes-sigs__kubespray": 10,
+    "mathiasbynens__dotfiles": 2,
+    "nodesource__distributions": 4,
+    "nvm-sh__nvm": 5,
+    "ohmybash__oh-my-bash": 10,
+    "ohmyzsh__ohmyzsh": 5,
+    "pi-hole__pi-hole": 10,
+    "pyenv__pyenv": 10,
+    "rbenv__rbenv": 1,
+    "rbenv__ruby-build": 1,
+    "romkatv__powerlevel10k": 1,
+    "rust-lang__rustup": 10,
+    "termux__termux-packages": 10,
+    "tfutils__tfenv": 6,
+    "void-linux__void-packages": 9
+   },
+   "files_rejected": 17,
+   "files_swept": 218,
+   "files_total": 235,
+   "projects": 33,
+   "projects_listed": 34,
+   "rejected_sample": [
+    "./direnv__direnv/stdlib.sh",
+    "./docker-library__mysql/apply-templates.sh",
+    "./docker-library__mysql/versions.sh",
+    "./docker__docker-bench-security/functions/helper_lib.sh",
+    "./drwetter__testssl.sh/utils/ccs-injection.bash"
+   ],
+   "runs": 20,
+   "runtime_s": 9.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "binary_operator_line": {
+    "default": "end",
+    "type": "enum",
+    "values": {
+     "end": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "start": {
+      "changed": 185,
+      "lines": 15842
+     }
+    }
+   },
+   "case_last_terminator": {
+    "default": "keep",
+    "type": "enum",
+    "values": {
+     "add": {
+      "changed": 185,
+      "lines": 15878
+     },
+     "keep": {
+      "changed": 185,
+      "lines": 15874
+     }
+    }
+   },
+   "comment_column": {
+    "default": "keep",
+    "type": "enum",
+    "values": {
+     "align": {
+      "changed": 185,
+      "lines": 15883
+     },
+     "keep": {
+      "changed": 185,
+      "lines": 15874
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "crlf": {
+      "changed": 218,
+      "lines": 30004
+     },
+     "lf": {
+      "changed": 185,
+      "lines": 15874
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 218,
+      "lines": 16073
+     },
+     "true": {
+      "changed": 185,
+      "lines": 15874
+     }
+    }
+   },
+   "heredoc_indent": {
+    "default": "keep",
+    "type": "enum",
+    "values": {
+     "keep": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "reindent": {
+      "changed": 185,
+      "lines": 15890
+     }
+    }
+   },
+   "indent_case_arms": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "true": {
+      "changed": 184,
+      "lines": 15337
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "4": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "8": {
+      "changed": 185,
+      "lines": 15874
+     }
+    }
+   },
+   "indent_style": {
+    "default": "tab",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 193,
+      "lines": 15536
+     },
+     "tab": {
+      "changed": 185,
+      "lines": 15874
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 206,
+      "lines": 17992
+     },
+     "1": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "2": {
+      "changed": 185,
+      "lines": 15870
+     }
+    }
+   },
+   "space_redirects": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 185,
+      "lines": 15874
+     },
+     "true": {
+      "changed": 181,
+      "lines": 15849
+     }
+    }
+   }
+  }
+ }
+}

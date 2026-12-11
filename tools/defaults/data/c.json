@@ -1,0 +1,1969 @@
+{
+ "analysis": {
+  "access_modifier_outdent": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "winner": "1"
+  },
+  "align_after_open_bracket": {
+   "default_loss": 0.13,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.13,
+   "tie": [
+    "always_break",
+    "dont_align"
+   ],
+   "winner": "always_break"
+  },
+  "align_escaped_newlines": {
+   "default_loss": 0.33,
+   "margin": 0.08,
+   "signal": "weak",
+   "spread": 0.33,
+   "tie": [
+    "dont_align"
+   ],
+   "winner": "dont_align"
+  },
+  "align_trailing_comments": {
+   "default_loss": 0.0,
+   "margin": 0.03,
+   "signal": "none",
+   "spread": 0.03,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "align_with_tabs": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "attach_case_block": {
+   "default_loss": 0.0,
+   "margin": 0.1,
+   "signal": "none",
+   "spread": 0.1,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "bin_pack_arguments": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "bin_pack_parameters": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "braced_list_padding": {
+   "default_loss": 0.0,
+   "margin": 0.15,
+   "signal": "none",
+   "spread": 0.15,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "break_after_return_type": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "all",
+    "all_definitions",
+    "none",
+    "top_level",
+    "top_level_definitions"
+   ],
+   "winner": "all"
+  },
+  "break_before_binary_operators": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "all",
+    "non_assignment",
+    "none"
+   ],
+   "winner": "all"
+  },
+  "break_constructor_initializers": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "before_colon",
+    "before_comma"
+   ],
+   "winner": "before_colon"
+  },
+  "break_template_declarations": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "multiline",
+    "no",
+    "yes"
+   ],
+   "winner": "multiline"
+  },
+  "collapse_empty_blocks": {
+   "default_loss": 0.0,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.01,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "column_list_min_commas": {
+   "default_loss": 0.07,
+   "margin": 0.07,
+   "signal": "none",
+   "spread": 0.08,
+   "tie": [
+    "10"
+   ],
+   "winner": "10"
+  },
+  "comment_keep_unicode_blanks": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "constructor_initializer_indent": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "3",
+    "4",
+    "5",
+    "8"
+   ],
+   "winner": "3"
+  },
+  "continuation_indent": {
+   "default_loss": 0.0,
+   "margin": 0.32,
+   "signal": "weak",
+   "spread": 0.32,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "derive_pointer_alignment": {
+   "default_loss": 0.6,
+   "margin": 0.6,
+   "signal": "weak",
+   "spread": 0.6,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "empty_body_own_line": {
+   "default_loss": 0.0,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.01,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "empty_line_before_access_modifier": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "always",
+    "logical_block",
+    "never"
+   ],
+   "winner": "always"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 48.66,
+   "signal": "clear",
+   "spread": 48.66,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 0.58,
+   "signal": "weak",
+   "spread": 0.58,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_braces": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_case_labels": {
+   "default_loss": 0.15,
+   "margin": 0.15,
+   "signal": "none",
+   "spread": 0.15,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_goto_labels": {
+   "default_loss": 0.01,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.01,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "indent_pp_directives": null,
+  "indent_size": {
+   "default_loss": 14.92,
+   "margin": 14.92,
+   "signal": "clear",
+   "spread": 29.9,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 4.05,
+   "signal": "clear",
+   "spread": 4.05,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "join_closing_angles": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "keep_blank_lines_at_end_of_blocks": {
+   "default_loss": 0.03,
+   "margin": 0.03,
+   "signal": "none",
+   "spread": 0.03,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "keep_leading_blank_lines": {
+   "default_loss": 0.0,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "keep_split_declarations": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "line_width": {
+   "default_loss": 0.0,
+   "margin": 0.21,
+   "signal": "weak",
+   "spread": 0.36,
+   "tie": [
+    "80"
+   ],
+   "winner": "80"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.88,
+   "margin": 0.88,
+   "signal": "clear",
+   "spread": 14.55,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "namespace_indentation": {
+   "default_loss": 0.0,
+   "margin": 1.17,
+   "signal": "weak",
+   "spread": 1.17,
+   "tie": [
+    "none"
+   ],
+   "winner": "none"
+  },
+  "penalty_return_type": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "120",
+    "59",
+    "60",
+    "61"
+   ],
+   "winner": "120"
+  },
+  "pointer_alignment": {
+   "default_loss": 0.0,
+   "margin": 4.33,
+   "signal": "clear",
+   "spread": 4.58,
+   "tie": [
+    "right"
+   ],
+   "winner": "right"
+  },
+  "short_case_labels": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "short_enums": {
+   "default_loss": 0.0,
+   "margin": 0.02,
+   "signal": "none",
+   "spread": 0.02,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "short_functions": {
+   "default_loss": 0.16,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.16,
+   "tie": [
+    "empty",
+    "none"
+   ],
+   "winner": "empty"
+  },
+  "short_ifs": {
+   "default_loss": 0.0,
+   "margin": 0.47,
+   "signal": "weak",
+   "spread": 0.7,
+   "tie": [
+    "never"
+   ],
+   "winner": "never"
+  },
+  "short_lambdas": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "all",
+    "empty",
+    "inline",
+    "none"
+   ],
+   "winner": "all"
+  },
+  "short_loops": {
+   "default_loss": 0.01,
+   "margin": 0.01,
+   "signal": "none",
+   "spread": 0.01,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "space_after_cast": {
+   "default_loss": 0.0,
+   "margin": 0.35,
+   "signal": "weak",
+   "spread": 0.35,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "space_before_parens": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "always",
+    "control_statements",
+    "never"
+   ],
+   "winner": "always"
+  },
+  "spaces_before_trailing_comments": {
+   "default_loss": 0.0,
+   "margin": 0.18,
+   "signal": "weak",
+   "spread": 0.78,
+   "tie": [
+    "1"
+   ],
+   "winner": "1"
+  },
+  "wrap_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "align_after_open_bracket": {
+    "align": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    },
+    "always_break": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    },
+    "dont_align": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    }
+   },
+   "align_escaped_newlines": {
+    "dont_align": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "left": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    },
+    "right": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "align_trailing_comments": {
+    "false": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    },
+    "true": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    }
+   },
+   "bin_pack_arguments": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "true": {
+     "projects": 4,
+     "tools": {
+      "clang-format": 4
+     }
+    }
+   },
+   "bin_pack_parameters": {
+    "false": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    },
+    "true": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    }
+   },
+   "break_after_return_type": {
+    "all": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "all_definitions": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    },
+    "none": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "break_before_binary_operators": {
+    "non_assignment": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "none": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    }
+   },
+   "break_constructor_initializers": {
+    "before_colon": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "constructor_initializer_indent": {
+    "4": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "8": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    }
+   },
+   "continuation_indent": {
+    "16": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "4": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    },
+    "8": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    }
+   },
+   "derive_pointer_alignment": {
+    "false": {
+     "projects": 4,
+     "tools": {
+      "clang-format": 4
+     }
+    }
+   },
+   "empty_line_before_access_modifier": {
+    "logical_block": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "end_of_line": {
+    "lf": {
+     "projects": 6,
+     "tools": {
+      "editorconfig[*]": 6
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 13,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "indent_case_labels": {
+    "false": {
+     "projects": 4,
+     "tools": {
+      "clang-format": 4
+     }
+    },
+    "true": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "indent_goto_labels": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "true": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 3,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 1
+     }
+    },
+    "3": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    },
+    "4": {
+     "projects": 5,
+     "tools": {
+      "clang-format": 3,
+      "editorconfig": 2,
+      "editorconfig[*]": 2
+     }
+    },
+    "8": {
+     "projects": 5,
+     "tools": {
+      "clang-format": 5,
+      "editorconfig": 2
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 9,
+     "tools": {
+      "clang-format": 2,
+      "editorconfig": 4,
+      "editorconfig[*]": 4
+     }
+    },
+    "tab": {
+     "projects": 6,
+     "tools": {
+      "clang-format": 5,
+      "editorconfig": 1,
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 1,
+      "editorconfig": 1,
+      "editorconfig[*]": 1
+     }
+    },
+    "109": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1,
+      "editorconfig": 1
+     }
+    },
+    "79": {
+     "projects": 1,
+     "tools": {
+      "editorconfig": 1
+     }
+    },
+    "80": {
+     "projects": 5,
+     "tools": {
+      "clang-format": 4,
+      "editorconfig[*]": 1
+     }
+    },
+    "95": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "max_blank_lines": {
+    "1": {
+     "projects": 4,
+     "tools": {
+      "clang-format": 4
+     }
+    },
+    "2": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    }
+   },
+   "namespace_indentation": {
+    "none": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "pointer_alignment": {
+    "right": {
+     "projects": 7,
+     "tools": {
+      "clang-format": 7
+     }
+    }
+   },
+   "short_case_labels": {
+    "false": {
+     "projects": 5,
+     "tools": {
+      "clang-format": 5
+     }
+    }
+   },
+   "short_functions": {
+    "all": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "empty": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    },
+    "none": {
+     "projects": 4,
+     "tools": {
+      "clang-format": 4
+     }
+    }
+   },
+   "short_ifs": {
+    "never": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "short_lambdas": {
+    "none": {
+     "projects": 2,
+     "tools": {
+      "clang-format": 2
+     }
+    }
+   },
+   "short_loops": {
+    "false": {
+     "projects": 6,
+     "tools": {
+      "clang-format": 6
+     }
+    }
+   },
+   "space_after_cast": {
+    "false": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    },
+    "true": {
+     "projects": 1,
+     "tools": {
+      "clang-format": 1
+     }
+    }
+   },
+   "space_before_parens": {
+    "control_statements": {
+     "projects": 3,
+     "tools": {
+      "clang-format": 3
+     }
+    }
+   },
+   "spaces_before_trailing_comments": {
+    "1": {
+     "projects": 5,
+     "tools": {
+      "clang-format": 5
+     }
+    }
+   }
+  },
+  "projects": 31,
+  "projects_with_config": 16,
+  "tool_projects": {
+   "clang-format": 9,
+   "editorconfig": 13
+  },
+  "unmapped": {
+   "break_before_binary_operators": {
+    "false": 1
+   },
+   "line_width": {
+    "0": 1
+   },
+   "short_functions": {
+    "false": 1
+   },
+   "short_ifs": {
+    "false": 5
+   },
+   "space_before_parens": {
+    "controlstatementsexceptcontrolmacros": 3,
+    "controlstatementsexceptforeachmacros": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "google": "Google C++ Style Guide (clang-format Google)",
+   "linux": "Linux kernel coding style",
+   "microsoft": "Microsoft",
+   "mozilla": "Mozilla",
+   "webkit": "WebKit"
+  },
+  "options": {
+   "align_after_open_bracket": {
+    "google": "align",
+    "microsoft": "align",
+    "mozilla": "align",
+    "tool": "align",
+    "webkit": "dont_align"
+   },
+   "bin_pack_arguments": {
+    "google": true,
+    "microsoft": true,
+    "mozilla": true,
+    "tool": true,
+    "webkit": true
+   },
+   "bin_pack_parameters": {
+    "google": true,
+    "microsoft": true,
+    "mozilla": true,
+    "tool": true,
+    "webkit": true
+   },
+   "break_before_binary_operators": {
+    "google": "none",
+    "microsoft": "none",
+    "mozilla": "none",
+    "tool": "none",
+    "webkit": "all"
+   },
+   "continuation_indent": {
+    "google": 4,
+    "microsoft": 4,
+    "mozilla": 2,
+    "tool": 4,
+    "webkit": 4
+   },
+   "derive_pointer_alignment": {
+    "google": true,
+    "mozilla": false,
+    "tool": false,
+    "webkit": false
+   },
+   "final_newline": {
+    "tool": true
+   },
+   "indent_case_labels": {
+    "google": true,
+    "microsoft": false,
+    "mozilla": true,
+    "tool": false,
+    "webkit": false
+   },
+   "indent_goto_labels": {
+    "tool": true
+   },
+   "indent_size": {
+    "google": 2,
+    "linux": 8,
+    "microsoft": 4,
+    "mozilla": 2,
+    "tool": 2,
+    "webkit": 4
+   },
+   "indent_style": {
+    "google": "space",
+    "linux": "tab",
+    "microsoft": "space",
+    "mozilla": "space",
+    "tool": "space",
+    "webkit": "space"
+   },
+   "line_width": {
+    "google": 80,
+    "linux": 80,
+    "microsoft": 120,
+    "mozilla": 80,
+    "tool": 80,
+    "webkit": "no limit (0)"
+   },
+   "max_blank_lines": {
+    "google": 1,
+    "microsoft": 1,
+    "mozilla": 1,
+    "tool": 1,
+    "webkit": 1
+   },
+   "namespace_indentation": {
+    "google": "none",
+    "microsoft": "none",
+    "mozilla": "none",
+    "tool": "none",
+    "webkit": "inner"
+   },
+   "pointer_alignment": {
+    "google": "left",
+    "microsoft": "right",
+    "mozilla": "left",
+    "tool": "right",
+    "webkit": "left"
+   },
+   "short_functions": {
+    "google": "all",
+    "microsoft": "all",
+    "mozilla": "inline",
+    "tool": "all",
+    "webkit": "all"
+   },
+   "short_ifs": {
+    "google": "without_else",
+    "microsoft": "never",
+    "mozilla": "never",
+    "tool": "never",
+    "webkit": "without_else"
+   },
+   "short_loops": {
+    "google": true,
+    "mozilla": false,
+    "tool": false,
+    "webkit": false
+   },
+   "space_before_parens": {
+    "google": "control_statements",
+    "microsoft": "control_statements",
+    "mozilla": "control_statements",
+    "tool": "control_statements",
+    "webkit": "control_statements"
+   }
+  },
+  "tool": "clang-format (LLVM style)"
+ },
+ "section": "c",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 286,
+    "failed": 0,
+    "lines": 51430
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 282,
+    "failed": 0,
+    "lines": 43757
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 286,
+    "failed": 0,
+    "lines": 62424
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 285,
+    "failed": 0,
+    "lines": 53600
+   }
+  },
+  "meta": {
+   "baseline_changed": 286,
+   "baseline_lines": 51430,
+   "files_per_project": {
+    "DaveGamble__cJSON": 7,
+    "FFmpeg__FFmpeg": 10,
+    "ImageMagick__ImageMagick": 10,
+    "Mbed-TLS__mbedtls": 10,
+    "curl__curl": 10,
+    "git__git": 10,
+    "haproxy__haproxy": 10,
+    "htop-dev__htop": 10,
+    "jemalloc__jemalloc": 10,
+    "jqlang__jq": 10,
+    "libevent__libevent": 10,
+    "libgit2__libgit2": 10,
+    "libuv__libuv": 10,
+    "lua__lua": 10,
+    "madler__zlib": 10,
+    "memcached__memcached": 10,
+    "micropython__micropython": 10,
+    "mpv-player__mpv": 10,
+    "neovim__neovim": 10,
+    "nginx__nginx": 10,
+    "openssh__openssh-portable": 10,
+    "openssl__openssl": 10,
+    "php__php-src": 10,
+    "python__cpython": 10,
+    "raysan5__raylib": 10,
+    "redis__redis": 10,
+    "sqlite__sqlite": 10,
+    "systemd__systemd": 10,
+    "tmux__tmux": 10,
+    "vim__vim": 10,
+    "zephyrproject-rtos__zephyr": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 307,
+   "files_total": 307,
+   "projects": 31,
+   "projects_listed": 31,
+   "rejected_sample": [],
+   "runs": 86,
+   "runtime_s": 80.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "access_modifier_outdent": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "2": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "3": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "4": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "align_after_open_bracket": {
+    "default": "align",
+    "type": "enum",
+    "values": {
+     "align": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "always_break": {
+      "changed": 286,
+      "lines": 51365
+     },
+     "dont_align": {
+      "changed": 286,
+      "lines": 51365
+     }
+    }
+   },
+   "align_escaped_newlines": {
+    "default": "right",
+    "type": "enum",
+    "values": {
+     "dont_align": {
+      "changed": 284,
+      "lines": 51260
+     },
+     "left": {
+      "changed": 284,
+      "lines": 51301
+     },
+     "right": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "align_trailing_comments": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 285,
+      "lines": 51446
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "align_with_tabs": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "attach_case_block": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51480
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "bin_pack_arguments": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "bin_pack_parameters": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "braced_list_padding": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51507
+     }
+    }
+   },
+   "break_after_return_type": {
+    "default": "none",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "all_definitions": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "none": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "top_level": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "top_level_definitions": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "break_before_binary_operators": {
+    "default": "none",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "non_assignment": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "none": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "break_constructor_initializers": {
+    "default": "before_colon",
+    "type": "enum",
+    "values": {
+     "before_colon": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "before_comma": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "break_template_declarations": {
+    "default": "multiline",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "no": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "yes": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "collapse_empty_blocks": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51433
+     }
+    }
+   },
+   "column_list_min_commas": {
+    "default": 5,
+    "type": "integer",
+    "values": {
+     "10": {
+      "changed": 286,
+      "lines": 51396
+     },
+     "4": {
+      "changed": 286,
+      "lines": 51436
+     },
+     "5": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "6": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "comment_keep_unicode_blanks": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "constructor_initializer_indent": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "3": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "4": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "5": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "8": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "continuation_indent": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "3": {
+      "changed": 286,
+      "lines": 51596
+     },
+     "4": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "5": {
+      "changed": 286,
+      "lines": 51597
+     },
+     "8": {
+      "changed": 286,
+      "lines": 51597
+     }
+    }
+   },
+   "derive_pointer_alignment": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51122
+     }
+    }
+   },
+   "empty_body_own_line": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51434
+     }
+    }
+   },
+   "empty_line_before_access_modifier": {
+    "default": "logical_block",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "leave": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "logical_block": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "never": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "crlf": {
+      "changed": 307,
+      "lines": 100175
+     },
+     "lf": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 307,
+      "lines": 51728
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "indent_braces": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "indent_case_labels": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51353
+     }
+    }
+   },
+   "indent_goto_labels": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51423
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "indent_pp_directives": {
+    "default": "none",
+    "type": "enum",
+    "values": {
+     "keep": {
+      "changed": 286,
+      "lines": 51305
+     },
+     "none": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "4": {
+      "changed": 282,
+      "lines": 43757
+     },
+     "8": {
+      "changed": 286,
+      "lines": 62424
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "tab": {
+      "changed": 285,
+      "lines": 53600
+     }
+    }
+   },
+   "join_closing_angles": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "keep_blank_lines_at_end_of_blocks": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51417
+     }
+    }
+   },
+   "keep_leading_blank_lines": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 287,
+      "lines": 51441
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "keep_split_declarations": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 285,
+      "lines": 51540
+     },
+     "120": {
+      "changed": 285,
+      "lines": 51615
+     },
+     "80": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 304,
+      "lines": 59656
+     },
+     "1": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "2": {
+      "changed": 286,
+      "lines": 50979
+     }
+    }
+   },
+   "namespace_indentation": {
+    "default": "none",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 288,
+      "lines": 52041
+     },
+     "inner": {
+      "changed": 288,
+      "lines": 52041
+     },
+     "none": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "penalty_return_type": {
+    "default": 60,
+    "type": "integer",
+    "values": {
+     "120": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "59": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "60": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "61": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "pointer_alignment": {
+    "default": "right",
+    "type": "enum",
+    "values": {
+     "left": {
+      "changed": 296,
+      "lines": 53758
+     },
+     "middle": {
+      "changed": 296,
+      "lines": 53901
+     },
+     "right": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "short_case_labels": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "short_enums": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51442
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "short_functions": {
+    "default": "all",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "empty": {
+      "changed": 286,
+      "lines": 51348
+     },
+     "inline": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "none": {
+      "changed": 286,
+      "lines": 51348
+     }
+    }
+   },
+   "short_ifs": {
+    "default": "never",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 287,
+      "lines": 51793
+     },
+     "never": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "without_else": {
+      "changed": 287,
+      "lines": 51671
+     }
+    }
+   },
+   "short_lambdas": {
+    "default": "all",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "empty": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "inline": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "none": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "short_loops": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51425
+     }
+    }
+   },
+   "space_after_cast": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51613
+     }
+    }
+   },
+   "space_before_parens": {
+    "default": "control_statements",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "control_statements": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "never": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   },
+   "spaces_before_trailing_comments": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 299,
+      "lines": 51834
+     },
+     "1": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "2": {
+      "changed": 299,
+      "lines": 51524
+     }
+    }
+   },
+   "wrap_lines": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 286,
+      "lines": 51430
+     },
+     "true": {
+      "changed": 286,
+      "lines": 51430
+     }
+    }
+   }
+  }
+ }
+}

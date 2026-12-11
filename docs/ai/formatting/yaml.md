@@ -20,8 +20,8 @@ Loaded from our tree. Core schema (`yes`, `on`, `0b1`, `1_000` are strings), tag
 | `end_of_line` | `auto`, `lf`, `crlf` | `auto` | Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break. |
 | `bracket_spacing` | bool | `true` | Spaces inside the braces of a one-line mapping or object: `{ a: 1 }` or `{a: 1}`. |
 | `array_bracket_spacing` | bool | `false` | Spaces inside the brackets of a one-line sequence or array: `[ 1, 2 ]` or `[1, 2]`. |
-| `sequence_indent` | `preserve`, `indented`, `flush` | `preserve` | A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written. |
-| `quote_style` | `preserve`, `single`, `double`, `prefer_double` | `preserve` | Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `"` (unless it has other escapes, which keep it as written). |
+| `sequence_indent` | `preserve`, `indented`, `flush` | `indented` | A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written. |
+| `quote_style` | `preserve`, `single`, `double`, `prefer_double` | `prefer_double` | Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `"` (unless it has other escapes, which keep it as written). |
 | `document_start` | `preserve`, `always`, `never` | `preserve` | The `---` marker: `always` starts every document with it, `never` leaves it out of the first document when that is possible, `preserve` keeps what is written. |
 | `document_end` | `preserve`, `always`, `never` | `preserve` | The `...` marker: `always` ends every document with it, `never` leaves it out unless the next document has a directive or no `---`, or the document is empty, `preserve` keeps what is written. |
 | `max_blank_lines` | int 0-10 | `1` | Largest number of blank lines kept between entries, comments and documents. |
@@ -30,7 +30,7 @@ Loaded from our tree. Core schema (`yes`, `on`, `0b1`, `1_000` are strings), tag
 | `comment_indent` | `preserve`, `content` | `preserve` | A comment on its own line after the end of a block collection: `preserve` keeps it with the outermost collection it is indented as deep as, `content` with the innermost one when it is deeper than the next token (so it is indented like the line before it or like the next token). |
 <!-- /generated -->
 
-`sequence_indent: preserve` is default because both styles are common (Kubernetes vs GitHub Actions) and the zero-config goal is the smallest diff. No `indent_style`: tabs cannot indent YAML.
+`sequence_indent: indented` and `quote_style: prefer_double` are the defaults (Prettier's, Kubernetes' and yamllint's style; the sweep of real files prefers both to `flush` and single quotes, [../design/defaults.md](../design/defaults.md)); `preserve` keeps what is written. No `indent_style`: tabs cannot indent YAML.
 
 ## Formatter behaviour
 - Kept: quotes, key order, flow vs block, comments, blank lines (max one). Normalized: spacing and indentation (`key: value`, `{ a: 1 }`, `[1, 2]`).
@@ -55,7 +55,7 @@ Loaded from our tree. Core schema (`yes`, `on`, `0b1`, `1_000` are strings), tag
 Long plain/quoted scalars and comments are not re-wrapped; properties split over lines with a comment between them print as written; trailing blanks at a block scalar's end and a `keep` scalar's blank lines at EOF survive only via the printer's protected output length; files whose flow closing bracket sits at its key's column are rejected as the spec requires.
 
 ## Conformance
-yaml-test-suite `data` branch at `6ad3d2c` (`tests/conformance/fetch-yaml-corpus.sh`), `cargo test --profile corpus -p lang-yaml --test integration -- --ignored conformance::`: 308 valid cases parse, round-trip and satisfy the attachment rule; 94 error cases error; 279/279 with `in.json` have an equal data model; all valid cases format with every check, also under each single option value and two combined sets.
+yaml-test-suite `data` branch at `6ad3d2c` (`tests/conformance/fetch-yaml-corpus.sh`), `cargo test --profile corpus -p lang-yaml --test integration -- --ignored conformance::`: 308 valid cases parse, round-trip and satisfy the attachment rule; 93 error cases error (QB6E, a quoted scalar continued in column 0, is read as libyaml does); 279/279 with `in.json` have an equal data model; all valid cases format with every check, also under each single option value and two combined sets.
 
 ## Where yamllint is wrong
 Findings of yamllint on Sudsy's output that YAML requires (named in `tests/parity/yamllint/differences.yaml`):

@@ -268,6 +268,36 @@ pub struct Model {
 }
 
 impl Model {
+    /// Does a name read at `at` (the range of a node) exist for type checkers only: every
+    /// declaration of its symbol lies under a `#conditional` whose `condition` ends with one of
+    /// `guards` (`if TYPE_CHECKING:`)?
+    pub fn guarded_read(
+        &self,
+        at: TextRange,
+        root: &SyntaxNode,
+        g: &core_syntax::Grammar,
+        guards: &[&str],
+    ) -> bool {
+        let guarded = |d: &SyntaxNode| {
+            d.ancestors().any(|a| {
+                g.has_tag(a.kind(), "conditional")
+                    && g.slot(&a, "condition").is_some_and(|c| {
+                        let text = match c {
+                            core_syntax::SyntaxElement::Node(n) => n.text().to_string(),
+                            core_syntax::SyntaxElement::Token(t) => t.text().to_string(),
+                        };
+                        guards.iter().any(|w| text.trim_end().ends_with(w))
+                    })
+            })
+        };
+        (self.refs.iter().filter(|r| r.node_range == at))
+            .filter_map(|r| r.symbol)
+            .any(|sym| {
+                let decls = &self.symbol(sym).decls;
+                !decls.is_empty() && decls.iter().all(|d| guarded(&d.node(root)))
+            })
+    }
+
     pub fn scope(&self, id: ScopeId) -> &Scope {
         &self.scopes[id.0 as usize]
     }

@@ -19,7 +19,7 @@ Corpus of each row ([docs/languages.md](languages.md) has the sources):
 - CSS: the CSS, SCSS and Less corpus and the CSS corpus (css-tricks, Bootstrap, and others)
 - SCSS: the SCSS files of the CSS corpus (Bootstrap and others)
 - Less: the Less files of the CSS corpus
-- JSON: the valid files of JSONTestSuite and the JSON files of SchemaStore and the VS Code extension samples
+- JSON: the valid files of JSONTestSuite
 - Markdown: the dotnet/runtime documentation
 - Python: the Python corpus (Django, Requests, Flask, Click, HTTPX, pytest, Black)
 - YAML: the GitHub Actions workflows of real repositories, 8 copies, without 16 files Sudsy cannot parse and the GitHub Actions workflows of real repositories and the yaml-test-suite cases

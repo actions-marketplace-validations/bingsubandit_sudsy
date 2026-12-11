@@ -1,0 +1,359 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 86.1,
+   "signal": "clear",
+   "spread": 86.1,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.96,
+   "signal": "weak",
+   "spread": 1.96,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 70.78,
+   "signal": "clear",
+   "spread": 74.48,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 74.13,
+   "signal": "clear",
+   "spread": 74.13,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 4.26,
+   "margin": 0.0,
+   "signal": "clear",
+   "spread": 4.26,
+   "tie": [
+    "100",
+    "120"
+   ],
+   "winner": "100"
+  },
+  "max_blank_lines": {
+   "default_loss": 4.53,
+   "margin": 4.53,
+   "signal": "clear",
+   "spread": 40.41,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "single_quote": {
+   "default_loss": 1.22,
+   "margin": 1.22,
+   "signal": "weak",
+   "spread": 1.22,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 14,
+     "tools": {
+      "editorconfig[*]": 13,
+      "prettier": 2
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 11,
+     "tools": {
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 9,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 9,
+      "prettier": 3
+     }
+    },
+    "4": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 2,
+      "prettier": 1
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 11,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 11,
+      "prettier": 2
+     }
+    },
+    "tab": {
+     "projects": 2,
+     "tools": {
+      "editorconfig[*]": 2
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 1,
+      "prettier": 4
+     }
+    },
+    "120": {
+     "projects": 2,
+     "tools": {
+      "prettier": 2
+     }
+    },
+    "80": {
+     "projects": 1,
+     "tools": {
+      "prettier": 1
+     }
+    }
+   },
+   "single_quote": {
+    "true": {
+     "projects": 8,
+     "tools": {
+      "prettier": 8
+     }
+    }
+   }
+  },
+  "projects": 18,
+  "projects_with_config": 15,
+  "tool_projects": {
+   "editorconfig": 13,
+   "prettier": 8
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "google": "Google HTML/CSS Style Guide"
+  },
+  "options": {
+   "indent_size": {
+    "google": 2,
+    "tool": 2
+   },
+   "line_width": {
+    "google": 80,
+    "tool": 80
+   },
+   "single_quote": {
+    "google": true,
+    "tool": false
+   }
+  },
+  "tool": "Prettier 3"
+ },
+ "section": "less",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 30,
+    "failed": 0,
+    "lines": 1149
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 33,
+    "failed": 0,
+    "lines": 3932
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 33,
+    "failed": 0,
+    "lines": 4503
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 33,
+    "failed": 0,
+    "lines": 4441
+   }
+  },
+  "meta": {
+   "baseline_changed": 30,
+   "baseline_lines": 1149,
+   "files_per_project": {
+    "NG-ZORRO__ng-zorro-antd": 7,
+    "Semantic-Org__Semantic-UI": 8,
+    "ant-design__ant-design": 1,
+    "ant-design__ant-design-pro": 1,
+    "ant-design__pro-components": 2,
+    "kenwheeler__slick": 2,
+    "less__less.js": 5,
+    "uikit__uikit": 8
+   },
+   "files_rejected": 0,
+   "files_swept": 34,
+   "files_total": 34,
+   "projects": 8,
+   "projects_listed": 18,
+   "rejected_sample": [],
+   "runs": 17,
+   "runtime_s": 1.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 30,
+      "lines": 1149
+     },
+     "crlf": {
+      "changed": 34,
+      "lines": 8265
+     },
+     "lf": {
+      "changed": 30,
+      "lines": 1149
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 34,
+      "lines": 1172
+     },
+     "true": {
+      "changed": 30,
+      "lines": 1149
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 30,
+      "lines": 1149
+     },
+     "4": {
+      "changed": 33,
+      "lines": 3932
+     },
+     "8": {
+      "changed": 33,
+      "lines": 4503
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 30,
+      "lines": 1149
+     },
+     "tab": {
+      "changed": 33,
+      "lines": 4441
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 30,
+      "lines": 1100
+     },
+     "120": {
+      "changed": 30,
+      "lines": 1100
+     },
+     "80": {
+      "changed": 30,
+      "lines": 1149
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 34,
+      "lines": 1841
+     },
+     "1": {
+      "changed": 30,
+      "lines": 1149
+     },
+     "2": {
+      "changed": 30,
+      "lines": 1097
+     }
+    }
+   },
+   "single_quote": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 30,
+      "lines": 1149
+     },
+     "true": {
+      "changed": 25,
+      "lines": 1135
+     }
+    }
+   }
+  }
+ }
+}

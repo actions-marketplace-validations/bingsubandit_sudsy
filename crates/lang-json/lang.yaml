@@ -1,3 +1,4 @@
+enabled_by_default: true
 vscode-languages: [json, jsonc]
 options:
   - line_width: 80
@@ -9,7 +10,7 @@ options:
   - array_bracket_spacing: false
   - collapse:
       values: ["preserve", "always", "never", "opening_break"]
-      default: "preserve"
+      default: "opening_break"
       doc: "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line."
   - trailing_commas:
       values: ["never", "multiline"]

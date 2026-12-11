@@ -5,3 +5,6 @@ no-case-declarations: warn
 no-async-promise-executor: warn
 no-prototype-builtins: warn
 no-shadow-restricted-names: warn
+no-empty-block: warn
+no-empty-catch: warn
+unreachable-code: warn

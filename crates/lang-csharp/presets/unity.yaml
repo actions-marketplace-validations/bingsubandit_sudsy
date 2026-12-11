@@ -3,7 +3,8 @@
 # types uses them without any call in the project; attributes such as `[SerializeField]` stay in
 # front of the field; the JSON that Unity writes itself (assembly definitions, input actions) keeps
 # Unity's four-space indent.
-exclude: [Library/**, Temp/**, Logs/**, obj/**, UserSettings/**, Build/**, Builds/**]
+exclude:
+  [Library/**, Temp/**, Logs/**, obj/**, UserSettings/**, Build/**, Builds/**]
 csharp:
   format:
     member_attribute_line: keep
@@ -12,7 +13,15 @@ csharp:
       unused-private-member:
         level: warn
         options:
-          reflection_base_types: [MonoBehaviour, ScriptableObject, Editor, EditorWindow, StateMachineBehaviour, AssetPostprocessor]
+          reflection_base_types:
+            [
+              MonoBehaviour,
+              ScriptableObject,
+              Editor,
+              EditorWindow,
+              StateMachineBehaviour,
+              AssetPostprocessor
+            ]
           reflection_methods:
             - Awake
             - Start

@@ -24,6 +24,10 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-all "CHECKSTYLE:OFF" from checkstyle
+suppress enable-all "CHECKSTYLE:ON" from checkstyle
+suppress disable-line "SUPPRESS CHECKSTYLE" from checkstyle
+suppress disable-annotated "SuppressWarnings" from checkstyle
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline
@@ -164,9 +168,9 @@ node MethodName #child #opaque = #child*
 node MethodReference #child #expression #opaque = #child*
 node MethodReferenceName #child #opaque = #child*
 node Modifiers #child #opaque #modifiers = #child*
-node ModuleBody #child #opaque = #child*
-node ModuleDeclaration #child #opaque = #child*
-node ModuleDirective #child #opaque = #child*
+node ModuleBody #child #block = LBrace items:#member* RBrace
+node ModuleDeclaration #child #scope = #annotation* Keyword* Identifier? ScopedIdentifier? ModuleBody
+node ModuleDirective #child #member #opaque = #child*
 node ObjectCreationExpression #child #expression #call = object:#expression? object_token=object:#operand? Dot? Keyword TypeArguments? callee:CreatedClassType arguments:ArgumentList ClassBody?
 node PackageDeclaration #child #opaque #namespace = #child*
 node ParenthesizedExpression #child #expression #opaque = #child*

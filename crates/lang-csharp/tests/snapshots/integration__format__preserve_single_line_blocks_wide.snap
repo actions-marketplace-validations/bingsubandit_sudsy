@@ -1,0 +1,20 @@
+---
+source: crates/lang-csharp/tests/format.rs
+expression: "format! (\"{input}\\n-----\\n{out}\")"
+---
+class C { void M() { return SomeVeryLongMethodName(argumentNumberOne, argumentNumberTwo, argumentNumberThree, argumentNumberFour, argumentNumberFive); } }
+
+-----
+class C
+{
+    void M()
+    {
+        return SomeVeryLongMethodName(
+            argumentNumberOne,
+            argumentNumberTwo,
+            argumentNumberThree,
+            argumentNumberFour,
+            argumentNumberFive
+        );
+    }
+}

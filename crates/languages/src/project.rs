@@ -1,6 +1,6 @@
 //! The project a front end works on: its root directory and the config chain found from there.
 
-use core_config::{ConfigChain, ConfigError, Loaded};
+use core_config::{ConfigChain, ConfigError, Enablement, Loaded, Need};
 use core_rules::Extensions;
 use provider_api::LanguageProvider;
 use std::path::{Path, PathBuf};
@@ -17,6 +17,8 @@ pub struct Project {
     pub extensions: Extensions,
     /// The presets the config names, as configs of their own: their `exclude` applies.
     preset_files: Vec<Loaded>,
+    /// Every language is on ([`core_config::ENABLE_ALL_ENV`]); the config's `off` still applies.
+    pub enable_all: bool,
 }
 
 impl Project {
@@ -69,7 +71,24 @@ impl Project {
             chain,
             extensions,
             preset_files,
+            enable_all: core_config::enable_all(),
         })
+    }
+
+    /// The language of `provider` and whether the project handles its files: what `languages:`
+    /// says, else the language's `enabled_by_default`. A dialect follows its config base unless
+    /// the project names the dialect.
+    pub fn enablement<'a>(&self, provider: &'a dyn LanguageProvider) -> (&'a str, Enablement) {
+        let needs = self.chain.needs();
+        let language = provider.language();
+        let named = needs
+            .get(language)
+            .or_else(|| provider.config_base().and_then(|base| needs.get(base)));
+        let on = crate::enabled_by_default(provider.crate_name());
+        (
+            language,
+            Need::enablement(named.copied(), on, self.enable_all),
+        )
     }
 
     /// A path as printed to the user.

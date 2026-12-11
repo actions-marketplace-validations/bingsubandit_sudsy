@@ -17,13 +17,13 @@ Files: `*.toml`. `Cargo.lock` (generated, cargo's own layout) is not claimed, so
 | Option | Values | Default | Description |
 |---|---|---|---|
 | `line_width` | int 20-1000 | `80` | Preferred maximum line width in columns. |
-| `indent_size` | int 1-16 | `2` | Columns per indentation level (also the width of a tab). |
+| `indent_size` | int 1-16 | `4` | Columns per indentation level (also the width of a tab). |
 | `indent_style` | `space`, `tab` | `space` | Indent with spaces or tabs. |
 | `final_newline` | bool | `true` | End the file with a newline. |
 | `end_of_line` | `auto`, `lf`, `crlf` | `auto` | Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break. |
 | `bracket_spacing` | bool | `true` | Spaces inside the braces of a one-line mapping or object: `{ a: 1 }` or `{a: 1}`. |
 | `array_bracket_spacing` | bool | `false` | Spaces inside the brackets of a one-line sequence or array: `[ 1, 2 ]` or `[1, 2]`. |
-| `collapse` | `preserve`, `always`, `never` | `preserve` | Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines. |
+| `collapse` | `preserve`, `always`, `never` | `always` | Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines. |
 | `trailing_commas` | `never`, `multiline` | `multiline` | Trailing comma after the last item of a multi-line array. |
 | `max_blank_lines` | int 0-10 | `1` | Largest number of blank lines kept between entries, tables and comments. |
 | `align_comments` | bool | `false` | Start the trailing comments of consecutive entries in one column (entries with no blank line or comment line between them); a run with an entry on several lines is not aligned. |

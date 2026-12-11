@@ -195,6 +195,22 @@ snap!(
     "{\"compilerOptions\": {\n// strict\n\"strict\": true,\n}}",
     []
 );
+/// The well-known configuration files that tools read as JSONC parse with comments.
+#[test]
+fn well_known_jsonc_files_take_comments() {
+    for path in [
+        "tsconfig.build.json",
+        "jsconfig.json",
+        ".devcontainer/devcontainer.json",
+        ".devcontainer.json",
+        ".devcontainer/rust/devcontainer-feature.json",
+        ".eslintrc.json",
+        "a/b.code-workspace",
+    ] {
+        fmt_path(path, "{\n  // c\n  \"a\": 1,\n}\n", &[]);
+    }
+}
+
 snap!(
     vscode_settings_are_jsonc,
     ".vscode/settings.json",
@@ -330,5 +346,16 @@ fn line_ending_and_bracket_spacing_options() {
     assert_eq!(
         fmt("[\n1\n]\n", &[("end_of_line", s("crlf"))]),
         "[\r\n  1\r\n]\r\n"
+    );
+}
+
+/// The default `collapse` is `opening_break`: a line break after the opening bracket keeps the
+/// object or array expanded, a break elsewhere does not.
+#[test]
+fn the_default_collapse_is_opening_break() {
+    let src = "{\"a\": [1,\n2], \"b\": {\n\"c\": 1}}\n";
+    assert_eq!(
+        provider_api::format_testing::assert_formats(lang_json::provider(), "a.json", src),
+        "{\n  \"a\": [1, 2],\n  \"b\": {\n    \"c\": 1\n  }\n}\n"
     );
 }

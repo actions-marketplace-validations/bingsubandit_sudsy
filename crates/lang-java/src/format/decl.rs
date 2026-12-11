@@ -38,9 +38,11 @@ pub(super) fn rule(
         | k::ANNOTATION_TYPE_DECLARATION => {
             shapes::type_declaration(cx, node, &Java(cx), &|e, id| head(cx, e, id), 2)
         }
-        k::CLASS_BODY | k::INTERFACE_BODY | k::RECORD_BODY | k::ANNOTATION_TYPE_BODY => {
-            shapes::members(cx, node)
-        }
+        k::CLASS_BODY
+        | k::INTERFACE_BODY
+        | k::RECORD_BODY
+        | k::ANNOTATION_TYPE_BODY
+        | k::MODULE_BODY => shapes::members(cx, node),
         k::ENUM_BODY => shapes::enum_body(cx, node, &Java(cx)),
         k::METHOD_DECLARATION | k::CONSTRUCTOR_DECLARATION | k::COMPACT_CONSTRUCTOR_DECLARATION => {
             method(cx, node)

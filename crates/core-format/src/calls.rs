@@ -394,6 +394,8 @@ impl CallRules {
                         .all(|(i, a)| self.shape_matches(cx, &p.args[i.min(n - 1)], a))
             })
             .map(|p| p.effect)
+            // (a comment at a separator comma has no place in the one-line hook layout)
+            .filter(|e| *e != Effect::Hook || !comma_commented(cx.grammar, args))
     }
 
     fn shape_matches(&self, cx: &FormatCtx<'_>, s: &Shape, arg: &SyntaxNode) -> bool {
@@ -592,4 +594,62 @@ pub fn template_on_own_line(cx: &FormatCtx<'_>, n: &SyntaxNode, lit: &SyntaxNode
         prev = t.prev_token();
     }
     true
+}
+
+/// Does a comment stand at the comma after one of `args` (not the last)?
+fn comma_commented(g: &Grammar, args: &[SyntaxNode]) -> bool {
+    args.split_last()
+        .is_some_and(|(_, rest)| rest.iter().any(|a| comma_comment_after(g, a)))
+}
+
+/// Does a comment stand at the token after `arg` (its comma)?
+pub fn comma_comment_after(g: &Grammar, arg: &SyntaxNode) -> bool {
+    let mut cur = arg.last_token().and_then(|t| t.next_token());
+    while let Some(t) = cur.clone().filter(|t| g.is_trivia(t.kind())) {
+        cur = t.next_token();
+    }
+    // (a last argument has no comma: what follows it is the closing parenthesis, whose comments
+    // stand after the whole call)
+    cur.is_some_and(|t| t.text() == "," && comments::token_has_comment(g, &t))
+}
+
+#[cfg(test)]
+mod comma_tests {
+    use super::*;
+    use core_syntax::{TreeBuilder, grammars};
+
+    fn args(between: &[(&str, &str)]) -> (&'static Grammar, Vec<SyntaxNode>) {
+        let g = grammars::json();
+        let mut b = TreeBuilder::new();
+        b.start_node(g.kind_by_name("Document").unwrap());
+        let object = |b: &mut TreeBuilder| {
+            b.start_node(g.kind_by_name("Object").unwrap());
+            b.token(g.kind_by_name("LBrace").unwrap(), "{");
+            b.token(g.kind_by_name("RBrace").unwrap(), "}");
+            b.finish_node();
+        };
+        object(&mut b);
+        b.token(g.kind_by_name("Comma").unwrap(), ",");
+        for (kind, text) in between {
+            b.token(g.kind_by_name(kind).unwrap(), text);
+        }
+        object(&mut b);
+        b.token(g.kind_by_name("Eof").unwrap(), "");
+        b.finish_node();
+        let root = SyntaxNode::new_root(b.finish());
+        (g, root.children().collect())
+    }
+
+    #[test]
+    fn a_comment_at_a_comma_rules_out_the_hook_layout() {
+        let comment = [
+            ("Whitespace", " "),
+            ("LineComment", "// ms"),
+            ("Newline", "\n"),
+        ];
+        let (g, a) = args(&comment);
+        assert!(comma_commented(g, &a));
+        let (g, a) = args(&[("Whitespace", " ")]);
+        assert!(!comma_commented(g, &a));
+    }
 }

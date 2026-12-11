@@ -45,6 +45,7 @@ static CELLS: KeyEmbeds = KeyEmbeds {
     escaped: true,
     format: true,
     foreign: Some((CELL_MAGIC, PYTHON_CELL_MAGIC)),
+    joined: true,
 };
 
 pub fn option_schema() -> OptionSchema {
@@ -72,4 +73,5 @@ pub fn provider() -> ParserProvider {
     ParserProvider::new(spec, lang_json::parse_file)
         .with_dialect("jupyter", "json")
         .with_key_embeds(&CELLS)
+        .with_string_quotes(b"\"")
 }

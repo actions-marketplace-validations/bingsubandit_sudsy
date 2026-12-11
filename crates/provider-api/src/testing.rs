@@ -7,8 +7,8 @@
 use crate::provider::{LanguageProvider, SourceFile};
 use core_config::{ConfigChain, FileInput};
 use core_rules::{
-    Analysis, Diagnostic, Extensions, FileContext, LineIndex, SYNTAX_ERROR, activate, fix_loop,
-    layers_needed,
+    Analysis, Diagnostic, Extensions, FileContext, FixKind, LineIndex, SYNTAX_ERROR, activate,
+    fix_loop, layers_needed,
 };
 use core_semantics::SemanticView;
 use std::cell::RefCell;
@@ -121,7 +121,7 @@ fn analyze(
     let capabilities = provider.capabilities();
     let active = activate(
         extensions.with_own(provider.rules(), provider.language()),
-        &resolved,
+        &core_rules::with_lint_defaults(&resolved, provider.lint_defaults()),
         |l| capabilities.contains(l),
     )
     .expect("the test rules are configured correctly");
@@ -157,10 +157,12 @@ fn analyze(
         text,
         root: &parsed.tree,
         grammar: provider.grammar(),
+        language: provider.language(),
         lines: &lines,
         body_kinds: provider.body_kinds(),
         hooks: provider.rule_hooks(),
         embedded: &embedded,
+        cells: &[],
         semantics: data.as_ref().map(|data| SemanticView {
             data,
             summaries: &summaries,
@@ -242,10 +244,35 @@ pub fn fix_with(
     rules: &str,
     allow_unsafe: bool,
 ) -> String {
+    fix_by(provider, extensions, path, text, rules, |k| {
+        k.applies(allow_unsafe)
+    })
+}
+
+/// [`fix`] that also applies the suggestions (the fixes `fix --apply ID` applies).
+pub fn fix_suggested(
+    provider: &dyn LanguageProvider,
+    path: &str,
+    text: &str,
+    rules: &str,
+) -> String {
+    fix_by(provider, &Extensions::default(), path, text, rules, |_| {
+        true
+    })
+}
+
+fn fix_by(
+    provider: &dyn LanguageProvider,
+    extensions: &Extensions,
+    path: &str,
+    text: &str,
+    rules: &str,
+    applies: impl Fn(FixKind) -> bool + Copy,
+) -> String {
     let run = |text: &str| {
         fix_loop(
             text.to_string(),
-            |f| f.kind.applies(allow_unsafe),
+            |f| applies(f.kind),
             |t| Ok::<_, std::convert::Infallible>(analyze(provider, extensions, path, t, rules)),
         )
         .expect("infallible")
@@ -357,8 +384,21 @@ pub fn expect(
     text
 }
 
+/// The build arguments of the sample plugin. `--locked`: a test run never rewrites the tracked
+/// `tests/plugins/sample/Cargo.lock`; a stale one fails the build instead.
+const SAMPLE_BUILD: [&str; 6] = [
+    "build",
+    "--release",
+    "--locked",
+    "--target",
+    "wasm32-wasip2",
+    "--quiet",
+];
+
 /// Builds the sample plugin (`tests/plugins/sample`) to a Wasm component once per test process
-/// and returns the file. Needs the `wasm32-wasip2` target (`rustup target add wasm32-wasip2`).
+/// and returns the file. Needs the `wasm32-wasip2` target (`rustup target add wasm32-wasip2`). A
+/// stale `Cargo.lock` of the sample fails the build: update it with `cargo update --workspace
+/// --manifest-path tests/plugins/sample/Cargo.toml` and commit it.
 pub fn sample_plugin() -> std::path::PathBuf {
     static WASM: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
     WASM.get_or_init(|| {
@@ -368,7 +408,7 @@ pub fn sample_plugin() -> std::path::PathBuf {
             .unwrap_or_else(|| root.join("target"))
             .join("sample-plugin");
         let status = std::process::Command::new("cargo")
-            .args(["build", "--release", "--target", "wasm32-wasip2", "--quiet"])
+            .args(SAMPLE_BUILD)
             .arg("--manifest-path")
             .arg(root.join("tests/plugins/sample/Cargo.toml"))
             .env("CARGO_TARGET_DIR", &target)
@@ -376,9 +416,19 @@ pub fn sample_plugin() -> std::path::PathBuf {
             .expect("cargo runs");
         assert!(
             status.success(),
-            "building the sample plugin failed (is the wasm32-wasip2 target installed?              `rustup target add wasm32-wasip2`)"
+            "building the sample plugin failed (is the wasm32-wasip2 target installed (`rustup target add wasm32-wasip2`), or is tests/plugins/sample/Cargo.lock stale?)"
         );
         target.join("wasm32-wasip2/release/sample_plugin.wasm")
     })
     .clone()
+}
+
+#[cfg(test)]
+mod tests {
+    /// A test run builds the sample plugin; without `--locked` cargo rewrites the tracked
+    /// `tests/plugins/sample/Cargo.lock` when it is stale (a dirty tree after the cli tests).
+    #[test]
+    fn the_sample_plugin_builds_with_a_locked_lock_file() {
+        assert!(super::SAMPLE_BUILD.contains(&"--locked"));
+    }
 }

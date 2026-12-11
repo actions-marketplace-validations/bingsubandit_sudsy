@@ -71,6 +71,12 @@ pub trait RuleHooks: Send + Sync {
         names::is_name(g, key)
     }
 
+    /// Whether the first of two equal keys is the one that counts (HTML attributes); the default
+    /// is the last, as in JSON, YAML and the object literals. `no-duplicate-keys` deletes the other.
+    fn first_wins(&self) -> bool {
+        false
+    }
+
     /// The identity of a key (the `key` item of a `#key-value` entry): the name that is compared,
     /// sorted and checked. `text` is the file's text. The default reads the grammar's `keys` line
     /// ([`names::key_name`]).
@@ -108,6 +114,13 @@ pub trait RuleHooks: Send + Sync {
         false
     }
 
+    /// The file-name suffixes (an extension, or `component.html`) of the files that name their
+    /// own things (framework templates): the rules that read `owned-file` or `skip-owned-files`
+    /// leave them alone. The default has none.
+    fn owned_files(&self) -> &'static [&'static str] {
+        &[]
+    }
+
     /// The commands that open, continue and close blocks of the language, for the rules that
     /// need a command's block depth. The default has none.
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
@@ -139,6 +152,12 @@ pub trait RuleHooks: Send + Sync {
     /// `SuppressMessageAttribute`), as `(rule id, range)`. The default has none.
     fn suppressed_ranges(&self, _file: &FileContext<'_>) -> Vec<(String, TextRange)> {
         Vec::new()
+    }
+
+    /// The tree of `code`, statements as they stand in a function body (the text of a macro's
+    /// expansion), or `None` when the language cannot read a fragment. The default cannot.
+    fn parse_fragment(&self, _code: &str) -> Option<SyntaxNode> {
+        None
     }
 }
 
@@ -202,8 +221,16 @@ impl RuleHooks for WithRows {
         self.inner.suppressed_ranges(file)
     }
 
+    fn parse_fragment(&self, code: &str) -> Option<SyntaxNode> {
+        self.inner.parse_fragment(code)
+    }
+
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
         self.inner.blocks()
+    }
+
+    fn owned_files(&self) -> &'static [&'static str] {
+        self.inner.owned_files()
     }
 }
 
@@ -266,9 +293,24 @@ impl RuleHooks for WithVersion<'_> {
         self.inner.suppressed_ranges(file)
     }
 
+    fn parse_fragment(&self, code: &str) -> Option<SyntaxNode> {
+        self.inner.parse_fragment(code)
+    }
+
     fn blocks(&self) -> &'static [core_syntax::block_pair::Block] {
         self.inner.blocks()
     }
+
+    fn owned_files(&self) -> &'static [&'static str] {
+        self.inner.owned_files()
+    }
+}
+
+/// Is `path` a file of one of the hooks' `owned_files` suffixes (`x.vue`, `x.component.html`)?
+pub fn is_owned_file(hooks: &dyn RuleHooks, path: &std::path::Path) -> bool {
+    path.to_str().is_some_and(|p| {
+        (hooks.owned_files().iter()).any(|s| p.strip_suffix(s).is_some_and(|r| r.ends_with('.')))
+    })
 }
 
 /// The hooks of a language whose only fact is its block commands (`lang.yaml`:

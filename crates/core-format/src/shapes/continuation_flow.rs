@@ -78,6 +78,23 @@ impl OperatorFlow<'_> {
         false
     }
 
+    /// Does a line break (not a continuation, no comment) follow `t` before the next significant
+    /// token? A parser that reads `c` + line break + `d > o` as one flow element keeps its break.
+    fn plain_break_after(&self, cx: &FormatCtx<'_>, t: &SyntaxToken) -> bool {
+        let mut cur = t.next_token();
+        let mut broke = false;
+        while let Some(n) = cur.filter(|n| cx.grammar.is_trivia(n.kind())) {
+            if n.kind() != self.whitespace {
+                if !n.text().trim().is_empty() {
+                    return false;
+                }
+                broke |= n.text().contains('\n');
+            }
+            cur = n.next_token();
+        }
+        broke
+    }
+
     /// The significant children of `node`.
     pub fn items(&self, cx: &FormatCtx<'_>, node: &SyntaxNode) -> Vec<Item> {
         self.items_with(cx, node, |el, cont| Item { el, cont })
@@ -243,8 +260,14 @@ impl OperatorFlow<'_> {
                 && !e_op
                 && !self.unglued.contains(&e.el.kind())
                 && last_of(prev).and_then(|t| t.next_token()) == first_of(e);
+            let broken_plain = !e.cont
+                && !e_op
+                && !prev_op
+                && last_of(prev).is_some_and(|t| self.plain_break_after(cx, &t));
             let sep = if glued {
                 vec![]
+            } else if broken_plain {
+                vec![doc::hardline()]
             } else if e.cont && e_op {
                 vec![doc::lit(" ")]
             } else if e.cont {

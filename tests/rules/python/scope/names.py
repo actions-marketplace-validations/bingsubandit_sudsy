@@ -1,7 +1,7 @@
 __all__ = ["present", "missing"]
 #                     ^^^^^^^^^ undefined-export
 present = 1
-print(undefined, present, len)
+print(undefined, present, len, frozendict)
 #     ^^^^^^^^^ undefined-variable
 
 
@@ -39,3 +39,7 @@ class K:
     def method(self):
         return attr
 #              ^^^^ undefined-variable
+
+
+def joined(a: "int" " | None"):
+    pass

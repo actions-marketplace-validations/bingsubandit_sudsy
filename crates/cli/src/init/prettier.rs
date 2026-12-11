@@ -11,18 +11,18 @@ pub const FILES: [&str; 4] = [
     ".prettierrc.yml",
 ];
 /// Config files in formats `init` does not read.
-pub const UNSUPPORTED: [&str; 11] = [
-    ".prettierrc.json5",
-    ".prettierrc.toml",
+pub const UNSUPPORTED: [&str; 2] = [".prettierrc.json5", ".prettierrc.toml"];
+/// JavaScript configs; only the tool can resolve them.
+pub const JS_CONFIGS: [&str; 9] = [
     ".prettierrc.js",
     ".prettierrc.cjs",
     ".prettierrc.mjs",
     ".prettierrc.ts",
+    ".prettierrc.mts",
     "prettier.config.js",
     "prettier.config.cjs",
     "prettier.config.mjs",
     "prettier.config.ts",
-    ".prettierrc.mts",
 ];
 /// Languages with `line_width`, `indent_size` and `end_of_line`.
 const ALL: &[&str] = &["json", "yaml", "js", "css", "html"];

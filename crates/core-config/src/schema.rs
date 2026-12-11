@@ -534,9 +534,9 @@ pub mod shared {
     pub fn member_chain_style(default: &'static str) -> OptionDef {
         OptionDef::choice(
             opt::MEMBER_CHAIN_STYLE,
-            &["fluent", "grouped", "wrapped", "soft"],
+            &["fluent", "grouped", "wrapped", "soft", "fitted"],
             default,
-            "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+            "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
         )
     }
 
@@ -798,7 +798,7 @@ pub mod shared {
         OptionDef::words(
             opt::SETTLE_KEYWORDS,
             default,
-            "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code.",
+            "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code; so is one with a line wider than the line width that holds an `else` and a keyword's `(`.",
         )
     }
 
@@ -824,6 +824,15 @@ pub mod shared {
             opt::MEMBER_CHAIN_HEAD_CALLS,
             default,
             "Calls that stay on the line of the head of a broken member chain when they are among its first two groups (`list.stream()`).",
+        )
+    }
+
+    pub fn member_chain_width(default: i64) -> OptionDef {
+        OptionDef::int(
+            opt::MEMBER_CHAIN_WIDTH,
+            default,
+            (0, 1000),
+            "The links of a member chain on one line are at most this many columns wide, else the chain breaks (`fitted` style; 0: no limit).",
         )
     }
 
@@ -873,9 +882,9 @@ pub mod shared {
     pub fn assignment_layout(default: &'static str) -> OptionDef {
         OptionDef::choice(
             opt::ASSIGNMENT_LAYOUT,
-            &["compact", "fluid", "break", "multiline"],
+            &["compact", "fluid", "break", "multiline", "below"],
             default,
-            "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+            "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
         )
     }
 
@@ -1035,6 +1044,14 @@ pub mod shared {
             opt::LABEL_BLANK_LINE,
             default,
             "A blank line between a label and the statement it labels stays (at most one).",
+        )
+    }
+
+    pub fn binary_break_kinds(default: &[&str]) -> OptionDef {
+        OptionDef::words(
+            opt::BINARY_BREAK_KINDS,
+            default,
+            "Node kinds of an operand that make a chain break at its operators whatever its width (`a && let Some(x) = y && b`); an operator stays on the line of a left side no longer than an indentation.",
         )
     }
 

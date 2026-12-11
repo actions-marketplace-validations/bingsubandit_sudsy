@@ -11,6 +11,7 @@
 language csharp 2 "C#"
 imports keywords "using" modifiers "global" "static" "unsafe" alias-before "="
 roles
+rule no-self-assign skip_in "ObjectInitializerExpression"
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
 precedence 1 right "??"
 precedence 2 left "||"
@@ -35,6 +36,9 @@ suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress ignore-start "sudsy-ignore-start"
 suppress ignore-end "sudsy-ignore-end"
+suppress disable "#pragma warning disable" from stylecop roslynator
+suppress enable "#pragma warning restore" from stylecop roslynator
+suppress disable-annotated "SuppressMessage" from stylecop roslynator
 
 token TildeToken "~" #punctuation #prefix-unary-operator #operator-declaration-operator #operator-member-cref-operator
 token ExclamationToken "!" #punctuation #prefix-unary-operator #postfix-unary-operator #operator-declaration-operator #operator-member-cref-operator
@@ -716,7 +720,7 @@ node DefaultSwitchLabel #switch-label #opaque =
 node SwitchExpression #expression #delimited-list #switch =
     governing_expression=subject:#expression switch_keyword:SwitchKeyword open_brace:OpenBraceToken arms=cases:SwitchExpressionArm* close_brace:CloseBraceToken
 node SwitchExpressionArm #case =
-    pattern=test:#pattern when_clause:WhenClause? equals_greater_than:EqualsGreaterThanToken expression=body:#expression
+    pattern=test:#pattern when_clause=guard:WhenClause? equals_greater_than:EqualsGreaterThanToken expression=body:#expression
 node TryStatement #statement #try =
     attribute_lists:AttributeList* try_keyword:TryKeyword block=body:Block catches:CatchClause* finally:FinallyClause?
 node CatchClause #catch =

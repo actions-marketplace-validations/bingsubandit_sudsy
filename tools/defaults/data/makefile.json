@@ -1,0 +1,452 @@
+{
+ "analysis": {
+  "conditional_body_indent": null,
+  "continued_line_indent": {
+   "default_loss": null,
+   "margin": 2.61,
+   "signal": "weak",
+   "spread": 2.61,
+   "tie": [
+    "indent"
+   ],
+   "winner": "indent"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 94.84,
+   "signal": "clear",
+   "spread": 94.84,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 15.33,
+   "signal": "clear",
+   "spread": 15.33,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "2",
+    "4",
+    "8"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "space",
+    "tab"
+   ],
+   "winner": "space"
+  },
+  "keep_comment_gap": {
+   "default_loss": 0.84,
+   "margin": 0.84,
+   "signal": "weak",
+   "spread": 0.84,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.21,
+   "margin": 0.0,
+   "signal": "clear",
+   "spread": 4.63,
+   "tie": [
+    "3",
+    "4"
+   ],
+   "winner": "3"
+  },
+  "space_around_assignment": {
+   "default_loss": 0.0,
+   "margin": 63.29,
+   "signal": "clear",
+   "spread": 63.29,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "space_before_colon": {
+   "default_loss": 0.0,
+   "margin": 70.97,
+   "signal": "clear",
+   "spread": 70.97,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "spaced_assignments": {
+   "default_loss": 22.32,
+   "margin": 22.32,
+   "signal": "clear",
+   "spread": 22.32,
+   "tie": [
+    "plain"
+   ],
+   "winner": "plain"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 5
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 10,
+     "tools": {
+      "editorconfig[*]": 10
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 4
+     }
+    },
+    "4": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "8": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 2
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 5
+     }
+    },
+    "tab": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 5,
+      "editorconfig[*]": 1
+     }
+    }
+   }
+  },
+  "projects": 30,
+  "projects_with_config": 10,
+  "tool_projects": {
+   "editorconfig": 10
+  },
+  "unmapped": {
+   "indent_size": {
+    "tab": 2
+   },
+   "indent_style": {
+    "unset": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "gnu": "GNU make manual"
+  },
+  "options": {
+   "continued_line_indent": {
+    "preset:makefile/mbake": "first"
+   },
+   "indent_size": {
+    "gnu": 8
+   },
+   "indent_style": {
+    "gnu": "tab (recipe lines)",
+    "preset:makefile/mbake": "tab"
+   },
+   "keep_comment_gap": {
+    "preset:makefile/mbake": true
+   },
+   "max_blank_lines": {
+    "gnu": "no rule",
+    "preset:makefile/mbake": 1
+   },
+   "spaced_assignments": {
+    "preset:makefile/mbake": "plain"
+   }
+  },
+  "tool": "GNU make"
+ },
+ "section": "makefile",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 48,
+    "failed": 0,
+    "lines": 475
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 48,
+    "failed": 0,
+    "lines": 475
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 48,
+    "failed": 0,
+    "lines": 475
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 48,
+    "failed": 0,
+    "lines": 475
+   }
+  },
+  "meta": {
+   "baseline_changed": 48,
+   "baseline_lines": 475,
+   "files_per_project": {
+    "FFmpeg__FFmpeg": 5,
+    "buildroot__buildroot": 5,
+    "cockroachdb__cockroach": 5,
+    "containerd__containerd": 3,
+    "docker__cli": 2,
+    "etcd-io__etcd": 3,
+    "git__git": 5,
+    "golangci__golangci-lint": 2,
+    "grafana__grafana": 5,
+    "hashicorp__terraform": 1,
+    "helm__helm": 1,
+    "kubernetes__kubernetes": 4,
+    "lua__lua": 2,
+    "micropython__micropython": 5,
+    "moby__moby": 3,
+    "neovim__neovim": 2,
+    "numpy__numpy": 3,
+    "openwrt__openwrt": 5,
+    "postgres__postgres": 5,
+    "prometheus__prometheus": 4,
+    "python__cpython": 3,
+    "redis__redis": 5,
+    "sphinx-doc__sphinx": 4,
+    "tmux__tmux": 2,
+    "u-boot__u-boot": 5,
+    "vim__vim": 5
+   },
+   "files_rejected": 0,
+   "files_swept": 94,
+   "files_total": 94,
+   "projects": 26,
+   "projects_listed": 30,
+   "rejected_sample": [],
+   "runs": 22,
+   "runtime_s": 3.5,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "conditional_body_indent": {
+    "default": "keep",
+    "type": "enum",
+    "values": {
+     "indent": {
+      "changed": 53,
+      "lines": 890
+     },
+     "keep": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "continued_line_indent": {
+    "default": "keep",
+    "type": "enum",
+    "values": {
+     "first": {
+      "changed": 51,
+      "lines": 537
+     },
+     "indent": {
+      "changed": 48,
+      "lines": 523
+     },
+     "keep": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 48,
+      "lines": 475
+     },
+     "crlf": {
+      "changed": 94,
+      "lines": 9205
+     },
+     "lf": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 94,
+      "lines": 561
+     },
+     "true": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 48,
+      "lines": 475
+     },
+     "4": {
+      "changed": 48,
+      "lines": 475
+     },
+     "8": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 48,
+      "lines": 475
+     },
+     "tab": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "keep_comment_gap": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 48,
+      "lines": 475
+     },
+     "true": {
+      "changed": 48,
+      "lines": 471
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "1": {
+      "changed": 49,
+      "lines": 497
+     },
+     "2": {
+      "changed": 48,
+      "lines": 475
+     },
+     "3": {
+      "changed": 48,
+      "lines": 474
+     },
+     "4": {
+      "changed": 48,
+      "lines": 474
+     }
+    }
+   },
+   "space_around_assignment": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 76,
+      "lines": 1294
+     },
+     "true": {
+      "changed": 48,
+      "lines": 475
+     }
+    }
+   },
+   "space_before_colon": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 48,
+      "lines": 475
+     },
+     "true": {
+      "changed": 80,
+      "lines": 1636
+     }
+    }
+   },
+   "spaced_assignments": {
+    "default": "all",
+    "type": "enum",
+    "values": {
+     "all": {
+      "changed": 48,
+      "lines": 475
+     },
+     "plain": {
+      "changed": 45,
+      "lines": 369
+     }
+    }
+   }
+  }
+ }
+}

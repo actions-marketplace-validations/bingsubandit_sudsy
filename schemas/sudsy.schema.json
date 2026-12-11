@@ -942,7 +942,8 @@
                             "plugin",
                             "config",
                             "reference",
-                            "screen"
+                            "screen",
+                            "value"
                           ],
                           "description": "Names left out: names, or `/regex/`.",
                           "items": {
@@ -2282,6 +2283,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports two tables of one `FROM` clause with the same alias, or the same name when there is no alias."
             },
+            "duplicate-type-parameter": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`)."
+            },
             "echo-in-substitution": {
               "$ref": "#/definitions/rule",
               "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`."
@@ -2317,6 +2322,10 @@
             "else-null": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `CASE` branch `ELSE NULL`."
+            },
+            "empty-command": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `name:` line with nothing after the colon."
             },
             "empty-content": {
               "$ref": "#/definitions/rule",
@@ -3233,6 +3242,10 @@
               "$ref": "#/definitions/rule",
               "description": "An `else` block after an `if` block that ends in `return`: the code of the `else` can follow the `if`."
             },
+            "indented-process": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a process line that starts with blanks."
+            },
             "ineffective-access-modifier": {
               "$ref": "#/definitions/rule",
               "description": "Reports `private` or `protected` before `def self.name`, which does not affect it."
@@ -3293,6 +3306,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports `print >> file, ...`, the Python 2 form that writes to a file."
             },
+            "invalid-process-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`)."
+            },
             "invalid-property-value": {
               "$ref": "#/definitions/rule",
               "description": "Reports a known EditorConfig or .NET property that has a value it does not accept (`indent_style = tabs`, `dotnet_diagnostic.CA1000.severity = high`)."
@@ -3351,7 +3368,7 @@
             },
             "invalid-syntax": {
               "$ref": "#/definitions/rule",
-              "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level or `await` in a function that is not async."
+              "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level, `await`, `async for` or `async with` in a function that is not async, or an assignment to `__debug__`."
             },
             "is-literal": {
               "$ref": "#/definitions/rule",
@@ -3508,13 +3525,37 @@
               "$ref": "#/definitions/rule",
               "description": "Reports an unquoted name written like a keyword of the dialect, such as a column called `year` or `name`."
             },
+            "kubernetes-drop-net-raw-capability": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) with a container or init container whose `securityContext.capabilities` exists and whose `drop` list has neither `NET_RAW` nor `ALL`."
+            },
+            "kubernetes-host-namespace": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) whose pod spec sets `hostNetwork`, `hostPID` or `hostIPC` to `true`."
+            },
+            "kubernetes-job-ttl-seconds-after-finished": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Kubernetes `Job` manifest without `spec.ttlSecondsAfterFinished`."
+            },
             "kubernetes-latest-tag": {
               "$ref": "#/definitions/rule",
               "description": "Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) with a container or init container whose `image` is `name:latest` or has no tag (an image with a digest, `name@sha256:...`, is not reported)."
             },
+            "kubernetes-no-extensions-v1beta": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Kubernetes manifest with `apiVersion: extensions/v1beta1` or `apiextensions.k8s.io/v1beta1`."
+            },
             "kubernetes-no-read-only-root-fs": {
               "$ref": "#/definitions/rule",
               "description": "Reports a Kubernetes manifest (Pod, Deployment, DaemonSet, StatefulSet, ReplicaSet, ReplicationController, Job, CronJob) with a container or init container whose `securityContext` does not have `readOnlyRootFilesystem: true`."
+            },
+            "kubernetes-privilege-escalation": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) with a container or init container whose `securityContext` sets `allowPrivilegeEscalation: true` or `privileged: true`."
+            },
+            "kubernetes-privileged-container": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) with a container or init container whose `securityContext` sets `privileged: true`."
             },
             "kubernetes-run-as-non-root": {
               "$ref": "#/definitions/rule",
@@ -4245,6 +4286,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a function or method whose native return type or `@return` tag is not `void` or `never` and whose end can be reached without a `return` or `throw`, on the last statement that reaches the end."
             },
+            "missing-space-after-colon": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `name:command` with no blank after the colon."
+            },
             "missing-super": {
               "$ref": "#/definitions/rule",
               "description": "Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`."
@@ -4422,6 +4467,14 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a `grid-template-areas` whose rows differ in length, are empty, or hold an area that is not a rectangle."
             },
+            "namespace-define-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `define` or `block` whose name has no `.` (no prefix)."
+            },
+            "namespace-needs-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `<%namespace>` tag that has neither a `name` nor an `import` attribute."
+            },
             "naming-convention": {
               "description": "Reports a name that does not follow the style set for what it names: operations, fragments, variables, fields, arguments, types, enum values and directives.",
               "oneOf": [
@@ -4592,6 +4645,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports an operation without a name (`{ a }`, `query { a }`)."
             },
+            "no-apply-plugin": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `apply plugin: 'name'`, the legacy way to apply a plugin."
+            },
             "no-apt": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `RUN` that calls `apt`; use `apt-get` or `apt-cache` instead."
@@ -4684,6 +4741,14 @@
                 }
               ]
             },
+            "no-build-dir": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `buildDir` (also `project.buildDir` and `$buildDir` in a double-quoted string)."
+            },
+            "no-build-tools-version": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `buildToolsVersion '34.0.0'` in the `android` block."
+            },
             "no-case-declarations": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `let`, `const`, `using`, function or class declared directly in a `case` or `default` clause."
@@ -4707,6 +4772,10 @@
             "no-compare-neg-zero": {
               "$ref": "#/definitions/rule",
               "description": "Reports a comparison with `-0` on either side of `==`, `!=`, `===`, `!==`, `<`, `<=`, `>` or `>=`."
+            },
+            "no-compile-sdk-version": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `compileSdkVersion 34` in the `android` block."
             },
             "no-conditional-comment": {
               "$ref": "#/definitions/rule",
@@ -4770,6 +4839,10 @@
                   "type": "object"
                 }
               ]
+            },
+            "no-default-escape-bypass": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `${}` expression whose filters include `n`."
             },
             "no-default-summary": {
               "$ref": "#/definitions/rule",
@@ -4881,11 +4954,15 @@
             },
             "no-duplicate-case": {
               "$ref": "#/definitions/rule",
-              "description": "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as the test of an earlier arm of the same statement (`case 1:` twice)."
+              "description": "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as the test of an earlier arm of the same statement (`case 1:` twice), with the same guard."
             },
             "no-duplicate-class": {
               "$ref": "#/definitions/rule",
               "description": "Reports a class name written twice in one `class` attribute."
+            },
+            "no-duplicate-def": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `<%def>` or `<%block>` whose `name` an earlier one in the file already has."
             },
             "no-duplicate-doc-text": {
               "$ref": "#/definitions/rule",
@@ -4949,6 +5026,10 @@
             "no-duplicate-pattern": {
               "$ref": "#/definitions/rule",
               "description": "Reports a pattern that appears twice with no opposite pattern (`!x` for `x`) between the two, on the second."
+            },
+            "no-duplicate-process-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a process name that appears twice, on the second line."
             },
             "no-duplicate-sections": {
               "$ref": "#/definitions/rule",
@@ -5228,9 +5309,41 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a `case` whose statements can reach the next `case` or `default`, and an empty one that is followed by a blank line, without a comment that says `falls through` before the next one (or at the end of its block)."
             },
-            "no-floating-package-version": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports a `PackageReference` or `PackageVersion` whose `Version` contains `*` (`1.*`), on the attribute."
+            "no-floating-version": {
+              "description": "Reports a dependency whose version is a range or wildcard that resolves to the newest match on the day of the build (`1.*` in a NuGet `PackageReference`, `1.+` or `latest.release` in a Gradle dependency notation).",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "floating": {
+                          "default": "^\\w+\\s*\\(?\\s*[\\x22\\x27][^\\x22\\x27\\s:]+:[^\\x22\\x27\\s:]+:([^\\x22\\x27\\s:]*\\+|latest\\.(release|integration))(:[^\\x22\\x27\\s:]+)?[\\x22\\x27]",
+                          "description": "A regular expression for a declaration whose version floats",
+                          "type": "string"
+                        },
+                        "owner": {
+                          "default": "^",
+                          "description": "A regular expression for what a declaration must sit in",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "no-flow-mappings": {
               "description": "Reports a flow mapping (`{a: 1}`), on its opening brace.",
@@ -5413,6 +5526,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a variable in the `global:` scope, other than the special variables that PowerShell and its tools use (`$global:LASTEXITCODE`, `$global:ErrorActionPreference`, `$global:PSDefaultParameterValues` and so on)."
             },
+            "no-gstring-map-key": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a map entry or a named argument whose key is a double-quoted string with `$` (`[\"${a}\": 1]`)."
+            },
             "no-hard-tabs": {
               "description": "Reports a tab character in a line; a run of tabs is one report.",
               "oneOf": [
@@ -5508,6 +5625,14 @@
               "$ref": "#/definitions/rule",
               "description": "Reports unusual whitespace characters: vertical tab, form feed, no-break space (U+00A0), the spaces and zero-width characters U+2000 to U+200B, line and paragraph separators, narrow no-break space, medium mathematical space, ideographic space, and a byte order mark that is not at the start of the file."
             },
+            "no-java-convention-compatibility": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `sourceCompatibility = ...` or `targetCompatibility = ...` at the top of a script or directly in `allprojects { }` / `subprojects { }`."
+            },
+            "no-jcenter": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports the `jcenter()` repository, written `jcenter()` or `jcenter { ... }`."
+            },
             "no-late-at-sign": {
               "$ref": "#/definitions/rule",
               "description": "Reports an `@` in front of a command on any line but the first."
@@ -5515,6 +5640,14 @@
             "no-latest-tag": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `FROM` whose image has the tag `latest` (`alpine:latest`)."
+            },
+            "no-legacy-archive-property": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports an assignment of `baseName`, `classifier`, `appendix` or `extension` (`baseName = 'a'`, `jar.baseName = 'a'`) inside the block of an archive task (`jar`, `war`, `zip`, `tar`, a task of type `Jar`) or on one, the properties of archive tasks that Gradle 8 removed."
+            },
+            "no-lint-options": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `lintOptions { }` block of the Android Gradle Plugin."
             },
             "no-lone-template": {
               "$ref": "#/definitions/rule",
@@ -5539,6 +5672,10 @@
             "no-magic-numbers": {
               "$ref": "#/definitions/rule",
               "description": "Reports a number of three or more digits written in a command, which is not one of the common values (powers of two, ports, a thousand, a day in seconds) the rule lists."
+            },
+            "no-main-class-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports an assignment to `mainClassName`, the property of the `application` plugin, at the top of a script or in `application { }`."
             },
             "no-maintainer": {
               "$ref": "#/definitions/rule",
@@ -5702,6 +5839,10 @@
                 }
               ]
             },
+            "no-process": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a Procfile with no `name: command` line (only comments, blank lines or text no runner reads)."
+            },
             "no-prototype-builtins": {
               "$ref": "#/definitions/rule",
               "description": "Reports a call of `hasOwnProperty`, `isPrototypeOf` or `propertyIsEnumerable` made on an object itself: `obj.hasOwnProperty(k)`, `obj?.hasOwnProperty(k)` and `obj['hasOwnProperty'](k)`."
@@ -5750,6 +5891,14 @@
               "$ref": "#/definitions/rule",
               "description": "Reports every `#region` outside a block (a region inside a block is `no-region-in-body`'s), also in disabled `#if` branches."
             },
+            "no-removed-configuration": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a dependency declared in a `dependencies` block with a configuration that Gradle 7 removed: `compile`, `testCompile`, `runtime`, `testRuntime`, and the Android `debugCompile`, `releaseCompile` and `androidTestCompile`."
+            },
+            "no-removed-helm2-object": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `.Release.Time` and `.Capabilities.TillerVersion`, built-in values of Helm 2."
+            },
             "no-require-imports": {
               "$ref": "#/definitions/rule",
               "description": "Reports a call of the global `require(...)` and an `import x = require(...)`."
@@ -5793,6 +5942,14 @@
                             "??="
                           ],
                           "description": "The assignment operators that store the right side as it is",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "skip_in": {
+                          "default": [],
+                          "description": "Kinds of the nodes whose assignments are not assignments to a variable (an object initializer names the members of the new object)",
                           "items": {
                             "type": "string"
                           },
@@ -5856,6 +6013,10 @@
             "no-target-blank": {
               "$ref": "#/definitions/rule",
               "description": "Reports a link to another site with `target=\"_blank\"` that does not have both `noopener` and `noreferrer` in its `rel`."
+            },
+            "no-tasks-create": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `tasks.create(...)` and `project.tasks.create(...)`."
             },
             "no-textarea-mustache": {
               "$ref": "#/definitions/rule",
@@ -6004,6 +6165,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports an anchor that no alias refers to."
             },
+            "no-upload-archives": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports an `uploadArchives { }` block and `apply plugin: 'maven'`."
+            },
             "no-use-v-else-with-v-for": {
               "$ref": "#/definitions/rule",
               "description": "Reports an element that has `v-else` and `v-for` together."
@@ -6131,6 +6296,10 @@
             "null-comparison-side": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `-eq` or `-ne` comparison (or a case variant, as `-ceq`) with `$null` on the right."
+            },
+            "null-dereference": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a pointer that is null on every path to its use and is dereferenced there (`p = NULL; *p`, or `if (!p) { p->x; }`)."
             },
             "nullable-shorthand": {
               "$ref": "#/definitions/rule",
@@ -6306,6 +6475,10 @@
             "prefer-control-flow": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `*ngIf` or `*ngFor` attribute and a `[ngSwitch]` binding: the directives that the `@if`, `@for` and `@switch` blocks of Angular 17 replace."
+            },
+            "prefer-include": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a `template` action."
             },
             "prefer-native-element": {
               "$ref": "#/definitions/rule",
@@ -6508,7 +6681,9 @@
                       "additionalProperties": false,
                       "properties": {
                         "ignore": {
-                          "default": [],
+                          "default": [
+                            "composes"
+                          ],
                           "description": "Names left out: names, or `/regex/`.",
                           "items": {
                             "type": "string"
@@ -7927,6 +8102,10 @@
                 }
               ]
             },
+            "shift-overflow": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a left shift of the literal `1` (or `1L`, `1LL`) by the width of its type minus one or more, as in `1 << 31` or `1LL << 63`."
+            },
             "shorthand-attribute": {
               "$ref": "#/definitions/rule",
               "description": "Reports `name={name}` where the shorthand `{name}` would do."
@@ -8217,6 +8396,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a command that has more words or redirections after `2>&1` or `>&2`."
             },
+            "stray-line": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a line that is not blank, not a comment and has no process name before a colon (`bundle exec puma`, `: cmd`)."
+            },
             "string-dot-format-extra-named-arguments": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `.format` call with keyword arguments that no field names."
@@ -8382,6 +8565,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a lower case variable that the file reads and never assigns, reads with `read`, `getopts`, `local` or a `for` loop, or guards with a default (`${name:-x}`)."
             },
+            "unchecked-allocation": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a pointer that holds the result of an allocation function (`malloc`, `calloc`, ...) and is dereferenced before it was compared with null."
+            },
             "unchecked-command": {
               "description": "Reports a command listed in the option `commands` that starts a line and has no text of the option `checks` (compared ignoring case) on its line or the lines after it, as many as the option `window` says (an entry `word:N` of `commands` says N for that command).",
               "oneOf": [
@@ -8441,6 +8628,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a name in `__all__` that the module does not bind."
             },
+            "undefined-function": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a call or a bare word in a pipeline whose name is not a built-in function of Go templates, a function of Sprig 3, or one that Helm adds (`include`, `tpl`, `required`, `toYaml`, `lookup`, ...)."
+            },
             "undefined-local-with-import-star-usage": {
               "$ref": "#/definitions/rule",
               "description": "Reports a name that no scope binds in a file that has a star import."
@@ -8450,7 +8641,7 @@
               "description": "Reports a star import in a function or class."
             },
             "undefined-variable": {
-              "description": "Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file, `require`, `module`, `exports` and `global`) and that is not in the option `globals`.",
+              "description": "Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file, `require`, `module`, `exports` and `global`) and that is not in the option `globals` or in a set of the option `environments`.",
               "oneOf": [
                 {
                   "$ref": "#/definitions/level"
@@ -8464,6 +8655,14 @@
                     "options": {
                       "additionalProperties": false,
                       "properties": {
+                        "environments": {
+                          "default": [],
+                          "description": "Named global sets to turn on: `browser`, `node` and `test` (describe, it, expect, jest, vi). ESLint's `env`.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "globals": {
                           "default": [],
                           "description": "Names the environment declares (ESLint's `languageOptions.globals`), such as `window` or `console`.",
@@ -8490,6 +8689,10 @@
             "unicode-literal": {
               "$ref": "#/definitions/rule",
               "description": "Reports a string with the `u` prefix."
+            },
+            "uninitialized-read": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a local variable that is read where no assignment reaches it on any path (`int n; return n;`)."
             },
             "union-annotation": {
               "$ref": "#/definitions/rule",
@@ -8841,7 +9044,7 @@
             },
             "unused-import": {
               "$ref": "#/definitions/rule",
-              "description": "Reports an import whose name the file does not use."
+              "description": "Reports an `import` whose name nothing in the script reads, also not inside a double-quoted string (`\"${Name}\"`)."
             },
             "unused-local-variable": {
               "$ref": "#/definitions/rule",
@@ -9770,7 +9973,7 @@
             },
             "align_after_open_bracket": {
               "default": "align",
-              "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`).",
+              "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`). Only a list with a comment at a line break is laid out by this option today: its first item goes on the line of the bracket when that line fits; any other list keeps the indentation of the source.",
               "enum": [
                 "align",
                 "dont_align",
@@ -9788,6 +9991,11 @@
               ],
               "type": "string"
             },
+            "align_ternary_operators": {
+              "default": true,
+              "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+              "type": "boolean"
+            },
             "align_trailing_comments": {
               "default": true,
               "description": "Align the trailing comments of consecutive lines.",
@@ -9796,6 +10004,11 @@
             "align_with_tabs": {
               "default": false,
               "description": "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest.",
+              "type": "boolean"
+            },
+            "attach_case_block": {
+              "default": true,
+              "description": "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`).",
               "type": "boolean"
             },
             "bin_pack_arguments": {
@@ -9866,6 +10079,13 @@
               "default": false,
               "description": "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`).",
               "type": "boolean"
+            },
+            "column_list_min_commas": {
+              "default": 5,
+              "description": "A braced list with at least this many commas is laid out in columns, every cell padded to the widest of its column; 0 turns the layout off.",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
             },
             "comment_keep_unicode_blanks": {
               "default": true,
@@ -9940,7 +10160,7 @@
               "type": "boolean"
             },
             "indent_case_labels": {
-              "default": false,
+              "default": true,
               "description": "Indent `case` labels one level inside their `switch`.",
               "type": "boolean"
             },
@@ -9979,6 +10199,11 @@
               "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
               "type": "boolean"
             },
+            "keep_blank_before_else": {
+              "default": true,
+              "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
+              "type": "boolean"
+            },
             "keep_blank_lines_at_end_of_blocks": {
               "default": false,
               "description": "A blank line before the closing brace of a block stays.",
@@ -9987,6 +10212,11 @@
             "keep_leading_blank_lines": {
               "default": true,
               "description": "Blank lines at the start of the file stay.",
+              "type": "boolean"
+            },
+            "keep_split_declarations": {
+              "default": true,
+              "description": "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse.",
               "type": "boolean"
             },
             "line_width": {
@@ -10021,7 +10251,7 @@
               "type": "integer"
             },
             "pointer_alignment": {
-              "default": "right",
+              "default": "left",
               "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
               "enum": [
                 "right",
@@ -10261,7 +10491,7 @@
             },
             "align_after_open_bracket": {
               "default": "align",
-              "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`).",
+              "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`). Only a list with a comment at a line break is laid out by this option today: its first item goes on the line of the bracket when that line fits; any other list keeps the indentation of the source.",
               "enum": [
                 "align",
                 "dont_align",
@@ -10279,6 +10509,11 @@
               ],
               "type": "string"
             },
+            "align_ternary_operators": {
+              "default": true,
+              "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+              "type": "boolean"
+            },
             "align_trailing_comments": {
               "default": true,
               "description": "Align the trailing comments of consecutive lines.",
@@ -10287,6 +10522,11 @@
             "align_with_tabs": {
               "default": false,
               "description": "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest.",
+              "type": "boolean"
+            },
+            "attach_case_block": {
+              "default": true,
+              "description": "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`).",
               "type": "boolean"
             },
             "bin_pack_arguments": {
@@ -10357,6 +10597,13 @@
               "default": false,
               "description": "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`).",
               "type": "boolean"
+            },
+            "column_list_min_commas": {
+              "default": 5,
+              "description": "A braced list with at least this many commas is laid out in columns, every cell padded to the widest of its column; 0 turns the layout off.",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
             },
             "comment_keep_unicode_blanks": {
               "default": true,
@@ -10431,7 +10678,7 @@
               "type": "boolean"
             },
             "indent_case_labels": {
-              "default": false,
+              "default": true,
               "description": "Indent `case` labels one level inside their `switch`.",
               "type": "boolean"
             },
@@ -10470,6 +10717,11 @@
               "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
               "type": "boolean"
             },
+            "keep_blank_before_else": {
+              "default": true,
+              "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
+              "type": "boolean"
+            },
             "keep_blank_lines_at_end_of_blocks": {
               "default": false,
               "description": "A blank line before the closing brace of a block stays.",
@@ -10478,6 +10730,11 @@
             "keep_leading_blank_lines": {
               "default": true,
               "description": "Blank lines at the start of the file stay.",
+              "type": "boolean"
+            },
+            "keep_split_declarations": {
+              "default": true,
+              "description": "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse.",
               "type": "boolean"
             },
             "line_width": {
@@ -10512,7 +10769,7 @@
               "type": "integer"
             },
             "pointer_alignment": {
-              "default": "right",
+              "default": "left",
               "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
               "enum": [
                 "right",
@@ -10695,12 +10952,13 @@
             },
             "assignment_layout": {
               "default": "compact",
-              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
               "enum": [
                 "compact",
                 "fluid",
                 "break",
-                "multiline"
+                "multiline",
+                "below"
               ],
               "type": "string"
             },
@@ -10927,7 +11185,7 @@
               "type": "string"
             },
             "closing_paren_line": {
-              "default": "own_line",
+              "default": "same_line",
               "description": "The `)` of a parameter, argument or attribute argument list that does not fit on one line: `own_line` puts it on a line of its own after the last item; `same_line` right after the last item.",
               "enum": [
                 "own_line",
@@ -11294,12 +11552,13 @@
             },
             "member_chain_style": {
               "default": "fluent",
-              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
               "enum": [
                 "fluent",
                 "grouped",
                 "wrapped",
-                "soft"
+                "soft",
+                "fitted"
               ],
               "type": "string"
             },
@@ -11351,13 +11610,13 @@
               "type": "boolean"
             },
             "preserve_single_line_blocks": {
-              "default": false,
-              "description": "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well.",
+              "default": true,
+              "description": "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well. A block that does not fit the line width is laid out as usual.",
               "type": "boolean"
             },
             "preserve_single_line_statements": {
               "default": false,
-              "description": "Statements written on one line stay there: `a(); b();` in a sequence, `case 1:              break;`, and a whole `if`, `while`, `for`, `foreach`, `do`, `try`, `using`, `lock`,              `fixed`, `checked` or `unsafe` statement (with its blocks) written on one line,              unless it has a comment, a `switch` or a label in it.",
+              "description": "Statements written on one line stay there: `a(); b();` in a sequence, `case 1:              break;`, and a whole `if`, `while`, `for`, `foreach`, `do`, `try`, `using`, `lock`,              `fixed`, `checked` or `unsafe` statement (with its blocks) written on one line,              unless it has a comment, a `switch` or a label in it, or does not fit the line width.",
               "type": "boolean"
             },
             "separate_using_groups": {
@@ -11413,7 +11672,7 @@
               "type": "string"
             },
             "trailing_commas": {
-              "default": "preserve",
+              "default": "multiline",
               "description": "Trailing comma after the last element of initializers, collection expressions, enums and switch expressions: `preserve` keeps what the source has; `never` removes it; `multiline` adds one when the list is on several lines and removes it otherwise.",
               "enum": [
                 "preserve",
@@ -11594,7 +11853,7 @@
               "type": "boolean"
             },
             "indent_size": {
-              "default": 4,
+              "default": 2,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
@@ -11738,6 +11997,7 @@
           "preset:batch/blinter",
           "preset:cmake/cmake-lint",
           "preset:cpp/chromium",
+          "preset:cpp/cppcheck",
           "preset:cpp/gnu",
           "preset:cpp/google",
           "preset:cpp/microsoft",
@@ -11755,6 +12015,8 @@
           "preset:dockerfile/hadolint",
           "preset:github-actions/actionlint",
           "preset:go/revive",
+          "preset:gradle/codenarc",
+          "preset:gradle/modernize",
           "preset:graphql/graphql-eslint-recommended",
           "preset:hcl/tflint-recommended",
           "preset:html/angular-eslint-recommended",
@@ -11950,7 +12212,7 @@
               "type": "integer"
             },
             "quote_style": {
-              "default": "preserve",
+              "default": "prefer_double",
               "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
               "enum": [
                 "preserve",
@@ -11961,7 +12223,7 @@
               "type": "string"
             },
             "sequence_indent": {
-              "default": "preserve",
+              "default": "indented",
               "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
               "enum": [
                 "preserve",
@@ -12344,6 +12606,62 @@
       },
       "type": "object"
     },
+    "helm": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "additionalProperties": false,
+          "properties": {
+            "align_control_actions": {
+              "default": true,
+              "description": "Own-line control actions with a left trim (`{{- if }}`, `{{- else }}`, `{{- end }}`) stand at the indent of the content they open; `else` and `end` stand where their opener stands. The trim removes the blanks in front of the action, so the output text does not change.",
+              "type": "boolean"
+            },
+            "end_of_line": {
+              "default": "auto",
+              "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first              line break.",
+              "enum": [
+                "auto",
+                "lf",
+                "crlf"
+              ],
+              "type": "string"
+            },
+            "final_newline": {
+              "default": true,
+              "description": "End the file with a newline.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "lint": {
+          "$ref": "#/definitions/lint"
+        },
+        "semantics": {
+          "additionalProperties": false,
+          "description": "Facts about methods that the flow analyses use.",
+          "properties": {
+            "does_not_return": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pure": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "html": {
       "additionalProperties": false,
       "properties": {
@@ -12535,7 +12853,7 @@
               "type": "integer"
             },
             "space_around_equals": {
-              "default": true,
+              "default": false,
               "description": "Write `key = value` rather than `key=value`.",
               "type": "boolean"
             }
@@ -12593,12 +12911,13 @@
             },
             "assignment_layout": {
               "default": "break",
-              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
               "enum": [
                 "compact",
                 "fluid",
                 "break",
-                "multiline"
+                "multiline",
+                "below"
               ],
               "type": "string"
             },
@@ -12682,7 +13001,7 @@
               "type": "boolean"
             },
             "indent_size": {
-              "default": 2,
+              "default": 4,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
@@ -12852,12 +13171,13 @@
             },
             "assignment_layout": {
               "default": "fluid",
-              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
               "enum": [
                 "compact",
                 "fluid",
                 "break",
-                "multiline"
+                "multiline",
+                "below"
               ],
               "type": "string"
             },
@@ -13011,12 +13331,13 @@
             },
             "member_chain_style": {
               "default": "grouped",
-              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
               "enum": [
                 "fluent",
                 "grouped",
                 "wrapped",
-                "soft"
+                "soft",
+                "fitted"
               ],
               "type": "string"
             },
@@ -13031,7 +13352,7 @@
               "type": "string"
             },
             "quote_style": {
-              "default": "double",
+              "default": "single",
               "description": "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes.",
               "enum": [
                 "double",
@@ -13126,7 +13447,7 @@
               "type": "boolean"
             },
             "collapse": {
-              "default": "preserve",
+              "default": "opening_break",
               "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
               "enum": [
                 "preserve",
@@ -13240,7 +13561,7 @@
               "type": "boolean"
             },
             "collapse": {
-              "default": "preserve",
+              "default": "opening_break",
               "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
               "enum": [
                 "preserve",
@@ -13422,13 +13743,14 @@
               "type": "array"
             },
             "assignment_layout": {
-              "default": "multiline",
-              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+              "default": "compact",
+              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
               "enum": [
                 "compact",
                 "fluid",
                 "break",
-                "multiline"
+                "multiline",
+                "below"
               ],
               "type": "string"
             },
@@ -13538,7 +13860,7 @@
               "type": "array"
             },
             "function_signature_wrap_min_parameters": {
-              "default": 2,
+              "default": 4,
               "description": "A function or constructor with at least this many parameters puts each on a line of its own, even when the signature fits.",
               "maximum": 1000,
               "minimum": 1,
@@ -13561,7 +13883,7 @@
               "type": "string"
             },
             "line_width": {
-              "default": 140,
+              "default": 120,
               "description": "Preferred maximum line width in columns.",
               "maximum": 1000,
               "minimum": 20,
@@ -13590,12 +13912,13 @@
             },
             "member_chain_style": {
               "default": "wrapped",
-              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
               "enum": [
                 "fluent",
                 "grouped",
                 "wrapped",
-                "soft"
+                "soft",
+                "fitted"
               ],
               "type": "string"
             },
@@ -13660,7 +13983,7 @@
                 "for",
                 "while"
               ],
-              "description": "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code.",
+              "description": "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code; so is one with a line wider than the line width that holds an `else` and a keyword's `(`.",
               "items": {
                 "type": "string"
               },
@@ -13760,11 +14083,13 @@
     "languages": {
       "additionalProperties": {
         "enum": [
+          "on",
+          "off",
           "required",
           "ignored"
         ]
       },
-      "description": "Languages the project needs (`required`) or can do without (`ignored`). Both only matter in a build where a language can be missing; the released builds contain every language.",
+      "description": "Turns a language `on` (also one that is off by default) or `off`. `required` also turns it on; `required` and `ignored` say whether a build where a language can be missing needs it or can do without it (the released builds contain every language).",
       "propertyNames": {
         "enum": [
           "json",
@@ -13783,17 +14108,21 @@
           "gradle",
           "graphql",
           "hcl",
+          "helm",
           "ini",
           "java",
           "js",
           "kotlin",
           "makefile",
+          "mako",
           "markdown",
           "php",
           "powershell",
+          "procfile",
           "protobuf",
           "python",
           "ruby",
+          "rust",
           "shell",
           "sql",
           "toml",
@@ -13998,13 +14327,103 @@
               "type": "boolean"
             },
             "spaced_assignments": {
-              "default": "all",
+              "default": "plain",
               "description": "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written.",
               "enum": [
                 "all",
                 "plain"
               ],
               "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "lint": {
+          "$ref": "#/definitions/lint"
+        },
+        "semantics": {
+          "additionalProperties": false,
+          "description": "Facts about methods that the flow analyses use.",
+          "properties": {
+            "does_not_return": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pure": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "mako": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "additionalProperties": false,
+          "properties": {
+            "end_of_line": {
+              "default": "auto",
+              "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first              line break.",
+              "enum": [
+                "auto",
+                "lf",
+                "crlf"
+              ],
+              "type": "string"
+            },
+            "final_newline": {
+              "default": true,
+              "description": "End the file with a newline.",
+              "type": "boolean"
+            },
+            "indent_conversion": {
+              "default": "spaces",
+              "description": "Indentation of a line: as written, or tabs turned into spaces, or spaces into tabs (a tab is `indent_size` columns).",
+              "enum": [
+                "as_written",
+                "spaces",
+                "tabs"
+              ],
+              "type": "string"
+            },
+            "indent_size": {
+              "default": 4,
+              "description": "Columns per indentation level (also the width of a tab).",
+              "maximum": 16,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "keep_leading_blank_lines": {
+              "default": false,
+              "description": "Blank lines at the start of the file stay.",
+              "type": "boolean"
+            },
+            "max_blank_lines": {
+              "default": 1,
+              "description": "Largest number of blank lines kept between lines.",
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "space_after_hashes": {
+              "default": true,
+              "description": "At least one blank after `##` before a comment that starts with a letter or digit (more blanks stay as written).",
+              "type": "boolean"
+            },
+            "space_after_percent": {
+              "default": true,
+              "description": "At least one blank after the `%` of a control line (`% for x in y:`); more blanks stay as written.",
+              "type": "boolean"
             }
           },
           "type": "object"
@@ -14378,7 +14797,7 @@
                   },
                   "align_after_open_bracket": {
                     "default": "align",
-                    "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`).",
+                    "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`). Only a list with a comment at a line break is laid out by this option today: its first item goes on the line of the bracket when that line fits; any other list keeps the indentation of the source.",
                     "enum": [
                       "align",
                       "dont_align",
@@ -14396,6 +14815,11 @@
                     ],
                     "type": "string"
                   },
+                  "align_ternary_operators": {
+                    "default": true,
+                    "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+                    "type": "boolean"
+                  },
                   "align_trailing_comments": {
                     "default": true,
                     "description": "Align the trailing comments of consecutive lines.",
@@ -14404,6 +14828,11 @@
                   "align_with_tabs": {
                     "default": false,
                     "description": "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest.",
+                    "type": "boolean"
+                  },
+                  "attach_case_block": {
+                    "default": true,
+                    "description": "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`).",
                     "type": "boolean"
                   },
                   "bin_pack_arguments": {
@@ -14474,6 +14903,13 @@
                     "default": false,
                     "description": "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`).",
                     "type": "boolean"
+                  },
+                  "column_list_min_commas": {
+                    "default": 5,
+                    "description": "A braced list with at least this many commas is laid out in columns, every cell padded to the widest of its column; 0 turns the layout off.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
                   },
                   "comment_keep_unicode_blanks": {
                     "default": true,
@@ -14548,7 +14984,7 @@
                     "type": "boolean"
                   },
                   "indent_case_labels": {
-                    "default": false,
+                    "default": true,
                     "description": "Indent `case` labels one level inside their `switch`.",
                     "type": "boolean"
                   },
@@ -14587,6 +15023,11 @@
                     "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
                     "type": "boolean"
                   },
+                  "keep_blank_before_else": {
+                    "default": true,
+                    "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
+                    "type": "boolean"
+                  },
                   "keep_blank_lines_at_end_of_blocks": {
                     "default": false,
                     "description": "A blank line before the closing brace of a block stays.",
@@ -14595,6 +15036,11 @@
                   "keep_leading_blank_lines": {
                     "default": true,
                     "description": "Blank lines at the start of the file stay.",
+                    "type": "boolean"
+                  },
+                  "keep_split_declarations": {
+                    "default": true,
+                    "description": "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse.",
                     "type": "boolean"
                   },
                   "line_width": {
@@ -14629,7 +15075,7 @@
                     "type": "integer"
                   },
                   "pointer_alignment": {
-                    "default": "right",
+                    "default": "left",
                     "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
                     "enum": [
                       "right",
@@ -14869,7 +15315,7 @@
                   },
                   "align_after_open_bracket": {
                     "default": "align",
-                    "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`).",
+                    "description": "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`). Only a list with a comment at a line break is laid out by this option today: its first item goes on the line of the bracket when that line fits; any other list keeps the indentation of the source.",
                     "enum": [
                       "align",
                       "dont_align",
@@ -14887,6 +15333,11 @@
                     ],
                     "type": "string"
                   },
+                  "align_ternary_operators": {
+                    "default": true,
+                    "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+                    "type": "boolean"
+                  },
                   "align_trailing_comments": {
                     "default": true,
                     "description": "Align the trailing comments of consecutive lines.",
@@ -14895,6 +15346,11 @@
                   "align_with_tabs": {
                     "default": false,
                     "description": "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest.",
+                    "type": "boolean"
+                  },
+                  "attach_case_block": {
+                    "default": true,
+                    "description": "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`).",
                     "type": "boolean"
                   },
                   "bin_pack_arguments": {
@@ -14965,6 +15421,13 @@
                     "default": false,
                     "description": "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`).",
                     "type": "boolean"
+                  },
+                  "column_list_min_commas": {
+                    "default": 5,
+                    "description": "A braced list with at least this many commas is laid out in columns, every cell padded to the widest of its column; 0 turns the layout off.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
                   },
                   "comment_keep_unicode_blanks": {
                     "default": true,
@@ -15039,7 +15502,7 @@
                     "type": "boolean"
                   },
                   "indent_case_labels": {
-                    "default": false,
+                    "default": true,
                     "description": "Indent `case` labels one level inside their `switch`.",
                     "type": "boolean"
                   },
@@ -15078,6 +15541,11 @@
                     "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
                     "type": "boolean"
                   },
+                  "keep_blank_before_else": {
+                    "default": true,
+                    "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
+                    "type": "boolean"
+                  },
                   "keep_blank_lines_at_end_of_blocks": {
                     "default": false,
                     "description": "A blank line before the closing brace of a block stays.",
@@ -15086,6 +15554,11 @@
                   "keep_leading_blank_lines": {
                     "default": true,
                     "description": "Blank lines at the start of the file stay.",
+                    "type": "boolean"
+                  },
+                  "keep_split_declarations": {
+                    "default": true,
+                    "description": "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse.",
                     "type": "boolean"
                   },
                   "line_width": {
@@ -15120,7 +15593,7 @@
                     "type": "integer"
                   },
                   "pointer_alignment": {
-                    "default": "right",
+                    "default": "left",
                     "description": "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`).",
                     "enum": [
                       "right",
@@ -15303,12 +15776,13 @@
                   },
                   "assignment_layout": {
                     "default": "compact",
-                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
                     "enum": [
                       "compact",
                       "fluid",
                       "break",
-                      "multiline"
+                      "multiline",
+                      "below"
                     ],
                     "type": "string"
                   },
@@ -15535,7 +16009,7 @@
                     "type": "string"
                   },
                   "closing_paren_line": {
-                    "default": "own_line",
+                    "default": "same_line",
                     "description": "The `)` of a parameter, argument or attribute argument list that does not fit on one line: `own_line` puts it on a line of its own after the last item; `same_line` right after the last item.",
                     "enum": [
                       "own_line",
@@ -15902,12 +16376,13 @@
                   },
                   "member_chain_style": {
                     "default": "fluent",
-                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
                     "enum": [
                       "fluent",
                       "grouped",
                       "wrapped",
-                      "soft"
+                      "soft",
+                      "fitted"
                     ],
                     "type": "string"
                   },
@@ -15959,13 +16434,13 @@
                     "type": "boolean"
                   },
                   "preserve_single_line_blocks": {
-                    "default": false,
-                    "description": "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well.",
+                    "default": true,
+                    "description": "A block written on one line (`void M() { return; }`, `get { return x; }`,              `if (a)` followed by `{ b(); }`) stays on one line, as `{ a; b; }`, when it has no comment and no label in it. Type, namespace, enum and `switch` bodies written on one line stay as well. A block that does not fit the line width is laid out as usual.",
                     "type": "boolean"
                   },
                   "preserve_single_line_statements": {
                     "default": false,
-                    "description": "Statements written on one line stay there: `a(); b();` in a sequence, `case 1:              break;`, and a whole `if`, `while`, `for`, `foreach`, `do`, `try`, `using`, `lock`,              `fixed`, `checked` or `unsafe` statement (with its blocks) written on one line,              unless it has a comment, a `switch` or a label in it.",
+                    "description": "Statements written on one line stay there: `a(); b();` in a sequence, `case 1:              break;`, and a whole `if`, `while`, `for`, `foreach`, `do`, `try`, `using`, `lock`,              `fixed`, `checked` or `unsafe` statement (with its blocks) written on one line,              unless it has a comment, a `switch` or a label in it, or does not fit the line width.",
                     "type": "boolean"
                   },
                   "separate_using_groups": {
@@ -16021,7 +16496,7 @@
                     "type": "string"
                   },
                   "trailing_commas": {
-                    "default": "preserve",
+                    "default": "multiline",
                     "description": "Trailing comma after the last element of initializers, collection expressions, enums and switch expressions: `preserve` keeps what the source has; `never` removes it; `multiline` adds one when the list is on several lines and removes it otherwise.",
                     "enum": [
                       "preserve",
@@ -16202,7 +16677,7 @@
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 4,
+                    "default": 2,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
@@ -16492,7 +16967,7 @@
                     "type": "integer"
                   },
                   "quote_style": {
-                    "default": "preserve",
+                    "default": "prefer_double",
                     "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
                     "enum": [
                       "preserve",
@@ -16503,7 +16978,7 @@
                     "type": "string"
                   },
                   "sequence_indent": {
-                    "default": "preserve",
+                    "default": "indented",
                     "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
                     "enum": [
                       "preserve",
@@ -16886,6 +17361,62 @@
             },
             "type": "object"
           },
+          "helm": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "additionalProperties": false,
+                "properties": {
+                  "align_control_actions": {
+                    "default": true,
+                    "description": "Own-line control actions with a left trim (`{{- if }}`, `{{- else }}`, `{{- end }}`) stand at the indent of the content they open; `else` and `end` stand where their opener stands. The trim removes the blanks in front of the action, so the output text does not change.",
+                    "type": "boolean"
+                  },
+                  "end_of_line": {
+                    "default": "auto",
+                    "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first              line break.",
+                    "enum": [
+                      "auto",
+                      "lf",
+                      "crlf"
+                    ],
+                    "type": "string"
+                  },
+                  "final_newline": {
+                    "default": true,
+                    "description": "End the file with a newline.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              },
+              "lint": {
+                "$ref": "#/definitions/lint"
+              },
+              "semantics": {
+                "additionalProperties": false,
+                "description": "Facts about methods that the flow analyses use.",
+                "properties": {
+                  "does_not_return": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "pure": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "html": {
             "additionalProperties": false,
             "properties": {
@@ -17070,7 +17601,7 @@
                     "type": "integer"
                   },
                   "space_around_equals": {
-                    "default": true,
+                    "default": false,
                     "description": "Write `key = value` rather than `key=value`.",
                     "type": "boolean"
                   }
@@ -17128,12 +17659,13 @@
                   },
                   "assignment_layout": {
                     "default": "break",
-                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
                     "enum": [
                       "compact",
                       "fluid",
                       "break",
-                      "multiline"
+                      "multiline",
+                      "below"
                     ],
                     "type": "string"
                   },
@@ -17217,7 +17749,7 @@
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 2,
+                    "default": 4,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
@@ -17387,12 +17919,13 @@
                   },
                   "assignment_layout": {
                     "default": "fluid",
-                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
                     "enum": [
                       "compact",
                       "fluid",
                       "break",
-                      "multiline"
+                      "multiline",
+                      "below"
                     ],
                     "type": "string"
                   },
@@ -17546,12 +18079,13 @@
                   },
                   "member_chain_style": {
                     "default": "grouped",
-                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
                     "enum": [
                       "fluent",
                       "grouped",
                       "wrapped",
-                      "soft"
+                      "soft",
+                      "fitted"
                     ],
                     "type": "string"
                   },
@@ -17566,7 +18100,7 @@
                     "type": "string"
                   },
                   "quote_style": {
-                    "default": "double",
+                    "default": "single",
                     "description": "Quotes of strings (not JSX attributes). A string with more of the preferred quote than of the other keeps the other one, to need fewer escapes.",
                     "enum": [
                       "double",
@@ -17661,7 +18195,7 @@
                     "type": "boolean"
                   },
                   "collapse": {
-                    "default": "preserve",
+                    "default": "opening_break",
                     "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
                     "enum": [
                       "preserve",
@@ -17775,7 +18309,7 @@
                     "type": "boolean"
                   },
                   "collapse": {
-                    "default": "preserve",
+                    "default": "opening_break",
                     "description": "Objects and arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines; `opening_break` keeps an object expanded when a line break follows its opening brace and puts every array that fits on one line.",
                     "enum": [
                       "preserve",
@@ -17957,13 +18491,14 @@
                     "type": "array"
                   },
                   "assignment_layout": {
-                    "default": "multiline",
-                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays.",
+                    "default": "compact",
+                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
                     "enum": [
                       "compact",
                       "fluid",
                       "break",
-                      "multiline"
+                      "multiline",
+                      "below"
                     ],
                     "type": "string"
                   },
@@ -18073,7 +18608,7 @@
                     "type": "array"
                   },
                   "function_signature_wrap_min_parameters": {
-                    "default": 2,
+                    "default": 4,
                     "description": "A function or constructor with at least this many parameters puts each on a line of its own, even when the signature fits.",
                     "maximum": 1000,
                     "minimum": 1,
@@ -18096,7 +18631,7 @@
                     "type": "string"
                   },
                   "line_width": {
-                    "default": 140,
+                    "default": 120,
                     "description": "Preferred maximum line width in columns.",
                     "maximum": 1000,
                     "minimum": 20,
@@ -18125,12 +18660,13 @@
                   },
                   "member_chain_style": {
                     "default": "wrapped",
-                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
                     "enum": [
                       "fluent",
                       "grouped",
                       "wrapped",
-                      "soft"
+                      "soft",
+                      "fitted"
                     ],
                     "type": "string"
                   },
@@ -18195,7 +18731,7 @@
                       "for",
                       "while"
                     ],
-                    "description": "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code.",
+                    "description": "Keywords of statements whose braces depend on the line width. A file whose formatted output has a line that starts with one, has a body after its head on the same line (no `{`) and is followed by a deeper-indented line is rewritten once more, since the layout moved the code; so is one with a line wider than the line width that holds an `else` and a keyword's `(`.",
                     "items": {
                       "type": "string"
                     },
@@ -18481,13 +19017,103 @@
                     "type": "boolean"
                   },
                   "spaced_assignments": {
-                    "default": "all",
+                    "default": "plain",
                     "description": "The assignments `space_around_assignment` applies to: `all`; `plain`: those at the start of a line whose name is letters, digits and underscores, with no substitution reference `$(v:a=b)` on the line and no colon in the first word of a value that follows `=` at once (`A=b:c`, unless a URL, a time or a path). Any other (an indented one, one after `export` or `override`, a target-specific one, a name with `-`, `.`, `/` or a reference) keeps its blanks as written.",
                     "enum": [
                       "all",
                       "plain"
                     ],
                     "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "lint": {
+                "$ref": "#/definitions/lint"
+              },
+              "semantics": {
+                "additionalProperties": false,
+                "description": "Facts about methods that the flow analyses use.",
+                "properties": {
+                  "does_not_return": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "pure": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "mako": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "additionalProperties": false,
+                "properties": {
+                  "end_of_line": {
+                    "default": "auto",
+                    "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first              line break.",
+                    "enum": [
+                      "auto",
+                      "lf",
+                      "crlf"
+                    ],
+                    "type": "string"
+                  },
+                  "final_newline": {
+                    "default": true,
+                    "description": "End the file with a newline.",
+                    "type": "boolean"
+                  },
+                  "indent_conversion": {
+                    "default": "spaces",
+                    "description": "Indentation of a line: as written, or tabs turned into spaces, or spaces into tabs (a tab is `indent_size` columns).",
+                    "enum": [
+                      "as_written",
+                      "spaces",
+                      "tabs"
+                    ],
+                    "type": "string"
+                  },
+                  "indent_size": {
+                    "default": 4,
+                    "description": "Columns per indentation level (also the width of a tab).",
+                    "maximum": 16,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "keep_leading_blank_lines": {
+                    "default": false,
+                    "description": "Blank lines at the start of the file stay.",
+                    "type": "boolean"
+                  },
+                  "max_blank_lines": {
+                    "default": 1,
+                    "description": "Largest number of blank lines kept between lines.",
+                    "maximum": 10,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "space_after_hashes": {
+                    "default": true,
+                    "description": "At least one blank after `##` before a comment that starts with a letter or digit (more blanks stay as written).",
+                    "type": "boolean"
+                  },
+                  "space_after_percent": {
+                    "default": true,
+                    "description": "At least one blank after the `%` of a control line (`% for x in y:`); more blanks stay as written.",
+                    "type": "boolean"
                   }
                 },
                 "type": "object"
@@ -18764,6 +19390,69 @@
             },
             "type": "object"
           },
+          "procfile": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "additionalProperties": false,
+                "properties": {
+                  "end_of_line": {
+                    "default": "lf",
+                    "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break.",
+                    "enum": [
+                      "auto",
+                      "lf",
+                      "crlf"
+                    ],
+                    "type": "string"
+                  },
+                  "final_newline": {
+                    "default": true,
+                    "description": "End the file with a newline.",
+                    "type": "boolean"
+                  },
+                  "keep_final_newline": {
+                    "default": true,
+                    "description": "A file that does not end with a line break stays without one (the final newline is not added).",
+                    "type": "boolean"
+                  },
+                  "max_blank_lines": {
+                    "default": 1,
+                    "description": "Largest number of blank lines kept between processes and comments.",
+                    "maximum": 10,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "lint": {
+                "$ref": "#/definitions/lint"
+              },
+              "semantics": {
+                "additionalProperties": false,
+                "description": "Facts about methods that the flow analyses use.",
+                "properties": {
+                  "does_not_return": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "pure": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "protobuf": {
             "additionalProperties": false,
             "properties": {
@@ -18930,12 +19619,13 @@
                   },
                   "member_chain_style": {
                     "default": "soft",
-                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
                     "enum": [
                       "fluent",
                       "grouped",
                       "wrapped",
-                      "soft"
+                      "soft",
+                      "fitted"
                     ],
                     "type": "string"
                   },
@@ -18967,7 +19657,7 @@
                     "type": "string"
                   },
                   "target_version": {
-                    "default": "3.14",
+                    "default": "3.15",
                     "description": "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15).",
                     "enum": [
                       "3.9",
@@ -19060,6 +19750,164 @@
                     "maximum": 10,
                     "minimum": 0,
                     "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "lint": {
+                "$ref": "#/definitions/lint"
+              },
+              "semantics": {
+                "additionalProperties": false,
+                "description": "Facts about methods that the flow analyses use.",
+                "properties": {
+                  "does_not_return": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "pure": {
+                    "description": "Qualified method names without parameter lists; every overload is covered.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "rust": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "additionalProperties": false,
+                "properties": {
+                  "assignment_hug_kinds": {
+                    "default": [
+                      "IfExpr",
+                      "MatchExpr",
+                      "Block",
+                      "LoopExpr",
+                      "WhileExpr",
+                      "ForExpr"
+                    ],
+                    "description": "Node kinds of a value that stays on the operator's line and breaks inside (an array literal: `entries = [`).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "assignment_layout": {
+                    "default": "below",
+                    "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
+                    "enum": [
+                      "compact",
+                      "fluid",
+                      "break",
+                      "multiline",
+                      "below"
+                    ],
+                    "type": "string"
+                  },
+                  "binary_break_kinds": {
+                    "default": [
+                      "LetExpr"
+                    ],
+                    "description": "Node kinds of an operand that make a chain break at its operators whatever its width (`a && let Some(x) = y && b`); an operator stays on the line of a left side no longer than an indentation.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "binary_group_single": {
+                    "default": true,
+                    "description": "A single binary operation (`a(...) == b`) whose parent, left and right side are no operation of its kind breaks before its operator only when the operator and the right side do not fit on the line where the left side ends, however the left side breaks (an operator at the start of a line only; one at the end always does this).",
+                    "type": "boolean"
+                  },
+                  "end_of_line": {
+                    "default": "auto",
+                    "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first              line break.",
+                    "enum": [
+                      "auto",
+                      "lf",
+                      "crlf"
+                    ],
+                    "type": "string"
+                  },
+                  "final_newline": {
+                    "default": true,
+                    "description": "End the file with a newline.",
+                    "type": "boolean"
+                  },
+                  "indent_size": {
+                    "default": 4,
+                    "description": "Columns per indentation level (also the width of a tab).",
+                    "maximum": 16,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "indent_style": {
+                    "default": "space",
+                    "description": "Indent with spaces or tabs.",
+                    "enum": [
+                      "space",
+                      "tab"
+                    ],
+                    "type": "string"
+                  },
+                  "line_width": {
+                    "default": 100,
+                    "description": "Preferred maximum line width in columns.",
+                    "maximum": 1000,
+                    "minimum": 20,
+                    "type": "integer"
+                  },
+                  "max_blank_lines": {
+                    "default": 1,
+                    "description": "Largest number of blank lines kept between items and statements.",
+                    "maximum": 10,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "member_chain_short_head": {
+                    "default": 4,
+                    "description": "A name of at most this many characters at the head of a broken member chain stays on the line of the first call (`x.foo()`); a capitalized name, `this`, `base`, `super` and a keyword type always do.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "member_chain_style": {
+                    "default": "fitted",
+                    "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
+                    "enum": [
+                      "fluent",
+                      "grouped",
+                      "wrapped",
+                      "soft",
+                      "fitted"
+                    ],
+                    "type": "string"
+                  },
+                  "member_chain_width": {
+                    "default": 60,
+                    "description": "The links of a member chain on one line are at most this many columns wide, else the chain breaks (`fitted` style; 0: no limit).",
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "style_edition": {
+                    "default": "one",
+                    "description": "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers.",
+                    "enum": [
+                      "one",
+                      "two"
+                    ],
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -19235,19 +20083,19 @@
                     "type": "string"
                   },
                   "indent_case_arms": {
-                    "default": false,
+                    "default": true,
                     "description": "The arms of a `case` one level inside it (shfmt's `-ci`).",
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 4,
+                    "default": 2,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
                     "type": "integer"
                   },
                   "indent_style": {
-                    "default": "tab",
+                    "default": "space",
                     "description": "Indent with spaces or tabs.",
                     "enum": [
                       "space",
@@ -19387,7 +20235,7 @@
                     "type": "string"
                   },
                   "keyword_case": {
-                    "default": "consistent",
+                    "default": "upper",
                     "description": "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it.",
                     "enum": [
                       "consistent",
@@ -19627,7 +20475,7 @@
                     "type": "boolean"
                   },
                   "collapse": {
-                    "default": "preserve",
+                    "default": "always",
                     "description": "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines.",
                     "enum": [
                       "preserve",
@@ -19652,7 +20500,7 @@
                     "type": "boolean"
                   },
                   "indent_size": {
-                    "default": 2,
+                    "default": 4,
                     "description": "Columns per indentation level (also the width of a tab).",
                     "maximum": 16,
                     "minimum": 1,
@@ -20048,7 +20896,7 @@
                     "type": "integer"
                   },
                   "quote_style": {
-                    "default": "preserve",
+                    "default": "prefer_double",
                     "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
                     "enum": [
                       "preserve",
@@ -20059,7 +20907,7 @@
                     "type": "string"
                   },
                   "sequence_indent": {
-                    "default": "preserve",
+                    "default": "indented",
                     "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
                     "enum": [
                       "preserve",
@@ -20290,6 +21138,69 @@
       },
       "type": "object"
     },
+    "procfile": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "additionalProperties": false,
+          "properties": {
+            "end_of_line": {
+              "default": "lf",
+              "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break.",
+              "enum": [
+                "auto",
+                "lf",
+                "crlf"
+              ],
+              "type": "string"
+            },
+            "final_newline": {
+              "default": true,
+              "description": "End the file with a newline.",
+              "type": "boolean"
+            },
+            "keep_final_newline": {
+              "default": true,
+              "description": "A file that does not end with a line break stays without one (the final newline is not added).",
+              "type": "boolean"
+            },
+            "max_blank_lines": {
+              "default": 1,
+              "description": "Largest number of blank lines kept between processes and comments.",
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "lint": {
+          "$ref": "#/definitions/lint"
+        },
+        "semantics": {
+          "additionalProperties": false,
+          "description": "Facts about methods that the flow analyses use.",
+          "properties": {
+            "does_not_return": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pure": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "protobuf": {
       "additionalProperties": false,
       "properties": {
@@ -20456,12 +21367,13 @@
             },
             "member_chain_style": {
               "default": "soft",
-              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line.",
+              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
               "enum": [
                 "fluent",
                 "grouped",
                 "wrapped",
-                "soft"
+                "soft",
+                "fitted"
               ],
               "type": "string"
             },
@@ -20493,7 +21405,7 @@
               "type": "string"
             },
             "target_version": {
-              "default": "3.14",
+              "default": "3.15",
               "description": "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15).",
               "enum": [
                 "3.9",
@@ -20586,6 +21498,164 @@
               "maximum": 10,
               "minimum": 0,
               "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "lint": {
+          "$ref": "#/definitions/lint"
+        },
+        "semantics": {
+          "additionalProperties": false,
+          "description": "Facts about methods that the flow analyses use.",
+          "properties": {
+            "does_not_return": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pure": {
+              "description": "Qualified method names without parameter lists; every overload is covered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "rust": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "additionalProperties": false,
+          "properties": {
+            "assignment_hug_kinds": {
+              "default": [
+                "IfExpr",
+                "MatchExpr",
+                "Block",
+                "LoopExpr",
+                "WhileExpr",
+                "ForExpr"
+              ],
+              "description": "Node kinds of a value that stays on the operator's line and breaks inside (an array literal: `entries = [`).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "assignment_layout": {
+              "default": "below",
+              "description": "Where the value after `=` (or `=>`) goes when the line is too long: `compact` moves a binary expression, a conditional or a query to the next line and leaves any other value on the line; `fluid` also moves strings, collection expressions and property initializers, and any other value whose first line does not fit after the operator (a string that spans lines stays on the operator's line; the body of an expression lambda moves below `=>`; chains `a = b = c` get layouts of their own); `break` moves every value that does not fit; `multiline` does the same except for a value with no place to break a line, which stays; `below` moves a value that does not fit on the operator's line below it only when it then fits on one line.",
+              "enum": [
+                "compact",
+                "fluid",
+                "break",
+                "multiline",
+                "below"
+              ],
+              "type": "string"
+            },
+            "binary_break_kinds": {
+              "default": [
+                "LetExpr"
+              ],
+              "description": "Node kinds of an operand that make a chain break at its operators whatever its width (`a && let Some(x) = y && b`); an operator stays on the line of a left side no longer than an indentation.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "binary_group_single": {
+              "default": true,
+              "description": "A single binary operation (`a(...) == b`) whose parent, left and right side are no operation of its kind breaks before its operator only when the operator and the right side do not fit on the line where the left side ends, however the left side breaks (an operator at the start of a line only; one at the end always does this).",
+              "type": "boolean"
+            },
+            "end_of_line": {
+              "default": "auto",
+              "description": "Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first              line break.",
+              "enum": [
+                "auto",
+                "lf",
+                "crlf"
+              ],
+              "type": "string"
+            },
+            "final_newline": {
+              "default": true,
+              "description": "End the file with a newline.",
+              "type": "boolean"
+            },
+            "indent_size": {
+              "default": 4,
+              "description": "Columns per indentation level (also the width of a tab).",
+              "maximum": 16,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "indent_style": {
+              "default": "space",
+              "description": "Indent with spaces or tabs.",
+              "enum": [
+                "space",
+                "tab"
+              ],
+              "type": "string"
+            },
+            "line_width": {
+              "default": 100,
+              "description": "Preferred maximum line width in columns.",
+              "maximum": 1000,
+              "minimum": 20,
+              "type": "integer"
+            },
+            "max_blank_lines": {
+              "default": 1,
+              "description": "Largest number of blank lines kept between items and statements.",
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "member_chain_short_head": {
+              "default": 4,
+              "description": "A name of at most this many characters at the head of a broken member chain stays on the line of the first call (`x.foo()`); a capitalized name, `this`, `base`, `super` and a keyword type always do.",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "member_chain_style": {
+              "default": "fitted",
+              "description": "Layout of a chain of member accesses and calls that does not fit: `soft` keeps the accesses in front of the first call with the head and, once there are `member_chain_min_groups` groups after it, puts every access that follows a call or an index on a line of its own, without indentation of its own; `fluent` breaks before every dot once there are `member_chain_min_calls` calls; `grouped` keeps the head, its calls and indexes in the first group and puts a call group per line after it (a chain of up to two groups stays on one line); `wrapped` keeps the accesses in front of the first call with the head and puts every later dot on a line of its own, a call after a block or argument list that ends on a line of its own staying on that line; `fitted` keeps a chain on one line within `member_chain_width` columns, else puts every link below the head on a line of its own when each fits (the last one may run over lines).",
+              "enum": [
+                "fluent",
+                "grouped",
+                "wrapped",
+                "soft",
+                "fitted"
+              ],
+              "type": "string"
+            },
+            "member_chain_width": {
+              "default": 60,
+              "description": "The links of a member chain on one line are at most this many columns wide, else the chain breaks (`fitted` style; 0: no limit).",
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "style_edition": {
+              "default": "one",
+              "description": "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers.",
+              "enum": [
+                "one",
+                "two"
+              ],
+              "type": "string"
             }
           },
           "type": "object"
@@ -20761,19 +21831,19 @@
               "type": "string"
             },
             "indent_case_arms": {
-              "default": false,
+              "default": true,
               "description": "The arms of a `case` one level inside it (shfmt's `-ci`).",
               "type": "boolean"
             },
             "indent_size": {
-              "default": 4,
+              "default": 2,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
               "type": "integer"
             },
             "indent_style": {
-              "default": "tab",
+              "default": "space",
               "description": "Indent with spaces or tabs.",
               "enum": [
                 "space",
@@ -20822,6 +21892,11 @@
         }
       },
       "type": "object"
+    },
+    "skip_minified": {
+      "default": true,
+      "description": "Leave minified files (a `.min.` name, or long lines on average) out of a walk; files named on the command line are always handled.",
+      "type": "boolean"
     },
     "sql": {
       "additionalProperties": false,
@@ -20913,7 +21988,7 @@
               "type": "string"
             },
             "keyword_case": {
-              "default": "consistent",
+              "default": "upper",
               "description": "Case of keywords: `consistent` follows the first one written (all that follow are brought to its case once one differs), the others set it.",
               "enum": [
                 "consistent",
@@ -21153,7 +22228,7 @@
               "type": "boolean"
             },
             "collapse": {
-              "default": "preserve",
+              "default": "always",
               "description": "Arrays on one line: `preserve` keeps one that has a line break between its brackets expanded and puts the others on one line if they fit; `always` puts every one that fits on one line; `never` puts every non-empty one on several lines.",
               "enum": [
                 "preserve",
@@ -21178,7 +22253,7 @@
               "type": "boolean"
             },
             "indent_size": {
-              "default": 2,
+              "default": 4,
               "description": "Columns per indentation level (also the width of a tab).",
               "maximum": 16,
               "minimum": 1,
@@ -21574,7 +22649,7 @@
               "type": "integer"
             },
             "quote_style": {
-              "default": "preserve",
+              "default": "prefer_double",
               "description": "Quote style of quoted scalars. With `single` and `double` a scalar keeps its quotes when the other style would change its value or need more escapes; `prefer_double` uses double quotes, except single quotes for text that contains a `\"` (unless it has other escapes, which keep it as written).",
               "enum": [
                 "preserve",
@@ -21585,7 +22660,7 @@
               "type": "string"
             },
             "sequence_indent": {
-              "default": "preserve",
+              "default": "indented",
               "description": "A block sequence that is the value of a mapping key: `indented` puts the dashes one level in, `flush` at the key's column, `preserve` keeps each sequence as written.",
               "enum": [
                 "preserve",

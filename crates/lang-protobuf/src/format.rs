@@ -77,14 +77,16 @@ fn element_doc(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Result<Doc, FormatError
         SyntaxElement::Node(n) => cx.format(n),
         SyntaxElement::Token(t) if t.kind() == k::STRING && pieces(t.text()).len() > 1 => {
             // Adjacent string literals: one per line, indented, as buf writes them.
-            let lines = pieces(t.text()).into_iter().map(|p| {
+            // (comments in front of them stand on lines of their own, indented with them)
+            let lead = cx.leading_comments_doc(t);
+            let lines = pieces(t.text()).into_iter().enumerate().map(|(i, p)| {
                 doc::concat(vec![
                     doc::hardline(),
+                    if i == 0 { lead.clone() } else { Doc::Nil },
                     core_format::context::verbatim_text(p),
                 ])
             });
             Ok(doc::concat(vec![
-                cx.leading_comments_doc(t),
                 doc::indent(doc::concat(lines.collect())),
                 cx.trailing_comments_doc(t),
             ]))
@@ -258,6 +260,10 @@ fn literal(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Result<Doc, FormatError> {
         let mut d = vec![element_doc(cx, &f.name)?, doc::lit(": ")];
         d.push(value(cx, node, &f.value)?);
         if let Some(s) = &f.sep {
+            // A `,` is dropped (a separator of the tree); a `;` is a token of it and stays.
+            if s.text() == ";" {
+                d.push(cx.token_text(s));
+            }
             d.push(cx.trailing_comments_doc(s));
         }
         docs.push(doc::concat(d));

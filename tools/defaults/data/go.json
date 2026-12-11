@@ -1,0 +1,215 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 100.0,
+   "signal": "clear",
+   "spread": 100.0,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "space",
+    "tab"
+   ],
+   "winner": "space"
+  },
+  "skip_generated_lint": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 8
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 6,
+     "tools": {
+      "editorconfig[*]": 6
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 6,
+     "tools": {
+      "editorconfig[*]": 6
+     }
+    },
+    "tab": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 6
+     }
+    }
+   }
+  },
+  "projects": 30,
+  "projects_with_config": 9,
+  "tool_projects": {
+   "editorconfig": 9
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "effective": "Effective Go",
+   "google": "Google Go Style Guide"
+  },
+  "options": {
+   "final_newline": {
+    "tool": true
+   },
+   "indent_style": {
+    "effective": "tab",
+    "google": "tab",
+    "tool": "tab"
+   }
+  },
+  "tool": "gofmt"
+ },
+ "section": "go",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 0,
+   "baseline_lines": 0,
+   "files_per_project": {
+    "argoproj__argo-cd": 10,
+    "caddyserver__caddy": 10,
+    "cli__cli": 10,
+    "cockroachdb__cockroach": 10,
+    "containerd__containerd": 10,
+    "docker__cli": 10,
+    "etcd-io__etcd": 10,
+    "gin-gonic__gin": 10,
+    "go-gitea__gitea": 10,
+    "go-gorm__gorm": 10,
+    "gofiber__fiber": 10,
+    "gohugoio__hugo": 10,
+    "hashicorp__consul": 10,
+    "hashicorp__terraform": 10,
+    "hashicorp__vault": 10,
+    "helm__helm": 10,
+    "istio__istio": 10,
+    "jesseduffield__lazygit": 10,
+    "kubernetes__kubernetes": 10,
+    "labstack__echo": 10,
+    "minio__minio": 10,
+    "moby__moby": 10,
+    "prometheus__prometheus": 10,
+    "sirupsen__logrus": 10,
+    "spf13__cobra": 10,
+    "spf13__viper": 10,
+    "stretchr__testify": 10,
+    "syncthing__syncthing": 10,
+    "traefik__traefik": 10,
+    "uber-go__zap": 10
+   },
+   "files_rejected": 0,
+   "files_swept": 300,
+   "files_total": 300,
+   "projects": 30,
+   "projects_listed": 30,
+   "rejected_sample": [],
+   "runs": 7,
+   "runtime_s": 2.3,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 0,
+      "lines": 0
+     },
+     "crlf": {
+      "changed": 300,
+      "lines": 67097
+     },
+     "lf": {
+      "changed": 0,
+      "lines": 0
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 0,
+      "lines": 0
+     },
+     "true": {
+      "changed": 0,
+      "lines": 0
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 0,
+      "lines": 0
+     },
+     "tab": {
+      "changed": 0,
+      "lines": 0
+     }
+    }
+   },
+   "skip_generated_lint": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 0,
+      "lines": 0
+     },
+     "true": {
+      "changed": 0,
+      "lines": 0
+     }
+    }
+   }
+  }
+ }
+}

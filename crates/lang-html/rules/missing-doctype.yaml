@@ -14,5 +14,5 @@ category: correctness
 rule:
   kind: Document
   not-has: { kind: Doctype }
-  not: { path: '\.(vue|svelte)$|\.component\.html$' }
+  not: { owned-file: true }
 report-on: start

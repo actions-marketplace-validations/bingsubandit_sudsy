@@ -1,132 +1,536 @@
 {
   "format": {
-    "prettier": {"speed": [{"language": "JSON", "label": "Prettier", "corpus": "json", "format": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--check", "--no-cache", "--log-level", "warn", "."]}, {"language": "YAML", "label": "Prettier", "corpus": "yaml", "format": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--check", "--no-cache", "--log-level", "warn", "."]}], 
+    "prettier": {
+      "speed": [
+        {
+          "language": "JSON",
+          "label": "Prettier",
+          "corpus": "json",
+          "format": [
+            "node",
+            "{prefix}/node_modules/prettier/bin/prettier.cjs",
+            "--check",
+            "--no-cache",
+            "--log-level",
+            "warn",
+            "."
+          ]
+        },
+        {
+          "language": "YAML",
+          "label": "Prettier",
+          "corpus": "yaml",
+          "format": [
+            "node",
+            "{prefix}/node_modules/prettier/bin/prettier.cjs",
+            "--check",
+            "--no-cache",
+            "--log-level",
+            "warn",
+            "."
+          ]
+        }
+      ],
       "catalog": "prettier",
-      "install": {"npm": "prettier"},
-      "fetch": ["tests/conformance/fetch-markdown-corpus.sh", "tests/conformance/fetch-graphql-corpus.sh", "tests/conformance/fetch-json-realworld-corpus.sh", "tests/conformance/fetch-yaml-realworld-corpus.sh", "tests/conformance/fetch-github-actions-corpus.sh"],
-      "command": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--no-config", "--no-editorconfig", "--embedded-language-formatting=off", "{file}"],
+      "install": { "npm": "prettier" },
+      "fetch": [
+        "tests/conformance/fetch-markdown-corpus.sh",
+        "tests/conformance/fetch-graphql-corpus.sh",
+        "tests/conformance/fetch-json-realworld-corpus.sh",
+        "tests/conformance/fetch-yaml-realworld-corpus.sh",
+        "tests/conformance/fetch-github-actions-corpus.sh"
+      ],
+      "command": [
+        "node",
+        "{prefix}/node_modules/prettier/bin/prettier.cjs",
+        "--no-config",
+        "--no-editorconfig",
+        "--embedded-language-formatting=off",
+        "{file}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
-      "reference_parser": {"npm": "graphql", "version": "16.11.0", "script": "try { require(process.argv[1]).parse(require('fs').readFileSync(process.argv[2], 'utf8')); } catch (e) { process.exit(1); }"},
+      "reference_parser": {
+        "npm": "graphql",
+        "version": "16.11.0",
+        "script": "try { require(process.argv[1]).parse(require('fs').readFileSync(process.argv[2], 'utf8')); } catch (e) { process.exit(1); }"
+      },
       "fixtures": [
-        {"suffixes": [".json", ".jsonc"], "ratchet": "json"},
-        {"suffixes": [".yaml", ".yml"], "ratchet": "yaml"},
-        {"suffixes": [".md"], "ratchet": "markdown"},
-        {"suffixes": [".graphql", ".gql"], "ratchet": "graphql"},
-        {"dir": "tests/conformance/corpus/json-real", "suffixes": [".json"], "prefix": "corpus/", "ratchet": "real-world-json", "recursive": true, "nested": true},
-        {"dir": "tests/conformance/corpus/yaml-real", "suffixes": [".yaml", ".yml"], "prefix": "corpus/", "ratchet": "real-world-yaml", "recursive": true},
-        {"dir": "tests/conformance/corpus/github-actions", "suffixes": [".yaml", ".yml"], "prefix": "gha/", "ratchet": "real-world-yaml", "recursive": true},
-        {"dir": "docs", "suffixes": [".md"], "prefix": "docs/", "ratchet": "markdown", "recursive": true},
-        {"dir": "tests/conformance/corpus/runtime-docs/docs", "suffixes": [".md"], "prefix": "runtime-docs/", "ratchet": "markdown", "recursive": true},
-        {"dir": "tests/conformance/corpus/graphql", "suffixes": [".graphql", ".gql"], "prefix": "graphql/", "ratchet": "graphql", "recursive": true}
+        { "suffixes": [".json", ".jsonc"], "ratchet": "json" },
+        { "suffixes": [".yaml", ".yml"], "ratchet": "yaml" },
+        { "suffixes": [".md"], "ratchet": "markdown" },
+        { "suffixes": [".graphql", ".gql"], "ratchet": "graphql" },
+        {
+          "dir": "tests/conformance/corpus/json-real",
+          "suffixes": [".json"],
+          "prefix": "corpus/",
+          "ratchet": "real-world-json",
+          "recursive": true,
+          "nested": true
+        },
+        {
+          "dir": "tests/conformance/corpus/yaml-real",
+          "suffixes": [".yaml", ".yml"],
+          "prefix": "corpus/",
+          "ratchet": "real-world-yaml",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/github-actions",
+          "suffixes": [".yaml", ".yml"],
+          "prefix": "gha/",
+          "ratchet": "real-world-yaml",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/ansible",
+          "select": "evidence_ansible",
+          "suffixes": [".yaml", ".yml"],
+          "prefix": "ansible/",
+          "ratchet": "ansible"
+        },
+        {
+          "dir": "tests/conformance/corpus/kubernetes",
+          "select": "evidence_kubernetes",
+          "suffixes": [".yaml", ".yml"],
+          "prefix": "kubernetes/",
+          "ratchet": "kubernetes"
+        },
+        {
+          "dir": "docs",
+          "suffixes": [".md"],
+          "prefix": "docs/",
+          "ratchet": "markdown",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/runtime-docs/docs",
+          "suffixes": [".md"],
+          "prefix": "runtime-docs/",
+          "ratchet": "markdown",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/graphql",
+          "suffixes": [".graphql", ".gql"],
+          "prefix": "graphql/",
+          "ratchet": "graphql",
+          "recursive": true
+        }
       ]
     },
-    "prettier-js": {"speed": {"language": "JS/TS", "label": "Prettier", "corpus": "js", "format": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--check", "--no-cache", "--log-level", "warn", "."]}, 
+    "prettier-js": {
+      "speed": {
+        "language": "JS/TS",
+        "label": "Prettier",
+        "corpus": "js",
+        "format": [
+          "node",
+          "{prefix}/node_modules/prettier/bin/prettier.cjs",
+          "--check",
+          "--no-cache",
+          "--log-level",
+          "warn",
+          "."
+        ]
+      },
       "catalog": "prettier",
-      "install": {"npm": "prettier"},
+      "install": { "npm": "prettier" },
       "fetch": ["tests/conformance/fetch-js-corpus.sh"],
-      "command": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--no-config", "--no-editorconfig", "--embedded-language-formatting=off", "{file}"],
+      "command": [
+        "node",
+        "{prefix}/node_modules/prettier/bin/prettier.cjs",
+        "--no-config",
+        "--no-editorconfig",
+        "--embedded-language-formatting=off",
+        "{file}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/js", "suffixes": [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"], "only": "prettier/", "ratchet": "prettier-tests", "recursive": true},
-        {"dir": "tests/conformance/corpus/js", "suffixes": [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"], "skip": "prettier/", "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [
+            ".js",
+            ".jsx",
+            ".mjs",
+            ".cjs",
+            ".ts",
+            ".tsx",
+            ".mts",
+            ".cts"
+          ],
+          "only": "prettier/",
+          "ratchet": "prettier-tests",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [
+            ".js",
+            ".jsx",
+            ".mjs",
+            ".cjs",
+            ".ts",
+            ".tsx",
+            ".mts",
+            ".cts"
+          ],
+          "skip": "prettier/",
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "prettier-css": {"speed": {"language": "CSS", "label": "Prettier", "corpus": {"group": "real-world", "text": "the CSS, SCSS and Less corpus"}, "format": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--check", "--no-cache", "--log-level", "warn", "."]}, 
+    "prettier-css": {
+      "speed": {
+        "language": "CSS",
+        "label": "Prettier",
+        "corpus": {
+          "group": "real-world",
+          "text": "the CSS, SCSS and Less corpus"
+        },
+        "format": [
+          "node",
+          "{prefix}/node_modules/prettier/bin/prettier.cjs",
+          "--check",
+          "--no-cache",
+          "--log-level",
+          "warn",
+          "."
+        ]
+      },
       "catalog": "prettier",
-      "install": {"npm": "prettier"},
+      "install": { "npm": "prettier" },
       "fetch": ["tests/conformance/fetch-css-corpus.sh"],
-      "command": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--no-config", "--no-editorconfig", "{file}"],
+      "command": [
+        "node",
+        "{prefix}/node_modules/prettier/bin/prettier.cjs",
+        "--no-config",
+        "--no-editorconfig",
+        "{file}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/css", "suffixes": [".css"], "only": "prettier/tests/format/css/", "ratchet": "prettier-css", "recursive": true},
-        {"dir": "tests/conformance/corpus/css", "suffixes": [".scss"], "only": "prettier/tests/format/scss/", "ratchet": "prettier-scss", "recursive": true},
-        {"dir": "tests/conformance/corpus/css", "suffixes": [".less"], "only": "prettier/tests/format/less/", "ratchet": "prettier-less", "recursive": true},
-        {"dir": "tests/conformance/corpus/css", "suffixes": [".css", ".scss", ".less"], "skip": "prettier/", "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/css",
+          "suffixes": [".css"],
+          "only": "prettier/tests/format/css/",
+          "ratchet": "prettier-css",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/css",
+          "suffixes": [".scss"],
+          "only": "prettier/tests/format/scss/",
+          "ratchet": "prettier-scss",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/css",
+          "suffixes": [".less"],
+          "only": "prettier/tests/format/less/",
+          "ratchet": "prettier-less",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/css",
+          "suffixes": [".css", ".scss", ".less"],
+          "skip": "prettier/",
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "prettier-html": {"speed": {"language": "HTML", "label": "Prettier", "corpus": {"group": "real-world", "text": "the HTML corpus (mdn learning-area and others)"}, "format": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--check", "--no-cache", "--log-level", "warn", "."]}, 
+    "prettier-html": {
+      "speed": {
+        "language": "HTML",
+        "label": "Prettier",
+        "corpus": {
+          "group": "real-world",
+          "text": "the HTML corpus (mdn learning-area and others)"
+        },
+        "format": [
+          "node",
+          "{prefix}/node_modules/prettier/bin/prettier.cjs",
+          "--check",
+          "--no-cache",
+          "--log-level",
+          "warn",
+          "."
+        ]
+      },
       "catalog": "prettier",
-      "install": {"npm": "prettier", "with": ["prettier-plugin-svelte@3.5.2"]},
+      "install": {
+        "npm": "prettier",
+        "with": ["prettier-plugin-svelte@3.5.2"]
+      },
       "fetch": ["tests/conformance/fetch-html-corpus.sh"],
-      "command": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--no-config", "--no-editorconfig", "--plugin", "{prefix}/node_modules/prettier-plugin-svelte/plugin.js", "{file}"],
+      "command": [
+        "node",
+        "{prefix}/node_modules/prettier/bin/prettier.cjs",
+        "--no-config",
+        "--no-editorconfig",
+        "--plugin",
+        "{prefix}/node_modules/prettier-plugin-svelte/plugin.js",
+        "{file}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/html", "suffixes": [".html", ".htm"], "only": "prettier/tests/format/html/", "ratchet": "prettier-html", "recursive": true},
-        {"dir": "tests/conformance/corpus/html", "suffixes": [".html", ".htm"], "only": "prettier/tests/format/vue/", "ratchet": "prettier-vue-html", "recursive": true},
-        {"dir": "tests/conformance/corpus/html", "suffixes": [".vue"], "only": "prettier/tests/format/vue/", "ratchet": "prettier-vue", "recursive": true},
-        {"dir": "tests/conformance/corpus/html", "suffixes": [".vue"], "skip": "prettier/", "prefix": "corpus/", "ratchet": "real-world-vue", "recursive": true},
-        {"dir": "tests/conformance/corpus/html", "suffixes": ["input.svelte"], "only": "prettier-plugin-svelte/", "ratchet": "prettier-svelte", "recursive": true},
-        {"dir": "tests/conformance/corpus/html", "suffixes": [".svelte"], "skip": "prettier-plugin-svelte/", "prefix": "corpus/", "ratchet": "real-world-svelte", "recursive": true},
-        {"dir": "tests/conformance/corpus/html", "suffixes": [".html", ".htm"], "skip": "prettier/", "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".html", ".htm"],
+          "only": "prettier/tests/format/html/",
+          "ratchet": "prettier-html",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".html", ".htm"],
+          "only": "prettier/tests/format/vue/",
+          "ratchet": "prettier-vue-html",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".vue"],
+          "only": "prettier/tests/format/vue/",
+          "ratchet": "prettier-vue",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".vue"],
+          "skip": "prettier/",
+          "prefix": "corpus/",
+          "ratchet": "real-world-vue",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": ["input.svelte"],
+          "only": "prettier-plugin-svelte/",
+          "ratchet": "prettier-svelte",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".svelte"],
+          "skip": "prettier-plugin-svelte/",
+          "prefix": "corpus/",
+          "ratchet": "real-world-svelte",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".html", ".htm"],
+          "skip": "prettier/",
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "prettier-angular": {"speed": {"language": "Angular", "label": "Prettier", "corpus": {"group": "angular"}, "format": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--check", "--no-cache", "--log-level", "warn", "."]}, 
+    "prettier-angular": {
+      "speed": {
+        "language": "Angular",
+        "label": "Prettier",
+        "corpus": { "group": "angular" },
+        "format": [
+          "node",
+          "{prefix}/node_modules/prettier/bin/prettier.cjs",
+          "--check",
+          "--no-cache",
+          "--log-level",
+          "warn",
+          "."
+        ]
+      },
       "catalog": "prettier",
-      "install": {"npm": "prettier"},
+      "install": { "npm": "prettier" },
       "fetch": ["tests/conformance/fetch-angular-corpus.sh"],
-      "command": ["node", "{prefix}/node_modules/prettier/bin/prettier.cjs", "--no-config", "--no-editorconfig", "{file}"],
+      "command": [
+        "node",
+        "{prefix}/node_modules/prettier/bin/prettier.cjs",
+        "--no-config",
+        "--no-editorconfig",
+        "{file}"
+      ],
       "input": "arg",
       "copy_suffix": ".component.html",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/angular", "suffixes": [".html"], "only": "prettier/", "ratchet": "prettier-angular", "recursive": true},
-        {"dir": "tests/conformance/corpus/angular", "suffixes": [".html"], "only": "components/", "prefix": "corpus/", "ratchet": "components", "recursive": true},
-        {"dir": "tests/conformance/corpus/angular", "suffixes": [".html"], "only": "angular/", "prefix": "corpus/", "ratchet": "angular", "recursive": true},
-        {"dir": "tests/conformance/corpus/angular", "suffixes": [".html"], "only": "angular-realworld-example-app/", "prefix": "corpus/", "ratchet": "realworld-app", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/angular",
+          "suffixes": [".html"],
+          "only": "prettier/",
+          "ratchet": "prettier-angular",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/angular",
+          "suffixes": [".html"],
+          "only": "components/",
+          "prefix": "corpus/",
+          "ratchet": "components",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/angular",
+          "suffixes": [".html"],
+          "only": "angular/",
+          "prefix": "corpus/",
+          "ratchet": "angular",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/angular",
+          "suffixes": [".html"],
+          "only": "angular-realworld-example-app/",
+          "prefix": "corpus/",
+          "ratchet": "realworld-app",
+          "recursive": true
+        }
       ]
     },
-    "biome": {"speed": {"language": "JSON", "label": "Biome", "corpus": "json", "format": ["node", "{prefix}/node_modules/@biomejs/biome/bin/biome", "format", "--colors=off", "--files-max-size=100000000", "--max-diagnostics=0", "."]}, 
+    "biome": {
+      "speed": {
+        "language": "JSON",
+        "label": "Biome",
+        "corpus": "json",
+        "format": [
+          "node",
+          "{prefix}/node_modules/@biomejs/biome/bin/biome",
+          "format",
+          "--colors=off",
+          "--files-max-size=100000000",
+          "--max-diagnostics=0",
+          "."
+        ]
+      },
       "catalog": "biome",
-      "install": {"npm": "@biomejs/biome"},
-      "command": ["node", "{prefix}/node_modules/@biomejs/biome/bin/biome", "format", "--stdin-file-path={file}"],
+      "install": { "npm": "@biomejs/biome" },
+      "command": [
+        "node",
+        "{prefix}/node_modules/@biomejs/biome/bin/biome",
+        "format",
+        "--stdin-file-path={file}"
+      ],
       "input": "stdin",
       "tool_may_reject": true,
       "parallel": true,
       "fetch": ["tests/conformance/fetch-json-realworld-corpus.sh"],
       "fixtures": [
-        {"suffixes": [".json", ".jsonc", ".yaml", ".yml"]},
-        {"dir": "tests/conformance/corpus/json-real", "suffixes": [".json"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true, "nested": true}
+        { "suffixes": [".json", ".jsonc", ".yaml", ".yml"] },
+        {
+          "dir": "tests/conformance/corpus/json-real",
+          "suffixes": [".json"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true,
+          "nested": true
+        }
       ]
     },
-    "gersemi": {"speed": {"language": "CMake", "label": "gersemi", "corpus": {"group": "real-world", "text": "the CMake corpus (LLVM, CMake, Qt, VTK, OpenCV and others)"}, "format": ["{python}", "-m", "gersemi", "--check", "--no-cache", "--no-warn-about-unknown-commands", "-q", "."]}, "catalog": "gersemi",
-      "install": {"pip": "gersemi"},
+    "gersemi": {
+      "speed": {
+        "language": "CMake",
+        "label": "gersemi",
+        "corpus": {
+          "group": "real-world",
+          "text": "the CMake corpus (LLVM, CMake, Qt, VTK, OpenCV and others)"
+        },
+        "format": [
+          "{python}",
+          "-m",
+          "gersemi",
+          "--check",
+          "--no-cache",
+          "--no-warn-about-unknown-commands",
+          "-q",
+          "."
+        ]
+      },
+      "catalog": "gersemi",
+      "install": { "pip": "gersemi" },
       "fetch": ["tests/conformance/fetch-cmake-corpus.sh"],
-      "command": ["{python}", "-m", "gersemi", "--no-cache", "--no-warn-about-unknown-commands", "{file}"],
-      "env": {"PYTHONPATH": "{prefix}"},
+      "command": [
+        "{python}",
+        "-m",
+        "gersemi",
+        "--no-cache",
+        "--no-warn-about-unknown-commands",
+        "{file}"
+      ],
+      "env": { "PYTHONPATH": "{prefix}" },
       "input": "arg",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/cmake", "suffixes": ["CMakeLists.txt", ".cmake"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true, "nested": true}
+        {
+          "dir": "tests/conformance/corpus/cmake",
+          "suffixes": ["CMakeLists.txt", ".cmake"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true,
+          "nested": true
+        }
       ]
     },
-    "mbake": {"catalog": "mbake",
-      "install": {"pip": "mbake"},
-      "fetch": ["tests/conformance/fetch-makefile-corpus.sh", "tests/conformance/fetch-makefile-evidence-corpus.sh"],
+    "mbake": {
+      "catalog": "mbake",
+      "install": { "pip": "mbake" },
+      "fetch": [
+        "tests/conformance/fetch-makefile-corpus.sh",
+        "tests/conformance/fetch-makefile-evidence-corpus.sh"
+      ],
       "command": ["{python}", "-m", "mbake", "format", "--stdin"],
-      "env": {"PYTHONPATH": "{prefix}"},
+      "env": { "PYTHONPATH": "{prefix}" },
       "input": "stdin",
       "tool_may_reject": true,
       "parallel": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/makefile", "suffixes": ["Makefile", "makefile", "GNUmakefile", ".mk", ".mak"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true, "nested": true},
-        {"dir": "tests/conformance/corpus/makefile-evidence", "suffixes": ["Makefile", "makefile", "GNUmakefile", ".mk", ".mak"], "prefix": "evidence/", "ratchet": "real-world", "recursive": true, "nested": true}
+        {
+          "dir": "tests/conformance/corpus/makefile",
+          "suffixes": ["Makefile", "makefile", "GNUmakefile", ".mk", ".mak"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true,
+          "nested": true
+        },
+        {
+          "dir": "tests/conformance/corpus/makefile-evidence",
+          "suffixes": ["Makefile", "makefile", "GNUmakefile", ".mk", ".mak"],
+          "prefix": "evidence/",
+          "ratchet": "real-world",
+          "recursive": true,
+          "nested": true
+        }
       ]
     },
-    "taplo": {"speed": {"language": "TOML", "label": "taplo", "corpus": {"group": "fixtures", "text": "the toml-test valid files and the TOML fixtures of the repository"}, "format": ["{exe}", "fmt", "--check", "--no-auto-config", "{files}"]}, 
+    "taplo": {
+      "speed": {
+        "language": "TOML",
+        "label": "taplo",
+        "corpus": {
+          "group": "fixtures",
+          "text": "the toml-test valid files and the TOML fixtures of the repository"
+        },
+        "format": ["{exe}", "fmt", "--check", "--no-auto-config", "{files}"]
+      },
       "catalog": "taplo",
       "install": {
         "release": "https://github.com/tamasfe/taplo/releases/download/{version}/{asset}",
@@ -139,47 +543,263 @@
         },
         "exe": "taplo"
       },
-      "fetch": ["tests/conformance/fetch-toml-corpus.sh", "tests/conformance/fetch-toml-realworld-corpus.sh"],
+      "fetch": [
+        "tests/conformance/fetch-toml-corpus.sh",
+        "tests/conformance/fetch-toml-realworld-corpus.sh"
+      ],
       "command": ["{exe}", "fmt", "--no-auto-config", "-"],
       "input": "stdin",
       "tool_may_reject": true,
       "fixtures": [
-        {"suffixes": [".toml"]},
-        {"dir": "tests/fixtures/toml", "suffixes": [".toml"], "prefix": "fixtures/"},
-        {"dir": "tests/conformance/corpus/toml-test/tests", "list": "files-toml-1.0.0", "starts": "valid/", "suffixes": [".toml"]},
-        {"dir": "tests/conformance/corpus/toml-real", "suffixes": [".toml"], "prefix": "real/", "ratchet": "real-world", "recursive": true}
+        { "suffixes": [".toml"] },
+        {
+          "dir": "tests/fixtures/toml",
+          "suffixes": [".toml"],
+          "prefix": "fixtures/"
+        },
+        {
+          "dir": "tests/conformance/corpus/toml-test/tests",
+          "list": "files-toml-1.0.0",
+          "starts": "valid/",
+          "suffixes": [".toml"]
+        },
+        {
+          "dir": "tests/conformance/corpus/toml-real",
+          "suffixes": [".toml"],
+          "prefix": "real/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "ruff-notebook": {"catalog": "ruff", "install": {"pip": "ruff"}, "fetch": ["tests/conformance/fetch-jupyter-corpus.sh"], "command": ["{python}", "-m", "ruff", "format", "--isolated", "--no-cache", "--quiet", "{file}"], "env": {"PYTHONPATH": "{prefix}"}, "input": "in-place", "tool_may_reject": true, "parallel": true, "quiet": true, "compare": "notebook-cells", "fixtures": [{"dir": "tests/conformance/corpus/jupyter", "suffixes": [".ipynb"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true, "per_dir": 40}]},
-    "rubocop": {"catalog": "rubocop", "install": {"gem": "rubocop", "ruby": "3.4.6"}, "fetch": ["tests/conformance/fetch-ruby-corpus.sh"], "command": ["{prefix}/bin/rubocop", "--only", "Layout", "-a", "--cache-root", "{prefix}/cache", "-P"], "args": ["."], "files": {".rubocop.yml": "AllCops:\n  TargetRubyVersion: 3.4\n  NewCops: disable\n  SuggestExtensions: false\n"}, "cache": true, "input": "batch", "parallel": true, "quiet": true, "fixtures": [{"dir": "tests/conformance/corpus/ruby", "suffixes": [".rb", ".rake"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true}]},
-    "ruff": {"speed": {"language": "Python", "label": "ruff", "corpus": {"group": "real-world", "text": "the Python corpus (Django, Requests, Flask, Click, HTTPX, pytest, Black)"}, "format": ["{python}", "-m", "ruff", "format", "--check", "--isolated", "--no-cache", "."], "lint": ["{python}", "-m", "ruff", "check", "--isolated", "--no-cache", "."]}, 
+    "ruff-notebook": {
       "catalog": "ruff",
-      "install": {"pip": "ruff"},
+      "install": { "pip": "ruff" },
+      "fetch": ["tests/conformance/fetch-jupyter-corpus.sh"],
+      "command": [
+        "{python}",
+        "-m",
+        "ruff",
+        "format",
+        "--isolated",
+        "--no-cache",
+        "--quiet",
+        "{file}"
+      ],
+      "env": { "PYTHONPATH": "{prefix}" },
+      "input": "in-place",
+      "tool_may_reject": true,
+      "parallel": true,
+      "quiet": true,
+      "compare": "notebook-cells",
+      "fixtures": [
+        {
+          "dir": "tests/conformance/corpus/jupyter",
+          "suffixes": [".ipynb"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true,
+          "per_dir": 40
+        }
+      ]
+    },
+    "rubocop": {
+      "catalog": "rubocop",
+      "install": { "gem": "rubocop", "ruby": "3.4.6" },
+      "fetch": ["tests/conformance/fetch-ruby-corpus.sh"],
+      "command": [
+        "{prefix}/bin/rubocop",
+        "--only",
+        "Layout",
+        "-a",
+        "--cache-root",
+        "{prefix}/cache",
+        "-P"
+      ],
+      "args": ["."],
+      "files": {
+        ".rubocop.yml": "AllCops:\n  TargetRubyVersion: 3.4\n  NewCops: disable\n  SuggestExtensions: false\n"
+      },
+      "cache": true,
+      "input": "batch",
+      "parallel": true,
+      "quiet": true,
+      "fixtures": [
+        {
+          "dir": "tests/conformance/corpus/ruby",
+          "suffixes": [".rb", ".rake"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
+      ]
+    },
+    "ruff": {
+      "speed": {
+        "language": "Python",
+        "label": "ruff",
+        "corpus": {
+          "group": "real-world",
+          "text": "the Python corpus (Django, Requests, Flask, Click, HTTPX, pytest, Black)"
+        },
+        "format": [
+          "{python}",
+          "-m",
+          "ruff",
+          "format",
+          "--check",
+          "--isolated",
+          "--no-cache",
+          "."
+        ],
+        "lint": [
+          "{python}",
+          "-m",
+          "ruff",
+          "check",
+          "--isolated",
+          "--no-cache",
+          "."
+        ]
+      },
+      "catalog": "ruff",
+      "install": { "pip": "ruff" },
       "fetch": ["tests/conformance/fetch-python-corpus.sh"],
-      "command": ["{python}", "-m", "ruff", "format", "--isolated", "--no-cache", "--quiet", "{file}"],
-      "env": {"PYTHONPATH": "{prefix}"},
+      "command": [
+        "{python}",
+        "-m",
+        "ruff",
+        "format",
+        "--isolated",
+        "--no-cache",
+        "--quiet",
+        "{file}"
+      ],
+      "env": { "PYTHONPATH": "{prefix}" },
       "input": "in-place",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "black/tests/data/", "ratchet": "black-tests", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "ruff/crates/ruff_python_formatter/", "skip_with": ".options.json", "ratchet": "ruff-fixtures", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "django/django/", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "requests/src/", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "flask/src/", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "click/src/", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "httpx/httpx/", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "pytest/src/", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/python", "suffixes": [".py", ".pyi"], "only": "black/src/", "ratchet": "real-world", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "black/tests/data/",
+          "ratchet": "black-tests",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "ruff/crates/ruff_python_formatter/",
+          "skip_with": ".options.json",
+          "ratchet": "ruff-fixtures",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "django/django/",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "requests/src/",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "flask/src/",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "click/src/",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "httpx/httpx/",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "pytest/src/",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/python",
+          "suffixes": [".py", ".pyi"],
+          "only": "black/src/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "sqlfluff": {"speed": {"language": "SQL", "label": "sqlfluff", "corpus": {"group": "sqlfluff-ansi", "text": "the ANSI dialect fixtures of sqlfluff"}, "env": {"PYTHONPATH": "{prefix}"}, "format": ["{python}", "-m", "sqlfluff", "lint", "--rules", "layout,capitalisation", "--dialect", "ansi", "--nocolor", "."], "lint": ["{python}", "-m", "sqlfluff", "lint", "--dialect", "ansi", "--nocolor", "."]}, 
+    "sqlfluff": {
+      "speed": {
+        "language": "SQL",
+        "label": "sqlfluff",
+        "corpus": {
+          "group": "sqlfluff-ansi",
+          "text": "the ANSI dialect fixtures of sqlfluff"
+        },
+        "env": { "PYTHONPATH": "{prefix}" },
+        "format": [
+          "{python}",
+          "-m",
+          "sqlfluff",
+          "lint",
+          "--rules",
+          "layout,capitalisation",
+          "--dialect",
+          "ansi",
+          "--nocolor",
+          "."
+        ],
+        "lint": [
+          "{python}",
+          "-m",
+          "sqlfluff",
+          "lint",
+          "--dialect",
+          "ansi",
+          "--nocolor",
+          "."
+        ]
+      },
       "catalog": "sqlfluff",
-      "install": {"pip": "sqlfluff"},
-      "fetch": ["tests/conformance/fetch-sql-corpus.sh", "tests/conformance/fetch-sql-realworld-corpus.sh"],
-      "command": ["{python}", "-m", "sqlfluff", "fix", "--rules", "layout,capitalisation", "--dialect", "{group}", "--config", "{root}/tests/parity/sqlfluff/reference.cfg", "--nocolor", "{file}"],
-      "env": {"PYTHONPATH": "{prefix}"},
+      "install": { "pip": "sqlfluff" },
+      "fetch": [
+        "tests/conformance/fetch-sql-corpus.sh",
+        "tests/conformance/fetch-sql-realworld-corpus.sh"
+      ],
+      "command": [
+        "{python}",
+        "-m",
+        "sqlfluff",
+        "fix",
+        "--rules",
+        "layout,capitalisation",
+        "--dialect",
+        "{group}",
+        "--config",
+        "{root}/tests/parity/sqlfluff/reference.cfg",
+        "--nocolor",
+        "{file}"
+      ],
+      "env": { "PYTHONPATH": "{prefix}" },
       "group": "^(.*?)__",
       "input": "in-place",
       "tool_may_reject": true,
@@ -187,19 +807,140 @@
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/ansi", "suffixes": [".sql"], "prefix": "ansi/", "ratchet": "sqlfluff-ansi"},
-        {"dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/postgres", "suffixes": [".sql"], "prefix": "postgres/", "ratchet": "sqlfluff-postgres"},
-        {"dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/mysql", "suffixes": [".sql"], "prefix": "mysql/", "ratchet": "sqlfluff-mysql"},
-        {"dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/tsql", "suffixes": [".sql"], "prefix": "tsql/", "ratchet": "sqlfluff-tsql"},
-        {"dir": "tests/conformance/corpus/sql/postgres/src/test/regress/sql", "suffixes": [".sql"], "prefix": "postgres/regress-", "ratchet": "postgres-regress"},
-        {"dir": "tests/conformance/corpus/sql-real/ansi", "suffixes": [".sql"], "prefix": "ansi/real-", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/sql-real/postgres", "suffixes": [".sql"], "prefix": "postgres/real-", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/sql-real/mysql", "suffixes": [".sql"], "prefix": "mysql/real-", "ratchet": "real-world", "recursive": true},
-        {"dir": "tests/conformance/corpus/sql-real/tsql", "suffixes": [".sql"], "prefix": "tsql/real-", "ratchet": "real-world", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/ansi",
+          "suffixes": [".sql"],
+          "prefix": "ansi/",
+          "ratchet": "sqlfluff-ansi"
+        },
+        {
+          "dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/postgres",
+          "suffixes": [".sql"],
+          "prefix": "postgres/",
+          "ratchet": "sqlfluff-postgres"
+        },
+        {
+          "dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/mysql",
+          "suffixes": [".sql"],
+          "prefix": "mysql/",
+          "ratchet": "sqlfluff-mysql"
+        },
+        {
+          "dir": "tests/conformance/corpus/sql/sqlfluff/test/fixtures/dialects/tsql",
+          "suffixes": [".sql"],
+          "prefix": "tsql/",
+          "ratchet": "sqlfluff-tsql"
+        },
+        {
+          "dir": "tests/conformance/corpus/sql/postgres/src/test/regress/sql",
+          "suffixes": [".sql"],
+          "prefix": "postgres/regress-",
+          "ratchet": "postgres-regress"
+        },
+        {
+          "dir": "tests/conformance/corpus/sql-real/ansi",
+          "suffixes": [".sql"],
+          "prefix": "ansi/real-",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/sql-real/postgres",
+          "suffixes": [".sql"],
+          "prefix": "postgres/real-",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/sql-real/mysql",
+          "suffixes": [".sql"],
+          "prefix": "mysql/real-",
+          "ratchet": "real-world",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/sql-real/tsql",
+          "suffixes": [".sql"],
+          "prefix": "tsql/real-",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ],
-      "coverage": {"corpus": [{"dir": "tests/conformance/corpus/sql-real", "glob": ["*.sql"]}], "group": "^sql-real/(ansi|postgres|mysql|tsql)/", "command": ["{python}", "-m", "sqlfluff", "lint", "--dialect", "{group}", "--config", "{root}/tests/parity/sqlfluff/reference.cfg", "--format", "json", "--nocolor", "--processes", "8", "{files}"], "timeout": 7200, "env": {"PYTHONPATH": "{prefix}"}, "parse": {"format": "json", "levels": ["", "violations"], "file": "0.filepath", "rule": "1.code", "message": "1.description", "line": "1.start_line_no"}}
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/sql-real", "glob": ["*.sql"] }
+        ],
+        "group": "^sql-real/(ansi|postgres|mysql|tsql)/",
+        "command": [
+          "{python}",
+          "-m",
+          "sqlfluff",
+          "lint",
+          "--dialect",
+          "{group}",
+          "--config",
+          "{root}/tests/parity/sqlfluff/reference.cfg",
+          "--format",
+          "json",
+          "--nocolor",
+          "--processes",
+          "8",
+          "{files}"
+        ],
+        "timeout": 7200,
+        "env": { "PYTHONPATH": "{prefix}" },
+        "parse": {
+          "format": "json",
+          "levels": ["", "violations"],
+          "file": "0.filepath",
+          "rule": "1.code",
+          "message": "1.description",
+          "line": "1.start_line_no"
+        }
+      }
     },
-    "shfmt": {"speed": {"language": "Shell", "label": "shfmt", "corpus": {"group": "fixtures", "text": "the shell script corpus"}, "format": ["{exe}", "-l", "."]}, 
+    "rustfmt": {
+      "speed": {
+        "language": "Rust",
+        "label": "rustfmt",
+        "corpus": { "group": "fixtures", "text": "the Rust corpus" },
+        "format": ["rustfmt", "--check", "."]
+      },
+      "catalog": "rustfmt",
+      "install": {},
+      "fetch": ["tests/conformance/fetch-rust-corpus.sh"],
+      "command": [
+        "bash",
+        "{root}/scripts/rustfmt-parity.sh",
+        "{file}",
+        "{style}"
+      ],
+      "input": "arg",
+      "tool_may_reject": true,
+      "fixtures": [
+        {
+          "dir": "tests/conformance/corpus/rust",
+          "suffixes": [".rs"],
+          "prefix": "corpus/",
+          "recursive": true,
+          "select": "evidence_rust",
+          "style_by_manifest": {
+            "name": "Cargo.toml",
+            "pattern": "^edition\\s*=\\s*\"(\\d{4})\"",
+            "styles": { "2024": "edition2024" },
+            "default": "edition2021"
+          },
+          "ratchet": "real-world"
+        }
+      ]
+    },
+    "shfmt": {
+      "speed": {
+        "language": "Shell",
+        "label": "shfmt",
+        "corpus": { "group": "fixtures", "text": "the shell script corpus" },
+        "format": ["{exe}", "-l", "."]
+      },
       "catalog": "shfmt",
       "install": {
         "release": "https://github.com/mvdan/sh/releases/download/v{version}/{asset}",
@@ -218,11 +959,26 @@
       "input": "arg",
       "tool_may_reject": true,
       "fixtures": [
-        {"suffixes": [".sh"]},
-        {"dir": "tests/conformance/corpus/shell", "suffixes": [".sh", ".bash"], "prefix": "corpus/", "recursive": true, "ratchet": "real-world"}
+        { "suffixes": [".sh"] },
+        {
+          "dir": "tests/conformance/corpus/shell",
+          "suffixes": [".sh", ".bash"],
+          "prefix": "corpus/",
+          "recursive": true,
+          "ratchet": "real-world"
+        }
       ]
     },
-    "dockerfmt": {"speed": {"language": "Dockerfile", "label": "dockerfmt", "corpus": {"group": "deciding", "text": "the Dockerfile corpus (22 projects)"}, "format": ["{exe}", "--check", "{files}"]},
+    "dockerfmt": {
+      "speed": {
+        "language": "Dockerfile",
+        "label": "dockerfmt",
+        "corpus": {
+          "group": "deciding",
+          "text": "the Dockerfile corpus (22 projects)"
+        },
+        "format": ["{exe}", "--check", "{files}"]
+      },
       "catalog": "dockerfmt",
       "install": {
         "release": "https://github.com/reteps/dockerfmt/releases/download/v{version}/{asset}",
@@ -234,18 +990,100 @@
         },
         "exe": "dockerfmt"
       },
-      "fetch": ["tests/conformance/fetch-dockerfile-corpus.sh", "tests/conformance/fetch-dockerfile-evidence-corpus.sh"],
+      "fetch": [
+        "tests/conformance/fetch-dockerfile-corpus.sh",
+        "tests/conformance/fetch-dockerfile-evidence-corpus.sh"
+      ],
       "command": ["{exe}"],
       "input": "stdin",
       "tool_may_reject": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/dockerfile", "suffixes": [""], "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$", "only": ["golang/", "python/", "nginx/", "postgres/", "dotnet-docker/"], "prefix": "dockerfile/", "recursive": true, "copy_as": ".dockerfile", "ratchet": "deciding"},
-        {"dir": "tests/conformance/corpus/dockerfile-evidence", "suffixes": [""], "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$", "only": ["cockroach/", "grafana/", "istio/", "kind/", "microservices-demo/", "next.js/", "docker-node/", "tensorflow/", "vault/"], "prefix": "dockerfile-evidence/", "recursive": true, "copy_as": ".dockerfile", "ratchet": "deciding"},
-        {"dir": "tests/conformance/corpus/dockerfile", "suffixes": [""], "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$", "only": ["moby/", "buildx/"], "prefix": "dockerfile/", "recursive": true, "copy_as": ".dockerfile", "ratchet": "held-out"},
-        {"dir": "tests/conformance/corpus/dockerfile-evidence", "suffixes": [""], "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$", "only": ["airflow/", "argo-cd/", "beats/", "core/", "docker/", "opentelemetry-demo/", "prometheus/", "pytorch/", "traefik/", "mastodon/"], "prefix": "dockerfile-evidence/", "recursive": true, "copy_as": ".dockerfile", "ratchet": "held-out"}
+        {
+          "dir": "tests/conformance/corpus/dockerfile",
+          "suffixes": [""],
+          "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$",
+          "only": [
+            "golang/",
+            "python/",
+            "nginx/",
+            "postgres/",
+            "dotnet-docker/"
+          ],
+          "prefix": "dockerfile/",
+          "recursive": true,
+          "copy_as": ".dockerfile",
+          "ratchet": "deciding"
+        },
+        {
+          "dir": "tests/conformance/corpus/dockerfile-evidence",
+          "suffixes": [""],
+          "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$",
+          "only": [
+            "cockroach/",
+            "grafana/",
+            "istio/",
+            "kind/",
+            "microservices-demo/",
+            "next.js/",
+            "docker-node/",
+            "tensorflow/",
+            "vault/"
+          ],
+          "prefix": "dockerfile-evidence/",
+          "recursive": true,
+          "copy_as": ".dockerfile",
+          "ratchet": "deciding"
+        },
+        {
+          "dir": "tests/conformance/corpus/dockerfile",
+          "suffixes": [""],
+          "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$",
+          "only": ["moby/", "buildx/"],
+          "prefix": "dockerfile/",
+          "recursive": true,
+          "copy_as": ".dockerfile",
+          "ratchet": "held-out"
+        },
+        {
+          "dir": "tests/conformance/corpus/dockerfile-evidence",
+          "suffixes": [""],
+          "names": "^(Dockerfile(\\..*)?|.*\\.[Dd]ockerfile)$",
+          "only": [
+            "airflow/",
+            "argo-cd/",
+            "beats/",
+            "core/",
+            "docker/",
+            "opentelemetry-demo/",
+            "prometheus/",
+            "pytorch/",
+            "traefik/",
+            "mastodon/"
+          ],
+          "prefix": "dockerfile-evidence/",
+          "recursive": true,
+          "copy_as": ".dockerfile",
+          "ratchet": "held-out"
+        }
       ]
     },
-    "google-java-format": {"speed": {"language": "Java", "label": "google-java-format", "corpus": {"group": "real-world", "text": "the Java corpus (5 projects)"}, "format": ["{exe}", "--dry-run", "--skip-javadoc-formatting", "--skip-removing-unused-imports", "--skip-reflowing-long-strings", "{files}"]}, 
+    "google-java-format": {
+      "speed": {
+        "language": "Java",
+        "label": "google-java-format",
+        "corpus": {
+          "group": "real-world",
+          "text": "the Java corpus (5 projects)"
+        },
+        "format": [
+          "{exe}",
+          "--dry-run",
+          "--skip-javadoc-formatting",
+          "--skip-removing-unused-imports",
+          "--skip-reflowing-long-strings",
+          "{files}"
+        ]
+      },
       "catalog": "google-java-format",
       "install": {
         "release": "https://github.com/google/google-java-format/releases/download/v{version}/{asset}",
@@ -258,17 +1096,37 @@
         "exe": "google-java-format"
       },
       "fetch": ["tests/conformance/fetch-java-corpus.sh"],
-      "command": ["{exe}", "--replace", "--skip-javadoc-formatting", "--skip-removing-unused-imports", "--skip-reflowing-long-strings", "{file}"],
+      "command": [
+        "{exe}",
+        "--replace",
+        "--skip-javadoc-formatting",
+        "--skip-removing-unused-imports",
+        "--skip-reflowing-long-strings",
+        "{file}"
+      ],
       "input": "in-place",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"suffixes": [".java"]},
-        {"dir": "tests/conformance/corpus/java", "suffixes": [".java"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        { "suffixes": [".java"] },
+        {
+          "dir": "tests/conformance/corpus/java",
+          "suffixes": [".java"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "ktlint": {"speed": {"language": "Kotlin", "label": "ktlint", "corpus": {"group": "real-world", "text": "the Kotlin corpus"}, "format": ["{exe}", "{files}"], "lint": "coverage"}, 
+    "ktlint": {
+      "speed": {
+        "language": "Kotlin",
+        "label": "ktlint",
+        "corpus": { "group": "real-world", "text": "the Kotlin corpus" },
+        "format": ["{exe}", "{files}"],
+        "lint": "coverage"
+      },
       "catalog": "ktlint",
       "install": {
         "jar": "https://repo1.maven.org/maven2/com/pinterest/ktlint/ktlint-cli/{version}/ktlint-cli-{version}-all.jar",
@@ -283,11 +1141,34 @@
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"suffixes": [".kt", ".kts"]},
-        {"dir": "tests/conformance/corpus/kotlin", "suffixes": [".kt", ".kts"], "skip": "kotlin/compiler/", "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        { "suffixes": [".kt", ".kts"] },
+        {
+          "dir": "tests/conformance/corpus/kotlin",
+          "suffixes": [".kt", ".kts"],
+          "skip": "kotlin/compiler/",
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "php-cs-fixer": {"speed": {"language": "PHP", "label": "PHP-CS-Fixer", "corpus": {"group": "real-world", "text": "the PHP corpus"}, "format": ["{exe}", "{prefix}/php-cs-fixer.phar", "fix", "--dry-run", "--config={root}/tests/parity/php-cs-fixer/per-cs.config", "--sequential", "--no-interaction", "--show-progress=none", "{files}"]}, 
+    "php-cs-fixer": {
+      "speed": {
+        "language": "PHP",
+        "label": "PHP-CS-Fixer",
+        "corpus": { "group": "real-world", "text": "the PHP corpus" },
+        "format": [
+          "{exe}",
+          "{prefix}/php-cs-fixer.phar",
+          "fix",
+          "--dry-run",
+          "--config={root}/tests/parity/php-cs-fixer/per-cs.config",
+          "--sequential",
+          "--no-interaction",
+          "--show-progress=none",
+          "{files}"
+        ]
+      },
       "catalog": "php-cs-fixer",
       "install": {
         "release": "https://dl.static-php.dev/static-php-cli/common/{asset}",
@@ -298,11 +1179,22 @@
           "darwin-x86_64": "php-8.4.23-cli-macos-x86_64.tar.gz",
           "windows": "php-8.4.23-cli-win.zip"
         },
-        "files": {"php-cs-fixer.phar": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v{version}/php-cs-fixer.phar"},
+        "files": {
+          "php-cs-fixer.phar": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v{version}/php-cs-fixer.phar"
+        },
         "exe": "php"
       },
       "fetch": ["tests/conformance/fetch-php-corpus.sh"],
-      "command": ["{exe}", "{prefix}/php-cs-fixer.phar", "fix", "--config={root}/tests/parity/php-cs-fixer/per-cs.config", "--sequential", "--no-interaction", "--show-progress=none", "-v"],
+      "command": [
+        "{exe}",
+        "{prefix}/php-cs-fixer.phar",
+        "fix",
+        "--config={root}/tests/parity/php-cs-fixer/per-cs.config",
+        "--sequential",
+        "--no-interaction",
+        "--show-progress=none",
+        "-v"
+      ],
       "chunk": 200,
       "input": "batch",
       "reject": "^\\s+\\d+\\) (?:.*/)?([^/\\s]+\\.php)\\s*$",
@@ -310,20 +1202,30 @@
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"dir": "tests/conformance/corpus/php", "suffixes": [".php"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        {
+          "dir": "tests/conformance/corpus/php",
+          "suffixes": [".php"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
     "clang-format": {
       "catalog": "clang-format",
-      "install": {"pip": "clang-format", "dir": "clang_format"},
+      "install": { "pip": "clang-format", "dir": "clang_format" },
       "fetch": ["tests/conformance/fetch-cpp-corpus.sh"],
-      "command": ["{prefix}/clang_format/data/bin/clang-format", "--style=file:{folder}/{style}.clang-format", "{file}"],
+      "command": [
+        "{prefix}/clang_format/data/bin/clang-format",
+        "--style=file:{folder}/{style}.clang-format",
+        "{file}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "wrap_compare": {
-        "note": "line wrapping is not compared: where a statement, a list or an enum breaks, where a string literal is split and the indent of the continuation lines; a one-line versus multi-line short body (lambda, function, block, enum, loop, if) is a wrap too where the style's AllowShort...OnASingleLine value permits the join (a body of one statement without comments; an option that forces the form stays exact; brace placement stays exact); everything else is compared exactly (blank lines, braces, spacing, comments, statements of macro bodies, text under clang-format off). Byte-identical files are the secondary number",
+        "note": "line wrapping is not compared: where a statement, a list or an enum breaks, where a string literal is split and the indent of the continuation lines, and an indent that Sudsy computes as the reference's when it keeps the reference's line breaks (`wrap_lines: false` on the reference output); a one-line versus multi-line short body (lambda, function, block, enum, loop, if) is a wrap too where the style's AllowShort...OnASingleLine value permits the join (a body of one statement without comments; an option that forces the form stays exact; brace placement stays exact); a gap that differs only in a line break the reference's wrapping chose (the formatter on the reference's own text agrees there) is a wrap wherever it sits, also next to a comment, brace or statement boundary; everything else is compared exactly (blank lines, braces, spacing, comments, statements of macro bodies, text under clang-format off). Byte-identical files are the secondary number",
         "grammar": "grammars/cpp.grammar",
         "dump": ["debug", "tree"],
         "gap_kinds": ["Whitespace", "Newline", "Continuation"],
@@ -339,66 +1241,336 @@
         "container": ["block", "huggable"],
         "wrap_inside": ["TemplateDeclaration"],
         "short_bodies": {
-          "owners": {"Lambda": "AllowShortLambdasOnASingleLine", "FunctionDeclaration": "AllowShortFunctionsOnASingleLine", "IfStatement": "AllowShortIfStatementsOnASingleLine", "WhileStatement": "AllowShortLoopsOnASingleLine", "ForStatement": "AllowShortLoopsOnASingleLine", "EnumSpecifier": "AllowShortEnumsOnASingleLine"},
+          "owners": {
+            "Lambda": "AllowShortLambdasOnASingleLine",
+            "FunctionDeclaration": "AllowShortFunctionsOnASingleLine",
+            "IfStatement": "AllowShortIfStatementsOnASingleLine",
+            "WhileStatement": "AllowShortLoopsOnASingleLine",
+            "ForStatement": "AllowShortLoopsOnASingleLine",
+            "EnumSpecifier": "AllowShortEnumsOnASingleLine"
+          },
           "nested": "AllowShortBlocksOnASingleLine",
           "class_kinds": ["ClassSpecifier"],
           "argument_kinds": ["Arguments"],
           "permits": {
-            "AllowShortFunctionsOnASingleLine": {"All": "", "Inline": "inline", "InlineOnly": "inline"},
-            "AllowShortLambdasOnASingleLine": {"All": "", "Inline": "arg"},
-            "AllowShortIfStatementsOnASingleLine": {"AllIfsAndElse": "", "WithoutElse": "!else", "OnlyFirstIf": "!else"},
-            "AllowShortLoopsOnASingleLine": {"true": ""},
-            "AllowShortBlocksOnASingleLine": {"Always": ""},
-            "AllowShortEnumsOnASingleLine": {"true": ""}
+            "AllowShortFunctionsOnASingleLine": {
+              "All": "",
+              "Inline": "inline",
+              "InlineOnly": "inline"
+            },
+            "AllowShortLambdasOnASingleLine": { "All": "", "Inline": "arg" },
+            "AllowShortIfStatementsOnASingleLine": {
+              "AllIfsAndElse": "",
+              "WithoutElse": "!else",
+              "OnlyFirstIf": "!else"
+            },
+            "AllowShortLoopsOnASingleLine": { "true": "" },
+            "AllowShortBlocksOnASingleLine": { "Always": "" },
+            "AllowShortEnumsOnASingleLine": { "true": "" }
           },
           "defaults": {
-            "LLVM": {"AllowShortBlocksOnASingleLine": "Never", "AllowShortEnumsOnASingleLine": "true", "AllowShortFunctionsOnASingleLine": "All", "AllowShortIfStatementsOnASingleLine": "Never", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "false"},
-            "Google": {"AllowShortBlocksOnASingleLine": "Never", "AllowShortEnumsOnASingleLine": "true", "AllowShortFunctionsOnASingleLine": "All", "AllowShortIfStatementsOnASingleLine": "WithoutElse", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "true"},
-            "Chromium": {"AllowShortBlocksOnASingleLine": "Never", "AllowShortEnumsOnASingleLine": "true", "AllowShortFunctionsOnASingleLine": "Inline", "AllowShortIfStatementsOnASingleLine": "Never", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "false"},
-            "Mozilla": {"AllowShortBlocksOnASingleLine": "Never", "AllowShortEnumsOnASingleLine": "true", "AllowShortFunctionsOnASingleLine": "Inline", "AllowShortIfStatementsOnASingleLine": "Never", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "false"},
-            "WebKit": {"AllowShortBlocksOnASingleLine": "Empty", "AllowShortEnumsOnASingleLine": "true", "AllowShortFunctionsOnASingleLine": "All", "AllowShortIfStatementsOnASingleLine": "Never", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "false"},
-            "GNU": {"AllowShortBlocksOnASingleLine": "Never", "AllowShortEnumsOnASingleLine": "true", "AllowShortFunctionsOnASingleLine": "All", "AllowShortIfStatementsOnASingleLine": "Never", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "false"},
-            "Microsoft": {"AllowShortBlocksOnASingleLine": "Never", "AllowShortEnumsOnASingleLine": "false", "AllowShortFunctionsOnASingleLine": "None", "AllowShortIfStatementsOnASingleLine": "Never", "AllowShortLambdasOnASingleLine": "All", "AllowShortLoopsOnASingleLine": "false"}
+            "LLVM": {
+              "AllowShortBlocksOnASingleLine": "Never",
+              "AllowShortEnumsOnASingleLine": "true",
+              "AllowShortFunctionsOnASingleLine": "All",
+              "AllowShortIfStatementsOnASingleLine": "Never",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "false"
+            },
+            "Google": {
+              "AllowShortBlocksOnASingleLine": "Never",
+              "AllowShortEnumsOnASingleLine": "true",
+              "AllowShortFunctionsOnASingleLine": "All",
+              "AllowShortIfStatementsOnASingleLine": "WithoutElse",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "true"
+            },
+            "Chromium": {
+              "AllowShortBlocksOnASingleLine": "Never",
+              "AllowShortEnumsOnASingleLine": "true",
+              "AllowShortFunctionsOnASingleLine": "Inline",
+              "AllowShortIfStatementsOnASingleLine": "Never",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "false"
+            },
+            "Mozilla": {
+              "AllowShortBlocksOnASingleLine": "Never",
+              "AllowShortEnumsOnASingleLine": "true",
+              "AllowShortFunctionsOnASingleLine": "Inline",
+              "AllowShortIfStatementsOnASingleLine": "Never",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "false"
+            },
+            "WebKit": {
+              "AllowShortBlocksOnASingleLine": "Empty",
+              "AllowShortEnumsOnASingleLine": "true",
+              "AllowShortFunctionsOnASingleLine": "All",
+              "AllowShortIfStatementsOnASingleLine": "Never",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "false"
+            },
+            "GNU": {
+              "AllowShortBlocksOnASingleLine": "Never",
+              "AllowShortEnumsOnASingleLine": "true",
+              "AllowShortFunctionsOnASingleLine": "All",
+              "AllowShortIfStatementsOnASingleLine": "Never",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "false"
+            },
+            "Microsoft": {
+              "AllowShortBlocksOnASingleLine": "Never",
+              "AllowShortEnumsOnASingleLine": "false",
+              "AllowShortFunctionsOnASingleLine": "None",
+              "AllowShortIfStatementsOnASingleLine": "Never",
+              "AllowShortLambdasOnASingleLine": "All",
+              "AllowShortLoopsOnASingleLine": "false"
+            }
           }
         },
-        "column_limits": {"LLVM": 80, "Google": 80, "Chromium": 80, "Mozilla": 80, "WebKit": 0, "GNU": 79, "Microsoft": 120},
-        "variants": {"brace": {"key": "BreakBeforeBraces", "values": ["Allman", "Attach"], "alt_for": ["GNU", "Microsoft"]}, "pointer": {"key": "PointerAlignment", "values": ["Middle", "Middle"], "alt_for": [], "extra": {"DerivePointerAlignment": "false"}}}
+        "column_limits": {
+          "LLVM": 80,
+          "Google": 80,
+          "Chromium": 80,
+          "Mozilla": 80,
+          "WebKit": 0,
+          "GNU": 79,
+          "Microsoft": 120
+        },
+        "variants": {
+          "brace": {
+            "key": "BreakBeforeBraces",
+            "values": ["Allman", "Attach"],
+            "alt_for": ["GNU", "Microsoft"]
+          },
+          "pointer": {
+            "key": "PointerAlignment",
+            "values": ["Middle", "Middle"],
+            "alt_for": [],
+            "extra": { "DerivePointerAlignment": "false" }
+          }
+        }
       },
       "fixtures": [
-        {"dir": "tests/conformance/corpus/cpp/llvm-project", "suffixes": [".cpp", ".h"], "style": "llvm", "ratchet": "llvm", "prefix": "llvm/", "recursive": true, "copy_as": ".cpp"},
-        {"dir": "tests/conformance/corpus/cpp/fmt", "suffixes": [".cc", ".h", ".cpp"], "style": "fmt", "ratchet": "fmt", "prefix": "fmt/", "recursive": true, "copy_as": ".cpp"},
-        {"dir": "tests/conformance/corpus/cpp/range-v3", "suffixes": [".hpp", ".cpp"], "style": "range-v3", "ratchet": "range-v3", "prefix": "range-v3/", "recursive": true, "copy_as": ".cpp"},
-        {"dir": "tests/conformance/corpus/cpp/folly", "suffixes": [".cpp", ".h"], "style": "llvm", "ratchet": "folly", "prefix": "folly/", "recursive": true, "copy_as": ".cpp"},
-        {"dir": "tests/conformance/corpus/cpp/linux", "suffixes": [".c", ".h"], "style": "linux", "style_list": {"file": ".clang-format", "key": "ForEachMacros", "option": "for_each_macros"}, "ratchet": "linux", "prefix": "linux/", "recursive": true, "copy_as": ".c"},
-        {"dir": "tests/conformance/corpus/cpp/sqlite", "suffixes": [".c", ".h"], "style": "llvm", "ratchet": "sqlite", "prefix": "sqlite/", "recursive": true, "copy_as": ".c"},
-        {"dir": "bench/inputs/cpp", "suffixes": [".cpp", ".hpp"], "style": "google", "ratchet": "google", "prefix": "google/cpp/"},
-        {"dir": "bench/inputs/c", "suffixes": [".c"], "style": "google", "ratchet": "google", "prefix": "google/c/"},
-        {"dir": "bench/inputs/cpp", "suffixes": [".cpp", ".hpp"], "style": "chromium", "ratchet": "chromium", "prefix": "chromium/cpp/"},
-        {"dir": "bench/inputs/c", "suffixes": [".c"], "style": "chromium", "ratchet": "chromium", "prefix": "chromium/c/"},
-        {"dir": "bench/inputs/cpp", "suffixes": [".cpp", ".hpp"], "style": "mozilla", "ratchet": "mozilla", "prefix": "mozilla/cpp/"},
-        {"dir": "bench/inputs/c", "suffixes": [".c"], "style": "mozilla", "ratchet": "mozilla", "prefix": "mozilla/c/"},
-        {"dir": "bench/inputs/cpp", "suffixes": [".cpp", ".hpp"], "style": "webkit", "ratchet": "webkit", "prefix": "webkit/cpp/"},
-        {"dir": "bench/inputs/c", "suffixes": [".c"], "style": "webkit", "ratchet": "webkit", "prefix": "webkit/c/"},
-        {"dir": "bench/inputs/cpp", "suffixes": [".cpp", ".hpp"], "style": "gnu", "ratchet": "gnu", "prefix": "gnu/cpp/"},
-        {"dir": "bench/inputs/c", "suffixes": [".c"], "style": "gnu", "ratchet": "gnu", "prefix": "gnu/c/"},
-        {"dir": "bench/inputs/cpp", "suffixes": [".cpp", ".hpp"], "style": "microsoft", "ratchet": "microsoft", "prefix": "microsoft/cpp/"},
-        {"dir": "bench/inputs/c", "suffixes": [".c"], "style": "microsoft", "ratchet": "microsoft", "prefix": "microsoft/c/"}
+        {
+          "dir": "tests/conformance/corpus/cpp/llvm-project",
+          "suffixes": [".cpp", ".h"],
+          "style": "llvm",
+          "ratchet": "llvm",
+          "prefix": "llvm/",
+          "recursive": true,
+          "copy_as": ".cpp"
+        },
+        {
+          "dir": "tests/conformance/corpus/cpp/fmt",
+          "suffixes": [".cc", ".h", ".cpp"],
+          "style": "fmt",
+          "ratchet": "fmt",
+          "prefix": "fmt/",
+          "recursive": true,
+          "copy_as": ".cpp"
+        },
+        {
+          "dir": "tests/conformance/corpus/cpp/range-v3",
+          "suffixes": [".hpp", ".cpp"],
+          "style": "range-v3",
+          "ratchet": "range-v3",
+          "prefix": "range-v3/",
+          "recursive": true,
+          "copy_as": ".cpp"
+        },
+        {
+          "dir": "tests/conformance/corpus/cpp/folly",
+          "suffixes": [".cpp", ".h"],
+          "style": "llvm",
+          "ratchet": "folly",
+          "prefix": "folly/",
+          "recursive": true,
+          "copy_as": ".cpp"
+        },
+        {
+          "dir": "tests/conformance/corpus/cpp/linux",
+          "suffixes": [".c", ".h"],
+          "style": "linux",
+          "style_list": {
+            "file": ".clang-format",
+            "key": "ForEachMacros",
+            "option": "for_each_macros"
+          },
+          "ratchet": "linux",
+          "prefix": "linux/",
+          "recursive": true,
+          "copy_as": ".c"
+        },
+        {
+          "dir": "tests/conformance/corpus/cpp/sqlite",
+          "suffixes": [".c", ".h"],
+          "style": "llvm",
+          "ratchet": "sqlite",
+          "prefix": "sqlite/",
+          "recursive": true,
+          "copy_as": ".c"
+        },
+        {
+          "dir": "bench/inputs/cpp",
+          "suffixes": [".cpp", ".hpp"],
+          "style": "google",
+          "ratchet": "google",
+          "prefix": "google/cpp/"
+        },
+        {
+          "dir": "bench/inputs/c",
+          "suffixes": [".c"],
+          "style": "google",
+          "ratchet": "google",
+          "prefix": "google/c/"
+        },
+        {
+          "dir": "bench/inputs/cpp",
+          "suffixes": [".cpp", ".hpp"],
+          "style": "chromium",
+          "ratchet": "chromium",
+          "prefix": "chromium/cpp/"
+        },
+        {
+          "dir": "bench/inputs/c",
+          "suffixes": [".c"],
+          "style": "chromium",
+          "ratchet": "chromium",
+          "prefix": "chromium/c/"
+        },
+        {
+          "dir": "bench/inputs/cpp",
+          "suffixes": [".cpp", ".hpp"],
+          "style": "mozilla",
+          "ratchet": "mozilla",
+          "prefix": "mozilla/cpp/"
+        },
+        {
+          "dir": "bench/inputs/c",
+          "suffixes": [".c"],
+          "style": "mozilla",
+          "ratchet": "mozilla",
+          "prefix": "mozilla/c/"
+        },
+        {
+          "dir": "bench/inputs/cpp",
+          "suffixes": [".cpp", ".hpp"],
+          "style": "webkit",
+          "ratchet": "webkit",
+          "prefix": "webkit/cpp/"
+        },
+        {
+          "dir": "bench/inputs/c",
+          "suffixes": [".c"],
+          "style": "webkit",
+          "ratchet": "webkit",
+          "prefix": "webkit/c/"
+        },
+        {
+          "dir": "bench/inputs/cpp",
+          "suffixes": [".cpp", ".hpp"],
+          "style": "gnu",
+          "ratchet": "gnu",
+          "prefix": "gnu/cpp/"
+        },
+        {
+          "dir": "bench/inputs/c",
+          "suffixes": [".c"],
+          "style": "gnu",
+          "ratchet": "gnu",
+          "prefix": "gnu/c/"
+        },
+        {
+          "dir": "bench/inputs/cpp",
+          "suffixes": [".cpp", ".hpp"],
+          "style": "microsoft",
+          "ratchet": "microsoft",
+          "prefix": "microsoft/cpp/"
+        },
+        {
+          "dir": "bench/inputs/c",
+          "suffixes": [".c"],
+          "style": "microsoft",
+          "ratchet": "microsoft",
+          "prefix": "microsoft/c/"
+        }
       ]
     },
-    "invoke-formatter": {"speed": {"language": "PowerShell", "label": "Invoke-Formatter", "corpus": {"group": "fixtures"}, "format": ["pwsh", "-NoProfile", "-File", "{root}/scripts/parity_invoke_formatter.ps1", "{prefix}", "{files}"]}, 
+    "invoke-formatter": {
+      "speed": {
+        "language": "PowerShell",
+        "label": "Invoke-Formatter",
+        "corpus": { "group": "fixtures" },
+        "format": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "{root}/scripts/parity_invoke_formatter.ps1",
+          "{prefix}",
+          "{files}"
+        ]
+      },
       "catalog": "psscriptanalyzer",
-      "install": {"psmodule": "PSScriptAnalyzer", "pwsh": "7.5.4"},
+      "install": { "psmodule": "PSScriptAnalyzer", "pwsh": "7.5.4" },
       "fetch": ["tests/conformance/fetch-powershell-corpus.sh"],
-      "command": ["pwsh", "-NoProfile", "-File", "{root}/scripts/parity_invoke_formatter.ps1", "{prefix}", "{file}"],
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "{root}/scripts/parity_invoke_formatter.ps1",
+        "{prefix}",
+        "{file}"
+      ],
       "input": "arg",
       "tool_may_reject": true,
       "ignore_trailing_blanks": true,
       "fixtures": [
-        {"suffixes": [".ps1"]},
-        {"dir": "tests/conformance/corpus/powershell", "suffixes": [".ps1", ".psm1"], "prefix": "corpus/", "recursive": true, "ratchet": "real-world"}
+        { "suffixes": [".ps1"] },
+        {
+          "dir": "tests/conformance/corpus/powershell",
+          "suffixes": [".ps1", ".psm1"],
+          "prefix": "corpus/",
+          "recursive": true,
+          "ratchet": "real-world"
+        }
       ]
     },
-    "buf": {"speed": [{"language": "Protobuf", "label": "buf", "corpus": {"group": "fixtures", "text": "the Protobuf corpus"}, "format": ["{exe}", "format", "--diff", "--exit-code", "."]}, {"language": "Protobuf", "label": "buf", "corpus": {"text": "the Protobuf modules of the corpus whose imports resolve (googleapis preview, protobuf conformance)", "sources": [{"dir": "tests/conformance/corpus/proto/googleapis/preview", "suffixes": [".proto"], "prefix": "googleapis-preview/", "recursive": true}, {"dir": "tests/conformance/corpus/proto/protobuf/conformance", "suffixes": [".proto"], "prefix": "protobuf/conformance/", "recursive": true}]}, "lint": ["{exe}", "lint", "--config", "{prefix}/buf.yaml"], "group": "^(googleapis-preview|googleapis|grpc|protobuf/\\w+)/", "cwd": "group", "files": {"buf.yaml": "version: v2\nlint:\n  use:\n    - STANDARD\n"}}], 
+    "buf": {
+      "speed": [
+        {
+          "language": "Protobuf",
+          "label": "buf",
+          "corpus": { "group": "fixtures", "text": "the Protobuf corpus" },
+          "format": ["{exe}", "format", "--diff", "--exit-code", "."]
+        },
+        {
+          "language": "Protobuf",
+          "label": "buf",
+          "corpus": {
+            "text": "the Protobuf modules of the corpus whose imports resolve (googleapis preview, protobuf conformance)",
+            "sources": [
+              {
+                "dir": "tests/conformance/corpus/proto/googleapis/preview",
+                "suffixes": [".proto"],
+                "prefix": "googleapis-preview/",
+                "recursive": true
+              },
+              {
+                "dir": "tests/conformance/corpus/proto/protobuf/conformance",
+                "suffixes": [".proto"],
+                "prefix": "protobuf/conformance/",
+                "recursive": true
+              }
+            ]
+          },
+          "lint": ["{exe}", "lint", "--config", "{prefix}/buf.yaml"],
+          "group": "^(googleapis-preview|googleapis|grpc|protobuf/\\w+)/",
+          "cwd": "group",
+          "files": {
+            "buf.yaml": "version: v2\nlint:\n  use:\n    - STANDARD\n"
+          }
+        }
+      ],
       "catalog": "buf",
       "install": {
         "release": "https://github.com/bufbuild/buf/releases/download/v{version}/{asset}",
@@ -416,11 +1588,23 @@
       "input": "arg",
       "tool_may_reject": true,
       "fixtures": [
-        {"suffixes": [".proto"]},
-        {"dir": "tests/conformance/corpus/proto", "suffixes": [".proto"], "prefix": "corpus/", "recursive": true, "ratchet": "real-world"}
+        { "suffixes": [".proto"] },
+        {
+          "dir": "tests/conformance/corpus/proto",
+          "suffixes": [".proto"],
+          "prefix": "corpus/",
+          "recursive": true,
+          "ratchet": "real-world"
+        }
       ]
     },
-    "terraform": {"speed": {"language": "HCL", "label": "terraform fmt", "corpus": {"group": "fixtures", "text": "the Terraform corpus"}, "format": ["{exe}", "fmt", "-check", "-no-color", "-recursive", "."]}, 
+    "terraform": {
+      "speed": {
+        "language": "HCL",
+        "label": "terraform fmt",
+        "corpus": { "group": "fixtures", "text": "the Terraform corpus" },
+        "format": ["{exe}", "fmt", "-check", "-no-color", "-recursive", "."]
+      },
       "catalog": "terraform",
       "install": {
         "release": "https://releases.hashicorp.com/terraform/{version}/{asset}",
@@ -439,68 +1623,825 @@
       "sudsy_command": "fix",
       "tool_may_reject": true,
       "fixtures": [
-        {"suffixes": [".tf"]},
-        {"dir": "tests/conformance/corpus/hcl", "suffixes": [".tf", ".pkr.hcl"], "prefix": "corpus/", "recursive": true, "ratchet": "real-world"}
+        { "suffixes": [".tf"] },
+        {
+          "dir": "tests/conformance/corpus/hcl",
+          "suffixes": [".tf", ".pkr.hcl"],
+          "prefix": "corpus/",
+          "recursive": true,
+          "ratchet": "real-world"
+        }
       ]
     },
-    "csharpier": {"speed": {"language": "C#", "label": "CSharpier", "corpus": "csharp", "format": ["{exe}", "check", ".", "--no-cache"]}, 
+    "csharpier": {
+      "speed": {
+        "language": "C#",
+        "label": "CSharpier",
+        "corpus": "csharp",
+        "format": ["{exe}", "check", ".", "--no-cache"]
+      },
       "catalog": "csharpier",
-      "install": {"dotnet-tool": "csharpier", "exe": "csharpier"},
+      "install": { "dotnet-tool": "csharpier", "exe": "csharpier" },
       "needs": ["worker"],
       "fetch": ["tests/conformance/fetch-corpus.sh"],
       "command": ["{exe}", "format", "--no-cache"],
       "args": ["."],
       "input": "batch",
       "reject": "^Error .*/([^/]+) - ",
-      "generated": {"lang": "lang-csharp"},
+      "generated": { "lang": "lang-csharp" },
       "tool_may_reject": true,
       "parallel": true,
       "quiet": true,
       "fixtures": [
-        {"suffixes": [".cs"]},
-        {"dir": "tests/conformance/corpus", "suffixes": [".cs"], "prefix": "corpus/", "ratchet": "real-world", "recursive": true}
+        { "suffixes": [".cs"] },
+        {
+          "dir": "tests/conformance/corpus",
+          "suffixes": [".cs"],
+          "prefix": "corpus/",
+          "ratchet": "real-world",
+          "recursive": true
+        }
       ]
     },
-    "csharpier-xml": {"speed": {"language": "XML", "label": "CSharpier", "corpus": {"group": "fixtures", "text": "the XML fixtures and the project files of dotnet/aspnetcore"}, "format": ["{exe}", "check", ".", "--no-cache"]}, 
+    "csharpier-xml": {
+      "speed": {
+        "language": "XML",
+        "label": "CSharpier",
+        "corpus": {
+          "group": "fixtures",
+          "text": "the XML fixtures and the project files of dotnet/aspnetcore"
+        },
+        "format": ["{exe}", "check", ".", "--no-cache"]
+      },
       "catalog": "csharpier",
-      "install": {"dotnet-tool": "csharpier", "exe": "csharpier"},
+      "install": { "dotnet-tool": "csharpier", "exe": "csharpier" },
       "fetch": ["tests/conformance/fetch-xml-projects.sh"],
       "command": ["{exe}", "format", "--include-generated", "{file}"],
       "input": "in-place",
       "tool_may_reject": true,
       "fixtures": [
-        {"suffixes": [".csproj", ".props", ".targets", ".config", ".xml", ".slnx", ".xaml"]},
-        {"dir": "tests/fixtures/xml", "suffixes": [".csproj", ".props", ".targets", ".config", ".xml", ".slnx", ".xaml"], "prefix": "fixtures/"},
-        {"dir": "tests/conformance/corpus/xml-projects", "suffixes": [".csproj", ".props", ".targets", ".config", ".xml", ".slnx", ".xaml"], "prefix": "corpus/", "recursive": true, "ratchet": "real-world"}
+        {
+          "suffixes": [
+            ".csproj",
+            ".props",
+            ".targets",
+            ".config",
+            ".xml",
+            ".slnx",
+            ".xaml"
+          ]
+        },
+        {
+          "dir": "tests/fixtures/xml",
+          "suffixes": [
+            ".csproj",
+            ".props",
+            ".targets",
+            ".config",
+            ".xml",
+            ".slnx",
+            ".xaml"
+          ],
+          "prefix": "fixtures/"
+        },
+        {
+          "dir": "tests/conformance/corpus/xml-projects",
+          "suffixes": [
+            ".csproj",
+            ".props",
+            ".targets",
+            ".config",
+            ".xml",
+            ".slnx",
+            ".xaml"
+          ],
+          "prefix": "corpus/",
+          "recursive": true,
+          "ratchet": "real-world"
+        }
       ]
     },
-    "dotnet-format": {"speed": {"language": "C# (.editorconfig)", "label": "dotnet format", "corpus": "csharp", "runs": 3, "corpus_files": {".editorconfig": "root = true\n\n[*.cs]\nindent_style = space\nindent_size = 4\nend_of_line = lf\ninsert_final_newline = true\ncsharp_new_line_before_open_brace = all\ncsharp_new_line_before_else = true\ncsharp_new_line_before_catch = true\ncsharp_new_line_before_finally = true\n"}, "format": ["dotnet", "format", "whitespace", "--verify-no-changes", "--folder", "."]}, 
+    "dotnet-format": {
+      "speed": {
+        "language": "C# (.editorconfig)",
+        "label": "dotnet format",
+        "corpus": "csharp",
+        "runs": 3,
+        "corpus_files": {
+          ".editorconfig": "root = true\n\n[*.cs]\nindent_style = space\nindent_size = 4\nend_of_line = lf\ninsert_final_newline = true\ncsharp_new_line_before_open_brace = all\ncsharp_new_line_before_else = true\ncsharp_new_line_before_catch = true\ncsharp_new_line_before_finally = true\n"
+        },
+        "format": [
+          "dotnet",
+          "format",
+          "whitespace",
+          "--verify-no-changes",
+          "--folder",
+          "."
+        ]
+      },
       "version_command": ["dotnet", "--version"],
       "needs": ["worker"],
       "kind": "editorconfig-cases"
     }
   },
   "lint": {
-    "graphql-eslint": {"speed": {"language": "GraphQL", "label": "graphql-eslint", "corpus": {"coverage": true, "text": "the GraphQL corpus (GraphiQL, Apollo Federation, graphql-eslint, graphql-js)"}, "lint": "coverage"}, "preset": "graphql/graphql-eslint-recommended", "catalog": "graphql-eslint", "install": {"npm": "@graphql-eslint/eslint-plugin", "with": ["graphql@16.11.0", "eslint@9"]}, "fetch": ["tests/conformance/fetch-graphql-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/graphql", "glob": ["*.graphql", "*.gql"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "eslint.config.mjs", "-f", "json", "--no-warn-ignored", "{files}"], "files": {"eslint.config.mjs": "import graphql from \"@graphql-eslint/eslint-plugin\";\n// the rules that run without a schema or a document set (the others stop ESLint at load)\nconst free = new Set([\"lone-schema-definition\", \"unique-directive-names\", \"unique-field-definition-names\", \"unique-input-field-names\", \"unique-operation-types\", \"unique-type-names\", \"description-style\", \"input-name\", \"lone-executable-definition\", \"naming-convention\", \"no-anonymous-operations\", \"no-duplicate-fields\", \"no-hashtag-description\", \"no-typename-prefix\", \"relay-connection-types\", \"require-deprecation-date\", \"require-deprecation-reason\", \"require-nullable-fields-with-oneof\", \"require-type-pattern-with-oneof\", \"unique-enum-value-names\"].map((n) => `@graphql-eslint/${n}`));\nconst recommended = { ...graphql.configs[\"flat/schema-recommended\"].rules, ...graphql.configs[\"flat/operations-recommended\"].rules };\nconst rules = Object.fromEntries(Object.entries(recommended).filter(([n]) => free.has(n)));\nexport default [{ linterOptions: { noInlineConfig: true }, files: [\"**/*.graphql\", \"**/*.gql\"], languageOptions: { parser: graphql.parser }, plugins: { \"@graphql-eslint\": graphql }, rules }];\n"}, "parse": {"format": "json", "levels": ["", "messages"], "file": "0.filePath", "rule": "1.ruleId", "message": "1.message", "line": "1.line", "rule_sub": ["^@graphql-eslint/", ""]}}},
-    "ruff": {"preset": "python/ruff", "catalog": "ruff", "install": "ruff", "fetch": ["tests/conformance/fetch-python-corpus.sh"], "command": ["{python}", "-m", "ruff", "check", "--isolated", "--no-cache", "--output-format", "json", "--exit-zero", "--ignore-noqa", "--target-version", "py314"], "env": {"PYTHONPATH": "{prefix}"}},
-    "yamllint": {"speed": {"language": "YAML", "label": "yamllint", "corpus": {"coverage": true, "text": "the GitHub Actions workflows of real repositories and the yaml-test-suite cases"}, "lint": "coverage"}, "preset": "yaml/yamllint", "catalog": "yamllint", "fetch": ["tests/conformance/fetch-github-actions-corpus.sh", "tests/conformance/fetch-yaml-corpus.sh"], "install": {"pip": "yamllint"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/github-actions", "glob": ["*.yml", "*.yaml"]}, {"dir": "tests/conformance/corpus/yaml-test-suite", "glob": ["in.yaml"]}], "invalid_marker": "error", "unreadable": ["syntax"], "reference_parser": ["{python}", "-c", "import sys, yaml; list(yaml.safe_load_all(open(sys.argv[1], encoding='utf-8')))", "{file}"], "command": ["{python}", "-m", "yamllint", "-f", "parsable", "{files}"], "env": {"PYTHONPATH": "{prefix}"}, "parse": {"format": "regex", "pattern": "^(?P<file>[^:]+):(?P<line>\\d+):\\d+: \\[(?:error|warning)\\] (?P<message>.*) \\((?P<rule>[\\w-]+)\\)$",
-        "rule_message": {"^missing starting space in comment": "comments.require-starting-space"}}}},
-    "eslint": {"speed": {"language": "JS/TS", "label": "ESLint", "corpus": "js", "files": {"eslint.config.mjs": "import js from \"@eslint/js\";\nexport default [js.configs.recommended];\n"}, "lint": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "{prefix}/eslint.config.mjs", "--no-warn-ignored", "."]}, "preset": "js/eslint-recommended", "catalog": "eslint", "install": {"npm": "eslint"}, "fetch": ["tests/conformance/fetch-js-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/js", "glob": ["*.js"], "skip": ["prettier/"], "esm": [".mjs", ".cjs"]}], "command": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "eslint.config.mjs", "-f", "json", "--no-warn-ignored", "{files}"], "files": {"eslint.config.mjs": "import js from \"@eslint/js\";\nexport default [{ linterOptions: { noInlineConfig: true } }, js.configs.recommended];\n"}, "parse": {"format": "json", "levels": ["", "messages"], "file": "0.filePath", "rule": "1.ruleId", "message": "1.message", "line": "1.line"}}},
-    "rubocop": {"speed": {"language": "Ruby", "label": "RuboCop", "corpus": "ruby", "files": {".rubocop.yml": "AllCops:\n  TargetRubyVersion: 3.4\n  NewCops: disable\n  SuggestExtensions: false\n"}, "format": ["{prefix}/bin/rubocop", "--only", "Layout", "--cache", "false", "--config", "{prefix}/.rubocop.yml", "-P", "."], "lint": ["{prefix}/bin/rubocop", "--only", "Lint", "--cache", "false", "--config", "{prefix}/.rubocop.yml", "-P", "."]}, "preset": "ruby/rubocop", "catalog": "rubocop", "install": {"gem": "rubocop", "ruby": "3.4.6"}, "fetch": ["tests/conformance/fetch-ruby-corpus.sh"]},
-    "revive": {"speed": {"language": "Go", "label": "revive", "corpus": {"coverage": true, "text": "the Go corpus (Go, Kubernetes, Hugo, Prometheus)"}, "lint": "coverage"}, "preset": "go/revive", "catalog": "revive", "fetch": ["tests/conformance/fetch-go-corpus.sh"], "install": {"release": "https://github.com/mgechev/revive/releases/download/v{version}/{asset}", "assets": {"windows": "revive_windows_amd64.tar.gz", "linux-x86_64": "revive_linux_amd64.tar.gz", "linux-aarch64": "revive_linux_arm64.tar.gz", "darwin-arm64": "revive_darwin_arm64.tar.gz", "darwin-x86_64": "revive_darwin_amd64.tar.gz"}, "exe": "revive"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/go", "glob": ["*.go"]}], "group": "^(go/[^/]+)/", "cwd": "group", "timeout": 3600, "command": ["{exe}", "-formatter", "json", "./..."], "parse": {"format": "json", "levels": [""], "file": "0.Position.Start.Filename", "rule": "0.RuleName", "message": "0.Failure", "line": "0.Position.Start.Line"}}},
-    "cmake-lint": {"speed": {"language": "CMake", "label": "cmake-lint", "corpus": {"coverage": true, "text": "the same corpus with all 9066 files"}, "lint": "coverage"}, "preset": "cmake/cmake-lint", "catalog": "cmake-lint", "install": {"pip": "cmakelang", "dir": "cmakelang"}, "fetch": ["tests/conformance/fetch-cmake-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/cmake", "glob": ["CMakeLists.txt", "*.cmake"]}], "chunk": 100, "timeout": 3600, "unreadable": ["E9999"], "env": {"PYTHONPATH": "{prefix}"}, "command": ["{python}", "{root}/scripts/parity_cmake_lint.py", "{files}"], "parse": {"format": "regex", "pattern": "^(?P<file>.+?):(?P<line>\\d+)(?:,\\d+)?: \\[(?P<rule>[A-Z]\\d{4})\\] (?P<message>.*)$"}}},
-    "typescript-eslint": {"speed": {"language": "JS/TS", "label": "typescript-eslint", "corpus": "ts", "files": {"eslint.config.mjs": "import tseslint from \"typescript-eslint\";\nexport default [...tseslint.configs.recommended];\n"}, "lint": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "{prefix}/eslint.config.mjs", "--no-warn-ignored", "."]}, "preset": "js/typescript-eslint-recommended", "catalog": "typescript-eslint", "install": {"npm": "typescript-eslint", "with": ["eslint@9.39.5"]}, "fetch": ["tests/conformance/fetch-js-corpus.sh"]},
-    "eslint-plugin-vue": {"speed": {"language": "Vue", "label": "eslint-plugin-vue", "corpus": "vue", "files": {"eslint.config.mjs": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\nexport default [...vue.configs[\"flat/recommended\"], { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } }];\n"}, "lint": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "{prefix}/eslint.config.mjs", "--no-warn-ignored", "."]}, "preset": "html/eslint-plugin-vue-recommended", "catalog": "eslint-plugin-vue", "install": {"npm": "eslint-plugin-vue", "with": ["eslint@9.39.5", "typescript-eslint@8.72.2"]}, "fetch": ["tests/conformance/fetch-html-corpus.sh"]},
-    "eslint-plugin-svelte": {"speed": {"language": "Svelte", "label": "eslint-plugin-svelte", "corpus": "svelte", "files": {"eslint.config.mjs": "import svelte from \"eslint-plugin-svelte\";\nimport tseslint from \"typescript-eslint\";\nexport default [...svelte.configs[\"flat/recommended\"], { files: [\"**/*.svelte\"], languageOptions: { parserOptions: { parser: tseslint.parser } } }];\n"}, "lint": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "{prefix}/eslint.config.mjs", "--no-warn-ignored", "."]}, "preset": "html/eslint-plugin-svelte-recommended", "catalog": "eslint-plugin-svelte", "install": {"npm": "eslint-plugin-svelte", "with": ["eslint@9.39.5", "svelte@5.57.3", "typescript-eslint@8.72.2"]}, "fetch": ["tests/conformance/fetch-html-corpus.sh"]},
-    "eslint-jsonc": {"speed": {"language": "JSON", "label": "eslint-plugin-jsonc", "corpus": {"coverage": true, "text": "the JSON files of SchemaStore and the VS Code extension samples"}, "lint": "coverage"}, "preset": "json/eslint-plugin-jsonc-recommended", "catalog": "eslint-plugin-jsonc", "install": {"npm": "eslint-plugin-jsonc", "with": ["eslint@9"]}, "fetch": ["tests/conformance/fetch-json-realworld-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/json-real", "glob": ["*.json"]}], "command": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "eslint.config.mjs", "-f", "json", "--no-warn-ignored", "{files}"], "files": {"eslint.config.mjs": "import jsonc from \"eslint-plugin-jsonc\";\nexport default [{ linterOptions: { noInlineConfig: true } }, ...jsonc.configs[\"flat/recommended-with-jsonc\"]];\n"}, "parse": {"format": "json", "levels": ["", "messages"], "file": "0.filePath", "rule": "1.ruleId", "message": "1.message", "line": "1.line"}}},
-    "stylelint": {"speed": {"language": "CSS", "label": "stylelint", "corpus": {"coverage": true, "text": "the CSS corpus (css-tricks, Bootstrap, and others)"}, "lint": "coverage"}, "preset": "css/stylelint-standard", "catalog": "stylelint", "fetch": ["tests/conformance/fetch-css-corpus.sh"], "install": {"npm": "stylelint", "with": ["stylelint-config-standard@40.0.0"]}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/css", "glob": ["*.css"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/stylelint/bin/stylelint.mjs", "--config", "stylelint.config.mjs", "-f", "json", "{files}"], "files": {"stylelint.config.mjs": "export default { extends: [\"{prefix}/node_modules/stylelint-config-standard\"] };\n"}, "stream": "stderr", "parse": {"format": "json", "levels": ["", "warnings"], "file": "0.source", "rule": "1.rule", "message": "1.text", "line": "1.line"}}},
-    "stylelint-scss": {"speed": {"language": "SCSS", "label": "stylelint-scss", "corpus": "scss", "lint_preset": "css/stylelint-standard", "files": {"stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard-scss\"] };\n"}, "lint": ["node", "{prefix}/node_modules/stylelint/bin/stylelint.mjs", "--config", "{prefix}/stylelint.config.mjs", "--allow-empty-input", "."]}, "catalog": "stylelint-scss", "install": {"npm": "stylelint-scss", "with": ["stylelint@17.16.0", "postcss-scss@4.0.9", "stylelint-config-standard-scss@17.0.0"]}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/css", "glob": ["*.scss"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/stylelint/bin/stylelint.mjs", "--config", "stylelint.config.mjs", "--allow-empty-input", "-f", "json", "{files}"], "files": {"stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard-scss\"] };\n"}, "map_also": ["stylelint"], "stream": "stderr", "parse": {"format": "json", "levels": ["", "warnings"], "file": "0.source", "rule": "1.rule", "message": "1.text", "line": "1.line"}}, "preset": "css/stylelint-standard", "fetch": ["tests/conformance/fetch-css-corpus.sh"]},
-    "stylelint-less": {"speed": {"language": "Less", "label": "stylelint-less", "corpus": "less", "lint_preset": "css/stylelint-standard", "files": {"stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard\"], plugins: [\"stylelint-less\"], customSyntax: \"postcss-less\", rules: { \"less/color-no-invalid-hex\": true, \"less/no-duplicate-variables\": true } };\n"}, "lint": ["node", "{prefix}/node_modules/stylelint/bin/stylelint.mjs", "--config", "{prefix}/stylelint.config.mjs", "--allow-empty-input", "."]}, "catalog": "stylelint-less", "install": {"npm": "stylelint-less", "with": ["stylelint@17.16.0", "postcss-less@7.0.1", "stylelint-config-standard@40.0.0"]}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/css", "glob": ["*.less"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/stylelint/bin/stylelint.mjs", "--config", "stylelint.config.mjs", "--allow-empty-input", "-f", "json", "{files}"], "files": {"stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard\"], plugins: [\"stylelint-less\"], customSyntax: \"postcss-less\", rules: { \"less/color-no-invalid-hex\": true, \"less/no-duplicate-variables\": true } };\n"}, "map_also": ["stylelint"], "stream": "stderr", "parse": {"format": "json", "levels": ["", "warnings"], "file": "0.source", "rule": "1.rule", "message": "1.text", "line": "1.line"}}, "preset": "css/stylelint-standard", "fetch": ["tests/conformance/fetch-css-corpus.sh"]},
-    "html-validate": {"speed": {"language": "HTML", "label": "html-validate", "corpus": {"coverage": true, "text": "the HTML corpus (Prettier tests, mdn learning-area)"}, "lint": "coverage"}, "preset": "html/html-validate-recommended", "catalog": "html-validate", "fetch": ["tests/conformance/fetch-html-corpus.sh"], "install": {"npm": "html-validate"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/html", "glob": ["*.html"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/html-validate/bin/html-validate.mjs", "-c", "htmlvalidate.json", "-f", "json", "{files}"], "files": {"htmlvalidate.json": "{\"extends\": [\"html-validate:recommended\"]}\n"}, "parse": {"format": "json", "levels": ["", "messages"], "file": "0.filePath", "rule": "1.ruleId", "message": "1.message", "line": "1.line"}}},
-    "markdownlint": {"speed": {"language": "Markdown", "label": "markdownlint", "corpus": {"coverage": true, "text": "the dotnet/runtime documentation"}, "lint": "coverage"}, "preset": "markdown/markdownlint", "catalog": "markdownlint", "fetch": ["tests/conformance/fetch-markdown-corpus.sh"], "install": {"npm": "markdownlint-cli2"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/runtime-docs", "glob": ["*.md"]}], "command": ["node", "{prefix}/node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs", "--no-globs", "{files}"], "stream": "stderr", "parse": {"format": "regex", "pattern": "^(?P<file>.+?):(?P<line>\\d+)(?::\\d+)? (?:error )?(?P<rule>MD\\d+)/\\S+ (?P<message>.*)$"}}},
-    "hadolint": {"speed": {"language": "Dockerfile", "label": "hadolint", "corpus": {"coverage": true, "text": "the Dockerfile corpus"}, "lint": "coverage"}, 
+    "graphql-eslint": {
+      "speed": {
+        "language": "GraphQL",
+        "label": "graphql-eslint",
+        "corpus": {
+          "coverage": true,
+          "text": "the GraphQL corpus (GraphiQL, Apollo Federation, graphql-eslint, graphql-js)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "graphql/graphql-eslint-recommended",
+      "catalog": "graphql-eslint",
+      "install": {
+        "npm": "@graphql-eslint/eslint-plugin",
+        "with": ["graphql@16.11.0", "eslint@9"]
+      },
+      "fetch": ["tests/conformance/fetch-graphql-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/graphql",
+            "glob": ["*.graphql", "*.gql"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "eslint.config.mjs",
+          "-f",
+          "json",
+          "--no-warn-ignored",
+          "{files}"
+        ],
+        "files": {
+          "eslint.config.mjs": "import graphql from \"@graphql-eslint/eslint-plugin\";\n// the rules that run without a schema or a document set (the others stop ESLint at load)\nconst free = new Set([\"lone-schema-definition\", \"unique-directive-names\", \"unique-field-definition-names\", \"unique-input-field-names\", \"unique-operation-types\", \"unique-type-names\", \"description-style\", \"input-name\", \"lone-executable-definition\", \"naming-convention\", \"no-anonymous-operations\", \"no-duplicate-fields\", \"no-hashtag-description\", \"no-typename-prefix\", \"relay-connection-types\", \"require-deprecation-date\", \"require-deprecation-reason\", \"require-nullable-fields-with-oneof\", \"require-type-pattern-with-oneof\", \"unique-enum-value-names\"].map((n) => `@graphql-eslint/${n}`));\nconst recommended = { ...graphql.configs[\"flat/schema-recommended\"].rules, ...graphql.configs[\"flat/operations-recommended\"].rules };\nconst rules = Object.fromEntries(Object.entries(recommended).filter(([n]) => free.has(n)));\nexport default [{ linterOptions: { noInlineConfig: true }, files: [\"**/*.graphql\", \"**/*.gql\"], languageOptions: { parser: graphql.parser }, plugins: { \"@graphql-eslint\": graphql }, rules }];\n"
+        },
+        "parse": {
+          "format": "json",
+          "levels": ["", "messages"],
+          "file": "0.filePath",
+          "rule": "1.ruleId",
+          "message": "1.message",
+          "line": "1.line",
+          "rule_sub": ["^@graphql-eslint/", ""]
+        }
+      }
+    },
+    "ruff": {
+      "preset": "python/ruff",
+      "catalog": "ruff",
+      "install": "ruff",
+      "fetch": ["tests/conformance/fetch-python-corpus.sh"],
+      "command": [
+        "{python}",
+        "-m",
+        "ruff",
+        "check",
+        "--isolated",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "--exit-zero",
+        "--target-version",
+        "py314"
+      ],
+      "env": { "PYTHONPATH": "{prefix}" }
+    },
+    "ruff-notebook": {
+      "readme": false,
+      "preset": "python/ruff",
+      "catalog": "ruff",
+      "install": "ruff",
+      "fetch": ["tests/conformance/fetch-jupyter-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/jupyter",
+            "select": "evidence_jupyter"
+          }
+        ],
+        "reference_parser": [
+          "{python}",
+          "-c",
+          "import sys, json; json.load(open(sys.argv[1], encoding='utf-8'))",
+          "{file}"
+        ],
+        "command": [
+          "{python}",
+          "-m",
+          "ruff",
+          "check",
+          "--isolated",
+          "--no-cache",
+          "--output-format",
+          "json",
+          "--exit-zero",
+          "--target-version",
+          "py314",
+          "{files}"
+        ],
+        "env": { "PYTHONPATH": "{prefix}" },
+        "parse": {
+          "format": "json",
+          "levels": [""],
+          "file": "0.filename",
+          "rule": "0.code",
+          "message": "0.message",
+          "line": "0.location.row",
+          "cell": "0.cell"
+        }
+      }
+    },
+    "yamllint": {
+      "speed": {
+        "language": "YAML",
+        "label": "yamllint",
+        "corpus": {
+          "coverage": true,
+          "text": "the GitHub Actions workflows of real repositories and the yaml-test-suite cases"
+        },
+        "lint": "coverage"
+      },
+      "preset": "yaml/yamllint",
+      "catalog": "yamllint",
+      "fetch": [
+        "tests/conformance/fetch-github-actions-corpus.sh",
+        "tests/conformance/fetch-yaml-corpus.sh"
+      ],
+      "install": { "pip": "yamllint" },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/github-actions",
+            "glob": ["*.yml", "*.yaml"]
+          },
+          {
+            "dir": "tests/conformance/corpus/yaml-test-suite",
+            "glob": ["in.yaml"]
+          }
+        ],
+        "invalid_marker": "error",
+        "unreadable": ["syntax"],
+        "reference_parser": [
+          "{python}",
+          "-c",
+          "import sys, yaml; list(yaml.safe_load_all(open(sys.argv[1], encoding='utf-8')))",
+          "{file}"
+        ],
+        "command": ["{python}", "-m", "yamllint", "-f", "parsable", "{files}"],
+        "env": { "PYTHONPATH": "{prefix}" },
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>[^:]+):(?P<line>\\d+):\\d+: \\[(?:error|warning)\\] (?P<message>.*) \\((?P<rule>[\\w-]+)\\)$",
+          "rule_message": {
+            "^missing starting space in comment": "comments.require-starting-space"
+          }
+        }
+      }
+    },
+    "eslint": {
+      "speed": {
+        "language": "JS/TS",
+        "label": "ESLint",
+        "corpus": "js",
+        "files": {
+          "eslint.config.mjs": "import js from \"@eslint/js\";\nexport default [js.configs.recommended];\n"
+        },
+        "lint": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "{prefix}/eslint.config.mjs",
+          "--no-warn-ignored",
+          "."
+        ]
+      },
+      "preset": "js/eslint-recommended",
+      "catalog": "eslint",
+      "install": { "npm": "eslint" },
+      "fetch": ["tests/conformance/fetch-js-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/js",
+            "glob": ["*.js"],
+            "skip": ["prettier/"],
+            "esm": [".mjs", ".cjs"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "eslint.config.mjs",
+          "-f",
+          "json",
+          "--no-warn-ignored",
+          "{files}"
+        ],
+        "files": {
+          "eslint.config.mjs": "import js from \"@eslint/js\";\nexport default [js.configs.recommended];\n"
+        },
+        "parse": {
+          "format": "json",
+          "rule_message": { "^Definition for rule": "None" },
+          "levels": ["", "messages"],
+          "file": "0.filePath",
+          "rule": "1.ruleId",
+          "message": "1.message",
+          "line": "1.line"
+        }
+      }
+    },
+    "rubocop": {
+      "speed": {
+        "language": "Ruby",
+        "label": "RuboCop",
+        "corpus": "ruby",
+        "files": {
+          ".rubocop.yml": "AllCops:\n  TargetRubyVersion: 3.4\n  NewCops: disable\n  SuggestExtensions: false\n"
+        },
+        "format": [
+          "{prefix}/bin/rubocop",
+          "--only",
+          "Layout",
+          "--cache",
+          "false",
+          "--config",
+          "{prefix}/.rubocop.yml",
+          "-P",
+          "."
+        ],
+        "lint": [
+          "{prefix}/bin/rubocop",
+          "--only",
+          "Lint",
+          "--cache",
+          "false",
+          "--config",
+          "{prefix}/.rubocop.yml",
+          "-P",
+          "."
+        ]
+      },
+      "preset": "ruby/rubocop",
+      "catalog": "rubocop",
+      "install": { "gem": "rubocop", "ruby": "3.4.6" },
+      "fetch": ["tests/conformance/fetch-ruby-corpus.sh"]
+    },
+    "revive": {
+      "speed": {
+        "language": "Go",
+        "label": "revive",
+        "corpus": {
+          "coverage": true,
+          "text": "the Go corpus (Go, Kubernetes, Hugo, Prometheus)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "go/revive",
+      "catalog": "revive",
+      "fetch": ["tests/conformance/fetch-go-corpus.sh"],
+      "install": {
+        "release": "https://github.com/mgechev/revive/releases/download/v{version}/{asset}",
+        "assets": {
+          "windows": "revive_windows_amd64.tar.gz",
+          "linux-x86_64": "revive_linux_amd64.tar.gz",
+          "linux-aarch64": "revive_linux_arm64.tar.gz",
+          "darwin-arm64": "revive_darwin_arm64.tar.gz",
+          "darwin-x86_64": "revive_darwin_amd64.tar.gz"
+        },
+        "exe": "revive"
+      },
+      "coverage": {
+        "corpus": [{ "dir": "tests/conformance/corpus/go", "glob": ["*.go"] }],
+        "group": "^(go/[^/]+)/",
+        "cwd": "group",
+        "timeout": 3600,
+        "command": ["{exe}", "-formatter", "json", "./..."],
+        "parse": {
+          "format": "json",
+          "levels": [""],
+          "file": "0.Position.Start.Filename",
+          "rule": "0.RuleName",
+          "message": "0.Failure",
+          "line": "0.Position.Start.Line"
+        }
+      }
+    },
+    "cmake-lint": {
+      "speed": {
+        "language": "CMake",
+        "label": "cmake-lint",
+        "corpus": {
+          "coverage": true,
+          "text": "the same corpus with all 9066 files"
+        },
+        "lint": "coverage"
+      },
+      "preset": "cmake/cmake-lint",
+      "catalog": "cmake-lint",
+      "install": { "pip": "cmakelang", "dir": "cmakelang" },
+      "fetch": ["tests/conformance/fetch-cmake-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/cmake",
+            "glob": ["CMakeLists.txt", "*.cmake"]
+          }
+        ],
+        "chunk": 100,
+        "timeout": 3600,
+        "unreadable": ["E9999"],
+        "env": { "PYTHONPATH": "{prefix}" },
+        "command": [
+          "{python}",
+          "{root}/scripts/parity_cmake_lint.py",
+          "{files}"
+        ],
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>.+?):(?P<line>\\d+)(?:,\\d+)?: \\[(?P<rule>[A-Z]\\d{4})\\] (?P<message>.*)$"
+        }
+      }
+    },
+    "typescript-eslint": {
+      "speed": {
+        "language": "JS/TS",
+        "label": "typescript-eslint",
+        "corpus": "ts",
+        "files": {
+          "eslint.config.mjs": "import tseslint from \"typescript-eslint\";\nexport default [...tseslint.configs.recommended];\n"
+        },
+        "lint": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "{prefix}/eslint.config.mjs",
+          "--no-warn-ignored",
+          "."
+        ]
+      },
+      "preset": "js/typescript-eslint-recommended",
+      "catalog": "typescript-eslint",
+      "install": { "npm": "typescript-eslint", "with": ["eslint@9.39.5"] },
+      "fetch": ["tests/conformance/fetch-js-corpus.sh"]
+    },
+    "eslint-plugin-vue": {
+      "speed": {
+        "language": "Vue",
+        "label": "eslint-plugin-vue",
+        "corpus": "vue",
+        "files": {
+          "eslint.config.mjs": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\nexport default [...vue.configs[\"flat/recommended\"], { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } }];\n"
+        },
+        "lint": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "{prefix}/eslint.config.mjs",
+          "--no-warn-ignored",
+          "."
+        ]
+      },
+      "preset": "html/eslint-plugin-vue-recommended",
+      "catalog": "eslint-plugin-vue",
+      "install": {
+        "npm": "eslint-plugin-vue",
+        "with": ["eslint@9.39.5", "typescript-eslint@8.72.2"]
+      },
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"]
+    },
+    "eslint-plugin-svelte": {
+      "speed": {
+        "language": "Svelte",
+        "label": "eslint-plugin-svelte",
+        "corpus": "svelte",
+        "files": {
+          "eslint.config.mjs": "import svelte from \"eslint-plugin-svelte\";\nimport tseslint from \"typescript-eslint\";\nexport default [...svelte.configs[\"flat/recommended\"], { files: [\"**/*.svelte\"], languageOptions: { parserOptions: { parser: tseslint.parser } } }];\n"
+        },
+        "lint": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "{prefix}/eslint.config.mjs",
+          "--no-warn-ignored",
+          "."
+        ]
+      },
+      "preset": "html/eslint-plugin-svelte-recommended",
+      "catalog": "eslint-plugin-svelte",
+      "install": {
+        "npm": "eslint-plugin-svelte",
+        "with": ["eslint@9.39.5", "svelte@5.57.3", "typescript-eslint@8.72.2"]
+      },
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"]
+    },
+    "eslint-jsonc": {
+      "speed": {
+        "language": "JSON",
+        "label": "eslint-plugin-jsonc",
+        "corpus": {
+          "coverage": true,
+          "text": "the JSON files of SchemaStore and the VS Code extension samples"
+        },
+        "lint": "coverage"
+      },
+      "preset": "json/eslint-plugin-jsonc-recommended",
+      "catalog": "eslint-plugin-jsonc",
+      "install": { "npm": "eslint-plugin-jsonc", "with": ["eslint@9"] },
+      "fetch": ["tests/conformance/fetch-json-realworld-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/json-real", "glob": ["*.json"] }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "eslint.config.mjs",
+          "-f",
+          "json",
+          "--no-warn-ignored",
+          "{files}"
+        ],
+        "files": {
+          "eslint.config.mjs": "import jsonc from \"eslint-plugin-jsonc\";\nexport default [{ linterOptions: { noInlineConfig: true } }, ...jsonc.configs[\"flat/recommended-with-jsonc\"]];\n"
+        },
+        "parse": {
+          "format": "json",
+          "levels": ["", "messages"],
+          "file": "0.filePath",
+          "rule": "1.ruleId",
+          "message": "1.message",
+          "line": "1.line"
+        }
+      }
+    },
+    "stylelint": {
+      "speed": {
+        "language": "CSS",
+        "label": "stylelint",
+        "corpus": {
+          "coverage": true,
+          "text": "the CSS corpus (css-tricks, Bootstrap, and others)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "css/stylelint-standard",
+      "catalog": "stylelint",
+      "fetch": ["tests/conformance/fetch-css-corpus.sh"],
+      "install": {
+        "npm": "stylelint",
+        "with": ["stylelint-config-standard@40.0.0"]
+      },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/css",
+            "glob": ["*.css"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/stylelint/bin/stylelint.mjs",
+          "--config",
+          "stylelint.config.mjs",
+          "-f",
+          "json",
+          "{files}"
+        ],
+        "files": {
+          "stylelint.config.mjs": "export default { extends: [\"{prefix}/node_modules/stylelint-config-standard\"] };\n"
+        },
+        "stream": "stderr",
+        "parse": {
+          "format": "json",
+          "levels": ["", "warnings"],
+          "file": "0.source",
+          "rule": "1.rule",
+          "message": "1.text",
+          "line": "1.line"
+        }
+      }
+    },
+    "stylelint-scss": {
+      "speed": {
+        "language": "SCSS",
+        "label": "stylelint-scss",
+        "corpus": "scss",
+        "lint_preset": "css/stylelint-standard",
+        "files": {
+          "stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard-scss\"] };\n"
+        },
+        "lint": [
+          "node",
+          "{prefix}/node_modules/stylelint/bin/stylelint.mjs",
+          "--config",
+          "{prefix}/stylelint.config.mjs",
+          "--allow-empty-input",
+          "."
+        ]
+      },
+      "catalog": "stylelint-scss",
+      "install": {
+        "npm": "stylelint-scss",
+        "with": [
+          "stylelint@17.16.0",
+          "postcss-scss@4.0.9",
+          "stylelint-config-standard-scss@17.0.0"
+        ]
+      },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/css",
+            "glob": ["*.scss"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/stylelint/bin/stylelint.mjs",
+          "--config",
+          "stylelint.config.mjs",
+          "--allow-empty-input",
+          "-f",
+          "json",
+          "{files}"
+        ],
+        "files": {
+          "stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard-scss\"] };\n"
+        },
+        "map_also": ["stylelint"],
+        "stream": "stderr",
+        "parse": {
+          "format": "json",
+          "levels": ["", "warnings"],
+          "file": "0.source",
+          "rule": "1.rule",
+          "message": "1.text",
+          "line": "1.line"
+        }
+      },
+      "preset": "css/stylelint-standard",
+      "fetch": ["tests/conformance/fetch-css-corpus.sh"]
+    },
+    "stylelint-less": {
+      "speed": {
+        "language": "Less",
+        "label": "stylelint-less",
+        "corpus": "less",
+        "lint_preset": "css/stylelint-standard",
+        "files": {
+          "stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard\"], plugins: [\"stylelint-less\"], customSyntax: \"postcss-less\", rules: { \"less/color-no-invalid-hex\": true, \"less/no-duplicate-variables\": true } };\n"
+        },
+        "lint": [
+          "node",
+          "{prefix}/node_modules/stylelint/bin/stylelint.mjs",
+          "--config",
+          "{prefix}/stylelint.config.mjs",
+          "--allow-empty-input",
+          "."
+        ]
+      },
+      "catalog": "stylelint-less",
+      "install": {
+        "npm": "stylelint-less",
+        "with": [
+          "stylelint@17.16.0",
+          "postcss-less@7.0.1",
+          "stylelint-config-standard@40.0.0"
+        ]
+      },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/css",
+            "glob": ["*.less"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/stylelint/bin/stylelint.mjs",
+          "--config",
+          "stylelint.config.mjs",
+          "--allow-empty-input",
+          "-f",
+          "json",
+          "{files}"
+        ],
+        "files": {
+          "stylelint.config.mjs": "export default { extends: [\"stylelint-config-standard\"], plugins: [\"stylelint-less\"], customSyntax: \"postcss-less\", rules: { \"less/color-no-invalid-hex\": true, \"less/no-duplicate-variables\": true } };\n"
+        },
+        "map_also": ["stylelint"],
+        "stream": "stderr",
+        "parse": {
+          "format": "json",
+          "levels": ["", "warnings"],
+          "file": "0.source",
+          "rule": "1.rule",
+          "message": "1.text",
+          "line": "1.line"
+        }
+      },
+      "preset": "css/stylelint-standard",
+      "fetch": ["tests/conformance/fetch-css-corpus.sh"]
+    },
+    "html-validate": {
+      "speed": {
+        "language": "HTML",
+        "label": "html-validate",
+        "corpus": {
+          "coverage": true,
+          "text": "the HTML corpus (Prettier tests, mdn learning-area)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "html/html-validate-recommended",
+      "catalog": "html-validate",
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"],
+      "install": { "npm": "html-validate" },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/html",
+            "glob": ["*.html"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/html-validate/bin/html-validate.mjs",
+          "-c",
+          "htmlvalidate.json",
+          "-f",
+          "json",
+          "{files}"
+        ],
+        "files": {
+          "htmlvalidate.json": "{\"extends\": [\"html-validate:recommended\"]}\n"
+        },
+        "parse": {
+          "format": "json",
+          "levels": ["", "messages"],
+          "file": "0.filePath",
+          "rule": "1.ruleId",
+          "message": "1.message",
+          "line": "1.line"
+        }
+      }
+    },
+    "markdownlint": {
+      "speed": {
+        "language": "Markdown",
+        "label": "markdownlint",
+        "corpus": {
+          "coverage": true,
+          "text": "the dotnet/runtime documentation"
+        },
+        "lint": "coverage"
+      },
+      "preset": "markdown/markdownlint",
+      "catalog": "markdownlint",
+      "fetch": ["tests/conformance/fetch-markdown-corpus.sh"],
+      "install": { "npm": "markdownlint-cli2" },
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/runtime-docs", "glob": ["*.md"] }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs",
+          "--no-globs",
+          "{files}"
+        ],
+        "stream": "stderr",
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>.+?):(?P<line>\\d+)(?::\\d+)? (?:error )?(?P<rule>MD\\d+)/\\S+ (?P<message>.*)$"
+        }
+      }
+    },
+    "hadolint": {
+      "speed": {
+        "language": "Dockerfile",
+        "label": "hadolint",
+        "corpus": { "coverage": true, "text": "the Dockerfile corpus" },
+        "lint": "coverage"
+      },
       "preset": ["dockerfile/hadolint", "shell/shellcheck"],
-      "catalog": "hadolint", "fetch": ["tests/conformance/fetch-dockerfile-corpus.sh"],
+      "catalog": "hadolint",
+      "fetch": ["tests/conformance/fetch-dockerfile-corpus.sh"],
       "install": {
         "release": "https://github.com/hadolint/hadolint/releases/download/v{version}/{asset}",
         "assets": {
@@ -512,11 +2453,48 @@
         },
         "exe": "hadolint"
       },
-      "coverage": {"corpus": [{"dir": "tests/conformance/corpus/dockerfile", "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]}], "command": ["{exe}", "--no-fail", "--no-color", "-f", "json", "{files}"], "parse": {"format": "json", "levels": [""], "file": "0.file", "rule": "0.code", "message": "0.message", "line": "0.line"}, "map_also": ["shellcheck"], "instruction": {"rule_prefix": "SC", "continuation": "\\"}}
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/dockerfile",
+            "glob": [
+              "Dockerfile",
+              "Dockerfile.*",
+              "*.Dockerfile",
+              "*.dockerfile"
+            ]
+          }
+        ],
+        "command": [
+          "{exe}",
+          "--no-fail",
+          "--no-color",
+          "-f",
+          "json",
+          "{files}"
+        ],
+        "parse": {
+          "format": "json",
+          "levels": [""],
+          "file": "0.file",
+          "rule": "0.code",
+          "message": "0.message",
+          "line": "0.line"
+        },
+        "map_also": ["shellcheck"],
+        "instruction": { "rule_prefix": "SC", "continuation": "\\" }
+      }
     },
-    "shellcheck": {"speed": {"language": "Shell", "label": "ShellCheck", "corpus": {"coverage": true, "text": "the shell script corpus"}, "lint": "coverage"}, 
+    "shellcheck": {
+      "speed": {
+        "language": "Shell",
+        "label": "ShellCheck",
+        "corpus": { "coverage": true, "text": "the shell script corpus" },
+        "lint": "coverage"
+      },
       "preset": "shell/shellcheck",
-      "catalog": "shellcheck", "fetch": ["tests/conformance/fetch-shell-corpus.sh"],
+      "catalog": "shellcheck",
+      "fetch": ["tests/conformance/fetch-shell-corpus.sh"],
       "install": {
         "release": "https://github.com/koalaman/shellcheck/releases/download/v{version}/{asset}",
         "assets": {
@@ -528,9 +2506,38 @@
         },
         "exe": "shellcheck"
       },
-      "coverage": {"corpus": [{"dir": "tests/conformance/corpus/shell", "glob": ["*.sh", "*.bash"]}], "command": ["{exe}", "-f", "json", "{files}"], "chunk": 1, "timeout": 120, "memory_gb": 4, "parse": {"format": "json", "levels": [""], "file": "0.file", "rule": "0.code", "message": "0.message", "line": "0.line", "rule_prefix": "SC"}}
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/shell",
+            "glob": ["*.sh", "*.bash"]
+          }
+        ],
+        "command": ["{exe}", "-f", "json", "{files}"],
+        "chunk": 1,
+        "timeout": 120,
+        "memory_gb": 4,
+        "parse": {
+          "format": "json",
+          "levels": [""],
+          "file": "0.file",
+          "rule": "0.code",
+          "message": "0.message",
+          "line": "0.line",
+          "rule_prefix": "SC"
+        }
+      }
     },
-    "actionlint": {"speed": {"language": "GitHub Actions", "label": "actionlint", "corpus": {"coverage": true, "text": "the GitHub Actions workflows of real repositories"}, "lint": "coverage"}, 
+    "actionlint": {
+      "speed": {
+        "language": "GitHub Actions",
+        "label": "actionlint",
+        "corpus": {
+          "coverage": true,
+          "text": "the GitHub Actions workflows of real repositories"
+        },
+        "lint": "coverage"
+      },
       "preset": "github-actions/actionlint",
       "catalog": "actionlint",
       "install": {
@@ -545,11 +2552,78 @@
         "exe": "actionlint"
       },
       "fetch": ["tests/conformance/fetch-github-actions-corpus.sh"],
-      "coverage": {"corpus": [{"dir": "tests/conformance/corpus/github-actions", "glob": ["*.yml", "*.yaml"], "into": ".github/workflows"}], "command": ["{exe}", "-no-color", "-format", "{{{{json .}}}}", "-shellcheck=", "-pyflakes=", "{files}"], "chunk": 1, "parse": {"format": "json", "levels": [""], "file": "0.filepath", "rule_fn": "actionlint", "message": "0.message", "line": "0.line"}}
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/github-actions",
+            "glob": ["*.yml", "*.yaml"],
+            "into": ".github/workflows"
+          }
+        ],
+        "command": [
+          "{exe}",
+          "-no-color",
+          "-format",
+          "{{{{json .}}}}",
+          "-shellcheck=",
+          "-pyflakes=",
+          "{files}"
+        ],
+        "chunk": 1,
+        "parse": {
+          "format": "json",
+          "levels": [""],
+          "file": "0.filepath",
+          "rule_fn": "actionlint",
+          "message": "0.message",
+          "line": "0.line"
+        }
+      }
     },
-    "checkmake": {"speed": {"language": "Makefile", "label": "checkmake", "corpus": {"coverage": true, "text": "the Makefile corpus"}, "lint": "coverage"}, 
+    "cppcheck": {
+      "preset": "cpp/cppcheck",
+      "catalog": "cppcheck",
+      "install": {
+        "pip": "cppcheck",
+        "dir": "cppcheck",
+        "exe": "cppcheck/Cppcheck/cppcheck"
+      },
+      "fetch": ["tests/conformance/fetch-cpp-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/cpp",
+            "glob": ["*.c", "*.h", "*.cpp", "*.hpp", "*.cc"]
+          }
+        ],
+        "command": [
+          "{exe}",
+          "--inline-suppr",
+          "--quiet",
+          "--template={{file}}|{{line}}|{{id}}|{{severity}}|{{message}}",
+          "{files}"
+        ],
+        "chunk": 25,
+        "jobs": 8,
+        "timeout": 3600,
+        "memory_gb": 4,
+        "stream": "stderr",
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>[^|]+)\\|(?P<line>\\d+)\\|(?P<rule>[A-Za-z0-9_]+)\\|[a-z]+\\|(?P<message>.*)$"
+        }
+      }
+    },
+    "checkmake": {
+      "speed": {
+        "language": "Makefile",
+        "label": "checkmake",
+        "corpus": { "coverage": true, "text": "the Makefile corpus" },
+        "lint": "coverage"
+      },
       "preset": "makefile/checkmake",
-      "catalog": "checkmake", "fetch": ["tests/conformance/fetch-makefile-corpus.sh"],
+      "catalog": "checkmake",
+      "fetch": ["tests/conformance/fetch-makefile-corpus.sh"],
       "install": {
         "release": "https://github.com/checkmake/checkmake/releases/download/v{version}/{asset}",
         "assets": {
@@ -561,83 +2635,1270 @@
         },
         "exe": "checkmake"
       },
-      "coverage": {"corpus": [{"dir": "tests/conformance/corpus/makefile", "glob": ["Makefile", "makefile"]}], "command": ["{exe}", "--format", "{{{{.FileName}}}}|||{{{{.Rule}}}}|||{{{{.LineNumber}}}}|||{{{{.Violation}}}}", "{files}"], "parse": {"format": "regex", "pattern": "^(?P<file>.+?)\\|\\|\\|(?P<rule>[^|]+)\\|\\|\\|(?P<line>\\d+)\\|\\|\\|(?P<message>.*)$"}}
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/makefile",
+            "glob": ["Makefile", "makefile"]
+          }
+        ],
+        "command": [
+          "{exe}",
+          "--format",
+          "{{{{.FileName}}}}|||{{{{.Rule}}}}|||{{{{.LineNumber}}}}|||{{{{.Violation}}}}",
+          "{files}"
+        ],
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>.+?)\\|\\|\\|(?P<rule>[^|]+)\\|\\|\\|(?P<line>\\d+)\\|\\|\\|(?P<message>.*)$"
+        }
+      }
     },
-    "blinter": {"preset": "batch/blinter", "catalog": "blinter", "fetch": ["tests/conformance/fetch-batchfile-corpus.sh"], "install": {"pip": "blinter"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/batchfile", "glob": ["*.bat", "*.cmd"], "skip": ["/openmp/libompd/test/"]}], "heldout": ["Microsoft-Activation-Scripts", "choco", "cpython", "aspnetcore", "elasticsearch", "gradle", "kafka", "rust", "spark", "tomcat", "tron", "vim", "wireshark", "runtime", "terminal"], "command": ["{python}", "-m", "blinter", ".", "--no-config", "--format", "json", "--fail-on", "none"], "timeout": 3600, "env": {"PYTHONPATH": "{prefix}"}, "parse": {"format": "json", "levels": ["issues"], "file": "0.file", "rule": "0.code", "message": "0.name", "line": "0.line"}}},
-    "buf": {"preset": "protobuf/buf-standard", "catalog": "buf", "fetch": ["tests/conformance/fetch-proto-corpus.sh"], "install": "buf", "coverage": {"corpus": [{"dir": "tests/conformance/corpus/proto/googleapis", "glob": ["*.proto"], "skip": ["preview/"], "as": "googleapis"}, {"dir": "tests/conformance/corpus/proto/googleapis/preview", "glob": ["*.proto"], "as": "googleapis-preview"}, {"dir": "tests/conformance/corpus/proto/protobuf/src", "glob": ["*.proto"], "as": "protobuf/src"}, {"dir": "tests/conformance/corpus/proto/protobuf/conformance", "glob": ["*.proto"], "as": "protobuf/conformance"}, {"dir": "tests/conformance/corpus/proto/protobuf/editions/golden", "glob": ["*.proto"], "as": "protobuf/golden"}, {"dir": "tests/conformance/corpus/proto/protobuf/csharp/compatibility_tests/v3.0.0", "glob": ["*.proto"], "as": "protobuf/csharp"}, {"dir": "tests/conformance/corpus/proto/grpc/src/proto", "glob": ["*.proto"], "as": "grpc"}], "group": "^(googleapis-preview|googleapis|grpc|protobuf/\\w+)/", "cwd": "group", "command": ["{exe}", "lint", "--error-format=json", "--config", "{work}/buf.yaml", "--path", "{files}"], "chunk": 1, "unreadable": ["COMPILE"], "files": {"buf.yaml": "version: v2\nlint:\n  use:\n    - STANDARD\n"}, "group_files": {"buf.yaml": "version: v2\nlint:\n  use:\n    - STANDARD\n"}, "parse": {"format": "jsonl", "levels": [""], "file": "0.path", "rule": "0.type", "message": "0.message", "line": "0.start_line"}}},
-    "psscriptanalyzer": {"speed": {"language": "PowerShell", "label": "PSScriptAnalyzer", "corpus": {"coverage": true}, "lint": ["pwsh", "-NoProfile", "-File", "{root}/scripts/parity_psscriptanalyzer.ps1", "{prefix}", "run", "*", "{work}/c"]}, 
+    "blinter": {
+      "preset": "batch/blinter",
+      "catalog": "blinter",
+      "fetch": ["tests/conformance/fetch-batchfile-corpus.sh"],
+      "install": { "pip": "blinter" },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/batchfile",
+            "glob": ["*.bat", "*.cmd"],
+            "skip": ["/openmp/libompd/test/"]
+          }
+        ],
+        "heldout": [
+          "Microsoft-Activation-Scripts",
+          "choco",
+          "cpython",
+          "aspnetcore",
+          "elasticsearch",
+          "gradle",
+          "kafka",
+          "rust",
+          "spark",
+          "tomcat",
+          "tron",
+          "vim",
+          "wireshark",
+          "runtime",
+          "terminal"
+        ],
+        "command": [
+          "{python}",
+          "-m",
+          "blinter",
+          ".",
+          "--no-config",
+          "--format",
+          "json",
+          "--fail-on",
+          "none"
+        ],
+        "timeout": 3600,
+        "env": { "PYTHONPATH": "{prefix}" },
+        "parse": {
+          "format": "json",
+          "levels": ["issues"],
+          "file": "0.file",
+          "rule": "0.code",
+          "message": "0.name",
+          "line": "0.line"
+        }
+      }
+    },
+    "ansible-lint": {
+      "preset": "yaml/ansible-lint",
+      "catalog": "ansible-lint",
+      "fetch": ["tests/conformance/fetch-ansible-corpus.sh"],
+      "install": { "pip": "ansible-lint", "dir": "ansiblelint" },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/ansible",
+            "select": "evidence_ansible"
+          }
+        ],
+        "heldout": [
+          "ansible-collections__ansible.netcommon",
+          "ansible-collections__ansible.posix",
+          "ansible-collections__cisco.ios",
+          "ansible-collections__community.general",
+          "ansible-collections__community.grafana",
+          "ansible-collections__community.mongodb",
+          "ansible-collections__community.mysql",
+          "ansible-collections__community.zabbix",
+          "ansible-community__molecule",
+          "ansible__ansible-examples",
+          "ansible__awx",
+          "ceph__ceph-ansible",
+          "cloudalchemy__ansible-prometheus",
+          "geerlingguy__ansible-role-apache",
+          "geerlingguy__ansible-role-certbot",
+          "geerlingguy__ansible-role-docker",
+          "geerlingguy__ansible-role-nginx",
+          "geerlingguy__ansible-role-php",
+          "geerlingguy__ansible-role-postgresql",
+          "mrlesmithjr__ansible-mariadb-galera-cluster",
+          "oVirt__ovirt-ansible-collection",
+          "openstack__kolla-ansible",
+          "openstack__openstack-ansible",
+          "prometheus-community__ansible",
+          "redhat-cop__infra.aap_configuration",
+          "robertdebock__ansible-role-docker",
+          "theforeman__foreman-ansible-modules",
+          "trailofbits__algo"
+        ],
+        "group": "^(ansible/[^/]+)/",
+        "cwd": "group",
+        "jobs": 6,
+        "ok_codes": [0, 2],
+        "timeout": 3000,
+        "command": [
+          "{python}",
+          "-m",
+          "ansiblelint",
+          "--nocolor",
+          "-q",
+          "--offline",
+          "-f",
+          "pep8",
+          "{files}"
+        ],
+        "env": {
+          "PYTHONPATH": "{prefix}",
+          "PATH": "{prefix}/bin:/usr/local/bin:/usr/bin:/bin",
+          "HOME": "{prefix}/home",
+          "NO_COLOR": "1"
+        },
+        "dirs": ["{prefix}/home"],
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>[^:]+):(?P<line>\\d+)(?::\\d+)?: (?P<rule>[a-z][\\w-]*(?:\\[[\\w-]+\\])?)"
+        }
+      }
+    },
+    "kubeconform": {
+      "preset": "yaml/kubernetes",
+      "catalog": "kubeconform",
+      "fetch": ["tests/conformance/fetch-kubernetes-corpus.sh"],
+      "install": {
+        "release": "https://github.com/yannh/kubeconform/releases/download/v{version}/{asset}",
+        "assets": {
+          "linux-x86_64": "kubeconform-linux-amd64.tar.gz",
+          "linux-aarch64": "kubeconform-linux-arm64.tar.gz",
+          "darwin-arm64": "kubeconform-darwin-arm64.tar.gz",
+          "darwin-x86_64": "kubeconform-darwin-amd64.tar.gz",
+          "windows": "kubeconform-windows-amd64.zip"
+        },
+        "exe": "kubeconform"
+      },
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/kubernetes",
+            "select": "evidence_kubernetes"
+          }
+        ],
+        "heldout": [
+          "Azure-Samples__aks-store-demo",
+          "GoogleCloudPlatform__kubernetes-engine-samples",
+          "GoogleCloudPlatform__microservices-demo",
+          "JJGadgets__Biohazard",
+          "argoproj__argocd-example-apps",
+          "aws-samples__eks-workshop-v2",
+          "bjw-s-labs__home-ops",
+          "external-secrets__external-secrets",
+          "flannel-io__flannel",
+          "haproxytech__kubernetes-ingress",
+          "hashicorp__vault-k8s",
+          "istio__istio",
+          "jaegertracing__jaeger-operator",
+          "k3s-io__k3s",
+          "kserve__kserve",
+          "kubeflow__manifests",
+          "kubernetes-sigs__aws-load-balancer-controller",
+          "kubernetes-sigs__descheduler",
+          "kubernetes-sigs__external-dns",
+          "kubernetes-sigs__gateway-api",
+          "kubernetes-sigs__kueue",
+          "kubernetes-sigs__kwok",
+          "kubernetes-sigs__secrets-store-csi-driver",
+          "kubernetes__dashboard",
+          "kubernetes__ingress-nginx",
+          "kubernetes__website",
+          "nginxinc__kubernetes-ingress",
+          "onedr0p__home-ops",
+          "projectcalico__calico",
+          "prometheus-operator__prometheus-operator",
+          "szinn__k8s-homelab",
+          "tektoncd__catalog",
+          "tektoncd__pipeline",
+          "tilt-dev__tilt",
+          "toboshii__home-ops",
+          "xunholy__k8s-gitops",
+          "zalando__postgres-operator"
+        ],
+        "chunk": 1,
+        "jobs": 8,
+        "dirs": ["{prefix}/schema-cache"],
+        "command": [
+          "{exe}",
+          "-output",
+          "json",
+          "-cache",
+          "{prefix}/schema-cache",
+          "{files}"
+        ],
+        "parse": {
+          "format": "json",
+          "levels": ["resources"],
+          "file": "0.filename",
+          "rule_fn": "kubeconform",
+          "message": "0.msg",
+          "place": { "kind": "0.kind", "name": "0.name" }
+        }
+      }
+    },
+    "kube-linter": {
+      "preset": "yaml/kubernetes",
+      "catalog": "kube-linter",
+      "fetch": ["tests/conformance/fetch-kubernetes-corpus.sh"],
+      "install": {
+        "release": "https://github.com/stackrox/kube-linter/releases/download/v{version}/{asset}",
+        "assets": {
+          "linux-x86_64": "kube-linter-linux.tar.gz",
+          "linux-aarch64": "kube-linter-linux_arm64.tar.gz",
+          "darwin-arm64": "kube-linter-darwin_arm64.tar.gz",
+          "darwin-x86_64": "kube-linter-darwin.tar.gz",
+          "windows": "kube-linter-windows.zip"
+        },
+        "exe": "kube-linter"
+      },
+      "coverage": {
+        "names": false,
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/kubernetes",
+            "select": "evidence_kubernetes"
+          }
+        ],
+        "heldout": [
+          "Azure-Samples__aks-store-demo",
+          "GoogleCloudPlatform__kubernetes-engine-samples",
+          "GoogleCloudPlatform__microservices-demo",
+          "JJGadgets__Biohazard",
+          "argoproj__argocd-example-apps",
+          "aws-samples__eks-workshop-v2",
+          "bjw-s-labs__home-ops",
+          "external-secrets__external-secrets",
+          "flannel-io__flannel",
+          "haproxytech__kubernetes-ingress",
+          "hashicorp__vault-k8s",
+          "istio__istio",
+          "jaegertracing__jaeger-operator",
+          "k3s-io__k3s",
+          "kserve__kserve",
+          "kubeflow__manifests",
+          "kubernetes-sigs__aws-load-balancer-controller",
+          "kubernetes-sigs__descheduler",
+          "kubernetes-sigs__external-dns",
+          "kubernetes-sigs__gateway-api",
+          "kubernetes-sigs__kueue",
+          "kubernetes-sigs__kwok",
+          "kubernetes-sigs__secrets-store-csi-driver",
+          "kubernetes__dashboard",
+          "kubernetes__ingress-nginx",
+          "kubernetes__website",
+          "nginxinc__kubernetes-ingress",
+          "onedr0p__home-ops",
+          "projectcalico__calico",
+          "prometheus-operator__prometheus-operator",
+          "szinn__k8s-homelab",
+          "tektoncd__catalog",
+          "tektoncd__pipeline",
+          "tilt-dev__tilt",
+          "toboshii__home-ops",
+          "xunholy__k8s-gitops",
+          "zalando__postgres-operator"
+        ],
+        "chunk": 1,
+        "jobs": 8,
+        "command": ["{exe}", "lint", "--format", "json", "{files}"],
+        "parse": {
+          "format": "json",
+          "levels": ["Reports"],
+          "file": "0.Object.Metadata.FilePath",
+          "rule": "0.Check",
+          "message": "0.Diagnostic.Message",
+          "place": {
+            "kind": "0.Object.K8sObject.GroupVersionKind.Kind",
+            "name": "0.Object.K8sObject.Name"
+          }
+        }
+      }
+    },
+    "buf": {
+      "preset": "protobuf/buf-standard",
+      "catalog": "buf",
+      "fetch": ["tests/conformance/fetch-proto-corpus.sh"],
+      "install": "buf",
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/proto/googleapis",
+            "glob": ["*.proto"],
+            "skip": ["preview/"],
+            "as": "googleapis"
+          },
+          {
+            "dir": "tests/conformance/corpus/proto/googleapis/preview",
+            "glob": ["*.proto"],
+            "as": "googleapis-preview"
+          },
+          {
+            "dir": "tests/conformance/corpus/proto/protobuf/src",
+            "glob": ["*.proto"],
+            "as": "protobuf/src"
+          },
+          {
+            "dir": "tests/conformance/corpus/proto/protobuf/conformance",
+            "glob": ["*.proto"],
+            "as": "protobuf/conformance"
+          },
+          {
+            "dir": "tests/conformance/corpus/proto/protobuf/editions/golden",
+            "glob": ["*.proto"],
+            "as": "protobuf/golden"
+          },
+          {
+            "dir": "tests/conformance/corpus/proto/protobuf/csharp/compatibility_tests/v3.0.0",
+            "glob": ["*.proto"],
+            "as": "protobuf/csharp"
+          },
+          {
+            "dir": "tests/conformance/corpus/proto/grpc/src/proto",
+            "glob": ["*.proto"],
+            "as": "grpc"
+          }
+        ],
+        "group": "^(googleapis-preview|googleapis|grpc|protobuf/\\w+)/",
+        "cwd": "group",
+        "command": [
+          "{exe}",
+          "lint",
+          "--error-format=json",
+          "--config",
+          "{work}/buf.yaml",
+          "--path",
+          "{files}"
+        ],
+        "chunk": 1,
+        "unreadable": ["COMPILE"],
+        "files": { "buf.yaml": "version: v2\nlint:\n  use:\n    - STANDARD\n" },
+        "group_files": {
+          "buf.yaml": "version: v2\nlint:\n  use:\n    - STANDARD\n"
+        },
+        "parse": {
+          "format": "jsonl",
+          "levels": [""],
+          "file": "0.path",
+          "rule": "0.type",
+          "message": "0.message",
+          "line": "0.start_line"
+        }
+      }
+    },
+    "psscriptanalyzer": {
+      "speed": {
+        "language": "PowerShell",
+        "label": "PSScriptAnalyzer",
+        "corpus": { "coverage": true },
+        "lint": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "{root}/scripts/parity_psscriptanalyzer.ps1",
+          "{prefix}",
+          "run",
+          "*",
+          "{work}/c"
+        ]
+      },
       "preset": "powershell/psscriptanalyzer",
       "catalog": "psscriptanalyzer",
-      "install": {"psmodule": "PSScriptAnalyzer", "pwsh": "7.5.4"},
+      "install": { "psmodule": "PSScriptAnalyzer", "pwsh": "7.5.4" },
       "fetch": ["tests/conformance/fetch-powershell-corpus.sh"],
-      "coverage": {"corpus": [{"dir": "tests/conformance/corpus/powershell", "glob": ["*.ps1", "*.psm1"]}], "command": ["pwsh", "-NoProfile", "-File", "{root}/scripts/parity_psscriptanalyzer.ps1", "{prefix}", "run", "*", "."], "timeout": 3600, "parse": {"format": "json", "levels": [""], "file": "0.file", "rule": "0.rule", "message": "0.message", "line": "0.line"}}
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/powershell",
+            "glob": ["*.ps1", "*.psm1"]
+          }
+        ],
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "{root}/scripts/parity_psscriptanalyzer.ps1",
+          "{prefix}",
+          "run",
+          "*",
+          "."
+        ],
+        "timeout": 3600,
+        "parse": {
+          "format": "json",
+          "levels": [""],
+          "file": "0.file",
+          "rule": "0.rule",
+          "message": "0.message",
+          "line": "0.line"
+        }
+      }
     },
-    "ktlint": {"preset": "kotlin/ktlint", "catalog": "ktlint", "install": "ktlint", "fetch": ["tests/conformance/fetch-kotlin-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/kotlin", "glob": ["*.kt", "*.kts"], "skip": ["kotlin/compiler/"]}], "command": ["{exe}", "{files}"], "chunk": 2000, "timeout": 3600, "parse": {"format": "regex", "pattern": "^(?P<file>[^:]+):(?P<line>\\d+):\\d+: (?P<message>.*) \\((?:standard:)?(?P<rule>[\\w-]+)\\)$"}}},
-    "tflint": {"speed": {"language": "HCL", "label": "tflint", "corpus": {"coverage": true, "text": "the Terraform corpus"}, "lint": "coverage"}, "preset": "hcl/tflint-recommended", "catalog": "tflint", "version": "0.66.0", "fetch": ["tests/conformance/fetch-hcl-corpus.sh"], "install": {"release": "https://github.com/terraform-linters/tflint/releases/download/v{version}/{asset}", "assets": {"windows": "tflint_windows_amd64.zip", "linux-x86_64": "tflint_linux_amd64.zip", "linux-aarch64": "tflint_linux_arm64.zip", "darwin-arm64": "tflint_darwin_arm64.zip", "darwin-x86_64": "tflint_darwin_amd64.zip"}, "exe": "tflint"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/hcl", "glob": ["*.tf"]}], "command": ["{exe}", "--format", "json", "--recursive"], "parse": {"format": "json", "levels": ["issues"], "file": "0.range.filename", "rule": "0.rule.name", "message": "0.message", "line": "0.range.start.line"}}},
-    "checkstyle": {"speed": {"language": "Java", "label": "Checkstyle", "corpus": {"coverage": true, "text": "the Java corpus (5 projects)"}, "lint": "coverage"}, "preset": "java/google", "catalog": "checkstyle", "version": "14.4.0", "fetch": ["tests/conformance/fetch-java-corpus.sh"], "install": {"jar": "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-{version}/checkstyle-{version}-all.jar", "sha256": "c0a521e54eabd1ece4ff7bd84cf231b012615745ed3aa4fb27ab0ca73097250c", "exe": "checkstyle"}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/java", "glob": ["*.java"]}], "command": ["{exe}", "-c", "/google_checks.xml", "{files}"], "chunk": 2000, "timeout": 3600, "parse": {"format": "regex", "pattern": "^\\[(?:WARN|ERROR)\\] (?P<file>[^:]+):(?P<line>\\d+)(?::\\d+)?: (?P<message>.*) \\[(?P<rule>\\w+)\\]$", "rule_sub": ["^Google(?=\\w)", ""]}}},
-    "htmlhint": {"speed": {"language": "HTML", "label": "HTMLHint", "corpus": {"coverage": true, "text": "the HTML corpus (Prettier tests, mdn learning-area)"}, "lint": "coverage"}, "preset": "html/htmlhint", "catalog": "htmlhint", "install": {"npm": "htmlhint"}, "fetch": ["tests/conformance/fetch-html-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/html", "glob": ["*.html"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/htmlhint/bin/htmlhint", "--format", "json", "{files}"], "parse": {"format": "json", "levels": ["", "messages"], "file": "0.file", "rule": "1.rule.id", "message": "1.message", "line": "1.line"}}},
-    "html-eslint": {"speed": {"language": "HTML", "label": "html-eslint", "corpus": {"coverage": true, "text": "the HTML corpus (Prettier tests, mdn learning-area)"}, "lint": "coverage"}, "preset": "html/html-eslint-recommended", "catalog": "html-eslint", "install": {"npm": "@html-eslint/eslint-plugin", "with": ["eslint@9.39.5"]}, "fetch": ["tests/conformance/fetch-html-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/html", "glob": ["*.html"], "skip": ["prettier/"]}], "command": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "eslint.config.mjs", "-f", "json", "--no-warn-ignored", "{files}"], "files": {"eslint.config.mjs": "import html from \"@html-eslint/eslint-plugin\";\nexport default [{ ...html.configs[\"flat/recommended\"], files: [\"**/*.html\"], linterOptions: { noInlineConfig: true } }];\n"}, "parse": {"format": "json", "levels": ["", "messages"], "file": "0.filePath", "rule": "1.ruleId", "message": "1.message", "line": "1.line", "rule_sub": ["^@html-eslint/", ""]}}},
-    "angular-eslint": {"preset": "html/angular-eslint-recommended", "catalog": "angular-eslint", "install": {"npm": "@angular-eslint/eslint-plugin-template", "with": ["eslint@9.39.5", "@angular-eslint/template-parser@22.8.0", "typescript@5.9.3", "@typescript-eslint/types@8.72.2", "@typescript-eslint/utils@8.72.2"]}, "fetch": ["tests/conformance/fetch-angular-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/angular", "glob": ["*.html"], "skip": ["prettier/"], "suffix": ".component.html"}], "names": false, "command": ["node", "{prefix}/node_modules/eslint/bin/eslint.js", "-c", "eslint.config.mjs", "-f", "json", "--no-warn-ignored", "{files}"], "files": {"eslint.config.mjs": "import plugin from \"@angular-eslint/eslint-plugin-template\";\nimport parser from \"@angular-eslint/template-parser\";\nconst rules = Object.fromEntries([\"@angular-eslint/template/alt-text\", \"@angular-eslint/template/click-events-have-key-events\", \"@angular-eslint/template/elements-content\", \"@angular-eslint/template/interactive-supports-focus\", \"@angular-eslint/template/label-has-associated-control\", \"@angular-eslint/template/mouse-events-have-key-events\", \"@angular-eslint/template/no-autofocus\", \"@angular-eslint/template/no-distracting-elements\", \"@angular-eslint/template/role-has-required-aria\", \"@angular-eslint/template/table-scope\", \"@angular-eslint/template/valid-aria\", \"@angular-eslint/template/banana-in-box\", \"@angular-eslint/template/eqeqeq\", \"@angular-eslint/template/no-negated-async\", \"@angular-eslint/template/prefer-control-flow\"].map((r) => [r, \"error\"]));\nexport default [{ files: [\"**/*.component.html\"], languageOptions: { parser }, plugins: { \"@angular-eslint/template\": plugin }, rules, linterOptions: { noInlineConfig: true } }];\n"}, "parse": {"format": "json", "levels": ["", "messages"], "file": "0.filePath", "rule": "1.ruleId", "message": "1.message", "line": "1.line", "rule_sub": ["^@angular-eslint/template/", ""]}}},
-    "phpstan": {"speed": {"language": "PHP", "label": "PHPStan", "corpus": {"coverage": true}, "lint": "coverage", "runs": 1}, "preset": "php/phpstan", "catalog": "phpstan", "version": "2.3.6", "fetch": ["tests/conformance/fetch-php-corpus.sh"], "install": {"release": "https://dl.static-php.dev/static-php-cli/common/{asset}", "assets": {"linux-x86_64": "php-8.4.23-cli-linux-x86_64.tar.gz", "linux-aarch64": "php-8.4.23-cli-linux-aarch64.tar.gz", "darwin-arm64": "php-8.4.23-cli-macos-aarch64.tar.gz", "darwin-x86_64": "php-8.4.23-cli-macos-x86_64.tar.gz", "windows": "php-8.4.23-cli-win.zip"}, "files": {"phpstan.phar": "https://github.com/phpstan/phpstan/releases/download/{version}/phpstan.phar", "composer.phar": "https://github.com/composer/composer/releases/download/2.11.2/composer.phar"}, "exe": "php", "composer": {"php/composer": "tests/conformance/corpus/php-deps/composer", "php/framework": "tests/conformance/php-deps/framework", "php/symfony": "tests/conformance/php-deps/symfony", "php/WordPress": "tests/conformance/php-deps/WordPress"}, "composer_require": {"php/composer": ["phpunit/phpunit:9.6.39"], "php/framework": ["mongodb/mongodb:2.5.1"], "php/symfony": ["mongodb/mongodb:2.5.1"]}}, "coverage": {"corpus": [{"dir": "tests/conformance/corpus/php", "glob": ["*.php"]}, {"dir": "tests/conformance/php-deps/symfony/monorepo/src/Symfony", "glob": ["*.php"], "skip": ["/Tests/"], "as": "php/symfony/src/Symfony"}], "group": "^(php/[^/]+)/", "cwd": "group", "timeout": 7200, "command": ["{exe}", "{prefix}/phpstan.phar", "analyse", "--level", "0", "--no-progress", "--no-interaction", "--memory-limit=-1", "--autoload-file={prefix}/vendor/{group}/vendor/autoload.php", "--error-format=json", "."], "group_files": {"phpstan.neon": "parameters:\n  composerAutoloaderProjectPaths:\n    - {prefix}/vendor/{group}\n", "composer.json": {"php/composer": "{\"autoload\": {\"psr-4\": {\"Composer\\\\\": \"src/Composer\"}}, \"config\": {\"vendor-dir\": \"{prefix}/vendor/{group}/vendor\"}}", "php/framework": "{\"autoload\": {\"psr-4\": {\"Illuminate\\\\\": \"src/Illuminate\"}}, \"config\": {\"vendor-dir\": \"{prefix}/vendor/{group}/vendor\"}}", "php/symfony": "{\"autoload\": {\"psr-4\": {\"Symfony\\\\\": \"src/Symfony\"}}, \"config\": {\"vendor-dir\": \"{prefix}/vendor/{group}/vendor\"}}"}}, "parse": {"format": "json", "json_line": true, "levels": ["files*", "messages"], "file": "0._key", "rule": "1.identifier", "message": "1.message", "line": "1.line"}}},
-    "sqlfluff": {"preset": "sql/sqlfluff", "catalog": "sqlfluff", "install": "sqlfluff", "fetch": ["tests/conformance/fetch-sql-realworld-corpus.sh"], "coverage": {"parse_error": "PRS", "corpus": [{"dir": "tests/conformance/corpus/sql-real", "glob": ["*.sql"]}], "group": "^sql-real/(ansi|postgres|mysql|tsql)/", "command": ["{python}", "-m", "sqlfluff", "lint", "--dialect", "{group}", "--config", "{root}/tests/parity/sqlfluff/reference.cfg", "--format", "json", "--nocolor", "--processes", "8", "{files}"], "overrides": [{"files": ["**/sql-real/postgres/**"], "sql": {"format": {"dialect": "postgres"}}}, {"files": ["**/sql-real/mysql/**"], "sql": {"format": {"dialect": "mysql", "block_indent": true, "alter_table_indent": true}}}, {"files": ["**/sql-real/tsql/**"], "sql": {"format": {"dialect": "tsql"}}}], "chunk": 100000, "timeout": 7200, "env": {"PYTHONPATH": "{prefix}"}, "parse": {"format": "json", "levels": ["", "violations"], "file": "0.filepath", "rule": "1.code", "message": "1.description", "line": "1.start_line_no"}}},
-    "sqlfluff-fixtures": {"readme": false, "preset": "sql/sqlfluff", "catalog": "sqlfluff", "install": "sqlfluff", "fetch": ["tests/conformance/fetch-sql-corpus.sh"], "coverage": {"parse_error": "PRS", "corpus": [{"dir": "tests/conformance/corpus/sql", "glob": ["*.sql"]}], "group": "(?:dialects/|^sql/)(ansi|postgres|mysql|tsql)/", "command": ["{python}", "-m", "sqlfluff", "lint", "--dialect", "{group}", "--config", "{root}/tests/parity/sqlfluff/reference.cfg", "--format", "json", "--nocolor", "--processes", "8", "{files}"], "overrides": [{"files": ["**/dialects/postgres/**", "sql/postgres/**"], "sql": {"format": {"dialect": "postgres"}}}, {"files": ["**/dialects/mysql/**"], "sql": {"format": {"dialect": "mysql", "block_indent": true, "alter_table_indent": true}}}, {"files": ["**/dialects/tsql/**"], "sql": {"format": {"dialect": "tsql"}}}], "chunk": 100000, "timeout": 7200, "env": {"PYTHONPATH": "{prefix}"}, "parse": {"format": "json", "levels": ["", "violations"], "file": "0.filepath", "rule": "1.code", "message": "1.description", "line": "1.start_line_no"}}},
-    "stylecop": {"speed": {"language": "C#", "label": "StyleCop", "corpus": {"coverage": true, "text": "the C# corpus (dotnet/runtime CoreLib, Roslyn, ASP.NET Core)"}, "lint": "coverage"}, "preset": "csharp/stylecop", "catalog": "stylecop", "needs": ["worker"], "install": {"dotnet-project": "scripts/analyzer-driver", "dll": "AnalyzerDriver.dll", "package": "StyleCop.Analyzers.Unstable"}, "fetch": ["tests/conformance/fetch-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/runtime", "glob": ["*.cs"]}, {"dir": "tests/conformance/corpus/roslyn", "glob": ["*.cs"]}, {"dir": "tests/conformance/corpus/aspnetcore", "glob": ["*.cs"]}], "command": ["dotnet", "{prefix}/AnalyzerDriver.dll", ".", "StyleCop.Analyzers.dll", "SA,SX"], "timeout": 3600, "parse": {"format": "jsonl", "levels": [""], "file": "0.file", "rule": "0.rule", "message": "0.message", "line": "0.line"}}},
-    "roslynator": {"preset": "csharp/roslynator", "catalog": "roslynator", "needs": ["worker"], "install": {"dotnet-project": "scripts/analyzer-driver", "dll": "AnalyzerDriver.dll", "package": "Roslynator.Analyzers"}, "fetch": ["tests/conformance/fetch-corpus.sh"], "coverage": {"corpus": [{"dir": "tests/conformance/corpus/runtime", "glob": ["*.cs"]}, {"dir": "tests/conformance/corpus/roslyn", "glob": ["*.cs"]}, {"dir": "tests/conformance/corpus/aspnetcore", "glob": ["*.cs"]}], "command": ["dotnet", "{prefix}/AnalyzerDriver.dll", ".", "Roslynator.CSharp.Analyzers.dll", "RCS", "--framework", "--implicit-usings"], "timeout": 3600, "parse": {"format": "jsonl", "levels": [""], "file": "0.file", "rule": "0.rule", "message": "0.message", "line": "0.line"}}}
+    "ktlint": {
+      "preset": "kotlin/ktlint",
+      "catalog": "ktlint",
+      "install": "ktlint",
+      "fetch": ["tests/conformance/fetch-kotlin-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/kotlin",
+            "glob": ["*.kt", "*.kts"],
+            "skip": ["kotlin/compiler/"]
+          }
+        ],
+        "command": ["{exe}", "{files}"],
+        "chunk": 2000,
+        "timeout": 3600,
+        "parse": {
+          "format": "regex",
+          "pattern": "^(?P<file>[^:]+):(?P<line>\\d+):\\d+: (?P<message>.*) \\((?:standard:)?(?P<rule>[\\w-]+)\\)$"
+        }
+      }
+    },
+    "tflint": {
+      "speed": {
+        "language": "HCL",
+        "label": "tflint",
+        "corpus": { "coverage": true, "text": "the Terraform corpus" },
+        "lint": "coverage"
+      },
+      "preset": "hcl/tflint-recommended",
+      "catalog": "tflint",
+      "version": "0.66.0",
+      "fetch": ["tests/conformance/fetch-hcl-corpus.sh"],
+      "install": {
+        "release": "https://github.com/terraform-linters/tflint/releases/download/v{version}/{asset}",
+        "assets": {
+          "windows": "tflint_windows_amd64.zip",
+          "linux-x86_64": "tflint_linux_amd64.zip",
+          "linux-aarch64": "tflint_linux_arm64.zip",
+          "darwin-arm64": "tflint_darwin_arm64.zip",
+          "darwin-x86_64": "tflint_darwin_amd64.zip"
+        },
+        "exe": "tflint"
+      },
+      "coverage": {
+        "corpus": [{ "dir": "tests/conformance/corpus/hcl", "glob": ["*.tf"] }],
+        "command": ["{exe}", "--format", "json", "--recursive"],
+        "parse": {
+          "format": "json",
+          "levels": ["issues"],
+          "file": "0.range.filename",
+          "rule": "0.rule.name",
+          "message": "0.message",
+          "line": "0.range.start.line"
+        }
+      }
+    },
+    "checkstyle": {
+      "speed": {
+        "language": "Java",
+        "label": "Checkstyle",
+        "corpus": { "coverage": true, "text": "the Java corpus (5 projects)" },
+        "lint": "coverage"
+      },
+      "preset": "java/google",
+      "catalog": "checkstyle",
+      "version": "14.4.0",
+      "fetch": ["tests/conformance/fetch-java-corpus.sh"],
+      "install": {
+        "jar": "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-{version}/checkstyle-{version}-all.jar",
+        "sha256": "c0a521e54eabd1ece4ff7bd84cf231b012615745ed3aa4fb27ab0ca73097250c",
+        "exe": "checkstyle"
+      },
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/java", "glob": ["*.java"] }
+        ],
+        "command": ["{exe}", "-c", "/google_checks.xml", "{files}"],
+        "chunk": 2000,
+        "timeout": 3600,
+        "parse": {
+          "format": "regex",
+          "pattern": "^\\[(?:WARN|ERROR)\\] (?P<file>[^:]+):(?P<line>\\d+)(?::\\d+)?: (?P<message>.*) \\[(?P<rule>\\w+)\\]$",
+          "rule_sub": ["^Google(?=\\w)", ""]
+        }
+      }
+    },
+    "htmlhint": {
+      "speed": {
+        "language": "HTML",
+        "label": "HTMLHint",
+        "corpus": {
+          "coverage": true,
+          "text": "the HTML corpus (Prettier tests, mdn learning-area)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "html/htmlhint",
+      "catalog": "htmlhint",
+      "install": { "npm": "htmlhint" },
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/html",
+            "glob": ["*.html"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/htmlhint/bin/htmlhint",
+          "--format",
+          "json",
+          "{files}"
+        ],
+        "parse": {
+          "format": "json",
+          "levels": ["", "messages"],
+          "file": "0.file",
+          "rule": "1.rule.id",
+          "message": "1.message",
+          "line": "1.line"
+        }
+      }
+    },
+    "html-eslint": {
+      "speed": {
+        "language": "HTML",
+        "label": "html-eslint",
+        "corpus": {
+          "coverage": true,
+          "text": "the HTML corpus (Prettier tests, mdn learning-area)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "html/html-eslint-recommended",
+      "catalog": "html-eslint",
+      "install": {
+        "npm": "@html-eslint/eslint-plugin",
+        "with": ["eslint@9.39.5"]
+      },
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/html",
+            "glob": ["*.html"],
+            "skip": ["prettier/"]
+          }
+        ],
+        "command": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "eslint.config.mjs",
+          "-f",
+          "json",
+          "--no-warn-ignored",
+          "{files}"
+        ],
+        "files": {
+          "eslint.config.mjs": "import html from \"@html-eslint/eslint-plugin\";\nexport default [{ ...html.configs[\"flat/recommended\"], files: [\"**/*.html\"], linterOptions: { noInlineConfig: true } }];\n"
+        },
+        "parse": {
+          "format": "json",
+          "levels": ["", "messages"],
+          "file": "0.filePath",
+          "rule": "1.ruleId",
+          "message": "1.message",
+          "line": "1.line",
+          "rule_sub": ["^@html-eslint/", ""]
+        }
+      }
+    },
+    "angular-eslint": {
+      "preset": "html/angular-eslint-recommended",
+      "catalog": "angular-eslint",
+      "install": {
+        "npm": "@angular-eslint/eslint-plugin-template",
+        "with": [
+          "eslint@9.39.5",
+          "@angular-eslint/template-parser@22.8.0",
+          "typescript@5.9.3",
+          "@typescript-eslint/types@8.72.2",
+          "@typescript-eslint/utils@8.72.2"
+        ]
+      },
+      "fetch": ["tests/conformance/fetch-angular-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          {
+            "dir": "tests/conformance/corpus/angular",
+            "glob": ["*.html"],
+            "skip": ["prettier/"],
+            "suffix": ".component.html"
+          }
+        ],
+        "names": false,
+        "command": [
+          "node",
+          "{prefix}/node_modules/eslint/bin/eslint.js",
+          "-c",
+          "eslint.config.mjs",
+          "-f",
+          "json",
+          "--no-warn-ignored",
+          "{files}"
+        ],
+        "files": {
+          "eslint.config.mjs": "import plugin from \"@angular-eslint/eslint-plugin-template\";\nimport parser from \"@angular-eslint/template-parser\";\nconst rules = Object.fromEntries([\"@angular-eslint/template/alt-text\", \"@angular-eslint/template/click-events-have-key-events\", \"@angular-eslint/template/elements-content\", \"@angular-eslint/template/interactive-supports-focus\", \"@angular-eslint/template/label-has-associated-control\", \"@angular-eslint/template/mouse-events-have-key-events\", \"@angular-eslint/template/no-autofocus\", \"@angular-eslint/template/no-distracting-elements\", \"@angular-eslint/template/role-has-required-aria\", \"@angular-eslint/template/table-scope\", \"@angular-eslint/template/valid-aria\", \"@angular-eslint/template/banana-in-box\", \"@angular-eslint/template/eqeqeq\", \"@angular-eslint/template/no-negated-async\", \"@angular-eslint/template/prefer-control-flow\"].map((r) => [r, \"error\"]));\nexport default [{ files: [\"**/*.component.html\"], languageOptions: { parser }, plugins: { \"@angular-eslint/template\": plugin }, rules, linterOptions: { noInlineConfig: true } }];\n"
+        },
+        "parse": {
+          "format": "json",
+          "levels": ["", "messages"],
+          "file": "0.filePath",
+          "rule": "1.ruleId",
+          "message": "1.message",
+          "line": "1.line",
+          "rule_sub": ["^@angular-eslint/template/", ""]
+        }
+      }
+    },
+    "phpstan": {
+      "speed": {
+        "language": "PHP",
+        "label": "PHPStan",
+        "corpus": { "coverage": true },
+        "lint": "coverage",
+        "runs": 1
+      },
+      "preset": "php/phpstan",
+      "catalog": "phpstan",
+      "version": "2.3.6",
+      "fetch": ["tests/conformance/fetch-php-corpus.sh"],
+      "install": {
+        "release": "https://dl.static-php.dev/static-php-cli/common/{asset}",
+        "assets": {
+          "linux-x86_64": "php-8.4.23-cli-linux-x86_64.tar.gz",
+          "linux-aarch64": "php-8.4.23-cli-linux-aarch64.tar.gz",
+          "darwin-arm64": "php-8.4.23-cli-macos-aarch64.tar.gz",
+          "darwin-x86_64": "php-8.4.23-cli-macos-x86_64.tar.gz",
+          "windows": "php-8.4.23-cli-win.zip"
+        },
+        "files": {
+          "phpstan.phar": "https://github.com/phpstan/phpstan/releases/download/{version}/phpstan.phar",
+          "composer.phar": "https://github.com/composer/composer/releases/download/2.11.2/composer.phar"
+        },
+        "exe": "php",
+        "composer": {
+          "php/composer": "tests/conformance/corpus/php-deps/composer",
+          "php/framework": "tests/conformance/php-deps/framework",
+          "php/symfony": "tests/conformance/php-deps/symfony",
+          "php/WordPress": "tests/conformance/php-deps/WordPress"
+        },
+        "composer_require": {
+          "php/composer": ["phpunit/phpunit:9.6.39"],
+          "php/framework": ["mongodb/mongodb:2.5.1"],
+          "php/symfony": ["mongodb/mongodb:2.5.1"]
+        }
+      },
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/php", "glob": ["*.php"] },
+          {
+            "dir": "tests/conformance/php-deps/symfony/monorepo/src/Symfony",
+            "glob": ["*.php"],
+            "skip": ["/Tests/"],
+            "as": "php/symfony/src/Symfony"
+          }
+        ],
+        "group": "^(php/[^/]+)/",
+        "cwd": "group",
+        "timeout": 7200,
+        "command": [
+          "{exe}",
+          "{prefix}/phpstan.phar",
+          "analyse",
+          "--level",
+          "0",
+          "--no-progress",
+          "--no-interaction",
+          "--memory-limit=-1",
+          "--autoload-file={prefix}/vendor/{group}/vendor/autoload.php",
+          "--error-format=json",
+          "."
+        ],
+        "group_files": {
+          "phpstan.neon": "parameters:\n  composerAutoloaderProjectPaths:\n    - {prefix}/vendor/{group}\n",
+          "composer.json": {
+            "php/composer": "{\"autoload\": {\"psr-4\": {\"Composer\\\\\": \"src/Composer\"}}, \"config\": {\"vendor-dir\": \"{prefix}/vendor/{group}/vendor\"}}",
+            "php/framework": "{\"autoload\": {\"psr-4\": {\"Illuminate\\\\\": \"src/Illuminate\"}}, \"config\": {\"vendor-dir\": \"{prefix}/vendor/{group}/vendor\"}}",
+            "php/symfony": "{\"autoload\": {\"psr-4\": {\"Symfony\\\\\": \"src/Symfony\"}}, \"config\": {\"vendor-dir\": \"{prefix}/vendor/{group}/vendor\"}}"
+          }
+        },
+        "parse": {
+          "format": "json",
+          "json_line": true,
+          "levels": ["files*", "messages"],
+          "file": "0._key",
+          "rule": "1.identifier",
+          "message": "1.message",
+          "line": "1.line"
+        }
+      }
+    },
+    "sqlfluff": {
+      "preset": "sql/sqlfluff",
+      "catalog": "sqlfluff",
+      "install": "sqlfluff",
+      "fetch": ["tests/conformance/fetch-sql-realworld-corpus.sh"],
+      "coverage": {
+        "parse_error": "PRS",
+        "corpus": [
+          { "dir": "tests/conformance/corpus/sql-real", "glob": ["*.sql"] }
+        ],
+        "group": "^sql-real/(ansi|postgres|mysql|tsql)/",
+        "command": [
+          "{python}",
+          "-m",
+          "sqlfluff",
+          "lint",
+          "--dialect",
+          "{group}",
+          "--config",
+          "{root}/tests/parity/sqlfluff/reference.cfg",
+          "--format",
+          "json",
+          "--nocolor",
+          "--processes",
+          "8",
+          "{files}"
+        ],
+        "overrides": [
+          {
+            "files": ["**/sql-real/postgres/**"],
+            "sql": { "format": { "dialect": "postgres" } }
+          },
+          {
+            "files": ["**/sql-real/mysql/**"],
+            "sql": {
+              "format": {
+                "dialect": "mysql",
+                "block_indent": true,
+                "alter_table_indent": true
+              }
+            }
+          },
+          {
+            "files": ["**/sql-real/tsql/**"],
+            "sql": { "format": { "dialect": "tsql" } }
+          }
+        ],
+        "chunk": 100000,
+        "timeout": 7200,
+        "env": { "PYTHONPATH": "{prefix}" },
+        "parse": {
+          "format": "json",
+          "levels": ["", "violations"],
+          "file": "0.filepath",
+          "rule": "1.code",
+          "message": "1.description",
+          "line": "1.start_line_no"
+        }
+      }
+    },
+    "sqlfluff-fixtures": {
+      "readme": false,
+      "preset": "sql/sqlfluff",
+      "catalog": "sqlfluff",
+      "install": "sqlfluff",
+      "fetch": ["tests/conformance/fetch-sql-corpus.sh"],
+      "coverage": {
+        "parse_error": "PRS",
+        "corpus": [
+          { "dir": "tests/conformance/corpus/sql", "glob": ["*.sql"] }
+        ],
+        "group": "(?:dialects/|^sql/)(ansi|postgres|mysql|tsql)/",
+        "command": [
+          "{python}",
+          "-m",
+          "sqlfluff",
+          "lint",
+          "--dialect",
+          "{group}",
+          "--config",
+          "{root}/tests/parity/sqlfluff/reference.cfg",
+          "--format",
+          "json",
+          "--nocolor",
+          "--processes",
+          "8",
+          "{files}"
+        ],
+        "overrides": [
+          {
+            "files": ["**/dialects/postgres/**", "sql/postgres/**"],
+            "sql": { "format": { "dialect": "postgres" } }
+          },
+          {
+            "files": ["**/dialects/mysql/**"],
+            "sql": {
+              "format": {
+                "dialect": "mysql",
+                "block_indent": true,
+                "alter_table_indent": true
+              }
+            }
+          },
+          {
+            "files": ["**/dialects/tsql/**"],
+            "sql": { "format": { "dialect": "tsql" } }
+          }
+        ],
+        "chunk": 100000,
+        "timeout": 7200,
+        "env": { "PYTHONPATH": "{prefix}" },
+        "parse": {
+          "format": "json",
+          "levels": ["", "violations"],
+          "file": "0.filepath",
+          "rule": "1.code",
+          "message": "1.description",
+          "line": "1.start_line_no"
+        }
+      }
+    },
+    "stylecop": {
+      "speed": {
+        "language": "C#",
+        "label": "StyleCop",
+        "corpus": {
+          "coverage": true,
+          "text": "the C# corpus (dotnet/runtime CoreLib, Roslyn, ASP.NET Core)"
+        },
+        "lint": "coverage"
+      },
+      "preset": "csharp/stylecop",
+      "catalog": "stylecop",
+      "needs": ["worker"],
+      "install": {
+        "dotnet-project": "scripts/analyzer-driver",
+        "dll": "AnalyzerDriver.dll",
+        "package": "StyleCop.Analyzers.Unstable"
+      },
+      "fetch": ["tests/conformance/fetch-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/runtime", "glob": ["*.cs"] },
+          { "dir": "tests/conformance/corpus/roslyn", "glob": ["*.cs"] },
+          { "dir": "tests/conformance/corpus/aspnetcore", "glob": ["*.cs"] }
+        ],
+        "command": [
+          "dotnet",
+          "{prefix}/AnalyzerDriver.dll",
+          ".",
+          "StyleCop.Analyzers.dll",
+          "SA,SX"
+        ],
+        "timeout": 3600,
+        "parse": {
+          "format": "jsonl",
+          "levels": [""],
+          "file": "0.file",
+          "rule": "0.rule",
+          "message": "0.message",
+          "line": "0.line"
+        }
+      }
+    },
+    "roslynator": {
+      "preset": "csharp/roslynator",
+      "catalog": "roslynator",
+      "needs": ["worker"],
+      "install": {
+        "dotnet-project": "scripts/analyzer-driver",
+        "dll": "AnalyzerDriver.dll",
+        "package": "Roslynator.Analyzers"
+      },
+      "fetch": ["tests/conformance/fetch-corpus.sh"],
+      "coverage": {
+        "corpus": [
+          { "dir": "tests/conformance/corpus/runtime", "glob": ["*.cs"] },
+          { "dir": "tests/conformance/corpus/roslyn", "glob": ["*.cs"] },
+          { "dir": "tests/conformance/corpus/aspnetcore", "glob": ["*.cs"] }
+        ],
+        "command": [
+          "dotnet",
+          "{prefix}/AnalyzerDriver.dll",
+          ".",
+          "Roslynator.CSharp.Analyzers.dll",
+          "RCS",
+          "--framework",
+          "--implicit-usings"
+        ],
+        "timeout": 3600,
+        "parse": {
+          "format": "jsonl",
+          "levels": [""],
+          "file": "0.file",
+          "rule": "0.rule",
+          "message": "0.message",
+          "line": "0.line"
+        }
+      }
+    }
   },
   "stability": {
-    "dockerfile": {"fetch": ["tests/conformance/fetch-dockerfile-corpus.sh", "tests/conformance/fetch-dockerfile-evidence-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/dockerfile", "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]}, {"dir": "tests/conformance/corpus/dockerfile-evidence", "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]}]},
-    "makefile": {"fetch": ["tests/conformance/fetch-makefile-corpus.sh", "tests/conformance/fetch-makefile-evidence-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/makefile", "glob": ["Makefile", "makefile", "GNUmakefile", "*.mk", "*.mak"]}, {"dir": "tests/conformance/corpus/makefile-evidence", "glob": ["Makefile", "makefile", "GNUmakefile", "*.mk", "*.mak"]}]},
-    "batchfile": {"fetch": ["tests/conformance/fetch-batchfile-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/batchfile", "glob": ["*.bat", "*.cmd"]}]},
-    "gradle": {"fetch": ["tests/conformance/fetch-gradle-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/gradle", "glob": ["*.gradle"]}]},
-    "github-actions": {"fetch": ["tests/conformance/fetch-github-actions-corpus.sh"], "place": ".github/workflows", "corpus": [{"dir": "tests/conformance/corpus/github-actions", "glob": ["*.yml", "*.yaml"]}]},
-    "ini": {"fetch": ["tests/conformance/fetch-ini-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/ini", "glob": ["*.ini", "*.cfg"]}]},
-    "editorconfig": {"fetch": ["tests/conformance/fetch-editorconfig-corpus.sh"], "as": ".editorconfig", "corpus": [{"dir": "tests/conformance/corpus/editorconfig", "glob": ["*.editorconfig"]}]},
-    "gitignore": {"fetch": ["tests/conformance/fetch-gitignore-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/gitignore", "glob": [".gitignore", ".dockerignore"]}]}
+    "dockerfile": {
+      "fetch": [
+        "tests/conformance/fetch-dockerfile-corpus.sh",
+        "tests/conformance/fetch-dockerfile-evidence-corpus.sh"
+      ],
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/dockerfile",
+          "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]
+        },
+        {
+          "dir": "tests/conformance/corpus/dockerfile-evidence",
+          "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]
+        }
+      ]
+    },
+    "makefile": {
+      "fetch": [
+        "tests/conformance/fetch-makefile-corpus.sh",
+        "tests/conformance/fetch-makefile-evidence-corpus.sh"
+      ],
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/makefile",
+          "glob": ["Makefile", "makefile", "GNUmakefile", "*.mk", "*.mak"]
+        },
+        {
+          "dir": "tests/conformance/corpus/makefile-evidence",
+          "glob": ["Makefile", "makefile", "GNUmakefile", "*.mk", "*.mak"]
+        }
+      ]
+    },
+    "batchfile": {
+      "fetch": ["tests/conformance/fetch-batchfile-corpus.sh"],
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/batchfile",
+          "glob": ["*.bat", "*.cmd"]
+        }
+      ]
+    },
+    "gradle": {
+      "fetch": ["tests/conformance/fetch-gradle-corpus.sh"],
+      "corpus": [
+        { "dir": "tests/conformance/corpus/gradle", "glob": ["*.gradle"] }
+      ]
+    },
+    "procfile": {
+      "fetch": ["tests/conformance/fetch-procfile-corpus.sh"],
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/procfile",
+          "glob": ["Procfile", "Procfile.*"]
+        }
+      ]
+    },
+    "github-actions": {
+      "fetch": ["tests/conformance/fetch-github-actions-corpus.sh"],
+      "place": ".github/workflows",
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/github-actions",
+          "glob": ["*.yml", "*.yaml"]
+        }
+      ]
+    },
+    "ini": {
+      "fetch": ["tests/conformance/fetch-ini-corpus.sh"],
+      "corpus": [
+        { "dir": "tests/conformance/corpus/ini", "glob": ["*.ini", "*.cfg"] }
+      ]
+    },
+    "editorconfig": {
+      "fetch": ["tests/conformance/fetch-editorconfig-corpus.sh"],
+      "as": ".editorconfig",
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/editorconfig",
+          "glob": ["*.editorconfig"]
+        }
+      ]
+    },
+    "gitignore": {
+      "fetch": ["tests/conformance/fetch-gitignore-corpus.sh"],
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/gitignore",
+          "glob": [".gitignore", ".dockerignore"]
+        }
+      ]
+    },
+    "helm": {
+      "fetch": ["tests/conformance/fetch-helm-corpus.sh"],
+      "place": "templates",
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/helm",
+          "glob": [
+            "templates/**/*.yaml",
+            "templates/**/*.yml",
+            "templates/**/*.tpl"
+          ]
+        }
+      ]
+    },
+    "mako": {
+      "fetch": ["tests/conformance/fetch-mako-corpus.sh"],
+      "corpus": [{ "dir": "tests/conformance/corpus/mako", "glob": ["*.mako"] }]
+    }
   },
   "speed": {
     "biome-js": {
       "catalog": "biome",
-      "install": {"npm": "@biomejs/biome"},
-      "speed": {"language": "JS/TS", "label": "Biome", "corpus": "js", "preset": "js/biome", "lint_preset": "js/biome-recommended", "format": ["node", "{prefix}/node_modules/@biomejs/biome/bin/biome", "format", "--colors=off", "--max-diagnostics=0", "."], "lint": ["node", "{prefix}/node_modules/@biomejs/biome/bin/biome", "lint", "--colors=off", "--max-diagnostics=0", "."]}
+      "install": { "npm": "@biomejs/biome" },
+      "speed": {
+        "language": "JS/TS",
+        "label": "Biome",
+        "corpus": "js",
+        "preset": "js/biome",
+        "lint_preset": "js/biome-recommended",
+        "format": [
+          "node",
+          "{prefix}/node_modules/@biomejs/biome/bin/biome",
+          "format",
+          "--colors=off",
+          "--max-diagnostics=0",
+          "."
+        ],
+        "lint": [
+          "node",
+          "{prefix}/node_modules/@biomejs/biome/bin/biome",
+          "lint",
+          "--colors=off",
+          "--max-diagnostics=0",
+          "."
+        ]
+      }
     },
     "oxlint": {
       "version": "1.94.0",
-      "install": {"npm": "oxlint"},
-      "speed": {"language": "JS/TS", "label": "oxlint", "corpus": "js", "lint_preset": "js/oxlint", "lint": ["node", "{prefix}/node_modules/oxlint/bin/oxlint", "."]}
+      "install": { "npm": "oxlint" },
+      "speed": {
+        "language": "JS/TS",
+        "label": "oxlint",
+        "corpus": "js",
+        "lint_preset": "js/oxlint",
+        "lint": ["node", "{prefix}/node_modules/oxlint/bin/oxlint", "."]
+      }
     },
     "dprint": {
       "version": "0.64.3",
-      "install": {"npm": "dprint"},
-      "env": {"DPRINT_CACHE_DIR": "{prefix}/cache"},
+      "install": { "npm": "dprint" },
+      "env": { "DPRINT_CACHE_DIR": "{prefix}/cache" },
       "speed": [
         {
           "language": "JSON",
           "label": "dprint",
           "corpus": "json",
           "preset": "json/dprint",
-          "files": {"dprint.json": "{\"incremental\": false, \"plugins\": [\"https://plugins.dprint.dev/json-0.25.2.wasm\", \"https://plugins.dprint.dev/g-plane/pretty_yaml-v0.6.0.wasm\"]}\n"},
-          "format": ["{prefix}/node_modules/.bin/dprint", "check", "--config", "{prefix}/dprint.json", "."]
+          "files": {
+            "dprint.json": "{\"incremental\": false, \"plugins\": [\"https://plugins.dprint.dev/json-0.25.2.wasm\", \"https://plugins.dprint.dev/g-plane/pretty_yaml-v0.6.0.wasm\"]}\n"
+          },
+          "format": [
+            "{prefix}/node_modules/.bin/dprint",
+            "check",
+            "--config",
+            "{prefix}/dprint.json",
+            "."
+          ]
         },
         {
           "language": "YAML",
           "label": "dprint",
           "corpus": "yaml",
           "preset": "yaml/prettier-compat",
-          "format": ["{prefix}/node_modules/.bin/dprint", "check", "--config", "{prefix}/dprint.json", "."]
+          "format": [
+            "{prefix}/node_modules/.bin/dprint",
+            "check",
+            "--config",
+            "{prefix}/dprint.json",
+            "."
+          ]
         }
       ]
     }
   },
-  "corpora": {"scss": {"text": "the SCSS files of the CSS corpus (Bootstrap and others)", "fetch": ["tests/conformance/fetch-css-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/css", "suffixes": [".scss"], "skip": "prettier/", "recursive": true}]},
-    "less": {"text": "the Less files of the CSS corpus", "fetch": ["tests/conformance/fetch-css-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/css", "suffixes": [".less"], "skip": "prettier/", "recursive": true}]},
-    "vue": {"text": "the .vue files of Vue core, VitePress, Pinia and Nuxt UI", "fetch": ["tests/conformance/fetch-html-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/html", "suffixes": [".vue"], "skip": "prettier/", "recursive": true}]},
-    "svelte": {"text": "the .svelte files of SvelteKit and the RealWorld app", "fetch": ["tests/conformance/fetch-html-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/html", "suffixes": [".svelte"], "skip": "prettier-plugin-svelte/", "recursive": true}]},
-    
-    "ts": {"text": "TypeScript sources of vuejs/core, docusaurus, excalidraw and MUI", "fetch": ["tests/conformance/fetch-js-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/js", "suffixes": [".ts", ".tsx"], "only": "core/", "recursive": true}, {"dir": "tests/conformance/corpus/js", "suffixes": [".ts", ".tsx"], "only": "docusaurus/", "recursive": true}, {"dir": "tests/conformance/corpus/js", "suffixes": [".ts", ".tsx"], "only": "excalidraw/", "recursive": true}, {"dir": "tests/conformance/corpus/js", "suffixes": [".ts", ".tsx"], "only": "material-ui/", "recursive": true}]},
-    "ruby": {"text": "the Ruby corpus", "fetch": ["tests/conformance/fetch-ruby-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/ruby", "suffixes": [".rb"], "recursive": true}]},
-    "yaml": {"text": "the GitHub Actions workflows of real repositories, 8 copies", "copies": 8, "fetch": ["tests/conformance/fetch-github-actions-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/github-actions", "suffixes": [".yml", ".yaml"], "recursive": true}]},
-    "js": {"text": "three.js src, express lib and test, 8 copies", "copies": 8, "fetch": ["tests/conformance/fetch-js-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/js/three.js/src", "suffixes": [".js"], "prefix": "three.js/src/"}, {"dir": "tests/conformance/corpus/js", "suffixes": [".js"], "only": "express/lib/", "recursive": true}, {"dir": "tests/conformance/corpus/js", "suffixes": [".js"], "only": "express/test/", "recursive": true}]},
-    "json": {"text": "the valid files of JSONTestSuite", "fetch": ["tests/conformance/fetch-json-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/JSONTestSuite/test_parsing", "suffixes": [".json"], "only": "y_"}]},
-    "csharp": {"text": "dotnet/runtime CoreLib", "fetch": ["tests/conformance/fetch-corpus.sh"], "sources": [{"dir": "tests/conformance/corpus/runtime", "suffixes": [".cs"], "recursive": true}]}
+  "corpora": {
+    "scss": {
+      "text": "the SCSS files of the CSS corpus (Bootstrap and others)",
+      "fetch": ["tests/conformance/fetch-css-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/css",
+          "suffixes": [".scss"],
+          "skip": "prettier/",
+          "recursive": true
+        }
+      ]
+    },
+    "less": {
+      "text": "the Less files of the CSS corpus",
+      "fetch": ["tests/conformance/fetch-css-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/css",
+          "suffixes": [".less"],
+          "skip": "prettier/",
+          "recursive": true
+        }
+      ]
+    },
+    "vue": {
+      "text": "the .vue files of Vue core, VitePress, Pinia and Nuxt UI",
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".vue"],
+          "skip": "prettier/",
+          "recursive": true
+        }
+      ]
+    },
+    "svelte": {
+      "text": "the .svelte files of SvelteKit and the RealWorld app",
+      "fetch": ["tests/conformance/fetch-html-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/html",
+          "suffixes": [".svelte"],
+          "skip": "prettier-plugin-svelte/",
+          "recursive": true
+        }
+      ]
+    },
+
+    "ts": {
+      "text": "TypeScript sources of vuejs/core, docusaurus, excalidraw and MUI",
+      "fetch": ["tests/conformance/fetch-js-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [".ts", ".tsx"],
+          "only": "core/",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [".ts", ".tsx"],
+          "only": "docusaurus/",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [".ts", ".tsx"],
+          "only": "excalidraw/",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [".ts", ".tsx"],
+          "only": "material-ui/",
+          "recursive": true
+        }
+      ]
+    },
+    "ruby": {
+      "text": "the Ruby corpus",
+      "fetch": ["tests/conformance/fetch-ruby-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/ruby",
+          "suffixes": [".rb"],
+          "recursive": true
+        }
+      ]
+    },
+    "yaml": {
+      "text": "the GitHub Actions workflows of real repositories, 8 copies",
+      "copies": 8,
+      "fetch": ["tests/conformance/fetch-github-actions-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/github-actions",
+          "suffixes": [".yml", ".yaml"],
+          "recursive": true
+        }
+      ]
+    },
+    "js": {
+      "text": "three.js src, express lib and test, 8 copies",
+      "copies": 8,
+      "fetch": ["tests/conformance/fetch-js-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/js/three.js/src",
+          "suffixes": [".js"],
+          "prefix": "three.js/src/"
+        },
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [".js"],
+          "only": "express/lib/",
+          "recursive": true
+        },
+        {
+          "dir": "tests/conformance/corpus/js",
+          "suffixes": [".js"],
+          "only": "express/test/",
+          "recursive": true
+        }
+      ]
+    },
+    "json": {
+      "text": "the valid files of JSONTestSuite",
+      "fetch": ["tests/conformance/fetch-json-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/JSONTestSuite/test_parsing",
+          "suffixes": [".json"],
+          "only": "y_"
+        }
+      ]
+    },
+    "csharp": {
+      "text": "dotnet/runtime CoreLib",
+      "fetch": ["tests/conformance/fetch-corpus.sh"],
+      "sources": [
+        {
+          "dir": "tests/conformance/corpus/runtime",
+          "suffixes": [".cs"],
+          "recursive": true
+        }
+      ]
+    }
   }
 }

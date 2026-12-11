@@ -54,6 +54,11 @@ impl Pr<'_, '_> {
                         continue;
                     }
                     k::IDENT if keyframes => parts.push(doc::text(keyframe_keyword(t.text()))),
+                    // An escape ends in the blank that closes it (`\32 `): not one to trim at a
+                    // line end.
+                    k::IDENT if t.text().ends_with(char::is_whitespace) => {
+                        parts.push(doc::verbatim(t.text()))
+                    }
                     k::IDENT
                     | k::HASH
                     | k::DELIM

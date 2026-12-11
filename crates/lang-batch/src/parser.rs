@@ -66,13 +66,8 @@ impl Cx<'_> {
         let before = self.p.pos;
         self.sequence();
         if self.p.pos == before {
-            self.stray();
+            self.p.stray_token("unexpected-token");
         }
-    }
-
-    fn stray(&mut self) {
-        self.p.error("unexpected-token", "unexpected token");
-        self.p.bump_error();
     }
 
     fn sequence(&mut self) {
@@ -111,7 +106,7 @@ impl Cx<'_> {
                 self.p.bump();
                 self.p.finish();
             }
-            _ => self.stray(),
+            _ => self.p.stray_token("unexpected-token"),
         }
     }
 

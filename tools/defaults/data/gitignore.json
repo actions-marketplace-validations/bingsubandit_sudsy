@@ -1,0 +1,176 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 99.71,
+   "signal": "clear",
+   "spread": 99.71,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 91.57,
+   "signal": "clear",
+   "spread": 91.57,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "max_blank_lines": {
+   "default_loss": 14.29,
+   "margin": 14.29,
+   "signal": "clear",
+   "spread": 97.89,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 14,
+     "tools": {
+      "editorconfig[*]": 14
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 20,
+     "tools": {
+      "editorconfig[*]": 20
+     }
+    }
+   }
+  },
+  "projects": 40,
+  "projects_with_config": 21,
+  "tool_projects": {
+   "editorconfig": 21
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {},
+  "options": {
+   "final_newline": {
+    "tool": true
+   }
+  },
+  "tool": "gitignore docs"
+ },
+ "section": "gitignore",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 7,
+   "baseline_lines": 7,
+   "files_per_project": {
+    "JetBrains__kotlin": 3,
+    "angular__angular": 3,
+    "ansible__ansible": 1,
+    "dotnet__aspnetcore": 3,
+    "dotnet__runtime": 3,
+    "facebook__react": 3,
+    "git__git": 3,
+    "gohugoio__hugo": 3,
+    "golang__go": 1,
+    "grafana__grafana": 3,
+    "hashicorp__terraform": 2,
+    "home-assistant__core": 3,
+    "huggingface__transformers": 1,
+    "kubernetes__kubernetes": 3,
+    "laravel__framework": 2,
+    "mastodon__mastodon": 2,
+    "microsoft__TypeScript": 3,
+    "microsoft__vscode": 3,
+    "moby__moby": 3,
+    "numpy__numpy": 3,
+    "nvm-sh__nvm": 2,
+    "pallets__flask": 3,
+    "pandas-dev__pandas": 1,
+    "prometheus__prometheus": 3,
+    "pytorch__pytorch": 3,
+    "rails__rails": 3,
+    "redis__redis": 3,
+    "scikit-learn__scikit-learn": 2,
+    "spring-projects__spring-boot": 3,
+    "square__okhttp": 1,
+    "symfony__symfony": 3,
+    "tensorflow__tensorflow": 3,
+    "tiangolo__fastapi": 1,
+    "vercel__next.js": 3,
+    "vim__vim": 2,
+    "vuejs__core": 1
+   },
+   "files_rejected": 0,
+   "files_swept": 88,
+   "files_total": 88,
+   "projects": 36,
+   "projects_listed": 40,
+   "rejected_sample": [],
+   "runs": 7,
+   "runtime_s": 0.7,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 7,
+      "lines": 7
+     },
+     "crlf": {
+      "changed": 88,
+      "lines": 2400
+     },
+     "lf": {
+      "changed": 7,
+      "lines": 7
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 82,
+      "lines": 83
+     },
+     "true": {
+      "changed": 7,
+      "lines": 7
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 33,
+      "lines": 284
+     },
+     "1": {
+      "changed": 7,
+      "lines": 7
+     },
+     "2": {
+      "changed": 6,
+      "lines": 6
+     }
+    }
+   }
+  }
+ }
+}

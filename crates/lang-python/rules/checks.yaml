@@ -6,6 +6,7 @@ description: >-
   Reports an import that nothing in its scope reads and that `__all__` does not name. `import a as
   a` and `from m import a as a` count as re-exports.
 example: "import os"
+fix-kind: safe
 severity: off
 category: suspicious
 ---
@@ -25,8 +26,8 @@ family: scope
 params: { check: undefined-variable }
 message: "undefined name `{name}`"
 description: >-
-  Reports a name that no scope around the read binds and that is not a builtin. A read in a `try`
-  that handles `NameError` is not reported.
+  Reports a name that no scope around the read binds, that is not a builtin and that is not in
+  the option `globals`. A read in a `try` that handles `NameError` is not reported.
 why: >-
   An undefined name fails with a NameError when the line runs, so the error shows only on the path
   that reaches it. A typo in a name is the usual cause.
@@ -35,6 +36,8 @@ why: >-
 example: "print(x)"
 severity: warn
 category: correctness
+options:
+  - { name: globals, type: list, default: [], description: "Names the environment defines (ruff's `builtins`), such as IPython's `display` in a notebook." }
 ---
 id: unused-variable
 family: scope
@@ -199,7 +202,7 @@ category: correctness
 ---
 id: break-outside-loop
 family: simplify
-params: { check: jump-outside, jump: break }
+params: { check: jump-outside, jump: break, whole-file: true }
 message: "`break` outside loop"
 description: >-
   Reports a `break` that no loop of its function or class contains.
@@ -214,7 +217,7 @@ category: correctness
 ---
 id: continue-outside-loop
 family: simplify
-params: { check: jump-outside, jump: continue }
+params: { check: jump-outside, jump: continue, whole-file: true }
 message: "`continue` not properly in loop"
 description: >-
   Reports a `continue` that no loop of its function or class contains.
@@ -229,7 +232,7 @@ category: correctness
 ---
 id: yield-outside-function
 family: simplify
-params: { check: jump-outside, jump: "yield await" }
+params: { check: jump-outside, jump: "yield await", whole-file: true }
 message: "`yield` or `await` outside of a function"
 description: >-
   Reports a `yield`, `yield from` or `await` outside a function.
@@ -244,7 +247,7 @@ category: correctness
 ---
 id: return-outside-function
 family: simplify
-params: { check: jump-outside, jump: return }
+params: { check: jump-outside, jump: return, whole-file: true }
 message: "`return` outside of a function"
 description: >-
   Reports a `return` that is not inside a function.
@@ -306,17 +309,32 @@ category: suspicious
 ---
 id: invalid-syntax
 family: check
-params: { check: invalid-syntax }
+params: { check: invalid-syntax, whole-file: true }
 message: "{name}"
 description: >-
   Reports code that Python rejects when it compiles the file although the grammar allows it, such as
-  a duplicate parameter, `nonlocal` at module level or `await` in a function that is not async.
+  a duplicate parameter, `nonlocal` at module level, `await`, `async for` or
+  `async with` in a function that is not async, or an assignment to `__debug__`.
 why: >-
   Python raises a `SyntaxError` for the file, so none of the code in it runs, and the error shows up
   only when the module is imported or compiled.
 
   To fix, follow the message and correct the statement.
 example: "def f(a, a):\n    pass"
+severity: error
+category: correctness
+---
+id: duplicate-type-parameter
+family: scope
+params: { check: redeclared-variable, mode: type-parameter }
+message: "duplicate type parameter `{name}`"
+description: >-
+  Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`).
+why: >-
+  Python rejects the file with a `SyntaxError`, so none of the code in it runs.
+
+  To fix, rename or remove one of them.
+example: "def f[T, T](x): pass"
 severity: error
 category: correctness
 ---
@@ -448,7 +466,8 @@ category: correctness
 ---
 id: f-string-missing-placeholders
 family: check
-params: { check: f-string-missing-placeholders }
+params: { check: f-string-missing-placeholders, fix-regex: '^(?<A>[rRbBuU]*)[fF](?<R>[^{}]*)$', fix: '$A$R' }
+fix-kind: safe
 message: "this f-string has no placeholders; drop the `f`"
 description: >-
   Reports an f-string that has no replacement field in any of its parts.
@@ -478,8 +497,9 @@ category: style
 ---
 id: mutable-argument-default
 family: check
-params: { check: mutable-argument-default }
-message: "do not use a mutable value as an argument default: it is shared by every call"
+params: { check: mutable-argument-default, fix-sentinel: 'None', fix-guard: "if {name} is None:\n{inner}{name} = {value}" }
+fix-kind: unsafe
+message: "do not use a mutable value as an argument default: shared by every call"
 description: >-
   Reports a parameter whose default is a list, dict or set: a literal, a comprehension, or a call of
   `list()`, `dict()`, `set()`, `collections.deque()` and the like. A parameter annotated with an
@@ -540,7 +560,8 @@ category: suspicious
 ---
 id: redundant-tuple-in-exception-handler
 family: check
-params: { check: redundant-tuple-in-exception-handler }
+params: { check: redundant-tuple-in-exception-handler, fix-regex: '^\(\s*(?<E>[^,]+?)\s*,\s*\)$', fix: '$E' }
+fix-kind: safe
 message: "a one-element tuple is redundant in an exception handler"
 description: >-
   Reports an `except` clause that names a tuple of one exception, `except (E,):`.
@@ -550,7 +571,7 @@ why: >-
 
   To fix, write `except E:`.
 example: "try:\n    pass\nexcept (ValueError,):\n    pass"
-severity: warn
+severity: off
 category: style
 ---
 id: raise-without-from-inside-except
@@ -1064,7 +1085,8 @@ params: { check: quoted-annotation }
 message: "remove the quotes from the annotation"
 description: >-
   Reports a quoted name in a parameter, return or variable annotation when the `target_version` does
-  not evaluate annotations at definition (3.14 and later).
+  not evaluate annotations at definition (3.14 and later). Not reported for a name that is bound only
+  under `if TYPE_CHECKING:`.
 why: >-
   The quotes are there to delay evaluation of a name that is not defined yet. From Python 3.14
   annotations are evaluated lazily by themselves, so the quotes only hide the name from tools and
@@ -1172,7 +1194,7 @@ why: >-
 
   To fix, remove the test and keep the branch that runs.
 example: "import sys\nif sys.version_info >= (3, 8):\n    pass"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: unsorted-imports
@@ -1221,7 +1243,8 @@ category: suspicious
 ---
 id: function-call-in-default
 family: check
-params: { check: function-call-in-default }
+params: { check: function-call-in-default, fix-sentinel: 'None', fix-guard: "if {name} is None:\n{inner}{name} = {value}" }
+fix-kind: unsafe
 message: "do not call `{name}` in an argument default: it runs once, when the function is defined"
 description: >-
   Reports a call in the default value of a parameter. Calls in a lambda, and calls of immutable
@@ -1233,7 +1256,7 @@ why: >-
 
   To fix, default to `None` and make the value in the body.
 example: "def f(x=list()):\n    pass"
-severity: warn
+severity: off
 category: suspicious
 ---
 id: custom-type-var-return
@@ -1356,7 +1379,7 @@ description: >-
   Reports a control character (below U+0020) in the constant string given to `re.compile` and the
   other functions of `re` that take a pattern, written raw or as `\x00`.
 example: "import re\nre.compile('\\x1f')   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-regex-spaces
@@ -1367,7 +1390,7 @@ description: >-
   Reports two or more spaces outside a character class in the constant string given to `re.compile`
   and the other functions of `re` that take a pattern.
 example: "import re\nre.compile('a  b')   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-misleading-character-class

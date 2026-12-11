@@ -24,12 +24,13 @@ Enable format on save per language, and fix on save:
 
 The extension sets no defaults.
 
-| Setting | Meaning |
-|---|---|
-| `sudsy.importStrategy` | `fromEnvironment` (default): use `sudsy.serverPath`, else `sudsy` on PATH, else the bundled binary. `useBundled`: always the bundled binary. |
-| `sudsy.serverPath` | Path to a `sudsy` binary. User settings only. |
-| `sudsy.csharpWorkerPath` | Path to the C# worker. Default: beside the executable. User settings only. |
-| `sudsy.trace.server` | Protocol trace in the Sudsy output channel. |
+| Setting                   | Meaning                                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sudsy.importStrategy`    | `fromEnvironment` (default): use `sudsy.serverPath`, else `sudsy` on PATH, else the bundled binary. `useBundled`: always the bundled binary. |
+| `sudsy.serverPath`        | Path to a `sudsy` binary. User settings only.                                                                                                |
+| `sudsy.csharpWorkerPath`  | Path to the C# worker. Default: beside the executable. User settings only.                                                                   |
+| `sudsy.trace.server`      | Protocol trace in the Sudsy output channel.                                                                                                  |
+| `sudsy.diagnostics.scope` | `all` (default): every finding. `new`: only findings the file at git `HEAD` does not have.                                                   |
 
 - A project can provide its own binary with `npm i -D @sudsylint/sudsy`. For a `sudsy` in a terminal, install the CLI separately.
 - The two path settings cannot be set in a workspace `.vscode/settings.json`. This stops a repository from choosing which program runs.
@@ -76,42 +77,58 @@ jobs:
 Or use the action of this repository (composite, installs `@sudsylint/sudsy` from npm, which the runner's Node provides):
 
 ```yaml
-      - uses: actions/checkout@v4
-      - uses: bingsubandit/sudsy@v0
-        with:
-          version: latest        # or a release such as 0.1.0; `local` uses the sudsy already on PATH
-          args: src              # optional, after `sudsy check --format github`
-          working-directory: .   # optional
+- uses: actions/checkout@v4
+- uses: bingsubandit/sudsy@v0
+  with:
+    version: latest # default: the release of the tag (@v0: the latest 0.x; @v0.1.0: 0.1.0); `local` uses the sudsy already on PATH
+    args: src # optional, after `sudsy check --format github`
+    working-directory: . # optional
+    dotnet: false # optional; true installs a .NET 10 runtime for C# when the runner has none
 ```
 
-`--format github` prints one annotation per finding. The step fails on any error or unformatted file. If the repo has C# files, add `actions/setup-dotnet` with `dotnet-version: 10.0.x`.
+`--format github` prints one annotation per finding. The step fails on any error or unformatted file. C# files need a .NET 10 runtime: GitHub's Ubuntu runners have one; elsewhere add `dotnet: true` and the action installs it.
 
 ### Code scanning (SARIF)
 
 ```yaml
-      - run: npx @sudsylint/sudsy check --format sarif > sudsy.sarif
-        continue-on-error: true
-      - uses: github/codeql-action/upload-sarif@v3
-        with: { sarif_file: sudsy.sarif }
+- run: npx @sudsylint/sudsy check --format sarif > sudsy.sarif
+  continue-on-error: true
+- uses: github/codeql-action/upload-sarif@v3
+  with: { sarif_file: sudsy.sarif }
 ```
 
 SARIF is version 2.1.0. It lists results and the rule table. It does not carry fixes.
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | Success. |
-| 1 | An unformatted file or a lint error. |
-| 2 | A file could not be processed, or the config is invalid. |
+| Code | Meaning                                                  |
+| ---- | -------------------------------------------------------- |
+| 0    | Success.                                                 |
+| 1    | An unformatted file or a lint error.                     |
+| 2    | A file could not be processed, or the config is invalid. |
 
 ## Other output
 
+The default output prints each finding with its source line and each fix with the line it produces (or a short `-`/`+` pair). A fix that `sudsy fix` does not apply by itself has an id: `fix k3m9qa (unsafe): ...`. `sudsy fix --apply k3m9qa,7tq2xw` applies exactly those fixes, suggestions included, then formats; `sudsy fix --unsafe` applies every safe and unsafe fix. Ids are hashes of the path, rule and line text, so they hold while the line is unchanged. A report of more than 100 findings is one line per rule; `--rule <id>` lists one rule in full and `--format concise` prints one line per finding.
+
+`--new` on `lint`, `check` and `fix` reports only findings the file did not have at the last commit (`--new=origin/main`: at that revision). Moved lines keep their findings old; exit code and summary count only the new ones. It needs a git repository.
+
 `--format json` gives `{version, summary, diagnostics}` with byte offsets, line and column ranges and fix edits. Use it in scripts. The [site](https://bingsubandit.github.io/sudsy/cli/) documents the shape, and publishes `llms.txt` and a Markdown copy of every page for coding agents.
+
+## Docker
+
+`ghcr.io/bingsubandit/sudsy` (linux amd64 and arm64) holds the `sudsy` CLI on a minimal base image. It has no .NET runtime, so C# is not supported in the image: C# files fail there. Use a package or archive for C#.
+
+```sh
+docker run --rm -v "$PWD:/work" ghcr.io/bingsubandit/sudsy check src/
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/bingsubandit/sudsy fix src/
+```
+
+The working directory is `/work`. The image runs as a non-root user, so pass `-u` for commands that write files. Tags: the version (`0.1.0`) and `latest`.
 
 ## Coding agents
 
-`sudsy init --agents` adds a short block to `AGENTS.md` (or to `CLAUDE.md` when only that exists) that tells an agent to run `sudsy check --format json` and `sudsy fix`. It writes nothing without the flag and a second run changes nothing.
+`sudsy init --agents` merges two Claude Code hooks into `.claude/settings.json`: after each edit `sudsy hook post-edit` shows the agent the new findings of that file, and when it stops `sudsy hook stop` fixes and formats the changed files and turns it back once if findings are left. It also adds the MCP server `sudsy mcp` to `.mcp.json`, which gives the agent `check`, `fix`, `explain`, `search` (find code by its syntax) and `test_rule` as tools, and an agent skill `sudsy/SKILL.md` in `.claude/skills` and `.agents/skills` (read by Codex, Cursor, Gemini CLI, OpenCode, Windsurf and more; `.cline/skills` or `.kiro/skills` too when the project uses them) (the hooks run Sudsy, so the agent does not; without them `sudsy fix --unsafe` after changes; how to fix or silence a finding, change `sudsy.yaml`, write a pattern or plugin rule; an existing file is kept). It writes nothing without the flag and a second run changes nothing.
 
 ## pre-commit
 
@@ -121,7 +138,7 @@ The repository provides the hooks `sudsy-check` (`sudsy check`) and `sudsy-fix` 
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/bingsubandit/sudsy
-    rev: v0.1.0   # a release tag
+    rev: v0.1.0 # a release tag
     hooks:
       - id: sudsy-check
 ```

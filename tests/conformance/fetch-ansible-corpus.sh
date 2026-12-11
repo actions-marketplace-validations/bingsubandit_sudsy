@@ -62,7 +62,6 @@ for line in \
   'cloudalchemy/ansible-prometheus e4393788ac1d8e6608777c9edb6b711b933d9c39 $P' \
   'ansible-collections/community.mongodb 395a0c27e4e19d53d4d12c2ca4e2fc7902ae02f8 $P' \
   'ansible-collections/community.rabbitmq 4c5ceeee342ebd931128e62312833393eb4fd599 $P' \
-  'ansible-collections/community.grafana d7ae4090f2da6b13d5462628b780376eb81ddffd $P' \
-  ; do
+  'ansible-collections/community.grafana d7ae4090f2da6b13d5462628b780376eb81ddffd $P'; do
   fetch_tarballs ansible <<<"${line//\$P/$P}" || echo "no YAML: ${line%% *}"
 done

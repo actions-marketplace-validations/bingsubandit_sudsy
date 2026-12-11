@@ -1,0 +1,17 @@
+---
+# scn-multi: matched.py --scenarios, from repos.toml matched_init (do not edit)
+extends:
+  - preset:shell/shfmt
+  - preset:yaml/yamllint
+  - preset:dockerfile/hadolint
+  - preset:shell/shellcheck
+  - preset:python/ruff
+python:
+  format:
+    line_width: 88
+  lint:
+    rules:
+      assert-false: warn
+      if-expr-with-twisted-arms: warn
+      raise-without-from-inside-except: warn
+      zip-without-explicit-strict: warn

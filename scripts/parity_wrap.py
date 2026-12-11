@@ -11,6 +11,8 @@ line that anchors its enclosing block (the line where the statement that owns th
 or the line of an initializer's `{`; so the indentation of a wrapped enclosing statement does not matter).
 Adjacent string literals that the reference tool split (BreakStringLiterals) are one literal: see `string_joins`.
 """
+
+import bisect
 import copy
 import os
 import random
@@ -38,17 +40,35 @@ class Tree:
     """The real tokens of a source with their tree facts."""
 
     def __init__(self, cfg, tags, dump, src):
-        gap, com, eof, braces = set(cfg["gap_kinds"]), cfg["comment_kind"], cfg["eof_kind"], set(cfg["brace_kinds"])
-        bound, cont_tags, inside = set(cfg["boundary"]), set(cfg["container"]), set(cfg["wrap_inside"])
+        gap, com, eof, braces = (
+            set(cfg["gap_kinds"]),
+            cfg["comment_kind"],
+            cfg["eof_kind"],
+            set(cfg["brace_kinds"]),
+        )
+        bound, cont_tags, inside = (
+            set(cfg["boundary"]),
+            set(cfg["container"]),
+            set(cfg["wrap_inside"]),
+        )
         if src.startswith(BOM):  # the dump is of the text without its byte order mark
-            src = src[len(BOM):]
+            src = src[len(BOM) :]
         self.src, self.string = src, cfg["string_kind"]
+        self.nl = None
         self.kind, self.start, self.end = [], [], []
         self.sb, self.eb, self.br, self.dr, self.cm, self.frame = [], [], [], [], [], []
         self.par, self.gpar = [], []  # the kinds of the parent node and of its parent
         self.sh = []  # the gap before the token is inside a short body: its `ex` facts (see `short_body`), or None
-        self.mb, self.off = [], []  # the token ends a statement of a macro body; the token is between `format_off` and `format_on`
-        mkinds, pars, off, pdepth = set(cfg["macro_boundary"]), set(cfg["paren_kinds"]), False, 0
+        self.mb, self.off = (
+            [],
+            [],
+        )  # the token ends a statement of a macro body; the token is between `format_off` and `format_on`
+        mkinds, pars, off, pdepth = (
+            set(cfg["macro_boundary"]),
+            set(cfg["paren_kinds"]),
+            False,
+            0,
+        )
         short = cfg.get("short_bodies") or {}
         stack = []  # frames: [name, tags, first, first_code, anchor, boundary, ex]; ex: the facts of a short-body block
         nfirst = ncode = 0
@@ -64,7 +84,15 @@ class Tree:
                 if f[5] and f[2] is not None:
                     self.eb[len(self.kind) - 1] = True
                 ex = f[6]
-                if ex and "opt" in ex and ex["n"] == 1 and not ex["cm"] and not ex["nb"] and ex["lb"] is not None and ex["rb"] is not None:
+                if (
+                    ex
+                    and "opt" in ex
+                    and ex["n"] == 1
+                    and not ex["cm"]
+                    and not ex["nb"]
+                    and ex["lb"] is not None
+                    and ex["rb"] is not None
+                ):
                     self.sh[ex["lb"] + 1] = self.sh[ex["rb"]] = ex
                 if "directive" in f[1]:
                     depth_dir -= 1
@@ -77,7 +105,15 @@ class Tree:
             if not rest:  # a node
                 tg = tags.get(name, set())
                 parent = stack[-1] if stack else None
-                f = [name, tg, None, None, None, bool(tg & bound) and not (parent and parent[0] in inside), None]
+                f = [
+                    name,
+                    tg,
+                    None,
+                    None,
+                    None,
+                    bool(tg & bound) and not (parent and parent[0] in inside),
+                    None,
+                ]
                 if parent and parent[6] and "opt" in parent[6]:
                     parent[6]["n"] += 1
                 if "block" in tg:
@@ -85,14 +121,33 @@ class Tree:
                         if a[6] and "opt" in a[6]:
                             a[6]["nb"] = True
                 if short and "block" in tg and parent:
-                    opt = short["owners"].get(parent[0]) or (short["nested"] if parent[0] == name else None)
+                    opt = short["owners"].get(parent[0]) or (
+                        short["nested"] if parent[0] == name else None
+                    )
                     if opt:
                         up = stack[-2][0] if len(stack) > 1 else ""
-                        f[6] = {"opt": opt, "n": 0, "cm": False, "nb": False, "lb": None, "rb": None, "owner": parent,
-                                "inline": parent[0] in short["owners"] and up == name and len(stack) > 2 and stack[-3][0] in short["class_kinds"],
-                                "arg": up in short["argument_kinds"]}
+                        f[6] = {
+                            "opt": opt,
+                            "n": 0,
+                            "cm": False,
+                            "nb": False,
+                            "lb": None,
+                            "rb": None,
+                            "owner": parent,
+                            "inline": parent[0] in short["owners"]
+                            and up == name
+                            and len(stack) > 2
+                            and stack[-3][0] in short["class_kinds"],
+                            "arg": up in short["argument_kinds"],
+                        }
                 if tg & cont_tags:
-                    f[4] = -1 if parent is None else "self" if (tg & {"huggable"}) or (parent[1] & cont_tags) else parent
+                    f[4] = (
+                        -1
+                        if parent is None
+                        else "self"
+                        if (tg & {"huggable"}) or (parent[1] & cont_tags)
+                        else parent
+                    )
                     conts.append(f)
                 if "directive" in tg:
                     depth_dir += 1
@@ -102,7 +157,9 @@ class Tree:
                 continue
             t = len(self.kind)
             is_com = name == com
-            self.kind.append(name), self.start.append(s), self.end.append(e)
+            self.kind.append(name)
+            self.start.append(s)
+            self.end.append(e)
             self.sh.append(None)
             for a in stack:
                 if is_com and a[6] and "opt" in a[6]:
@@ -111,7 +168,8 @@ class Tree:
                 stack[-1][6]["lb" if name == cfg["brace_kinds"][0] else "rb"] = t
             if stack and stack[-1][0] == "IfStatement" and src[s:e] == b"else":
                 stack[-1][6] = {"else": True}
-            self.sb.append(False), self.eb.append(False)
+            self.sb.append(False)
+            self.eb.append(False)
             while nfirst < len(stack):
                 f = stack[nfirst]
                 f[2] = t
@@ -125,7 +183,8 @@ class Tree:
                     if f[4] == "self":
                         f[4] = t
                     ncode += 1
-            self.par.append(stack[-1][0] if stack else ""), self.gpar.append(stack[-2][0] if len(stack) > 1 else "")
+            self.par.append(stack[-1][0] if stack else "")
+            self.gpar.append(stack[-2][0] if len(stack) > 1 else "")
             self.br.append(name in braces and bool(stack) and "block" in stack[-1][1])
             self.dr.append(depth_dir > 0)
             pdepth += (name in pars) * (1 if name == cfg["paren_kinds"][0] else -1)
@@ -164,6 +223,12 @@ class Tree:
 
     def gap(self, i):
         return self.src[(self.end[i - 1] if i else 0) : self.start[i]]
+
+    def line(self, i):
+        """The 1-based line of token i in the text."""
+        if self.nl is None:
+            self.nl = [m.start() for m in re.finditer(rb"\n", self.src)]
+        return bisect.bisect_left(self.nl, self.start[i]) + 1
 
 
 def width(ws):
@@ -248,8 +313,12 @@ def tokens_equal(a, b):
 
     if merge(a, ta) == merge(b, tb):
         return "tokens-string-split"
-    k = next((i for i, (x, y) in enumerate(zip(ta, tb)) if x != y), min(len(ta), len(tb)))
-    return "tokens-comment" if any(t.cm[k] for t in (a, b) if k < t.n) else "tokens-other"
+    k = next(
+        (i for i, (x, y) in enumerate(zip(ta, tb)) if x != y), min(len(ta), len(tb))
+    )
+    return (
+        "tokens-comment" if any(t.cm[k] for t in (a, b) if k < t.n) else "tokens-other"
+    )
 
 
 def joinable(ex, allow, table):
@@ -264,7 +333,7 @@ def joinable(ex, allow, table):
     return not need or bool(ex[need])
 
 
-def compare(ref, out, shape=None, where=None, joins=None):
+def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
     """(equal, causes in file order, wrap gaps that differ in newline) of two Trees; the tree facts (wrap points,
     anchors) are those of `shape`, by default the output's. `joins`: a function ex -> bool; the newlines inside a short body
     that it accepts are wrap points: the width alone decides them, and the lines after them are free as after any wrap."""
@@ -283,17 +352,42 @@ def compare(ref, out, shape=None, where=None, joins=None):
         gr, go = ref.gap(i), out.gap(i)
         nr, no = gr.count(b"\n"), go.count(b"\n")
         if shape.off[i] or (i and shape.off[i - 1]):  # under `clang-format off` both tools keep the text
-            if [l.rstrip() for l in gr.split(b"\n")] != [l.rstrip() for l in go.split(b"\n")]:
+            if [l.rstrip() for l in gr.split(b"\n")] != [
+                l.rstrip() for l in go.split(b"\n")
+            ]:
                 note("format-off")
             continue
         if not nr and not no:
             if gr != go:
-                note("comment-gap" if shape.cm[i] or (i and shape.cm[i - 1]) else "spacing")
+                if padding_of_other_line(ref, out, i, gr, go):
+                    wraps += (
+                        1
+                    )  # the padding aligns columns of lines that wrap differently
+                    continue
+                note(
+                    "comment-gap"
+                    if shape.cm[i] or (i and shape.cm[i - 1])
+                    else "spacing"
+                )
             continue
         cm = shape.cm[i] or (i and shape.cm[i - 1])
         brace = shape.br[i] or (i and shape.br[i - 1])
-        exact = i == 0 or i == out.n - 1 or shape.sb[i] or (i and (shape.eb[i - 1] or shape.mb[i - 1])) or brace or cm
-        if exact and joins and shape.sh[i] and not cm and i != out.n - 1 and joins(shape.sh[i]):
+        exact = (
+            i == 0
+            or i == out.n - 1
+            or shape.sb[i]
+            or (i and (shape.eb[i - 1] or shape.mb[i - 1]))
+            or brace
+            or cm
+        )
+        if (
+            exact
+            and joins
+            and shape.sh[i]
+            and not cm
+            and i != out.n - 1
+            and joins(shape.sh[i])
+        ):
             exact = False
         if not exact:
             if nr and no:
@@ -306,16 +400,135 @@ def compare(ref, out, shape=None, where=None, joins=None):
                 note("wrap-blank")
             continue
         if (nr > 0) != (no > 0):
-            note("comment-gap" if cm else "brace-placement" if brace else "statement-join")
+            if oracle is not None and i not in oracle:
+                wraps += (
+                    1
+                )  # the formatter on the reference's own text agrees here: a line break the reference's wrapping chose
+                continue
+            note(
+                "comment-gap"
+                if cm
+                else "brace-placement"
+                if brace
+                else "statement-join"
+            )
         elif nr != no:
             note("comment-gap" if cm else "blank-lines")
         else:
-            hr, ho = [s.rstrip() if b"\\" not in s else s for s in gr.split(b"\n")[:-1]], [s.rstrip() if b"\\" not in s else s for s in go.split(b"\n")[:-1]]
+            hr, ho = escaped_lines(ref, i, gr), escaped_lines(out, i, go)
             relr = width(gr.rsplit(b"\n", 1)[1]) - ref.indent(shape.anchor(i))
             relo = width(go.rsplit(b"\n", 1)[1]) - out.indent(shape.anchor(i))
             if hr != ho or relr != relo:
+                if (
+                    not shape.cm[i]
+                    and oracle is not None
+                    and i not in oracle
+                    and wrapped_before(ref, out, i)
+                ):
+                    continue  # the same line breaks give the reference's indent: the wrap choice alone explains this gap
                 note("comment-gap" if cm else "indent")
     return not causes, causes, wraps
+
+
+def escaped_lines(tree, i, gap):
+    """The lines of a gap before its last line, to compare: the blanks at the end of a line are no difference, and the
+    backslash of a line continuation counts by its column (a different pad before it is the width of the text before, which
+    the gaps of that text judge)."""
+    ls = tree.src.rfind(b"\n", 0, tree.end[i - 1]) + 1 if i else 0
+    base = width(tree.src[ls : tree.end[i - 1]]) if i else 0
+    return [
+        (b"\\", (base if k == 0 else 0) + width(s)) if b"\\" in s else s.rstrip()
+        for k, s in enumerate(gap.split(b"\n")[:-1])
+    ]
+
+
+def line_start(tree, i):
+    """The first token of the line that holds token i."""
+    while i and b"\n" not in tree.gap(i):
+        i -= 1
+    return i
+
+
+def padding_of_other_line(ref, out, i, gr, go):
+    """Two gaps of blanks, one of them padding (two blanks or more), and the line of token i starts at another token in
+    the two outputs, or its statement wraps differently: the padding aligns columns of lines that the reference's wrapping
+    cut elsewhere, so its width follows the wrap choice."""
+    if max(len(gr), len(go)) < 2 or b"\\" in gr + go:
+        return False
+    if gr.strip(b" ") or go.strip(b" ") or not gr or not go:
+        return False
+    if line_start(ref, i) != line_start(out, i) or wrapped_within(ref, out, i):
+        return True
+    return out.kind[i] == "Comment" and comment_run(ref, i) != comment_run(out, i)
+
+
+def wrapped_within(ref, out, i):
+    """A wrap point of the statement that holds token i, before or after it, has a newline in one output only."""
+    s = next((j for j in range(i, -1, -1) if out.sb[j]), 0)
+    for k in range(s + 1, out.n):
+        if k > i and out.sb[k]:
+            break
+        exact = (
+            out.sb[k]
+            or out.eb[k - 1]
+            or out.mb[k - 1]
+            or out.br[k]
+            or out.br[k - 1]
+            or out.cm[k]
+            or out.cm[k - 1]
+        )
+        if not exact and (b"\n" in ref.gap(k)) != (b"\n" in out.gap(k)):
+            return True
+    return False
+
+
+def comment_run(tree, i):
+    """The first tokens of the consecutive lines around token i that end in a comment: trailing comments of a run of lines
+    are aligned to one column, so the pad follows the width of every line of the run."""
+    if not hasattr(tree, "starts"):
+        tree.starts = [j for j in range(tree.n) if j == 0 or b"\n" in tree.gap(j)]
+        tree.cend = {}
+        for k, s in enumerate(tree.starts):
+            e = (tree.starts[k + 1] if k + 1 < len(tree.starts) else tree.n) - 1
+            tree.cend[k] = e > s and tree.kind[e] == "Comment"
+    k = bisect.bisect_right(tree.starts, i) - 1
+    lo = hi = k
+    while lo > 0 and tree.cend[lo - 1]:
+        lo -= 1
+    while hi + 1 < len(tree.starts) and tree.cend[hi + 1]:
+        hi += 1
+    return tuple(tree.starts[lo : hi + 1])
+
+
+def wrapped_before(ref, out, i):
+    """A wrap point between the start of the statement that holds the anchor of token i (else token i) and i has a newline in
+    one output only: the anchor line, and so the indent relative to it, depends on where the statement wrapped."""
+    s = out.anchor(i)
+    s = next((j for j in range(i if s < 0 else s, -1, -1) if out.sb[j]), 0)
+    for k in range(s + 1, i):
+        exact = (
+            out.sb[k]
+            or out.eb[k - 1]
+            or out.mb[k - 1]
+            or out.br[k]
+            or out.br[k - 1]
+            or out.cm[k]
+            or out.cm[k - 1]
+        )
+        if not exact and (b"\n" in ref.gap(k)) != (b"\n" in out.gap(k)):
+            return 1
+    return 0
+
+
+def oracle_differs(ref, oracle):
+    """The token indices whose gap differs between the reference and `oracle`, the formatter's output on the reference's
+    own text with the line breaks kept (`wrap_lines: false`); None when the tokens differ. With the same line breaks a
+    remaining difference of an indent is the formatter's own, an equal gap needs no wrap choice to explain it."""
+    if tokens_equal(ref, oracle):
+        return None
+    where = []
+    compare(ref, oracle, ref, where)
+    return set(where)
 
 
 def gap_text(g):
@@ -325,36 +538,64 @@ def gap_text(g):
     return g.decode("latin-1").replace("\t", "\\t") if len(g) <= 3 else f"{len(g)}sp"
 
 
-def gaps(ref, out, joins=None):
+def gaps(ref, out, joins=None, oracle=None):
     """Every difference of two Trees as records {c: cause, a, b: kinds of the tokens around the gap, p, g: parent and
     grandparent kinds of the second token, o, t: the gap of `out` and of the reference, x: the two token texts}; when the
     tokens differ, the first pair that does (`parity_gaps.py` ranks them)."""
+
     def text(tree, i):
         return tree.src[tree.start[i] : tree.end[i]][:40].decode("utf-8", "replace")
 
     ta, tb = [norm(ref, i) for i in range(ref.n)], [norm(out, i) for i in range(out.n)]
     if ta != tb:
-        k = next((i for i, (x, y) in enumerate(zip(ta, tb)) if x != y), min(len(ta), len(tb)))
+        k = next(
+            (i for i, (x, y) in enumerate(zip(ta, tb)) if x != y), min(len(ta), len(tb))
+        )
         if k < min(ref.n, out.n):
-            return [{"c": "tokens-reorder" if sorted(ta) == sorted(tb) else "tokens", "a": ref.kind[k], "b": out.kind[k], "p": out.par[k], "g": out.gpar[k], "o": text(out, k), "t": text(ref, k), "x": text(out, k - 1) if k else ""}]
-        return [{"c": "tokens", "a": "", "b": "", "p": "", "g": "", "o": f"{out.n} tokens", "t": f"{ref.n} tokens", "x": ""}]
+            return [
+                {
+                    "c": "tokens-reorder" if sorted(ta) == sorted(tb) else "tokens",
+                    "a": ref.kind[k],
+                    "b": out.kind[k],
+                    "p": out.par[k],
+                    "g": out.gpar[k],
+                    "o": text(out, k),
+                    "t": text(ref, k),
+                    "x": text(out, k - 1) if k else "",
+                }
+            ]
+        return [
+            {
+                "c": "tokens",
+                "a": "",
+                "b": "",
+                "p": "",
+                "g": "",
+                "o": f"{out.n} tokens",
+                "t": f"{ref.n} tokens",
+                "x": "",
+            }
+        ]
     where = []
-    _, causes, _ = compare(ref, out, None, where, joins)
-
-    def wrapped_before(i):
-        """A wrap point between the anchor of token i (else the start of its statement) and i has a newline in one output only."""
-        s = out.anchor(i)
-        if s < 0:
-            s = next((j for j in range(i, -1, -1) if out.sb[j]), 0)
-        for k in range(s + 1, i):
-            exact = out.sb[k] or out.eb[k - 1] or out.mb[k - 1] or out.br[k] or out.br[k - 1] or out.cm[k] or out.cm[k - 1]
-            if not exact and (b"\n" in ref.gap(k)) != (b"\n" in out.gap(k)):
-                return 1
-        return 0
+    _, causes, _ = compare(ref, out, None, where, joins, oracle)
 
     return [
-        {"c": c, "a": out.kind[i - 1] if i else "", "b": out.kind[i], "p": out.par[i], "g": out.gpar[i], "o": gap_text(out.gap(i)), "t": gap_text(ref.gap(i)), "x": (text(out, i - 1) if i else "") + " " + text(out, i),
-         "w": wrapped_before(i) if c in ("indent", "comment-gap", "brace-placement") else 0}
+        {
+            "c": c,
+            "a": out.kind[i - 1] if i else "",
+            "b": out.kind[i],
+            "p": out.par[i],
+            "g": out.gpar[i],
+            "o": gap_text(out.gap(i)),
+            "t": gap_text(ref.gap(i)),
+            "x": (text(out, i - 1) if i else "") + " " + text(out, i),
+            "w": wrapped_before(ref, out, i)
+            if c in ("indent", "comment-gap", "brace-placement")
+            else 0,
+            "orc": None if oracle is None else int(i in oracle),
+            "lr": ref.line(i),
+            "lo": out.line(i),
+        }
         for c, i in list(zip(causes, where))[:20000]
     ]
 
@@ -369,7 +610,9 @@ class Checker:
 
     def tree(self, text, suffix):
         data = text.encode("utf-8")
-        with tempfile.NamedTemporaryFile(dir=self.tmp, suffix=suffix, delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            dir=self.tmp, suffix=suffix, delete=False
+        ) as f:
             f.write(data)
         try:
             r = subprocess.run([*self.cmd, f.name], capture_output=True)
@@ -379,7 +622,17 @@ class Checker:
             return None
         return Tree(self.cfg, self.tags, r.stdout.decode("utf-8", "replace"), data)
 
-    def score(self, theirs, ours, suffix, ref_tree=None, source=None, listing=False, join_ok=None):
+    def score(
+        self,
+        theirs,
+        ours,
+        suffix,
+        ref_tree=None,
+        source=None,
+        listing=False,
+        join_ok=None,
+        oracle=None,
+    ):
         """The result of one file: ok, causes, wraps; the column-limit guard is added by the caller. `ours` is a text,
         or a Tree built from the reference's own tokens (a control), whose wrap points are the reference's. `source` is the
         text both tools read: a string literal the reference tool split is compared as the whole literal."""
@@ -387,16 +640,25 @@ class Checker:
         out = ours if isinstance(ours, Tree) else self.tree(ours, suffix)
         if ref is None or out is None:
             return {"ok": False, "causes": ["tree"], "wraps": 0}
-        ok, causes, wraps = compare(ref, out, ref if out is ours else None, None, join_ok)
-        joins = string_joins(ref, out, self.tree(source, suffix)) if causes == ["tokens-string-split"] and source is not None else None
+        ok, causes, wraps = compare(
+            ref, out, ref if out is ours else None, None, join_ok, oracle
+        )
+        joins = (
+            string_joins(ref, out, self.tree(source, suffix))
+            if causes == ["tokens-string-split"] and source is not None
+            else None
+        )
         if joins:
-            ref, out = (self.tree(joined_text(t, j), suffix) if j else t for t, j in zip((ref, out), joins))
+            ref, out = (
+                self.tree(joined_text(t, j), suffix) if j else t
+                for t, j in zip((ref, out), joins)
+            )
             if ref is None or out is None:
                 return {"ok": False, "causes": ["tree"], "wraps": 0}
-            ok, causes, wraps = compare(ref, out, None, None, join_ok)
+            ok, causes, wraps = compare(ref, out, None, None, join_ok, oracle)
         r = {"ok": ok, "causes": causes, "wraps": wraps}
         if listing and not ok:
-            r["gaps"] = gaps(ref, out, join_ok)
+            r["gaps"] = gaps(ref, out, join_ok, oracle)
         return r
 
 
@@ -416,7 +678,18 @@ def controls(chk, ref, theirs, suffix, name):
     src = ref.src
     wrap = []  # (gap index) of wrap points of the reference tree
     for i in range(1, ref.n - 1):
-        if not (ref.sb[i] or ref.eb[i - 1] or ref.mb[i - 1] or ref.br[i] or ref.br[i - 1] or ref.cm[i] or ref.cm[i - 1] or ref.off[i] or ref.off[i - 1] or ref.gap(i).count(b"\n") > 1):
+        if not (
+            ref.sb[i]
+            or ref.eb[i - 1]
+            or ref.mb[i - 1]
+            or ref.br[i]
+            or ref.br[i - 1]
+            or ref.cm[i]
+            or ref.cm[i - 1]
+            or ref.off[i]
+            or ref.off[i - 1]
+            or ref.gap(i).count(b"\n") > 1
+        ):
             wrap.append(i)
     wrapset = set(wrap)
 
@@ -492,12 +765,25 @@ def controls(chk, ref, theirs, suffix, name):
         """The reference text with the contents of its first plain string literal (outside a directive and
         `clang-format off`) damaged: one byte changed, or the literal split in two. The text is unchanged without one."""
         for i in range(ref.n):
-            m = STRING.match(src[ref.start[i] : ref.end[i]]) if ref.kind[i] == ref.string and not ref.dr[i] and not ref.off[i] else None
-            if m and len(m.group(2)) > 1 and b"\\" not in m.group(2) and m.group(2).isascii():
+            m = (
+                STRING.match(src[ref.start[i] : ref.end[i]])
+                if ref.kind[i] == ref.string and not ref.dr[i] and not ref.off[i]
+                else None
+            )
+            if (
+                m
+                and len(m.group(2)) > 1
+                and b"\\" not in m.group(2)
+                and m.group(2).isascii()
+            ):
                 a, b = ref.start[i] + len(m.group(1) or b"") + 1, ref.end[i] - 1
                 mid = (a + b) // 2
                 if damage:
-                    new = src[:a] + (b"Y" if src[a : a + 1] == b"X" else b"X") + src[a + 1 :]
+                    new = (
+                        src[:a]
+                        + (b"Y" if src[a : a + 1] == b"X" else b"X")
+                        + src[a + 1 :]
+                    )
                 else:
                     new = src[:mid] + b'" "' + src[mid:]
                 return new.decode("utf-8")
@@ -520,7 +806,9 @@ def style_values(cfg, folder, style):
     """The AllowShort...OnASingleLine values of the style's file: its own, else those of its BasedOnStyle."""
     text = (Path(folder) / f"{style}.clang-format").read_text(encoding="utf-8")
     base = re.search(r"^BasedOnStyle:\s*(\w+)", text, re.M)
-    values = dict(cfg["short_bodies"]["defaults"].get(base.group(1) if base else "LLVM", {}))
+    values = dict(
+        cfg["short_bodies"]["defaults"].get(base.group(1) if base else "LLVM", {})
+    )
     values.update(re.findall(r"^(AllowShort\w+OnASingleLine):\s*(\w+)", text, re.M))
     return values
 
@@ -530,7 +818,11 @@ def column_limit(cfg, folder, style):
     text = (Path(folder) / f"{style}.clang-format").read_text(encoding="utf-8")
     m = re.search(r"^ColumnLimit:\s*(\d+)", text, re.M)
     base = re.search(r"^BasedOnStyle:\s*(\w+)", text, re.M)
-    return int(m.group(1)) if m else cfg["column_limits"].get(base.group(1) if base else "LLVM", 80)
+    return (
+        int(m.group(1))
+        if m
+        else cfg["column_limits"].get(base.group(1) if base else "LLVM", 80)
+    )
 
 
 def write_variants(cfg, folder, out, styles):
@@ -543,12 +835,27 @@ def write_variants(cfg, folder, out, styles):
         for name, v in cfg["variants"].items():
             key = v["key"]
             kept = [l for l in text.splitlines() if not l.startswith(f"{key}:")]
-            kept.append(f"{key}: {v['values'][1] if base in v['alt_for'] else v['values'][0]}")
+            kept.append(
+                f"{key}: {v['values'][1] if base in v['alt_for'] else v['values'][0]}"
+            )
             kept += [f"{k}: {x}" for k, x in v.get("extra", {}).items()]
-            (out / f"{style}~{name}.clang-format").write_text("\n".join(kept) + "\n", encoding="utf-8")
+            (out / f"{style}~{name}.clang-format").write_text(
+                "\n".join(kept) + "\n", encoding="utf-8"
+            )
 
 
-def file_result(checker, cfg, folder, style, theirs, ours, copy, controlled, variant):
+def file_result(
+    checker,
+    cfg,
+    folder,
+    style,
+    theirs,
+    ours,
+    copy,
+    controlled,
+    variant,
+    oracle_text=None,
+):
     """The result of one file: byte-identical, equal under the comparison, causes, guard, and with `controlled` the
     same for each control."""
     suffix = copy.suffix
@@ -559,11 +866,23 @@ def file_result(checker, cfg, folder, style, theirs, ours, copy, controlled, var
     allow = style_values(cfg, folder, style) if short else {}
     joins = (lambda ex: joinable(ex, allow, short["permits"])) if short else None
     source = copy.read_text(encoding="utf-8")
+    otree = (
+        checker.tree(oracle_text, suffix)
+        if oracle_text is not None and ref is not None
+        else None
+    )
+    oracle = oracle_differs(ref, otree) if otree is not None else None
 
     def one(text, listing=False):
         if text is None:
-            return {"ok": False, "causes": ["rejected"], "wraps": 0, "byte": False, "guard": False}
-        r = checker.score(theirs, text, suffix, ref, source, listing, joins)
+            return {
+                "ok": False,
+                "causes": ["rejected"],
+                "wraps": 0,
+                "byte": False,
+                "guard": False,
+            }
+        r = checker.score(theirs, text, suffix, ref, source, listing, joins, oracle)
         raw = text.src.decode("utf-8") if isinstance(text, Tree) else text
         r.update(byte=raw == theirs, guard=over_limit(raw, limit) > base)
         return r
@@ -587,7 +906,11 @@ def file_result(checker, cfg, folder, style, theirs, ours, copy, controlled, var
 
 
 def first_only(causes):
-    return (causes[0], causes[0] if len(set(causes)) == 1 else None) if causes else (None, None)
+    return (
+        (causes[0], causes[0] if len(set(causes)) == 1 else None)
+        if causes
+        else (None, None)
+    )
 
 
 def report(found, results, wrapped, target, label, note=""):
@@ -622,15 +945,31 @@ def report(found, results, wrapped, target, label, note=""):
             t["byte"] += c["byte"]
             t["guard"] += c["guard"]
     print(note)
-    print(f"== wrap compare [{label}]: group files rejected byte equal guard second refused (equal files whose wraps differ)")
+    print(
+        f"== wrap compare [{label}]: group files rejected byte equal guard second refused (equal files whose wraps differ)"
+    )
     tot = Counter()
     for g, c in sorted(rows.items()):
         tot.update(c)
-        print(f"{g:10} {c['files']:5} {c['rejected']:4} {c['byte']:5} {c['equal']:5} {c['guard']:5} {c['second']:3} {c['refused']:3} ({c['wraps']})")
-    print(f"{'total':10} {tot['files']:5} {tot['rejected']:4} {tot['byte']:5} {tot['equal']:5} {tot['guard']:5} {tot['second']:3} {tot['refused']:3} ({tot['wraps']})")
+        print(
+            f"{g:10} {c['files']:5} {c['rejected']:4} {c['byte']:5} {c['equal']:5} {c['guard']:5} {c['second']:3} {c['refused']:3} ({c['wraps']})"
+        )
+    print(
+        f"{'total':10} {tot['files']:5} {tot['rejected']:4} {tot['byte']:5} {tot['equal']:5} {tot['guard']:5} {tot['second']:3} {tot['refused']:3} ({tot['wraps']})"
+    )
     print("first cause:", ", ".join(f"{k} {v}" for k, v in causes.most_common()))
     print("only cause:", ", ".join(f"{k} {v}" for k, v in only.most_common()))
     for k, t in ctl.items():
-        print(f"control {k}: {t['files']} files, equal {t['equal']}, byte {t['byte']}, guard {t['guard']}")
+        print(
+            f"control {k}: {t['files']} files, equal {t['equal']}, byte {t['byte']}, guard {t['guard']}"
+        )
     out = Path(target).resolve() / "parity" / f"wrap-{label}.json"
-    out.write_text(json.dumps({"rows": {g: dict(c) for g, c in rows.items()}, "files": {n: {**w, "group": group_of[n]} for n, w in wrapped.items()}}), encoding="utf-8")
+    out.write_text(
+        json.dumps(
+            {
+                "rows": {g: dict(c) for g, c in rows.items()},
+                "files": {n: {**w, "group": group_of[n]} for n, w in wrapped.items()},
+            }
+        ),
+        encoding="utf-8",
+    )

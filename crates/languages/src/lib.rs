@@ -9,7 +9,7 @@ mod extensions;
 pub mod installed;
 mod project;
 
-pub use extensions::load_extensions;
+pub use extensions::{compile_patterns, load_extensions};
 
 pub use project::{Project, ProjectError, describe_error};
 
@@ -17,7 +17,6 @@ use core_config::{OptionSchema, RuleSchema};
 use core_rules::{Extensions, Rule};
 use provider_api::LanguageProvider;
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 /// The VS Code language ids of a language crate (`lang-css`: `css`, `scss`, `less`), from the
 /// `vscode-languages` of its `lang.yaml`.
@@ -29,11 +28,23 @@ pub fn vscode_languages(crate_name: &str) -> Vec<&'static str> {
         .collect()
 }
 
+/// Whether the language crate `crate_name` works on a project that does not name it: its
+/// `enabled_by_default` in `lang.yaml`. A crate without a `lang.yaml` is on.
+pub fn enabled_by_default(crate_name: &str) -> bool {
+    include_str!("enabled.txt")
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .find(|(k, _)| *k == crate_name)
+        .is_none_or(|(_, state)| state == "on")
+}
+
 /// The providers of the languages Sudsy handles. The C# worker is started on the first C# file
 /// only; when it cannot be found, the C# files fail with the reason and the rest are processed.
 pub fn providers() -> Vec<Box<dyn LanguageProvider>> {
-    let worker = lang_csharp::locate_worker()
-        .unwrap_or_else(|_| PathBuf::from("csharp-worker/Sudsy.Worker.dll"));
+    let csharp = match lang_csharp::locate_worker() {
+        Ok(worker) => lang_csharp::provider(&worker),
+        Err(reason) => lang_csharp::provider_unavailable(reason),
+    };
     // JSON stays first: the start-up path finds it by grammar name, which parses the grammars before it.
     vec![
         Box::new(lang_json::provider()),
@@ -53,17 +64,21 @@ pub fn providers() -> Vec<Box<dyn LanguageProvider>> {
         Box::new(lang_gradle::provider()),
         Box::new(lang_graphql::provider()),
         Box::new(lang_hcl::provider()),
+        Box::new(lang_helm::provider()),
         Box::new(lang_ini::provider()),
         Box::new(lang_java::provider()),
         Box::new(lang_js::provider()),
         Box::new(lang_kotlin::provider()),
         Box::new(lang_makefile::provider()),
+        Box::new(lang_mako::provider()),
         Box::new(lang_markdown::provider()),
         Box::new(lang_php::provider()),
         Box::new(lang_powershell::provider()),
+        Box::new(lang_procfile::provider()),
         Box::new(lang_protobuf::provider()),
         Box::new(lang_python::provider()),
         Box::new(lang_ruby::provider()),
+        Box::new(lang_rust::provider()),
         Box::new(lang_shell::provider()),
         Box::new(lang_sql::provider()),
         Box::new(lang_toml::provider()),
@@ -76,7 +91,7 @@ pub fn providers() -> Vec<Box<dyn LanguageProvider>> {
         Box::new(lang_html::angular_provider()),
         Box::new(lang_html::vue_provider()),
         Box::new(lang_html::svelte_provider()),
-        Box::new(lang_csharp::provider(&worker)),
+        Box::new(csharp),
     ]
 }
 

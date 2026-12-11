@@ -1,0 +1,182 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": 0.0,
+   "margin": 89.17,
+   "signal": "clear",
+   "spread": 89.17,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 66.67,
+   "signal": "clear",
+   "spread": 66.67,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "keep_final_newline": {
+   "default_loss": 0.0,
+   "margin": 18.75,
+   "signal": "clear",
+   "spread": 18.75,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "0",
+    "1",
+    "2"
+   ],
+   "winner": "0"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 5
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 8
+     }
+    }
+   }
+  },
+  "projects": 30,
+  "projects_with_config": 8,
+  "tool_projects": {
+   "editorconfig": 8
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {},
+  "options": {},
+  "tool": ""
+ },
+ "section": "procfile",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 5,
+   "baseline_lines": 13,
+   "files_per_project": {
+    "chatwoot__chatwoot": 3,
+    "ddollar__foreman": 2,
+    "diaspora__diaspora": 1,
+    "forem__forem": 2,
+    "foreman__foreman": 2,
+    "heroku__go-getting-started": 1,
+    "heroku__java-getting-started": 1,
+    "heroku__node-js-getting-started": 1,
+    "heroku__node-js-sample": 1,
+    "heroku__php-getting-started": 1,
+    "heroku__python-getting-started": 2,
+    "heroku__python-sample": 1,
+    "heroku__ruby-getting-started": 1,
+    "huginn__huginn": 2,
+    "lobsters__lobsters": 1,
+    "mastodon__mastodon": 2,
+    "openfoodfoundation__openfoodnetwork": 2,
+    "railsbridge__bridge_troll": 1,
+    "ruby-china__ruby-china": 1,
+    "zammad__zammad": 3
+   },
+   "files_rejected": 0,
+   "files_swept": 31,
+   "files_total": 31,
+   "projects": 20,
+   "projects_listed": 30,
+   "rejected_sample": [],
+   "runs": 8,
+   "runtime_s": 0.3,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "lf",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 5,
+      "lines": 13
+     },
+     "crlf": {
+      "changed": 31,
+      "lines": 120
+     },
+     "lf": {
+      "changed": 5,
+      "lines": 13
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 28,
+      "lines": 39
+     },
+     "true": {
+      "changed": 5,
+      "lines": 13
+     }
+    }
+   },
+   "keep_final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 8,
+      "lines": 16
+     },
+     "true": {
+      "changed": 5,
+      "lines": 13
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 5,
+      "lines": 13
+     },
+     "1": {
+      "changed": 5,
+      "lines": 13
+     },
+     "2": {
+      "changed": 5,
+      "lines": 13
+     }
+    }
+   }
+  }
+ }
+}

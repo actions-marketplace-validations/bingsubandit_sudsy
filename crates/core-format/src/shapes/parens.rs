@@ -58,6 +58,16 @@ pub trait ParenHooks {
     fn tied(&self, _cx: &FormatCtx<'_>, _open: &SyntaxToken) -> bool {
         false
     }
+    /// Does `child` lay out its own parentheses (a multi-line JSX element), so that line comments
+    /// after a dropped `(` lead it on lines of their own?
+    fn leads_own_lines(&self, _cx: &FormatCtx<'_>, _child: &SyntaxNode) -> bool {
+        false
+    }
+    /// Does the parent of the dropped pair put parentheses around `child` itself (a conditional
+    /// branch)? Then the pair adds none.
+    fn parent_pairs(&self, _cx: &FormatCtx<'_>, _node: &SyntaxNode) -> bool {
+        false
+    }
 }
 
 /// A language that decides nothing: its pairs stay as written.
@@ -120,6 +130,18 @@ fn kept(
             && hooks.needs(cx, &unwrap(cx.grammar, node)) != Need::No)
 }
 
+/// Is `node` the inside of a pair with line comments after its `(`? The pair then holds the
+/// comments and `node` on lines of their own, and `node` adds no parentheses.
+pub fn in_comment_pair(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+    node.parent()
+        .filter(|p| is_paren(cx.grammar, p))
+        .and_then(|p| ends(cx, &p))
+        .is_some_and(|(open, _)| {
+            let c = comments::trailing_comments(cx.grammar, &open);
+            !c.is_empty() && c.iter().all(|c| c.kind == CommentKind::Line)
+        })
+}
+
 /// `( expr )` with its comments: printed as written when kept, otherwise the expression alone.
 pub fn parenthesized(
     cx: &FormatCtx<'_>,
@@ -134,9 +156,56 @@ pub fn parenthesized(
         .find(|c| !cx.grammar.is_trivia(c.kind()))
         .ok_or_else(shape)?;
     if !kept(cx, node, &open, &close, policy, hooks) {
+        // Line comments after the dropped `(` lead what was inside: at the end of the line they
+        // would end up after the whole expression and force a layout the next format drops.
+        let trail = comments::trailing_comments(cx.grammar, &open);
+        let own_lines = !trail.is_empty()
+            && trail.iter().all(|c| c.kind == CommentKind::Line)
+            && hooks.leads_own_lines(cx, &child);
+        let after_open = if own_lines {
+            cx.hold_trailing(&open);
+            let comments = doc::concat(
+                trail
+                    .iter()
+                    .flat_map(|c| [crate::context::comment_doc(c), doc::hardline()])
+                    .collect(),
+            );
+            if !hooks.parent_pairs(cx, node) {
+                // (the child takes no parentheses of its own: this pair holds the comments)
+                return Ok(doc::concat(vec![
+                    cx.leading_comments_doc(&open),
+                    doc::lit("("),
+                    doc::indent(doc::concat(vec![
+                        doc::hardline(),
+                        comments,
+                        cx.format(&child)?,
+                    ])),
+                    doc::hardline(),
+                    doc::lit(")"),
+                    cx.trailing_comments_doc(&close),
+                ]));
+            }
+            comments
+        } else if !trail.is_empty() && trail.iter().all(|c| c.kind == CommentKind::Line) {
+            // (at the end of the line: no break of the group around, the next format has none)
+            cx.hold_trailing(&open);
+            doc::concat(
+                trail
+                    .iter()
+                    .map(|c| {
+                        doc::line_suffix(doc::concat(vec![
+                            doc::lit(" "),
+                            crate::context::comment_doc(c),
+                        ]))
+                    })
+                    .collect(),
+            )
+        } else {
+            cx.trailing_comments_doc(&open)
+        };
         return Ok(doc::concat(vec![
             cx.leading_comments_doc(&open),
-            cx.trailing_comments_doc(&open),
+            after_open,
             cx.format(&child)?,
             cx.trailing_comments_doc(&close),
         ]));

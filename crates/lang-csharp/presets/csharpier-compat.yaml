@@ -1,6 +1,8 @@
 # Formats like CSharpier 1.x, for migrating without reformat churn.
 csharp:
   format:
+    closing_paren_line: own_line
+    preserve_single_line_blocks: false
     line_width: 100
     trailing_commas: multiline
     blank_lines_between_members: separate
@@ -37,7 +39,16 @@ csharp:
     stacked_flush_kinds: [UsingStatement, FixedStatement]
     hanging_clause_kinds: [WhenClause, CatchFilterClause]
     hang_operand_kinds: [CastExpression]
-    paren_condition_kinds: [IfStatement, WhileStatement, DoStatement, LockStatement, SwitchStatement, UsingStatement, FixedStatement]
+    paren_condition_kinds:
+      [
+        IfStatement,
+        WhileStatement,
+        DoStatement,
+        LockStatement,
+        SwitchStatement,
+        UsingStatement,
+        FixedStatement
+      ]
     assignment_inline_test_kinds: [IsPatternExpression]
     member_chain_hold_comments: true
     do_while_line: same_line

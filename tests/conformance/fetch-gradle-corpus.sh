@@ -51,7 +51,6 @@ for line in \
   'android/compose-samples c7a01f04dcd2010935a1e11bec3da5c59f55f6a2 $P' \
   'android/views-widgets-samples 2238cc873501f9cda63605051de11832bb736a8a $P' \
   'Kotlin/dokka c31976976fa37da1e31df6f6a0a98ea4f45f8bc3 $P' \
-  'OpenAPITools/openapi-generator cad816d23e0edeb76a4ee4db936a1a727e3e042e $P' \
-  ; do
+  'OpenAPITools/openapi-generator cad816d23e0edeb76a4ee4db936a1a727e3e042e $P'; do
   fetch_tarballs gradle <<<"${line//\$P/$P}" || echo "no .gradle file: ${line%% *}"
 done

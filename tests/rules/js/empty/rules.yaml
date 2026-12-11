@@ -4,3 +4,4 @@ no-empty-pattern: warn
 no-sparse-arrays: warn
 no-empty-character-class: warn
 unreachable-code: off
+no-empty-catch: warn

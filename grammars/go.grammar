@@ -11,6 +11,10 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-next-line "revive:disable-next-line" from revive
+suppress disable-line "revive:disable-line" from revive
+suppress disable "revive:disable" from revive
+suppress enable "revive:enable" from revive
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline

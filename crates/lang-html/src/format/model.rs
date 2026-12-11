@@ -698,8 +698,8 @@ impl<'s> Builder<'_, 's> {
         if ws_sens && all_text && !kids.is_empty() {
             // The text keeps its blanks; the first line break of `pre` and `textarea` is not content.
             let mut s = region.0;
-            if self.d.n[parent].indent_sens && self.d.src[s..region.1].starts_with('\n') {
-                s += 1;
+            if self.d.n[parent].indent_sens {
+                s += core_syntax::trivia::line_break_len(&self.d.src[s..region.1]);
             }
             if s >= region.1 {
                 self.d.n[parent].kids = Vec::new();
@@ -715,9 +715,11 @@ impl<'s> Builder<'_, 's> {
         }
         if kids.is_empty() {
             // (the first line break of `pre` and `textarea` is not content)
-            let skip = usize::from(
-                self.d.n[parent].indent_sens && self.d.src[region.0..region.1].starts_with('\n'),
-            );
+            let skip = if self.d.n[parent].indent_sens {
+                core_syntax::trivia::line_break_len(&self.d.src[region.0..region.1])
+            } else {
+                0
+            };
             self.d.n[parent].dangling_sp = region.0 + skip < region.1;
             return;
         }

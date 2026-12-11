@@ -19,10 +19,9 @@
 use crate::dom;
 use crate::generated::kind as k;
 use crate::meta;
-use crate::template;
 use core_rules::family::comma_list;
 use core_rules::feature_support::{AttrRef, Availability, SupportTable};
-use core_rules::{Family, Params, Rule, RuleContext, RuleMeta};
+use core_rules::{Family, Params, Rule, RuleContext, RuleMeta, remove_node};
 use core_syntax::{SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange};
 
 pub const FAMILY: Family = Family {
@@ -47,9 +46,11 @@ struct Meta {
     meta: &'static RuleMeta,
     check: Check,
     message: String,
-    /// Attributes (and, for the element checks, every element name) a framework owns, not judged in files with a suffix of `owned_in`.
+    /// Attributes (and, for the element checks, every element name) a framework owns, not judged in the files of `RuleHooks::owned_files` (param `skip-owned-files`).
     owned: Vec<String>,
-    owned_in: Vec<String>,
+    skip_owned: bool,
+    /// `fix-delete`: the fix deletes the attribute a report covers.
+    delete_attr: bool,
 }
 
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
@@ -76,10 +77,12 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         owned: p
             .optional("owned")
             .map_or_else(Vec::new, |l| comma_list(&l)),
-        owned_in: p
-            .optional("owned-in")
-            .map_or_else(Vec::new, |l| comma_list(&l)),
+        skip_owned: p.flag("skip-owned-files")?,
+        delete_attr: p.flag("fix-delete")?,
     };
+    if rule.delete_attr && meta.fix.is_none() {
+        return Err("`fix-delete` needs a `fix-kind`".into());
+    }
     p.done()?;
     Ok(Box::new(rule))
 }
@@ -154,7 +157,13 @@ impl Rule for Meta {
                         }),
                     };
                     if wrong {
-                        ctx.report(a.key, say(&a.name, value));
+                        let fix = self.delete_attr.then(|| {
+                            (
+                                "Delete the attribute",
+                                vec![remove_node::with_blank_before(&a.node, text)],
+                            )
+                        });
+                        ctx.report_fix(a.key, say(&a.name, value), fix);
                     }
                 }
             }
@@ -164,7 +173,7 @@ impl Rule for Meta {
 
 impl Meta {
     fn owns(&self, ctx: &RuleContext<'_>) -> bool {
-        (self.owned_in.iter()).any(|f| template::path_has_suffix(ctx.file.path, f))
+        self.skip_owned && core_rules::hooks::is_owned_file(ctx.file.hooks, ctx.file.path)
     }
     /// The unsupported features of an element and its attributes (`core_rules::feature_support`).
     fn unsupported(

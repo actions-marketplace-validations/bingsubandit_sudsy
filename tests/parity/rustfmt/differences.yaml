@@ -1,0 +1,13 @@
+ratchet:
+  real-world: 781
+target-files:
+  real-world: 918
+second-format:
+  real-world: 0
+refused:
+  real-world: 0
+differences:
+  rest: gap  the causes of the files that differ, by hunk count, are listed in docs/ai/formatting/rust.md (macro call layout, call-argument overflow, closure and chain widths, comments after braces, attribute merging)
+files:
+  real-world: rest:137
+unclassified: 0

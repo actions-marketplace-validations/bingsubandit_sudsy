@@ -3,256 +3,269 @@ pub const ACCESS_MODIFIER_OUTDENT: OptId = OptId(0);
 pub const ACCESSOR_BLANK_LINES: OptId = OptId(1);
 pub const ALIGN_AFTER_OPEN_BRACKET: OptId = OptId(2);
 pub const ALIGN_COMMENTS: OptId = OptId(3);
-pub const ALIGN_ESCAPED_NEWLINES: OptId = OptId(4);
-pub const ALIGN_TRAILING_COMMENTS: OptId = OptId(5);
-pub const ALIGN_WITH_TABS: OptId = OptId(6);
-pub const ALTER_TABLE_INDENT: OptId = OptId(7);
-pub const ANNOTATION_INLINE: OptId = OptId(8);
-pub const ANNOTATION_SOURCE_KINDS: OptId = OptId(9);
-pub const ARRAY_BRACKET_SPACING: OptId = OptId(10);
-pub const ARROW_PARENS: OptId = OptId(11);
-pub const ASSIGNMENT_CONDITIONAL: OptId = OptId(12);
-pub const ASSIGNMENT_CONDITIONAL_TEST_KINDS: OptId = OptId(13);
-pub const ASSIGNMENT_DESTRUCTURE_KINDS: OptId = OptId(14);
-pub const ASSIGNMENT_GENERIC_CLOSURE_KINDS: OptId = OptId(15);
-pub const ASSIGNMENT_HUG_EXCEPT_KINDS: OptId = OptId(16);
-pub const ASSIGNMENT_HUG_KINDS: OptId = OptId(17);
-pub const ASSIGNMENT_INDENT: OptId = OptId(18);
-pub const ASSIGNMENT_INLINE_TEST_KINDS: OptId = OptId(19);
-pub const ASSIGNMENT_KEEP_BREAK_KINDS: OptId = OptId(20);
-pub const ASSIGNMENT_LAYOUT: OptId = OptId(21);
-pub const ASSIGNMENT_LEFT_MIN_PARAMETERS: OptId = OptId(22);
-pub const ASSIGNMENT_LEFT_UNLESS_KINDS: OptId = OptId(23);
-pub const ASSIGNMENT_OP_TOKEN_SKIP_KINDS: OptId = OptId(24);
-pub const ATTACHED_EXCEPT_KINDS: OptId = OptId(25);
-pub const ATTACHED_PARENT_KINDS: OptId = OptId(26);
-pub const ATTACHED_VALUE_KINDS: OptId = OptId(27);
-pub const BASE_LIST_LAYOUT: OptId = OptId(28);
-pub const BIN_PACK_ARGUMENTS: OptId = OptId(29);
-pub const BIN_PACK_PARAMETERS: OptId = OptId(30);
-pub const BINARY_GROUP_MIXED_CHAINS: OptId = OptId(31);
-pub const BINARY_GROUP_SINGLE: OptId = OptId(32);
-pub const BINARY_HUG: OptId = OptId(33);
-pub const BINARY_INDENT: OptId = OptId(34);
-pub const BINARY_INLINE_RIGHT_KINDS: OptId = OptId(35);
-pub const BINARY_OPEN_KINDS: OptId = OptId(36);
-pub const BINARY_OPERATOR_LINE: OptId = OptId(37);
-pub const BLANK_AFTER_BLOCK_KINDS: OptId = OptId(38);
-pub const BLANK_COMPACT_KINDS: OptId = OptId(39);
-pub const BLANK_DIRECTIVES_ATTACH: OptId = OptId(40);
-pub const BLANK_DIRECTIVES_SKIP: OptId = OptId(41);
-pub const BLANK_LINE_AFTER_COMMENT: OptId = OptId(42);
-pub const BLANK_LINE_BEFORE_COMMENT: OptId = OptId(43);
-pub const BLANK_LINES_AFTER_BLOCK: OptId = OptId(44);
-pub const BLANK_LINES_AFTER_KEY: OptId = OptId(45);
-pub const BLANK_LINES_BETWEEN_MEMBERS: OptId = OptId(46);
-pub const BLOCK_COMMENT_KEEP_TIGHT: OptId = OptId(47);
-pub const BLOCK_INDENT: OptId = OptId(48);
-pub const BRACE_NEWLINE: OptId = OptId(49);
-pub const BRACE_SAME_LINE: OptId = OptId(50);
-pub const BRACE_WRAPPING: OptId = OptId(51);
-pub const BRACED_LIST_PADDING: OptId = OptId(52);
-pub const BRACKET_SAME_LINE: OptId = OptId(53);
-pub const BRACKET_SPACING: OptId = OptId(54);
-pub const BREAK_AFTER_RETURN_TYPE: OptId = OptId(55);
-pub const BREAK_BEFORE_BINARY_OPERATORS: OptId = OptId(56);
-pub const BREAK_CONSTRUCTOR_INITIALIZERS: OptId = OptId(57);
-pub const BREAK_TEMPLATE_DECLARATIONS: OptId = OptId(58);
-pub const CASE_LAST_TERMINATOR: OptId = OptId(59);
-pub const CATCH_LINE: OptId = OptId(60);
-pub const CLASS_SIGNATURE_WRAP_MIN_PARAMETERS: OptId = OptId(61);
-pub const CLASS_SIGNATURE_WRAP_MIN_SUPERTYPES: OptId = OptId(62);
-pub const CLAUSE_KEYWORD_LINE: OptId = OptId(63);
-pub const CLOSING_PAREN_LINE: OptId = OptId(64);
-pub const COLLAPSE: OptId = OptId(65);
-pub const COLLAPSE_EMPTY_BLOCKS: OptId = OptId(66);
-pub const COLLECTION_BLANK_LINES: OptId = OptId(67);
-pub const COMMA_POSITION: OptId = OptId(68);
-pub const COMMAND_CASE: OptId = OptId(69);
-pub const COMMENT_COLUMN: OptId = OptId(70);
-pub const COMMENT_INDENT: OptId = OptId(71);
-pub const COMMENT_KEEP_UNICODE_BLANKS: OptId = OptId(72);
-pub const COMMENT_REINDENT_LINES: OptId = OptId(73);
-pub const COMMENT_SPACE: OptId = OptId(74);
-pub const COMMENT_SPACE_EXEMPT: OptId = OptId(75);
-pub const COMMENT_SPACING: OptId = OptId(76);
-pub const COMMENT_TRIM_LINES: OptId = OptId(77);
-pub const CONDITIONAL_BODY_INDENT: OptId = OptId(78);
-pub const CONDITIONAL_INDENT: OptId = OptId(79);
-pub const CONDITIONAL_LADDER_ITEM_KINDS: OptId = OptId(80);
-pub const CONDITIONAL_LADDER_PARENT_KINDS: OptId = OptId(81);
-pub const CONDITIONAL_LAYOUT: OptId = OptId(82);
-pub const CONSTRUCTOR_INITIALIZER_INDENT: OptId = OptId(83);
-pub const CONSTRUCTOR_INITIALIZER_LINE: OptId = OptId(84);
-pub const CONTENT_NEWLINE_WITH_ATTRIBUTES: OptId = OptId(85);
-pub const CONTENT_NEWLINE_WITH_ELEMENTS: OptId = OptId(86);
-pub const CONTINUATION_INDENT: OptId = OptId(87);
-pub const CONTINUED_BLOCK_WORDS: OptId = OptId(88);
-pub const CONTINUED_INDENT: OptId = OptId(89);
-pub const CONTINUED_LINE_INDENT: OptId = OptId(90);
-pub const CTOR_OWN_LINE_KINDS: OptId = OptId(91);
-pub const CURLY_STYLE: OptId = OptId(92);
-pub const DECLARATION_BRACE: OptId = OptId(93);
-pub const DECLARATOR_OWN_LINE_EXCEPT_KINDS: OptId = OptId(94);
-pub const DECLARATOR_OWN_LINE_KINDS: OptId = OptId(95);
-pub const DERIVE_POINTER_ALIGNMENT: OptId = OptId(96);
-pub const DERIVE_SYMBOL_SETS: OptId = OptId(97);
-pub const DIALECT: OptId = OptId(98);
-pub const DO_WHILE_LINE: OptId = OptId(99);
-pub const DOCUMENT_END: OptId = OptId(100);
-pub const DOCUMENT_START: OptId = OptId(101);
-pub const ELSE_LINE: OptId = OptId(102);
-pub const EMBED_MODE: OptId = OptId(103);
-pub const EMBEDDED_LANGUAGE_FORMATTING: OptId = OptId(104);
-pub const EMPTY_BODY_OWN_LINE: OptId = OptId(105);
-pub const EMPTY_BRACES: OptId = OptId(106);
-pub const EMPTY_LINE_BEFORE_ACCESS_MODIFIER: OptId = OptId(107);
-pub const END_OF_LINE: OptId = OptId(108);
-pub const FINAL_NEWLINE: OptId = OptId(109);
-pub const FINALLY_LINE: OptId = OptId(110);
-pub const FOR_EACH_MACROS: OptId = OptId(111);
-pub const FORMAT_RULES: OptId = OptId(112);
-pub const FUNCTION_CASE: OptId = OptId(113);
-pub const FUNCTION_SIGNATURE_WRAP_MIN_PARAMETERS: OptId = OptId(114);
-pub const GENERATED_HEADER_MARKERS: OptId = OptId(115);
-pub const GENERATED_HEADER_SKIP: OptId = OptId(116);
-pub const GENERATED_NAMES: OptId = OptId(117);
-pub const HANG_OPERAND_KINDS: OptId = OptId(118);
-pub const HANGING_CLAUSE_INLINE_AFTER: OptId = OptId(119);
-pub const HANGING_CLAUSE_KINDS: OptId = OptId(120);
-pub const HEREDOC_INDENT: OptId = OptId(121);
-pub const HUG_FIRST_ARGUMENT: OptId = OptId(122);
-pub const HUG_LAST_ARGUMENT: OptId = OptId(123);
-pub const IDENTIFIER_CASE: OptId = OptId(124);
-pub const INDENT_BRACES: OptId = OptId(125);
-pub const INDENT_CASE_ARMS: OptId = OptId(126);
-pub const INDENT_CASE_LABELS: OptId = OptId(127);
-pub const INDENT_COMMENT_LINES: OptId = OptId(128);
-pub const INDENT_CONVERSION: OptId = OptId(129);
-pub const INDENT_EXPRESSION_OPERANDS: OptId = OptId(130);
-pub const INDENT_GOTO_LABELS: OptId = OptId(131);
-pub const INDENT_NESTED_BINARY: OptId = OptId(132);
-pub const INDENT_PP_DIRECTIVES: OptId = OptId(133);
-pub const INDENT_SCRIPT_AND_STYLE: OptId = OptId(134);
-pub const INDENT_SIZE: OptId = OptId(135);
-pub const INDENT_STYLE: OptId = OptId(136);
-pub const INDENT_SWITCH_SECTION_BLOCK: OptId = OptId(137);
-pub const INITIALIZER_COLLAPSE: OptId = OptId(138);
-pub const INITIALIZER_EXPAND: OptId = OptId(139);
-pub const INITIALIZER_FILL_WIDTH: OptId = OptId(140);
-pub const INITIALIZER_GROUP: OptId = OptId(141);
-pub const INLINE_ACCESSOR_BODIES: OptId = OptId(142);
-pub const JOIN_CLOSING_ANGLES: OptId = OptId(143);
-pub const JSON_COPY_AS_WORDS: OptId = OptId(144);
-pub const JSX_SINGLE_QUOTE: OptId = OptId(145);
-pub const KEEP_BLANK_LINES_AT_END_OF_BLOCKS: OptId = OptId(146);
-pub const KEEP_COMMENT_GAP: OptId = OptId(147);
-pub const KEEP_FINAL_NEWLINE: OptId = OptId(148);
-pub const KEEP_FINAL_SEMICOLON: OptId = OptId(149);
-pub const KEEP_LEADING_BLANK_LINES: OptId = OptId(150);
-pub const KEEP_STATEMENT_PARENTHESES: OptId = OptId(151);
-pub const KEEP_TOGETHER_KINDS: OptId = OptId(152);
-pub const KEY_VALUE_PAIRS: OptId = OptId(153);
-pub const KEYWORD_CASE: OptId = OptId(154);
-pub const LABEL_BLANK_LINE: OptId = OptId(155);
-pub const LABEL_INDENT: OptId = OptId(156);
-pub const LEADING_ARGUMENT_COMMANDS: OptId = OptId(157);
-pub const LINE_WIDTH: OptId = OptId(158);
-pub const LITERAL_CASE: OptId = OptId(159);
-pub const MAGIC_TRAILING_COMMA: OptId = OptId(160);
-pub const MAX_ATTRIBUTES_PER_LINE: OptId = OptId(161);
-pub const MAX_BLANK_LINES: OptId = OptId(162);
-pub const MEMBER_ATTRIBUTE_LINE: OptId = OptId(163);
-pub const MEMBER_CHAIN_BREAK_ON_BLOCK: OptId = OptId(164);
-pub const MEMBER_CHAIN_FACTORY_HEADS: OptId = OptId(165);
-pub const MEMBER_CHAIN_FORCE_LINKS: OptId = OptId(166);
-pub const MEMBER_CHAIN_HEAD_CALLS: OptId = OptId(167);
-pub const MEMBER_CHAIN_HOLD_COMMENTS: OptId = OptId(168);
-pub const MEMBER_CHAIN_HUG_CALLS: OptId = OptId(169);
-pub const MEMBER_CHAIN_INDENT: OptId = OptId(170);
-pub const MEMBER_CHAIN_INDENT_HEAD: OptId = OptId(171);
-pub const MEMBER_CHAIN_KEEP_ACCESSES: OptId = OptId(172);
-pub const MEMBER_CHAIN_MIN_CALLS: OptId = OptId(173);
-pub const MEMBER_CHAIN_MIN_GROUPS: OptId = OptId(174);
-pub const MEMBER_CHAIN_SHORT_HEAD: OptId = OptId(175);
-pub const MEMBER_CHAIN_STYLE: OptId = OptId(176);
-pub const MODULE_DOCSTRING: OptId = OptId(177);
-pub const NAMESPACE_INDENTATION: OptId = OptId(178);
-pub const OPEN_COMMENT_INSIDE_PARENTS: OptId = OptId(179);
-pub const PARAMETER_ATTRIBUTE_LAYOUT: OptId = OptId(180);
-pub const PAREN_CONDITION_KINDS: OptId = OptId(181);
-pub const PAREN_LINE_END_PARENTS: OptId = OptId(182);
-pub const PENALTY_RETURN_TYPE: OptId = OptId(183);
-pub const POINTER_ALIGNMENT: OptId = OptId(184);
-pub const POINTER_QUALIFIER_WORDS: OptId = OptId(185);
-pub const PREPROCESSOR_SYMBOL_SETS: OptId = OptId(186);
-pub const PREPROCESSOR_SYMBOLS: OptId = OptId(187);
-pub const PRESERVE_QUERY_BREAKS: OptId = OptId(188);
-pub const PRESERVE_SINGLE_LINE_BLOCKS: OptId = OptId(189);
-pub const PRESERVE_SINGLE_LINE_STATEMENTS: OptId = OptId(190);
-pub const QUOTE_PROPS: OptId = OptId(191);
-pub const QUOTE_STYLE: OptId = OptId(192);
-pub const RAW_STRING_CALLS: OptId = OptId(193);
-pub const REDUNDANT_RETURN_TYPES: OptId = OptId(194);
-pub const REDUNDANT_TEMPLATE_BRACES: OptId = OptId(195);
-pub const REWRITE_PARENTHESIZE_PAIRS: OptId = OptId(196);
-pub const SELF_CLOSING_SPACE: OptId = OptId(197);
-pub const SEMI: OptId = OptId(198);
-pub const SEMICOLON_KEEP_PARENTS: OptId = OptId(199);
-pub const SEPARATE_USING_GROUPS: OptId = OptId(200);
-pub const SEQUENCE_INDENT: OptId = OptId(201);
-pub const SETTLE_KEYWORDS: OptId = OptId(202);
-pub const SHORT_CASE_LABELS: OptId = OptId(203);
-pub const SHORT_ENUMS: OptId = OptId(204);
-pub const SHORT_FUNCTIONS: OptId = OptId(205);
-pub const SHORT_IFS: OptId = OptId(206);
-pub const SHORT_LAMBDAS: OptId = OptId(207);
-pub const SHORT_LOOPS: OptId = OptId(208);
-pub const SIGNATURE_WRAP_ANNOTATED: OptId = OptId(209);
-pub const SINGLE_ATTRIBUTE_PER_LINE: OptId = OptId(210);
-pub const SINGLE_BLOCK_COMMENT_AS_LINE: OptId = OptId(211);
-pub const SINGLE_LINE_BODY_KINDS: OptId = OptId(212);
-pub const SINGLE_QUOTE: OptId = OptId(213);
-pub const SKIP_GENERATED: OptId = OptId(214);
-pub const SKIP_GENERATED_LINT: OptId = OptId(215);
-pub const SORT_USINGS: OptId = OptId(216);
-pub const SORT_USINGS_SYSTEM_FIRST: OptId = OptId(217);
-pub const SPACE_AFTER_CAST: OptId = OptId(218);
-pub const SPACE_AFTER_COLONS: OptId = OptId(219);
-pub const SPACE_AFTER_DELEGATE: OptId = OptId(220);
-pub const SPACE_AFTER_EMPTY_LAST_FOR_CLAUSE: OptId = OptId(221);
-pub const SPACE_AROUND_ASSIGNMENT: OptId = OptId(222);
-pub const SPACE_AROUND_EQUALS: OptId = OptId(223);
-pub const SPACE_BEFORE_COLON: OptId = OptId(224);
-pub const SPACE_BEFORE_PARENS: OptId = OptId(225);
-pub const SPACE_BETWEEN_EMPTY_FOR_CLAUSES: OptId = OptId(226);
-pub const SPACE_REDIRECTS: OptId = OptId(227);
-pub const SPACED_ASSIGNMENTS: OptId = OptId(228);
-pub const SPACES_BEFORE_TRAILING_COMMENTS: OptId = OptId(229);
-pub const SPLIT_EMPTY_BRACES: OptId = OptId(230);
-pub const STACKED_FLUSH_KINDS: OptId = OptId(231);
-pub const SWITCH_ARM_LAYOUT: OptId = OptId(232);
-pub const TARGET_VERSION: OptId = OptId(233);
-pub const TRAILING_COMMA_BEFORE: OptId = OptId(234);
-pub const TRAILING_COMMA_LAST_ENTRY: OptId = OptId(235);
-pub const TRAILING_COMMAS: OptId = OptId(236);
-pub const TYPE_ARGUMENT_COMPLEX_KINDS: OptId = OptId(237);
-pub const TYPE_CASE: OptId = OptId(238);
-pub const TYPE_USE_ANNOTATIONS: OptId = OptId(239);
-pub const UNBREAKABLE_SINGLE_ITEM_LISTS: OptId = OptId(240);
-pub const VOID_ELEMENT_STYLE: OptId = OptId(241);
-pub const WHITESPACE_SENSITIVITY: OptId = OptId(242);
-pub const WRAP_LINES: OptId = OptId(243);
-pub const WRAPPED_BODY_INDENT_WORDS: OptId = OptId(244);
-pub const WRAPPED_BRACE_LINE: OptId = OptId(245);
+pub const ALIGN_CONTROL_ACTIONS: OptId = OptId(4);
+pub const ALIGN_ESCAPED_NEWLINES: OptId = OptId(5);
+pub const ALIGN_TERNARY_OPERATORS: OptId = OptId(6);
+pub const ALIGN_TRAILING_COMMENTS: OptId = OptId(7);
+pub const ALIGN_WITH_TABS: OptId = OptId(8);
+pub const ALTER_TABLE_INDENT: OptId = OptId(9);
+pub const ANNOTATION_INLINE: OptId = OptId(10);
+pub const ANNOTATION_SOURCE_KINDS: OptId = OptId(11);
+pub const ARRAY_BRACKET_SPACING: OptId = OptId(12);
+pub const ARROW_PARENS: OptId = OptId(13);
+pub const ASSIGNMENT_CONDITIONAL: OptId = OptId(14);
+pub const ASSIGNMENT_CONDITIONAL_TEST_KINDS: OptId = OptId(15);
+pub const ASSIGNMENT_DESTRUCTURE_KINDS: OptId = OptId(16);
+pub const ASSIGNMENT_GENERIC_CLOSURE_KINDS: OptId = OptId(17);
+pub const ASSIGNMENT_HUG_EXCEPT_KINDS: OptId = OptId(18);
+pub const ASSIGNMENT_HUG_KINDS: OptId = OptId(19);
+pub const ASSIGNMENT_INDENT: OptId = OptId(20);
+pub const ASSIGNMENT_INLINE_TEST_KINDS: OptId = OptId(21);
+pub const ASSIGNMENT_KEEP_BREAK_KINDS: OptId = OptId(22);
+pub const ASSIGNMENT_LAYOUT: OptId = OptId(23);
+pub const ASSIGNMENT_LEFT_MIN_PARAMETERS: OptId = OptId(24);
+pub const ASSIGNMENT_LEFT_UNLESS_KINDS: OptId = OptId(25);
+pub const ASSIGNMENT_OP_TOKEN_SKIP_KINDS: OptId = OptId(26);
+pub const ATTACH_CASE_BLOCK: OptId = OptId(27);
+pub const ATTACHED_EXCEPT_KINDS: OptId = OptId(28);
+pub const ATTACHED_PARENT_KINDS: OptId = OptId(29);
+pub const ATTACHED_VALUE_KINDS: OptId = OptId(30);
+pub const BASE_LIST_LAYOUT: OptId = OptId(31);
+pub const BIN_PACK_ARGUMENTS: OptId = OptId(32);
+pub const BIN_PACK_PARAMETERS: OptId = OptId(33);
+pub const BINARY_BREAK_KINDS: OptId = OptId(34);
+pub const BINARY_GROUP_MIXED_CHAINS: OptId = OptId(35);
+pub const BINARY_GROUP_SINGLE: OptId = OptId(36);
+pub const BINARY_HUG: OptId = OptId(37);
+pub const BINARY_INDENT: OptId = OptId(38);
+pub const BINARY_INLINE_RIGHT_KINDS: OptId = OptId(39);
+pub const BINARY_OPEN_KINDS: OptId = OptId(40);
+pub const BINARY_OPERATOR_LINE: OptId = OptId(41);
+pub const BLANK_AFTER_BLOCK_KINDS: OptId = OptId(42);
+pub const BLANK_COMPACT_KINDS: OptId = OptId(43);
+pub const BLANK_DIRECTIVES_ATTACH: OptId = OptId(44);
+pub const BLANK_DIRECTIVES_SKIP: OptId = OptId(45);
+pub const BLANK_LINE_AFTER_COMMENT: OptId = OptId(46);
+pub const BLANK_LINE_BEFORE_COMMENT: OptId = OptId(47);
+pub const BLANK_LINES_AFTER_BLOCK: OptId = OptId(48);
+pub const BLANK_LINES_AFTER_KEY: OptId = OptId(49);
+pub const BLANK_LINES_BETWEEN_MEMBERS: OptId = OptId(50);
+pub const BLOCK_COMMENT_KEEP_TIGHT: OptId = OptId(51);
+pub const BLOCK_INDENT: OptId = OptId(52);
+pub const BRACE_NEWLINE: OptId = OptId(53);
+pub const BRACE_SAME_LINE: OptId = OptId(54);
+pub const BRACE_WRAPPING: OptId = OptId(55);
+pub const BRACED_LIST_PADDING: OptId = OptId(56);
+pub const BRACKET_SAME_LINE: OptId = OptId(57);
+pub const BRACKET_SPACING: OptId = OptId(58);
+pub const BREAK_AFTER_RETURN_TYPE: OptId = OptId(59);
+pub const BREAK_BEFORE_BINARY_OPERATORS: OptId = OptId(60);
+pub const BREAK_CONSTRUCTOR_INITIALIZERS: OptId = OptId(61);
+pub const BREAK_TEMPLATE_DECLARATIONS: OptId = OptId(62);
+pub const CASE_LAST_TERMINATOR: OptId = OptId(63);
+pub const CATCH_LINE: OptId = OptId(64);
+pub const CLASS_SIGNATURE_WRAP_MIN_PARAMETERS: OptId = OptId(65);
+pub const CLASS_SIGNATURE_WRAP_MIN_SUPERTYPES: OptId = OptId(66);
+pub const CLAUSE_KEYWORD_LINE: OptId = OptId(67);
+pub const CLOSING_PAREN_LINE: OptId = OptId(68);
+pub const COLLAPSE: OptId = OptId(69);
+pub const COLLAPSE_EMPTY_BLOCKS: OptId = OptId(70);
+pub const COLLECTION_BLANK_LINES: OptId = OptId(71);
+pub const COLUMN_LIST_MIN_COMMAS: OptId = OptId(72);
+pub const COMMA_POSITION: OptId = OptId(73);
+pub const COMMAND_CASE: OptId = OptId(74);
+pub const COMMENT_COLUMN: OptId = OptId(75);
+pub const COMMENT_INDENT: OptId = OptId(76);
+pub const COMMENT_KEEP_UNICODE_BLANKS: OptId = OptId(77);
+pub const COMMENT_REINDENT_LINES: OptId = OptId(78);
+pub const COMMENT_SPACE: OptId = OptId(79);
+pub const COMMENT_SPACE_EXEMPT: OptId = OptId(80);
+pub const COMMENT_SPACING: OptId = OptId(81);
+pub const COMMENT_TRIM_LINES: OptId = OptId(82);
+pub const CONDITIONAL_BODY_INDENT: OptId = OptId(83);
+pub const CONDITIONAL_INDENT: OptId = OptId(84);
+pub const CONDITIONAL_LADDER_ITEM_KINDS: OptId = OptId(85);
+pub const CONDITIONAL_LADDER_PARENT_KINDS: OptId = OptId(86);
+pub const CONDITIONAL_LAYOUT: OptId = OptId(87);
+pub const CONSTRUCTOR_INITIALIZER_INDENT: OptId = OptId(88);
+pub const CONSTRUCTOR_INITIALIZER_LINE: OptId = OptId(89);
+pub const CONTENT_NEWLINE_WITH_ATTRIBUTES: OptId = OptId(90);
+pub const CONTENT_NEWLINE_WITH_ELEMENTS: OptId = OptId(91);
+pub const CONTINUATION_INDENT: OptId = OptId(92);
+pub const CONTINUED_BLOCK_WORDS: OptId = OptId(93);
+pub const CONTINUED_INDENT: OptId = OptId(94);
+pub const CONTINUED_LINE_INDENT: OptId = OptId(95);
+pub const CTOR_OWN_LINE_KINDS: OptId = OptId(96);
+pub const CURLY_STYLE: OptId = OptId(97);
+pub const DECLARATION_BRACE: OptId = OptId(98);
+pub const DECLARATOR_OWN_LINE_EXCEPT_KINDS: OptId = OptId(99);
+pub const DECLARATOR_OWN_LINE_KINDS: OptId = OptId(100);
+pub const DERIVE_POINTER_ALIGNMENT: OptId = OptId(101);
+pub const DERIVE_SYMBOL_SETS: OptId = OptId(102);
+pub const DIALECT: OptId = OptId(103);
+pub const DO_WHILE_LINE: OptId = OptId(104);
+pub const DOCUMENT_END: OptId = OptId(105);
+pub const DOCUMENT_START: OptId = OptId(106);
+pub const ELSE_LINE: OptId = OptId(107);
+pub const EMBED_MODE: OptId = OptId(108);
+pub const EMBEDDED_LANGUAGE_FORMATTING: OptId = OptId(109);
+pub const EMPTY_BODY_OWN_LINE: OptId = OptId(110);
+pub const EMPTY_BRACES: OptId = OptId(111);
+pub const EMPTY_LINE_BEFORE_ACCESS_MODIFIER: OptId = OptId(112);
+pub const END_OF_LINE: OptId = OptId(113);
+pub const FINAL_NEWLINE: OptId = OptId(114);
+pub const FINALLY_LINE: OptId = OptId(115);
+pub const FOR_EACH_MACROS: OptId = OptId(116);
+pub const FORMAT_RULES: OptId = OptId(117);
+pub const FUNCTION_CASE: OptId = OptId(118);
+pub const FUNCTION_SIGNATURE_WRAP_MIN_PARAMETERS: OptId = OptId(119);
+pub const GENERATED_HEADER_MARKERS: OptId = OptId(120);
+pub const GENERATED_HEADER_SKIP: OptId = OptId(121);
+pub const GENERATED_NAMES: OptId = OptId(122);
+pub const HANG_OPERAND_KINDS: OptId = OptId(123);
+pub const HANGING_CLAUSE_INLINE_AFTER: OptId = OptId(124);
+pub const HANGING_CLAUSE_KINDS: OptId = OptId(125);
+pub const HEREDOC_INDENT: OptId = OptId(126);
+pub const HUG_FIRST_ARGUMENT: OptId = OptId(127);
+pub const HUG_LAST_ARGUMENT: OptId = OptId(128);
+pub const IDENTIFIER_CASE: OptId = OptId(129);
+pub const INDENT_BRACES: OptId = OptId(130);
+pub const INDENT_CASE_ARMS: OptId = OptId(131);
+pub const INDENT_CASE_LABELS: OptId = OptId(132);
+pub const INDENT_COMMENT_LINES: OptId = OptId(133);
+pub const INDENT_CONVERSION: OptId = OptId(134);
+pub const INDENT_EXPRESSION_OPERANDS: OptId = OptId(135);
+pub const INDENT_GOTO_LABELS: OptId = OptId(136);
+pub const INDENT_NESTED_BINARY: OptId = OptId(137);
+pub const INDENT_PP_DIRECTIVES: OptId = OptId(138);
+pub const INDENT_SCRIPT_AND_STYLE: OptId = OptId(139);
+pub const INDENT_SIZE: OptId = OptId(140);
+pub const INDENT_STYLE: OptId = OptId(141);
+pub const INDENT_SWITCH_SECTION_BLOCK: OptId = OptId(142);
+pub const INITIALIZER_COLLAPSE: OptId = OptId(143);
+pub const INITIALIZER_EXPAND: OptId = OptId(144);
+pub const INITIALIZER_FILL_WIDTH: OptId = OptId(145);
+pub const INITIALIZER_GROUP: OptId = OptId(146);
+pub const INLINE_ACCESSOR_BODIES: OptId = OptId(147);
+pub const JOIN_CLOSING_ANGLES: OptId = OptId(148);
+pub const JSON_COPY_AS_WORDS: OptId = OptId(149);
+pub const JSX_SINGLE_QUOTE: OptId = OptId(150);
+pub const KEEP_BLANK_BEFORE_ELSE: OptId = OptId(151);
+pub const KEEP_BLANK_LINES_AT_END_OF_BLOCKS: OptId = OptId(152);
+pub const KEEP_COMMENT_GAP: OptId = OptId(153);
+pub const KEEP_FINAL_NEWLINE: OptId = OptId(154);
+pub const KEEP_FINAL_SEMICOLON: OptId = OptId(155);
+pub const KEEP_LEADING_BLANK_LINES: OptId = OptId(156);
+pub const KEEP_SPLIT_DECLARATIONS: OptId = OptId(157);
+pub const KEEP_STATEMENT_PARENTHESES: OptId = OptId(158);
+pub const KEEP_TOGETHER_KINDS: OptId = OptId(159);
+pub const KEY_VALUE_PAIRS: OptId = OptId(160);
+pub const KEYWORD_CASE: OptId = OptId(161);
+pub const LABEL_BLANK_LINE: OptId = OptId(162);
+pub const LABEL_INDENT: OptId = OptId(163);
+pub const LEADING_ARGUMENT_COMMANDS: OptId = OptId(164);
+pub const LINE_WIDTH: OptId = OptId(165);
+pub const LITERAL_CASE: OptId = OptId(166);
+pub const MAGIC_TRAILING_COMMA: OptId = OptId(167);
+pub const MAX_ATTRIBUTES_PER_LINE: OptId = OptId(168);
+pub const MAX_BLANK_LINES: OptId = OptId(169);
+pub const MEMBER_ATTRIBUTE_LINE: OptId = OptId(170);
+pub const MEMBER_CHAIN_BREAK_ON_BLOCK: OptId = OptId(171);
+pub const MEMBER_CHAIN_FACTORY_HEADS: OptId = OptId(172);
+pub const MEMBER_CHAIN_FORCE_LINKS: OptId = OptId(173);
+pub const MEMBER_CHAIN_HEAD_CALLS: OptId = OptId(174);
+pub const MEMBER_CHAIN_HOLD_COMMENTS: OptId = OptId(175);
+pub const MEMBER_CHAIN_HUG_CALLS: OptId = OptId(176);
+pub const MEMBER_CHAIN_INDENT: OptId = OptId(177);
+pub const MEMBER_CHAIN_INDENT_HEAD: OptId = OptId(178);
+pub const MEMBER_CHAIN_KEEP_ACCESSES: OptId = OptId(179);
+pub const MEMBER_CHAIN_MIN_CALLS: OptId = OptId(180);
+pub const MEMBER_CHAIN_MIN_GROUPS: OptId = OptId(181);
+pub const MEMBER_CHAIN_SHORT_HEAD: OptId = OptId(182);
+pub const MEMBER_CHAIN_STYLE: OptId = OptId(183);
+pub const MEMBER_CHAIN_WIDTH: OptId = OptId(184);
+pub const MODULE_DOCSTRING: OptId = OptId(185);
+pub const NAMESPACE_INDENTATION: OptId = OptId(186);
+pub const OPEN_COMMENT_INSIDE_PARENTS: OptId = OptId(187);
+pub const PARAMETER_ATTRIBUTE_LAYOUT: OptId = OptId(188);
+pub const PAREN_CONDITION_KINDS: OptId = OptId(189);
+pub const PAREN_LINE_END_PARENTS: OptId = OptId(190);
+pub const PENALTY_RETURN_TYPE: OptId = OptId(191);
+pub const POINTER_ALIGNMENT: OptId = OptId(192);
+pub const POINTER_QUALIFIER_WORDS: OptId = OptId(193);
+pub const PREPROCESSOR_SYMBOL_SETS: OptId = OptId(194);
+pub const PREPROCESSOR_SYMBOLS: OptId = OptId(195);
+pub const PRESERVE_QUERY_BREAKS: OptId = OptId(196);
+pub const PRESERVE_SINGLE_LINE_BLOCKS: OptId = OptId(197);
+pub const PRESERVE_SINGLE_LINE_STATEMENTS: OptId = OptId(198);
+pub const QUOTE_PROPS: OptId = OptId(199);
+pub const QUOTE_STYLE: OptId = OptId(200);
+pub const RAW_STRING_CALLS: OptId = OptId(201);
+pub const REDUNDANT_RETURN_TYPES: OptId = OptId(202);
+pub const REDUNDANT_TEMPLATE_BRACES: OptId = OptId(203);
+pub const REWRITE_PARENTHESIZE_PAIRS: OptId = OptId(204);
+pub const SELF_CLOSING_SPACE: OptId = OptId(205);
+pub const SEMI: OptId = OptId(206);
+pub const SEMICOLON_KEEP_PARENTS: OptId = OptId(207);
+pub const SEPARATE_USING_GROUPS: OptId = OptId(208);
+pub const SEQUENCE_INDENT: OptId = OptId(209);
+pub const SETTLE_KEYWORDS: OptId = OptId(210);
+pub const SHORT_CASE_LABELS: OptId = OptId(211);
+pub const SHORT_ENUMS: OptId = OptId(212);
+pub const SHORT_FUNCTIONS: OptId = OptId(213);
+pub const SHORT_IFS: OptId = OptId(214);
+pub const SHORT_LAMBDAS: OptId = OptId(215);
+pub const SHORT_LOOPS: OptId = OptId(216);
+pub const SIGNATURE_WRAP_ANNOTATED: OptId = OptId(217);
+pub const SINGLE_ATTRIBUTE_PER_LINE: OptId = OptId(218);
+pub const SINGLE_BLOCK_COMMENT_AS_LINE: OptId = OptId(219);
+pub const SINGLE_LINE_BODY_KINDS: OptId = OptId(220);
+pub const SINGLE_QUOTE: OptId = OptId(221);
+pub const SKIP_GENERATED: OptId = OptId(222);
+pub const SKIP_GENERATED_LINT: OptId = OptId(223);
+pub const SORT_USINGS: OptId = OptId(224);
+pub const SORT_USINGS_SYSTEM_FIRST: OptId = OptId(225);
+pub const SPACE_AFTER_CAST: OptId = OptId(226);
+pub const SPACE_AFTER_COLONS: OptId = OptId(227);
+pub const SPACE_AFTER_DELEGATE: OptId = OptId(228);
+pub const SPACE_AFTER_EMPTY_LAST_FOR_CLAUSE: OptId = OptId(229);
+pub const SPACE_AFTER_HASHES: OptId = OptId(230);
+pub const SPACE_AFTER_PERCENT: OptId = OptId(231);
+pub const SPACE_AROUND_ASSIGNMENT: OptId = OptId(232);
+pub const SPACE_AROUND_EQUALS: OptId = OptId(233);
+pub const SPACE_BEFORE_COLON: OptId = OptId(234);
+pub const SPACE_BEFORE_PARENS: OptId = OptId(235);
+pub const SPACE_BETWEEN_EMPTY_FOR_CLAUSES: OptId = OptId(236);
+pub const SPACE_REDIRECTS: OptId = OptId(237);
+pub const SPACED_ASSIGNMENTS: OptId = OptId(238);
+pub const SPACES_BEFORE_TRAILING_COMMENTS: OptId = OptId(239);
+pub const SPLIT_EMPTY_BRACES: OptId = OptId(240);
+pub const STACKED_FLUSH_KINDS: OptId = OptId(241);
+pub const STYLE_EDITION: OptId = OptId(242);
+pub const SWITCH_ARM_LAYOUT: OptId = OptId(243);
+pub const TARGET_VERSION: OptId = OptId(244);
+pub const TRAILING_COMMA_BEFORE: OptId = OptId(245);
+pub const TRAILING_COMMA_LAST_ENTRY: OptId = OptId(246);
+pub const TRAILING_COMMAS: OptId = OptId(247);
+pub const TYPE_ARGUMENT_COMPLEX_KINDS: OptId = OptId(248);
+pub const TYPE_CASE: OptId = OptId(249);
+pub const TYPE_USE_ANNOTATIONS: OptId = OptId(250);
+pub const UNBREAKABLE_SINGLE_ITEM_LISTS: OptId = OptId(251);
+pub const VOID_ELEMENT_STYLE: OptId = OptId(252);
+pub const WHITESPACE_SENSITIVITY: OptId = OptId(253);
+pub const WRAP_LINES: OptId = OptId(254);
+pub const WRAPPED_BODY_INDENT_WORDS: OptId = OptId(255);
+pub const WRAPPED_BRACE_LINE: OptId = OptId(256);
 
 /// Option names sorted; an id is the index.
-pub static NAMES: [&str; 246] = [
+pub static NAMES: [&str; 257] = [
     "access_modifier_outdent",
     "accessor_blank_lines",
     "align_after_open_bracket",
     "align_comments",
+    "align_control_actions",
     "align_escaped_newlines",
+    "align_ternary_operators",
     "align_trailing_comments",
     "align_with_tabs",
     "alter_table_indent",
@@ -273,12 +286,14 @@ pub static NAMES: [&str; 246] = [
     "assignment_left_min_parameters",
     "assignment_left_unless_kinds",
     "assignment_op_token_skip_kinds",
+    "attach_case_block",
     "attached_except_kinds",
     "attached_parent_kinds",
     "attached_value_kinds",
     "base_list_layout",
     "bin_pack_arguments",
     "bin_pack_parameters",
+    "binary_break_kinds",
     "binary_group_mixed_chains",
     "binary_group_single",
     "binary_hug",
@@ -316,6 +331,7 @@ pub static NAMES: [&str; 246] = [
     "collapse",
     "collapse_empty_blocks",
     "collection_blank_lines",
+    "column_list_min_commas",
     "comma_position",
     "command_case",
     "comment_column",
@@ -394,11 +410,13 @@ pub static NAMES: [&str; 246] = [
     "join_closing_angles",
     "json_copy_as_words",
     "jsx_single_quote",
+    "keep_blank_before_else",
     "keep_blank_lines_at_end_of_blocks",
     "keep_comment_gap",
     "keep_final_newline",
     "keep_final_semicolon",
     "keep_leading_blank_lines",
+    "keep_split_declarations",
     "keep_statement_parentheses",
     "keep_together_kinds",
     "key_value_pairs",
@@ -425,6 +443,7 @@ pub static NAMES: [&str; 246] = [
     "member_chain_min_groups",
     "member_chain_short_head",
     "member_chain_style",
+    "member_chain_width",
     "module_docstring",
     "namespace_indentation",
     "open_comment_inside_parents",
@@ -470,6 +489,8 @@ pub static NAMES: [&str; 246] = [
     "space_after_colons",
     "space_after_delegate",
     "space_after_empty_last_for_clause",
+    "space_after_hashes",
+    "space_after_percent",
     "space_around_assignment",
     "space_around_equals",
     "space_before_colon",
@@ -480,6 +501,7 @@ pub static NAMES: [&str; 246] = [
     "spaces_before_trailing_comments",
     "split_empty_braces",
     "stacked_flush_kinds",
+    "style_edition",
     "switch_arm_layout",
     "target_version",
     "trailing_comma_before",

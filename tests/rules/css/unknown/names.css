@@ -26,3 +26,6 @@ a:horizontal {}
   font-display: swap;
 }
 @keyframes k { from { color: red } 50% { color: blue } }
+@value b1 from "c.css";
+.a { composes: b from "c.css"; }
+:export { b1: red }

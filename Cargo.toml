@@ -1,13 +1,20 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "xtask", "xtask/full", "tools/wire-bench", "tools/perf-bench", "tools/symbol-bench"]
+members = [
+    "crates/*",
+    "xtask",
+    "xtask/full",
+    "tools/wire-bench",
+    "tools/perf-bench",
+    "tools/symbol-bench",
+]
 # Builds for wasm32-wasip2 on its own (the plugin tests do that); not part of the host build.
 exclude = ["tests/plugins/sample"]
 
 [workspace.package]
 edition = "2024"
 license = "MIT"
-version = "0.0.3"
+version = "0.0.4"
 publish = false
 
 [workspace.dependencies]
@@ -38,6 +45,7 @@ serde_json = "1"
 stacker = "0.1"
 sha2 = "0.11"
 tempfile = "3"
+toml = "1"
 thiserror = "2"
 tree-sitter = "0.27"
 # oxc is pre-1.0 and breaks its AST about weekly: pinned exactly, bumped by hand only (dependabot ignores it).
@@ -62,7 +70,9 @@ mago-database = "=1.59.0"
 mago-span = "=1.59.0"
 # ruby-prism-sys (Ruby): Prism with its C sources, parser only, pinned exactly, bumped by hand only (dependabot ignores it).
 ruby-prism-sys = "=2.1.0"
-pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+pulldown-cmark = { version = "0.13", default-features = false, features = [
+    "html",
+] }
 # generated:grammars
 tree-sitter-containerfile = { path = "grammars/tree-sitter-containerfile" }
 konomanoasa-tree-sitter-editorconfig = "0.9"
@@ -71,14 +81,15 @@ tree-sitter-go = { path = "grammars/tree-sitter-go" }
 tree-sitter-groovy = { path = "grammars/tree-sitter-groovy" }
 tree-sitter-graphql = { path = "grammars/tree-sitter-graphql" }
 tree-sitter-hcl = "1.1"
+tree-sitter-gotmpl = { path = "grammars/tree-sitter-gotmpl" }
 tree-sitter-ini = { path = "grammars/tree-sitter-ini" }
 tree-sitter-make = { path = "grammars/tree-sitter-make" }
-tree-sitter-md = { version = "0.5", default-features = false }
+tree-sitter-md = { path = "grammars/tree-sitter-md" }
 woodruffw-trough-tree-sitter-powershell = "0.1"
 tree-sitter-proto = "0.6"
 tree-sitter-bash = { path = "grammars/tree-sitter-bash" }
 tree-sitter-toml-ng = "0.7"
-tree-sitter-xml = "0.7"
+tree-sitter-xml = { path = "grammars/tree-sitter-xml" }
 # /generated
 
 core-config = { path = "crates/core-config" }
@@ -101,6 +112,9 @@ lang-php = { path = "crates/lang-php" }
 lang-ruby = { path = "crates/lang-ruby" }
 lang-batch = { path = "crates/lang-batch" }
 lang-cmake = { path = "crates/lang-cmake" }
+lang-procfile = { path = "crates/lang-procfile" }
+lang-mako = { path = "crates/lang-mako" }
+lang-rust = { path = "crates/lang-rust" }
 lang-sql = { path = "crates/lang-sql" }
 lang-kotlin = { path = "crates/lang-kotlin" }
 lang-css = { path = "crates/lang-css" }
@@ -117,6 +131,7 @@ lang-go = { path = "crates/lang-go", default-features = false }
 lang-gradle = { path = "crates/lang-gradle", default-features = false }
 lang-graphql = { path = "crates/lang-graphql", default-features = false }
 lang-hcl = { path = "crates/lang-hcl", default-features = false }
+lang-helm = { path = "crates/lang-helm", default-features = false }
 lang-ini = { path = "crates/lang-ini", default-features = false }
 lang-makefile = { path = "crates/lang-makefile", default-features = false }
 lang-markdown = { path = "crates/lang-markdown", default-features = false }
@@ -130,7 +145,9 @@ core-packs = { path = "crates/core-packs" }
 core-treesitter = { path = "crates/core-treesitter" }
 core-syntax = { path = "crates/core-syntax" }
 languages = { path = "crates/languages", default-features = false }
+commands = { path = "crates/commands", default-features = false }
 lsp = { path = "crates/lsp", default-features = false }
+mcp = { path = "crates/mcp", default-features = false }
 provider-api = { path = "crates/provider-api" }
 
 [workspace.lints.rust]

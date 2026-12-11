@@ -469,7 +469,17 @@ pub(super) fn mutable_argument_default(c: &Check, n: &SyntaxNode, ctx: &mut Rule
         .and_then(|a| a.into_node())
         .is_some_and(|a| immutable_annotation(&cx, &a));
     if mutable && !immutable {
-        c.hit(ctx, span(ctx, &default), "");
+        let range = span(ctx, &default);
+        let function = n.parent().and_then(|p| p.parent());
+        let name = parameter.children().find(|i| i.kind() == k::IDENTIFIER);
+        match (function, name) {
+            (Some(f), Some(i)) => {
+                c.hit_default(ctx, &f, &code_text(&i), &default, range, "");
+            }
+            _ => {
+                c.hit(ctx, range, "");
+            }
+        }
     }
 }
 

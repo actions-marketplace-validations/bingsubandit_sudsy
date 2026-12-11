@@ -1,0 +1,2 @@
+raise-without-from-inside-except: warn
+unreachable-code: warn

@@ -196,6 +196,7 @@ pub fn all() -> &'static [Catalog] {
         "htmlhint",
         "prettier",
         "roslynator",
+        "ruff",
         "shfmt",
         "stylecop",
         "stylelint",

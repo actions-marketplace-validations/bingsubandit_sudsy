@@ -43,11 +43,14 @@ public class MappingTests
     {
         var text = File.ReadAllText(path);
         Assert.Equal(Names(Map(text, general: true)), Names(Map(text, general: false)));
-        Assert.Equal(Names(Map(text, general: true, "FEATURE", "DEBUG")), Names(Map(text, general: false, "FEATURE", "DEBUG")));
+        Assert.Equal(
+            Names(Map(text, general: true, "FEATURE", "DEBUG")),
+            Names(Map(text, general: false, "FEATURE", "DEBUG")));
     }
 
-    public static IEnumerable<object[]> FixtureFiles() =>
-        Directory.EnumerateFiles(FixtureDir(), "*.cs").Order().Select(f => new object[] { f });
+    public static IEnumerable<object[]> FixtureFiles() => Directory.EnumerateFiles(FixtureDir(), "*.cs")
+        .Order()
+        .Select(f => new object[] { f });
 
     [Fact]
     public void AMissingTokenIsAZeroWidthErrorNode()

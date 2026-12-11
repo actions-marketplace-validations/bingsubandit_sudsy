@@ -11,6 +11,11 @@ suppress disable "sudsy-disable"
 suppress enable "sudsy-enable"
 suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
+suppress disable-next-line "markdownlint-disable-next-line" from markdownlint
+suppress disable-line "markdownlint-disable-line" from markdownlint
+suppress disable "markdownlint-disable" from markdownlint
+suppress enable "markdownlint-enable" from markdownlint
+suppress disable-file "markdownlint-disable-file" from markdownlint
 
 token Whitespace #trivia #whitespace
 token Newline #trivia #newline
@@ -25,7 +30,7 @@ token Text #restyle
 token CodeText #restyle
 token IndentedCode #restyle
 token HtmlBlock #restyle
-token FrontMatter
+token FrontMatter #restyle
 token HtmlComment #comment #restyle
 token Fence #restyle
 token Info
@@ -52,7 +57,7 @@ token Unknown #error
 node Document #document = items:#block-item* Eof
 node Heading #block-item #heading = Inline
 // The code of a fenced block: the first word of the info string names the language (a name or a file extension), the container prefix of each line is the host's part.
-embed FencedCode language "" when "```" "~~~" info Info alias "javascript" "js" "typescript" "ts" fence Fence format strip
+embed FencedCode language "" when "```" "~~~" info Info alias "javascript" "js" "typescript" "ts" fence Fence format strip fragment
 container BlockQuote marker QuoteMarker prefix ">"
 container ListItem marker ListMarker
 node BlockQuote #block-item = QuoteMarker items:#block-item*

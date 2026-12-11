@@ -60,7 +60,7 @@ pub fn format_file(
     options: &ResolvedOptions,
     directives: &DirectiveTable,
 ) -> Result<String, FileFormatError> {
-    if generated_skipped(provider, file, options) {
+    if generated_skipped(provider, file, options) || other_host(provider, &file.id) {
         return Ok(file.text.clone());
     }
     // (the tree for formatting carries what only the layout reads)
@@ -76,6 +76,26 @@ pub fn format_file(
     };
     let parsed = crate::guard::parse(provider, file)?;
     format_parsed(provider, file, &parsed, options, directives)
+}
+
+/// Is the file a template of a host the language does not format (`LanguageProvider::format_hosts`)?
+/// The host is the extension before the language's own: `script.py.mako` has the host `py`.
+fn other_host(provider: &dyn LanguageProvider, id: &str) -> bool {
+    let hosts = provider.format_hosts();
+    let name = id.rsplit(['/', '\\']).next().unwrap_or(id);
+    let Some((stem, own)) = name.rsplit_once('.') else {
+        return false;
+    };
+    if hosts.is_empty()
+        || !provider
+            .file_matchers()
+            .iter()
+            .any(|m| m.matches(std::path::Path::new(&format!("x.{own}"))))
+    {
+        return false;
+    }
+    stem.rsplit_once('.')
+        .is_some_and(|(_, host)| !hosts.iter().any(|h| h.eq_ignore_ascii_case(host)))
 }
 
 /// Whether `skip_generated` leaves the file as written (CLI, stdin and the editor all format through here).
@@ -149,7 +169,13 @@ pub fn format_parsed_with(
     // something.
     let done = rewritten.as_ref().map_or(file, |(done, _)| done);
     let keywords: Vec<&str> = options.strings(core_config::opt::SETTLE_KEYWORDS).collect();
-    if !keywords.is_empty() && core_format::rewrite::has_wrapped_statement(&out, &keywords) {
+    if !keywords.is_empty()
+        && core_format::rewrite::has_wrapped_statement(
+            &out,
+            &keywords,
+            usize::try_from(options.int(core_config::opt::LINE_WIDTH)).unwrap_or(0),
+        )
+    {
         let settled = SourceFile {
             version: done.version + 1,
             text: out.clone(),
@@ -317,10 +343,12 @@ fn rule_rewrite(
         text,
         root: tree,
         grammar: provider.grammar(),
+        language: provider.language(),
         lines: &lines,
         body_kinds: provider.body_kinds(),
         hooks: provider.rule_hooks(),
         embedded: &[],
+        cells: &[],
         semantics: None,
     };
     let diagnostics =
@@ -347,7 +375,10 @@ fn format_checked(
     let cx =
         FormatCtx::new(grammar, options, directives, provider.formatter()).with_embedder(embedder);
     let output = format_tree(&parsed.tree, &cx)?;
-    core_format::count_copied_through(&cx, &parsed.tree);
+    // (only the file itself: a text embedded in it is formatted without an embedder and may be small enough for a verbatim string to be most of it)
+    if embedder.is_some() {
+        core_format::count_copied_through(&cx, &parsed.tree);
+    }
     let check = |symbols: &[String], tree: &SyntaxNode, text: &str| {
         let reparse = |text: &str| {
             // Not `..file.clone()`: that would copy the whole source text just to replace it.

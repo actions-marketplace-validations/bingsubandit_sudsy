@@ -1,0 +1,358 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 50.14,
+   "signal": "clear",
+   "spread": 50.14,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 0.87,
+   "signal": "weak",
+   "spread": 0.87,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 30.4,
+   "signal": "clear",
+   "spread": 42.26,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 26.56,
+   "signal": "clear",
+   "spread": 26.56,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 8.45,
+   "margin": 8.45,
+   "signal": "clear",
+   "spread": 22.09,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.07,
+   "margin": 0.07,
+   "signal": "weak",
+   "spread": 1.5,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "crlf": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1
+     }
+    },
+    "lf": {
+     "projects": 4,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 3
+     }
+    }
+   },
+   "final_newline": {
+    "false": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 1
+     }
+    },
+    "true": {
+     "projects": 12,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 13,
+     "tools": {
+      "editorconfig": 12,
+      "editorconfig[*]": 1
+     }
+    },
+    "4": {
+     "projects": 8,
+     "tools": {
+      "editorconfig": 2,
+      "editorconfig[*]": 6
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 13,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 12
+     }
+    },
+    "tab": {
+     "projects": 2,
+     "tools": {
+      "editorconfig": 2
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   }
+  },
+  "projects": 30,
+  "projects_with_config": 17,
+  "tool_projects": {
+   "editorconfig": 17
+  },
+  "unmapped": {
+   "final_newline": {
+    "unset": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "android": "Android resource XML",
+   "msbuild": "Visual Studio / MSBuild project files"
+  },
+  "options": {
+   "end_of_line": {
+    "preset:xml/csharpier-compat": "auto"
+   },
+   "indent_size": {
+    "android": 4,
+    "msbuild": 2,
+    "preset:xml/csharpier-compat": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "android": "space",
+    "msbuild": "space",
+    "preset:xml/csharpier-compat": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "preset:xml/csharpier-compat": 100,
+    "tool": 100
+   },
+   "max_blank_lines": {
+    "preset:xml/csharpier-compat": 1
+   }
+  },
+  "tool": "CSharpier XML / IDE defaults"
+ },
+ "section": "xml",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 217,
+    "failed": 0,
+    "lines": 14121
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 230,
+    "failed": 0,
+    "lines": 20290
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 235,
+    "failed": 0,
+    "lines": 24455
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 234,
+    "failed": 0,
+    "lines": 19227
+   }
+  },
+  "meta": {
+   "baseline_changed": 217,
+   "baseline_lines": 14121,
+   "files_per_project": {
+    "AvaloniaUI__Avalonia": 8,
+    "NuGet__NuGet.Client": 8,
+    "PowerShell__PowerShell": 8,
+    "ShareX__ShareX": 8,
+    "android__compose-samples": 8,
+    "android__nowinandroid": 8,
+    "android__sunflower": 8,
+    "apache__camel": 8,
+    "apache__flink": 8,
+    "apache__hadoop": 8,
+    "apache__kafka": 8,
+    "apache__maven": 8,
+    "apache__tomcat": 7,
+    "dotnet__aspnetcore": 8,
+    "dotnet__maui": 8,
+    "dotnet__roslyn": 8,
+    "dotnet__runtime": 8,
+    "dotnet__winforms": 8,
+    "dotnet__wpf": 8,
+    "files-community__Files": 8,
+    "hibernate__hibernate-orm": 8,
+    "home-assistant__android": 8,
+    "jenkinsci__jenkins": 8,
+    "keepassxreboot__keepassxc": 8,
+    "microsoft__PowerToys": 8,
+    "mybatis__mybatis-3": 8,
+    "ppy__osu": 8,
+    "spring-projects__spring-framework": 8,
+    "square__okhttp": 8,
+    "wordpress-mobile__WordPress-Android": 8
+   },
+   "files_rejected": 1,
+   "files_swept": 239,
+   "files_total": 240,
+   "projects": 30,
+   "projects_listed": 30,
+   "rejected_sample": [
+    "./apache__tomcat/res/install-win/tomcat-users_2.xml"
+   ],
+   "runs": 16,
+   "runtime_s": 9.8,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 217,
+      "lines": 14121
+     },
+     "crlf": {
+      "changed": 239,
+      "lines": 30461
+     },
+     "lf": {
+      "changed": 217,
+      "lines": 15188
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 233,
+      "lines": 14245
+     },
+     "true": {
+      "changed": 217,
+      "lines": 14121
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 217,
+      "lines": 14121
+     },
+     "4": {
+      "changed": 230,
+      "lines": 20290
+     },
+     "8": {
+      "changed": 235,
+      "lines": 24455
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 217,
+      "lines": 14121
+     },
+     "tab": {
+      "changed": 234,
+      "lines": 19227
+     }
+    }
+   },
+   "line_width": {
+    "default": 100,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 217,
+      "lines": 14121
+     },
+     "120": {
+      "changed": 215,
+      "lines": 12928
+     },
+     "80": {
+      "changed": 221,
+      "lines": 16593
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 224,
+      "lines": 14326
+     },
+     "1": {
+      "changed": 217,
+      "lines": 14121
+     },
+     "2": {
+      "changed": 217,
+      "lines": 14111
+     }
+    }
+   }
+  }
+ }
+}

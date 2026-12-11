@@ -1,0 +1,23 @@
+name: Feature request
+description: A rule, an option, a language or another feature.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you need
+      description: What Sudsy should do, and the problem it solves for you.
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Equivalent in another tool
+      description: A rule id or option of the tool you use today, if there is one.
+      placeholder: "ESLint no-unused-vars, ruff F401, Prettier --bracket-same-line"
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: Code before and after, or the finding you expect.
+      render: text

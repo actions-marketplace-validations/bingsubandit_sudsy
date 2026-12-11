@@ -18,7 +18,7 @@ why: >-
 
   Pin the packages, ideally in a `requirements.txt` made by a lock tool, and install it with `-r`.
 example: 'RUN pip install flask'
-severity: off
+severity: warn
 category: suspicious
 ---
 id: npm-pin-versions

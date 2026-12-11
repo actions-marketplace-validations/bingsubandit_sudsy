@@ -16,13 +16,14 @@ pub struct JsonSubject {
     options: Vec<(String, OptionValue)>,
 }
 
+/// The cases were written for `collapse: preserve`; the default is `opening_break` (`defaults.rs`).
 pub fn subject(path: &str, options: &[(&str, OptionValue)]) -> JsonSubject {
     JsonSubject {
         provider: lang_json::provider(),
         path: path.into(),
-        options: options
-            .iter()
-            .map(|(k, v)| (k.to_string(), v.clone()))
+        options: std::iter::once(("collapse", s("preserve")))
+            .chain(options.iter().map(|(k, v)| (*k, v.clone())))
+            .map(|(k, v)| (k.to_string(), v))
             .collect(),
     }
 }

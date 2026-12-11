@@ -9,14 +9,61 @@ name: finish
 on:
   workflow_dispatch:
     inputs:
-      ref: { description: "commit to check (default: the triggering ref)", type: string, required: false, default: "" }
-      base: { description: "baseline commit of the bench and of the gate's selection", type: string, required: true }
-      args: { description: "extra bench.sh arguments", type: string, required: false, default: "" }
-      gate: { description: "1 to run the gate jobs", type: string, required: false, default: "" }
-      gate_args: { description: "gate.sh arguments (--affected, -p crate; none: everything)", type: string, required: false, default: "" }
-      token: { description: "unique id, shown in the run title", type: string, required: false, default: "" }
-      head: { description: "commit the snapshot was taken from (history line)", type: string, required: false, default: "" }
-      dirty: { description: "1 when the checked commit has uncommitted changes on head", type: string, required: false, default: "0" }
+      ref:
+        {
+          description: "commit to check (default: the triggering ref)",
+          type: string,
+          required: false,
+          default: ""
+        }
+      base:
+        {
+          description: "baseline commit of the bench and of the gate's selection",
+          type: string,
+          required: true
+        }
+      args:
+        {
+          description: "extra bench.sh arguments",
+          type: string,
+          required: false,
+          default: ""
+        }
+      gate:
+        {
+          description: "1 to run the gate jobs",
+          type: string,
+          required: false,
+          default: ""
+        }
+      gate_args:
+        {
+          description: "gate.sh arguments (--affected, -p crate; none: everything)",
+          type: string,
+          required: false,
+          default: ""
+        }
+      token:
+        {
+          description: "unique id, shown in the run title",
+          type: string,
+          required: false,
+          default: ""
+        }
+      head:
+        {
+          description: "commit the snapshot was taken from (history line)",
+          type: string,
+          required: false,
+          default: ""
+        }
+      dirty:
+        {
+          description: "1 when the checked commit has uncommitted changes on head",
+          type: string,
+          required: false,
+          default: "0"
+        }
   workflow_call:
     inputs:
       ref: { type: string, required: false, default: "" }
@@ -71,11 +118,12 @@ jobs:
         run: |
           n=$(wc -l < bench/history.jsonl)
           set +e
-          # shellcheck disable=SC2086
+          # $ARGS is the caller's word list
+          # sudsy-disable-next-line quote-variable
           bash scripts/bench.sh --base "$BASE" $ARGS 2>&1 | tee bench-output.txt
           rc=${PIPESTATUS[0]}
           tail -n +$((n + 1)) bench/history.jsonl > bench-line.jsonl
-          exit $rc
+          exit "$rc"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -109,18 +157,29 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.event_name != 'pull_request' }}
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2
         with:
           tool: nextest
       - run: cargo xtask codegen --check
       # The corpora of the landing check (scripts/parity_landing.py): the gate runs the fetch scripts, which are idempotent per pinned commit.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Restored by the key of the fetch scripts and saved after a failed gate too, so a rerun fetches only what is missing.
+      - id: corpus
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: tests/conformance/corpus
           key: corpus-landing-${{ hashFiles('tests/conformance/fetch-*.sh', 'tests/conformance/tarball-corpus.sh') }}
           restore-keys: corpus-landing-
       - name: Gate
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           GATE_ARGS: ${{ inputs.gate_args }}
           BASE: ${{ inputs.base }}
-        run: bash scripts/gate.sh $GATE_ARGS --base "$BASE"
+        run: |
+          # $GATE_ARGS is the caller's word list
+          # sudsy-disable-next-line quote-variable
+          bash scripts/gate.sh $GATE_ARGS --base "$BASE"
+      - if: always() && steps.corpus.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/conformance/corpus
+          key: corpus-landing-${{ hashFiles('tests/conformance/fetch-*.sh', 'tests/conformance/tarball-corpus.sh') }}

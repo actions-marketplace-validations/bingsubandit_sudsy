@@ -14,11 +14,29 @@ fn fmt_with(input: &str, options: &[(&'static str, OptionValue)]) -> String {
     core_format::testing::assert_formats(&subject(options), input)
 }
 
+/// The options the expectations were written for (two spaces, arrays as written); the defaults
+/// are four spaces and `collapse: always`.
 fn subject(options: &[(&'static str, OptionValue)]) -> Formatting {
+    let pins = [
+        ("indent_size", OptionValue::Int(2)),
+        ("collapse", s("preserve")),
+    ];
     Formatting {
-        options: options.to_vec(),
+        options: [pins.as_slice(), options].concat(),
         ..Formatting::new(lang_toml::provider(), "a.toml")
     }
+}
+
+#[test]
+fn the_defaults_are_four_spaces_and_arrays_on_one_line() {
+    let out = core_format::testing::assert_formats(
+        &Formatting::new(lang_toml::provider(), "a.toml"),
+        "a = [\n  1, 2,\n]\nb = [\"aaaaaaaaaaaaaaaaaaaaaaaaa\", \"bbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"ccccccccccccccccccccc\"]\n",
+    );
+    assert_eq!(
+        out,
+        "a = [1, 2]\nb = [\n    \"aaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"bbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n    \"ccccccccccccccccccccc\",\n]\n"
+    );
 }
 
 fn s(v: &str) -> OptionValue {

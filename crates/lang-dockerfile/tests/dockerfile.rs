@@ -50,7 +50,7 @@ fn continuations_are_reindented_but_shell_text_stays_without_a_shell() {
     );
     assert_eq!(
         out,
-        "RUN apt-get update   \\\n  && apt-get install -y \\\n# why\n  curl \\\n  jq\nRUN echo \"a  \\\n   b\" \\\n  c\nCOPY a \\\n    b \\\n    /d\nENV A=1 \\\n    B=2\nRUN x\n"
+        "RUN apt-get update   \\\n  && apt-get install -y \\\n# why\n  curl \\\n  jq\nRUN echo \"a  \\\n   b\" \\\n  c\nCOPY a \\\n  b \\\n  /d\nENV A=1 \\\n  B=2\nRUN x\n"
     );
 }
 
@@ -65,7 +65,7 @@ fn nested_continuation_levels_stay_nested() {
 #[test]
 fn comments_between_continued_arguments_stay() {
     let out = fmt("ENV \\\n  # one\n  A=1 \\\n    # two\n  B=2\n");
-    assert_eq!(out, "ENV \\\n    # one\n    A=1 \\\n    # two\n    B=2\n");
+    assert_eq!(out, "ENV \\\n  # one\n  A=1 \\\n  # two\n  B=2\n");
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn the_escape_directive_changes_the_continuation_character() {
     let out = fmt("# escape=`\nFROM x\nRUN a  `\n  b `\n  c\nCOPY a `\n b\nCMD a  `\n b\n");
     assert_eq!(
         out,
-        "# escape=`\nFROM x\nRUN a  `\n  b `\n  c\nCOPY a `\n    b\nCMD a  `\n b\n"
+        "# escape=`\nFROM x\nRUN a  `\n  b `\n  c\nCOPY a `\n  b\nCMD a  `\n b\n"
     );
 }
 
@@ -134,5 +134,13 @@ fn words_the_grammar_used_to_reject() {
     assert_eq!(
         fmt("FROM a\nHEALTHCHECK CMD [ \"a\" ]\n"),
         "FROM a\nHEALTHCHECK CMD [\"a\"]\n"
+    );
+}
+
+#[test]
+fn a_shell_line_that_starts_with_a_bracket_continues_over_lines() {
+    assert_eq!(
+        fmt("RUN [ -s x ] || a \\\n  && b\n"),
+        "RUN [ -s x ] || a \\\n  && b\n"
     );
 }

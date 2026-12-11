@@ -137,6 +137,16 @@ fn line_suffix_goes_to_the_end_of_the_line() {
 }
 
 #[test]
+fn line_suffix_with_its_own_break_takes_the_indent_of_the_line_that_follows() {
+    let d = concat(vec![
+        t("def:"),
+        line_suffix(concat(vec![hardline(), t("# c")])),
+        indent(concat(vec![hardline(), t("pass")])),
+    ]);
+    assert_eq!(run(d, 80), "def:\n  # c\n  pass");
+}
+
+#[test]
 fn line_suffix_does_not_count_towards_fitting() {
     let d = group(concat(vec![
         t("a"),
@@ -315,4 +325,38 @@ fn a_line_moves_out_by_columns() {
     assert_eq!(run(member(1), 80), "\n public:\n  int a;");
     // not past column 0
     assert_eq!(run(member(9), 80), "\npublic:\n  int a;");
+}
+
+/// An indent behind an alignment is tabs for the whole width when tabs align, as the alignment is.
+#[test]
+fn an_indent_behind_an_alignment_is_tabs_up_to_the_last_stop() {
+    let mut d = align(4, indent(concat(vec![t("a"), hardline(), t("b")])));
+    let o = PrintOptions {
+        line_width: 80,
+        indent_width: 8,
+        use_tabs: true,
+        align_with_tabs: true,
+        continuation: None,
+    };
+    assert_eq!(print(&mut d, &o), "a\n\t    b");
+}
+
+/// A probe measured from the cursor reads the column the text is at, not the indentation the source had.
+#[test]
+fn a_probe_at_the_cursor_decides_by_the_output_column() {
+    let probe = |lead: &str| {
+        run(
+            concat(vec![t(lead), fits_at_cursor(10, t("fits"), t("breaks"))]),
+            20,
+        )
+    };
+    assert_eq!(probe("abcde"), "abcdefits");
+    assert_eq!(probe("abcdefghijk"), "abcdefghijkbreaks");
+}
+
+#[test]
+fn tail_lines_counts_the_lines_of_the_broken_group_at_the_end_of_the_spine() {
+    let d = concat(vec![t(".f"), call(&["a", "b", "c"]), t("?")]);
+    assert_eq!(d.tail_lines(), 5);
+    assert_eq!(t("x").tail_lines(), 1);
 }

@@ -29,7 +29,8 @@ category: correctness
 ---
 id: no-deprecated-v-on-native-modifier
 family: template
-params: { name: v-on, banned: native }
+params: { name: v-on, banned: native, fix: delete-banned }
+fix-kind: unsafe
 message: "`.native` is gone in Vue 3: declare the event in `emits`, or listen on the component's root element"
 description: >-
   Reports the `.native` modifier of `v-on` (`@click.native`).
@@ -100,7 +101,8 @@ category: correctness
 ---
 id: no-deprecated-functional-template
 family: template
-params: { name: functional, host: template }
+params: { name: functional, host: template, fix: delete }
+fix-kind: unsafe
 message: "`<template functional>` is gone in Vue 3: write a function component"
 description: >-
   Reports `<template functional>`.

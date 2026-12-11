@@ -34,7 +34,7 @@ rule! {
     pub NullComparison {
         id: "null-comparison",
         category: Correctness,
-        default: Warn,
+        default: Off,
         description: "Reports `= NULL`, `<> NULL` and `!= NULL`.",
         why: "A comparison with `NULL` gives `NULL`, not true or false, so the condition is never \
                   true and the query returns no rows (or, with `<>`, none of the rows that it should).\n\
@@ -127,7 +127,7 @@ rule! {
     pub SelfAlias {
         id: "self-alias",
         category: Cleanup,
-        default: Warn,
+        default: Off,
         description: "Reports an alias that repeats the name it is given to, as in `a AS a`.",
         why: "The alias does nothing: the name of the column is already `a`.\n\
                   To fix, remove the alias.",

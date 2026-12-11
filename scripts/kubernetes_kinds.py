@@ -7,6 +7,7 @@ Usage: python3 -I scripts/kubernetes_kinds.py <swagger.json> [<yannh master-stan
 folder of kubeconform, `gh api repos/yannh/kubernetes-json-schema/git/trees/master:master-standalone?recursive=1`) only
 the pairs that have a file there are kept (no `CustomResourceDefinition`, no `DeleteOptions`).
 """
+
 import json
 import sys
 
@@ -32,8 +33,15 @@ if __name__ == "__main__":
     table = pairs(json.load(open(sys.argv[1])))
     if len(sys.argv) > 2:
         tree = json.load(open(sys.argv[2]))["tree"]
-        files = {e["path"].rsplit("/", 1)[-1] for e in tree if e["path"].endswith(".json")}
+        files = {
+            e["path"].rsplit("/", 1)[-1] for e in tree if e["path"].endswith(".json")
+        }
         kept = [p for p in table if file_name(p) in files]
-        print(f"{len(table)} pairs in the spec, {len(kept)} with a file in the folder", file=sys.stderr)
-        table = sorted(kept + ["v1/List"])  # kubeconform reads the items of a List by their own kinds
+        print(
+            f"{len(table)} pairs in the spec, {len(kept)} with a file in the folder",
+            file=sys.stderr,
+        )
+        table = sorted(
+            kept + ["v1/List"]
+        )  # kubeconform reads the items of a List by their own kinds
     print("\n".join(table))

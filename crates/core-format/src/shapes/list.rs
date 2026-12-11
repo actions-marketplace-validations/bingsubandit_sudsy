@@ -113,6 +113,9 @@ pub struct ListStyle {
     /// The items are filled (as with `ListLayout::Fill`) when each is shorter than this many
     /// characters in the source (0: never).
     pub fill_below: usize,
+    /// The items on one line may be at most this many columns wide, else the list breaks (rustfmt's
+    /// `fn_call_width`; 0: no limit).
+    pub cap: usize,
 }
 
 impl Default for ListStyle {
@@ -143,6 +146,7 @@ impl Default for ListStyle {
             ignore_marks: true,
             rows: false,
             fill_below: 0,
+            cap: 0,
         }
     }
 }
@@ -344,10 +348,21 @@ fn list_of(
     let opening = doc::concat(vec![
         cx.token_text(&c.open),
         if style.open_comments_own_line && open_comments {
-            doc::indent(dangling_comments(
-                &comments::trailing_comments(g, &c.open),
-                false,
-            ))
+            // (a line comment of the header that waits for the end of the line stands there too)
+            doc::indent(doc::concat(vec![
+                doc::suffix_inside(),
+                dangling_comments(&comments::trailing_comments(g, &c.open), false),
+            ]))
+        } else if style.open_comments_own_line {
+            doc::concat(vec![
+                doc::indent(doc::suffix_inside()),
+                open_comments_doc(
+                    cx,
+                    &comments::trailing_comments(g, &c.open),
+                    !items.is_empty(),
+                    style.padding && !items.is_empty(),
+                ),
+            ])
         } else {
             open_comments_doc(
                 cx,
@@ -357,7 +372,13 @@ fn list_of(
             )
         },
     ]);
-    let closing = if inline_close {
+    let closing = if inline_close && style.padding {
+        // (the padding goes after the comment: `{ a /* c */ }`)
+        doc::concat(vec![
+            cx.leading_comments_doc(&c.close),
+            cx.token_text(&c.close),
+        ])
+    } else if inline_close {
         cx.close_token(&c.close)
     } else {
         cx.token_text(&c.close)
@@ -495,6 +516,13 @@ fn list_of(
                 t.text() == style.separator
                     || (matches!(t.text(), ";" | ",") && matches!(style.separator, ";" | ","))
             });
+        let (directives, after_sep) = separator_comments(cx, &items[i], i != last && !own_sep);
+        for d in &directives {
+            inner.push(crate::context::comment_doc_in(d, &cx.comment_style));
+        }
+        if !directives.is_empty() {
+            inner.push(doc::hardline());
+        }
         inner.push(match (i == last, trailing) {
             _ if own_sep => Doc::Nil,
             (false, _) => sep.clone(),
@@ -513,7 +541,7 @@ fn list_of(
         {
             inner.push(std::mem::replace(d, Doc::Nil));
         }
-        inner.push(separator_comments(cx, &items[i]));
+        inner.push(after_sep);
     }
     let blank_before_close = style.keep_blank_before_end_comments
         && !dangling.is_empty()
@@ -542,7 +570,11 @@ fn list_of(
     } else {
         inner
     };
-    lead.push(inner);
+    lead.push(if style.cap > 0 {
+        doc::cap(style.cap, inner)
+    } else {
+        inner
+    });
     let inner = doc::concat(lead);
     let mut body_parts = Vec::new();
     if style.leading_line {

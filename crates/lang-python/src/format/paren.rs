@@ -65,6 +65,17 @@ fn strip_all(cx: &FormatCtx<'_>, e: &SyntaxNode, named: bool, yields: bool) -> S
             _ => break,
         }
     }
+    // `((x := 1))` keeps its outer pair: the inner one is dropped as the nested one, so the walrus
+    // must not stand alone.
+    if cur != *e
+        && !named
+        && cur
+            .children()
+            .next()
+            .is_some_and(|n| n.kind() == k::EXPR_NAMED)
+    {
+        return e.clone();
+    }
     cur
 }
 
@@ -309,7 +320,8 @@ pub(crate) fn target(cx: &FormatCtx<'_>, n: &SyntaxNode) -> R {
     if n.kind() == k::EXPR_TUPLE && list::is_bare(cx, n) {
         return with_open(false, || expanded(|| list::bare_tuple_ungrouped(cx, n)));
     }
-    expr::expr(cx, n)
+    // (a target has no parentheses to hold a chain that breaks before its dots)
+    with_fluent(false, || expr::expr(cx, n))
 }
 
 /// The pattern of a `case`: several alternatives get parentheses when they do not fit.

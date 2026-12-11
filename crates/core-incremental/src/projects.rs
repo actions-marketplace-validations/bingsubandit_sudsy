@@ -14,9 +14,7 @@ use std::path::{Path, PathBuf};
 
 /// Whether an active rule of the file's language reads the index.
 pub fn reads_index(db: &dyn Db, file: File) -> bool {
-    active_rules(db, file)
-        .as_ref()
-        .is_ok_and(|(active, _)| active.iter().any(|a| a.rule.reads_index()))
+    active_rules(db, file).is_ok_and(|(active, _)| active.iter().any(|a| a.rule.reads_index()))
 }
 
 /// The folder nearest above `path` that holds `manifest`.
@@ -87,12 +85,24 @@ pub fn open_projects(db: &mut Database, files: &[File], covered: &[PathBuf]) {
         if let Some(old) = old {
             let mut entry = old.clone();
             // The same project keeps its memos: only a changed file list is set.
-            if old.project.files(db) != &files {
-                entry.left_out = left_out(db, provider, &root, &files, old.project.locator(db));
-                old.project.set_files(db).to(files);
-                changed |= entry.left_out != old.left_out;
+            let files_changed = old.project.files(db) != &files;
+            // Walked only for a project the run read whole, and again when the files changed.
+            if covered && (files_changed || old.left_out.is_none()) {
+                entry.left_out = Some(left_out(
+                    db,
+                    provider,
+                    &root,
+                    &files,
+                    old.project.locator(db),
+                ));
+            } else if files_changed {
+                entry.left_out = None;
             }
-            let complete = covered && !entry.left_out;
+            if files_changed {
+                old.project.set_files(db).to(files);
+            }
+            changed |= entry.left_out != old.left_out;
+            let complete = covered && entry.left_out == Some(false);
             if old.project.complete(db) != complete {
                 old.project.set_complete(db).to(complete);
             }
@@ -101,8 +111,8 @@ pub fn open_projects(db: &mut Database, files: &[File], covered: &[PathBuf]) {
         }
         changed = true;
         let locator = core_packages::open(&systems[&provider].0, &root);
-        let left = left_out(db, provider, &root, &files, &locator);
-        let project = Project::new(db, files, covered && !left, locator, 0);
+        let left = covered.then(|| left_out(db, provider, &root, &files, &locator));
+        let project = Project::new(db, files, left == Some(false), locator, 0);
         list.push(ProjectEntry {
             provider,
             root,
@@ -117,7 +127,8 @@ pub fn open_projects(db: &mut Database, files: &[File], covered: &[PathBuf]) {
 
 /// Whether a file of the provider's language under `root` is not among the project's `files`
 /// (left out by an ignore rule or the config), apart from the dependencies folder: such a file may
-/// declare names, so the project cannot prove a name absent.
+/// declare names, so the project cannot prove a name absent. `.git` and `node_modules` are not
+/// entered.
 fn left_out(
     db: &Database,
     provider: usize,
@@ -139,7 +150,9 @@ fn left_out(
                 continue;
             };
             if kind.is_dir() {
-                if entry.file_name() != ".git" && skip.as_deref() != Some(path.as_path()) {
+                if !matches!(entry.file_name().to_str(), Some(".git" | "node_modules"))
+                    && skip.as_deref() != Some(path.as_path())
+                {
                     stack.push(path);
                 }
             } else if kind.is_file()
@@ -190,7 +203,10 @@ pub fn manifest_changed(db: &mut Database) {
         let system = lang.table(p.grammar()).facts.packages.clone();
         let locator = core_packages::open(&system, &entry.root);
         let files = entry.project.files(db).clone();
-        entry.left_out = left_out(db, entry.provider, &entry.root, &files, &locator);
+        // Looked at again when the project was walked before.
+        entry.left_out = entry
+            .left_out
+            .map(|_| left_out(db, entry.provider, &entry.root, &files, &locator));
         entry.project.set_locator(db).to(locator);
         let next = entry.project.revision(db) + 1;
         entry.project.set_revision(db).to(next);

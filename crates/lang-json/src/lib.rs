@@ -18,11 +18,27 @@ use provider_api::{FileMatcher, FilePattern, ParseResult, ParserProvider, Parser
 use std::path::Path;
 use std::sync::LazyLock;
 
+/// The file names that tools and editors read as JSONC (TypeScript's and the editors' files).
+const JSONC_FILES: &[&str] = &[
+    "tsconfig*.json",
+    "jsconfig*.json",
+    "devcontainer.json",
+    "devcontainer-feature.json",
+    ".devcontainer.json",
+    ".eslintrc.json",
+    ".swcrc",
+    "api-extractor.json",
+    "language-configuration.json",
+    "*.code-workspace",
+    "*.code-snippets",
+];
+
 /// The file matchers, each with the dialect it selects.
 static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
     let matcher = |pattern, dialect: &str| FileMatcher {
         pattern,
         dialect: Some(dialect.into()),
+        except: &[],
     };
     let ext = |e: &str| FilePattern::Extension(e.into());
     vec![
@@ -32,7 +48,6 @@ static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
         matcher(ext("asmdef"), "json"),
         matcher(ext("asmref"), "json"),
         matcher(ext("inputactions"), "json"),
-        matcher(FilePattern::FileName("tsconfig.json".into()), "jsonc"),
         matcher(
             FilePattern::InDirectory {
                 dir: ".vscode".into(),
@@ -41,6 +56,9 @@ static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
             "jsonc",
         ),
     ]
+    .into_iter()
+    .chain([matcher(FilePattern::FileNames(JSONC_FILES), "jsonc")])
+    .collect()
 });
 
 pub fn provider() -> ParserProvider {
@@ -56,7 +74,14 @@ pub fn provider() -> ParserProvider {
         pattern_files: provider_api::pattern_files!(),
         families: &[core_rules::regex_source::FAMILY],
     };
-    ParserProvider::new(spec, parse_file).with_matchers(MATCHERS.clone())
+    ParserProvider::new(spec, parse_file)
+        .with_matchers(MATCHERS.clone())
+        .with_string_quotes(b"\"")
+        .with_foreign(&[(
+            "JSONC",
+            "trailing commas are JSONC, not JSON",
+            &[r",\s*[\]}]"],
+        )])
 }
 
 /// The dialect a file is parsed as: the one chosen in `file.language_version` (set from the

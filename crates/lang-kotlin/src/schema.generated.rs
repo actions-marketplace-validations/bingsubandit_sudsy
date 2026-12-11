@@ -85,7 +85,7 @@ pub fn trailing_commas(o: &core_config::ResolvedOptions) -> TrailingCommas {
 }
 #[allow(dead_code)]
 pub fn function_signature_wrap_min_parameters(o: &core_config::ResolvedOptions) -> usize {
-    o.uint(FUNCTION_SIGNATURE_WRAP_MIN_PARAMETERS, 2)
+    o.uint(FUNCTION_SIGNATURE_WRAP_MIN_PARAMETERS, 4)
 }
 #[allow(dead_code)]
 pub fn class_signature_wrap_min_parameters(o: &core_config::ResolvedOptions) -> usize {
@@ -101,15 +101,15 @@ pub fn option_schema() -> core_config::OptionSchema {
     core_config::OptionSchema::lazy(|| {
         core_config::OptionSchema::new(vec![
         core_config::shared::indent_size(4),
-        core_config::shared::line_width(140),
+        core_config::shared::line_width(120),
         shared::indent_style(),
         core_config::shared::final_newline(true),
         shared::end_of_line(),
         core_config::OptionDef::choice(core_config::opt::TRAILING_COMMAS, &["never", "multiline"], "multiline", "Trailing comma after the last argument or parameter of a call or declaration that is laid out on several lines: `multiline` adds one, `never` removes it."),
-        core_config::OptionDef::int(core_config::opt::FUNCTION_SIGNATURE_WRAP_MIN_PARAMETERS, 2, (1, 1000), "A function or constructor with at least this many parameters puts each on a line of its own, even when the signature fits."),
+        core_config::OptionDef::int(core_config::opt::FUNCTION_SIGNATURE_WRAP_MIN_PARAMETERS, 4, (1, 1000), "A function or constructor with at least this many parameters puts each on a line of its own, even when the signature fits."),
         core_config::OptionDef::int(core_config::opt::CLASS_SIGNATURE_WRAP_MIN_PARAMETERS, 1, (1, 1000), "A class with at least this many primary-constructor parameters puts each on a line of its own, even when the signature fits."),
         core_config::OptionDef::int(core_config::opt::CLASS_SIGNATURE_WRAP_MIN_SUPERTYPES, 2, (1, 1000), "A class or object with at least this many supertypes puts each on a line of its own."),
-        core_config::shared::assignment_layout("multiline"),
+        core_config::shared::assignment_layout("compact"),
         core_config::shared::assignment_conditional("always"),
         core_config::shared::assignment_hug_kinds(&["CollectionLiteralExpression", "LabeledExpression", "LambdaExpression"]),
         core_config::shared::assignment_hug_except_kinds(&["Fun"]),

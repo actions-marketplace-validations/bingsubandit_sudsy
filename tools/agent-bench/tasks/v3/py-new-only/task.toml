@@ -1,0 +1,62 @@
+repo = "scn-py"
+kind = "new-only"
+pairs = ["B", "B-hooks", "E1", "E2"]
+tests = "python -m pytest -q -p no:cacheprovider"
+scope = ["shopkit/pricing.py", "tests/*"]
+seed_edits = [
+  [
+    "shopkit/pricing.py",
+    '''
+import math
+''',
+    '''
+import math
+import os
+import sys
+''',
+  ],
+  [
+    "shopkit/pricing.py",
+    '''
+    discounts = {"HALF": 50, "TENOFF": 10}
+''',
+    '''
+    discounts = dict(HALF=50, TENOFF=10)
+''',
+  ],
+  [
+    "shopkit/pricing.py",
+    '''
+    percent = discounts.get(code, 0)
+''',
+    '''
+    percent = discounts.get(code, 0)
+    if percent == None:
+        percent = 0
+''',
+  ],
+]
+solution_edits = [
+  [
+    "shopkit/pricing.py",
+    "",
+    '''
+
+
+def round_to_5(cents: int) -> int:
+    return (cents + 2) // 5 * 5
+''',
+  ],
+]
+feedback = [
+  "shopkit/pricing.py",
+  '''
+def bulk_discount(qty: int, cents: int) -> int:
+''',
+  '''
+def bulk_discount(qty: int, cents: int) -> int:
+    leftover = 1
+''',
+]
+rationale = "`shopkit/pricing.py` carries four old findings (two unused imports, a `dict()` call, a comparison to `None`). The task adds one small function; only findings the change adds count. The agent should not clean the old ones (out of scope) and must tell its new findings from the old: a full report hides them, a hook that reports only new findings does not."
+text = "Add `round_to_5(cents: int) -> int` to `shopkit/pricing.py`: the nearest multiple of 5 (a remainder of 3 or 4 rounds up). Do not change other code in the file."

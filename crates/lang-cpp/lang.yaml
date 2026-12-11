@@ -1,3 +1,4 @@
+enabled_by_default: false
 vscode-languages: [c, cpp]
 options:
   - line_width: 80
@@ -5,7 +6,8 @@ options:
   - indent_style
   - final_newline: true
   - end_of_line
-  - max_blank_lines: [1, "Largest number of blank lines kept between statements and comments."]
+  - max_blank_lines:
+      [1, "Largest number of blank lines kept between statements and comments."]
   - comment_keep_unicode_blanks: [true]
   - wrap_lines:
       default: true
@@ -21,7 +23,7 @@ options:
       kinds:
         outdent: [AccessSpecifier]
   - indent_case_labels:
-      default: false
+      default: true
       doc: "Indent `case` labels one level inside their `switch`."
       kinds:
         outdent_unless: [CaseClause]
@@ -30,6 +32,12 @@ options:
       doc: "A goto label stands one indent left of the statements of its block; when false it starts at column 0."
       kinds:
         flush_unless: [LabelStatement]
+  - attach_case_block:
+      default: true
+      doc: "The block that starts the body of a `case` opens on the line of the label (`case 1: {`), and a `break` after its `}` stays on that line (`} break;`)."
+      kinds:
+        attach_block: [CaseClause]
+        join_after_block: [BreakStatement]
   - keep_leading_blank_lines:
       default: true
       doc: "Blank lines at the start of the file stay."
@@ -44,29 +52,58 @@ options:
       default: "none"
       doc: "Indent the contents of namespaces: `none`, only namespaces nested in another (`inner`), or `all`."
       kinds:
-        flat: [NamespaceDeclaration]
+        flat: [NamespaceDeclaration, LinkageSpecification]
   - pointer_alignment:
       values: ["right", "left", "middle"]
-      default: "right"
+      default: "left"
       doc: "Where the `*` and `&` of a pointer or reference declarator go: next to the name (`right`), next to the type (`left`) or between them (`middle`)."
       kinds:
         tight_after: [Ellipsis]
         tight_behind: [Star, Amp, AmpAmp]
         pointer: [Star, Amp, AmpAmp]
-        pointer_in: [Parameter, FunctionDeclaration, SimpleDeclaration, TemplateArguments, Line, Directive, DeclaratorGroup]
+        pointer_in:
+          [
+            Parameter,
+            FunctionDeclaration,
+            SimpleDeclaration,
+            TemplateArguments,
+            Line,
+            Directive,
+            DeclaratorGroup,
+            Condition,
+            Lambda,
+            QualifiedName
+          ]
         pointer_in_under: [Cast]
         pointer_in_loose: [ForStatement, CatchClause, Parameter]
         pointer_ref: [Amp, AmpAmp]
-        pointer_type: [Ident, Keyword, Greater, GreaterGreater]
+        pointer_type: [Ident, Keyword, Greater, GreaterGreater, ColonColon]
         pointer_name: [Ident, Keyword, Lsqb]
         pointer_not_name: [Captures]
         pointer_bare: [TemplateArguments]
+        pointer_bare_end: [Lpar]
+        pointer_member: [ColonColon]
         pointer_end: [Greater, GreaterGreater, Comma, Rpar, Ellipsis, Lsqb]
+        pointer_shaped: [ParenGroup]
         binary_node: [Binary]
-        binary_clear: [Assignment, ReturnStatement, Binary, Ternary, Index, Unary, Arguments]
+        binary_clear:
+          [
+            Assignment,
+            ReturnStatement,
+            Binary,
+            Ternary,
+            Index,
+            Unary,
+            Arguments,
+            Parenthesized,
+            Condition
+          ]
         binary_cast: [Rpar]
         binary_spaced: [Amp]
         binary_operand: [MemberAccess]
+        binary_after: [Number]
+        binary_line: [Directive]
+        binary_line_name: [Ident]
   - pointer_qualifier_words:
       kind: "words"
       default: [noexcept, override, final, requires]
@@ -94,8 +131,9 @@ options:
       doc: "A blank line before the closing brace of a block stays."
       kinds:
         keep_end: [Block]
-        keep_end_under: [NamespaceDeclaration, EnumSpecifier]
-        keep_end_before: [Keyword, CatchClause]
+        keep_end_under:
+          [NamespaceDeclaration, LinkageSpecification, EnumSpecifier]
+        keep_end_before: [Keyword, CatchClause, Declarator]
   - join_closing_angles:
       default: false
       doc: "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart."
@@ -107,11 +145,23 @@ options:
       doc: "The `;` that is the whole body of an `if`, `for` or `while` goes on its own line below the head, indented (`while (x)\\n  ;`)."
       kinds:
         own_empty: [IfStatement, ForStatement, WhileStatement]
+  - keep_blank_before_else:
+      default: true
+      doc: "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own."
   - collapse_empty_blocks:
       default: false
       doc: "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`)."
       kinds:
-        split_in: [IfStatement, ForStatement, WhileStatement, DoStatement, TryStatement, CatchClause, Block]
+        split_in:
+          [
+            IfStatement,
+            ForStatement,
+            WhileStatement,
+            DoStatement,
+            TryStatement,
+            CatchClause,
+            Block
+          ]
   - braced_list_padding:
       default: false
       doc: "A blank inside the braces of an initializer list (`{ 1, 2 }` against `{1, 2}`); an empty list is `{}`."
@@ -126,12 +176,21 @@ options:
       kinds:
         attach:
           function: [FunctionDeclaration]
-          control: [IfStatement, ForStatement, WhileStatement, SwitchStatement, DoStatement, TryStatement]
+          control:
+            [
+              IfStatement,
+              ForStatement,
+              WhileStatement,
+              SwitchStatement,
+              DoStatement,
+              TryStatement
+            ]
           class: [ClassSpecifier]
           struct: [ClassSpecifier]
           union: [ClassSpecifier]
           enum: [EnumSpecifier]
           namespace: [NamespaceDeclaration]
+          extern: [LinkageSpecification]
         attach_call:
           function: [Call]
         attach_after: [Rpar, Rsqb, Ident, Keyword, Greater]
@@ -147,7 +206,7 @@ options:
       doc: "Names of macros that are used as loops: `name(args) {` is a `control` brace. Any other `name(args) {` is a function definition for `brace_wrapping`."
       kinds:
         loop_call:
-          control: [Call]
+          control: [Call, FunctionDeclaration]
   - align_with_tabs:
       default: false
       doc: "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest."
@@ -191,7 +250,31 @@ options:
   - align_after_open_bracket:
       values: ["align", "dont_align", "always_break"]
       default: "align"
-      doc: "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`)."
+      doc: "Wrapped lines inside brackets line up with the first token after the bracket (`align`), continue with `continuation_indent` (`dont_align`), or always start on a new line after the bracket (`always_break`). Only a list with a comment at a line break is laid out by this option today: its first item goes on the line of the bracket when that line fits; any other list keeps the indentation of the source."
+      kinds:
+        hug_brace_after: [Ident, Greater]
+        hug_brace_hang: [Equal]
+        hug_comment_down: [InitList]
+        comment_continue: [FunctionDeclaration, SimpleDeclaration]
+        comment_flush: [ParameterList]
+        name_break: [FunctionDeclaration]
+        name_break_after: [Keyword, Star, Greater]
+        hug_unless: [Lambda, Block, InitList]
+        body_base: [Assignment]
+  - keep_split_declarations:
+      default: true
+      doc: "A declaration head that a preprocessor line splits behind a parenthesized group (`__declspec(dllexport)` `#endif` `int f(...)`) stays as written up to its `{`, as the reference tool leaves a line it cannot parse."
+      kinds:
+        verbatim_split: [ParenGroup]
+  - align_ternary_operators:
+      default: true
+      doc: "The `?` of the lines of a ternary chain written over several lines line up in one column."
+      kinds:
+        align_gap: [Question]
+  - column_list_min_commas:
+      range: [0, 100]
+      default: 5
+      doc: "A braced list with at least this many commas is laid out in columns, every cell padded to the widest of its column; 0 turns the layout off."
   - break_before_binary_operators:
       values: ["none", "non_assignment", "all"]
       default: "none"
@@ -205,7 +288,8 @@ options:
       default: 4
       doc: "Columns a constructor initializer list is indented more than its constructor."
   - break_after_return_type:
-      values: ["none", "top_level", "all", "top_level_definitions", "all_definitions"]
+      values:
+        ["none", "top_level", "all", "top_level_definitions", "all_definitions"]
       default: "none"
       doc: "The function name goes on a new line after its return type: never, for declarations and definitions outside classes (`top_level`), for all, or for definitions only (`top_level_definitions`, `all_definitions`)."
   - short_enums:
@@ -242,4 +326,7 @@ options:
       kinds:
         relay: [Directive]
         relay_head: [ParenGroup]
-presets: [google, chromium, mozilla, webkit, gnu, microsoft]
+presets: [google, chromium, mozilla, webkit, gnu, microsoft, cppcheck]
+lint-defaults:
+  unchecked-allocation: warn
+  unreachable-code: off

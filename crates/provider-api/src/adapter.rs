@@ -149,20 +149,51 @@ impl<'a> Attach<'a> {
         if let Some(next) = next {
             self.gap.clear();
             lex(t.end, next, &mut self.gap);
-            // ASCII last bytes decide without decoding.
-            let ends_line = |c: &Tok| match src.as_bytes()[c.end as usize - 1] {
-                b'\n' | b'\r' => true,
-                0..=0x7f => false,
-                _ => src[..c.end as usize]
-                    .chars()
-                    .next_back()
-                    .is_some_and(is_line_break),
+            let cut = match self.gap.iter().position(|c| ends_line(src, c)) {
+                None => self.gap.len(),
+                // (a `\` that ends its line: the line may go on behind a comment)
+                Some(i) if src.as_bytes()[self.gap[i].start as usize] == b'\\' => {
+                    continued_cut(src, &self.gap, i)
+                }
+                Some(i) => i + 1,
             };
-            let cut = (self.gap.iter().position(ends_line)).map_or(self.gap.len(), |i| i + 1);
             self.gap[..cut].iter().for_each(|c| emit(b, c));
             self.carry.extend_from_slice(&self.gap[cut..]);
         }
     }
+}
+
+/// Does the token end its line? ASCII last bytes decide without decoding.
+#[inline]
+fn ends_line(src: &str, c: &Tok) -> bool {
+    match src.as_bytes()[c.end as usize - 1] {
+        b'\n' | b'\r' => true,
+        0..=0x7f => false,
+        _ => src[..c.end as usize]
+            .chars()
+            .next_back()
+            .is_some_and(is_line_break),
+    }
+}
+
+/// The end of the trailing trivia of a gap whose first line ends in a `\` at `from`: a comment on the
+/// last line of a continued text, after its `\`, goes on with the line before.
+#[cold]
+#[inline(never)]
+fn continued_cut(src: &str, gap: &[Tok], from: usize) -> usize {
+    let is_cont = |c: &Tok| src.as_bytes()[c.start as usize] == b'\\';
+    let continued = |i: usize| {
+        let rest = &gap[i + 1..];
+        let line = rest.iter().position(|c| ends_line(src, c) || is_cont(c));
+        line.is_some_and(|n| ends_line(src, &rest[n]) && !is_cont(&rest[n]))
+            && rest[..line.unwrap_or(0)].iter().any(|c| {
+                let t = &src[c.start as usize..];
+                t.starts_with("/*") || t.starts_with("//")
+            })
+    };
+    (from..gap.len())
+        .find(|&i| ends_line(src, &gap[i]) && !continued(i))
+        .map_or(gap.len(), |i| i + 1)
 }
 
 /// The trivia of a parser that builds the tree itself and reports its real tokens in order: each

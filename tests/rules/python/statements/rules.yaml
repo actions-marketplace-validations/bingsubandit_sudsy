@@ -17,3 +17,4 @@ no-broad-catch: warn
 lambda-assignment: warn
 future-feature-not-defined: warn
 multiple-starred-expressions: warn
+unreachable-code: warn

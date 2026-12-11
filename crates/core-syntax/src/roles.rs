@@ -279,6 +279,12 @@ pub fn has_any(kind: SyntaxKind, tags: &[&str]) -> bool {
     crate::grammars::of(kind.lang()).is_some_and(|g| tags.iter().any(|t| g.has_tag(kind, t)))
 }
 
+/// Is the node an item of a statement list: its parent is a `#block` or a `#case`?
+pub fn in_statement_list(node: &SyntaxNode) -> bool {
+    node.parent()
+        .is_some_and(|p| has_any(p.kind(), &["block", "case"]))
+}
+
 /// The node without the `#transparent` wrappers around it (parentheses): the expression inside
 /// any number of them.
 pub fn un(node: &SyntaxNode) -> SyntaxNode {

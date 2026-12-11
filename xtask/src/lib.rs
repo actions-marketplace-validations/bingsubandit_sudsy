@@ -5,6 +5,7 @@
 //! lists). `cargo xtask codegen --check` (and the `codegen_is_fresh` test) fails when either is stale.
 
 mod dupes;
+mod foreign;
 mod generate;
 pub mod kit;
 pub mod lang_crate;
@@ -48,6 +49,9 @@ pub fn generate() -> Result<Vec<(PathBuf, String)>> {
             .with_context(|| format!("reading {}", path.display()))?;
         let grammar =
             Grammar::parse(&src).with_context(|| format!("parsing {}", path.display()))?;
+        grammar
+            .check_suppressions()
+            .with_context(|| format!("suppress rows of {}", path.display()))?;
         let problems = grammar.check_roles();
         ensure!(
             problems.is_empty(),
@@ -70,10 +74,13 @@ pub fn generate() -> Result<Vec<(PathBuf, String)>> {
     let langs = lang_crate::load(&root)?;
     files.extend(lang_crate::generate(&langs)?);
     files.push(options::ids(&root, &langs)?);
+    files.push(lang_crate::enabled_table(&langs)?);
     files.extend(registry::generate(
         &lang_crate::tree_sitter(&langs),
         &lang_crate::generated(&langs),
     )?);
+    files.push(foreign::table(&root)?);
+    files.push(foreign::rows(&root)?);
     files.extend(kit_files(&root)?);
     Ok(files)
 }

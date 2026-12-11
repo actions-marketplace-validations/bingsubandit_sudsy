@@ -85,6 +85,29 @@ pub fn generated(langs: &[Lang]) -> Vec<&Lang> {
     langs.iter().filter(has).collect()
 }
 
+/// `enabled_by_default` of a `lang.yaml`: whether the language works on a project that does not
+/// name it. Every `lang.yaml` states it.
+fn enabled(l: &Lang) -> Result<bool> {
+    match l.yaml.get("enabled_by_default").and_then(Value::as_bool) {
+        Some(on) => Ok(on),
+        None => anyhow::bail!(
+            "{}/lang.yaml: `enabled_by_default: true|false` is missing",
+            l.krate
+        ),
+    }
+}
+
+/// `crates/languages/src/enabled.txt`: one `<crate> on|off` line per language crate, which
+/// `languages::enabled_by_default` reads.
+pub fn enabled_table(langs: &[Lang]) -> Result<(PathBuf, String)> {
+    let mut out = String::new();
+    for l in langs {
+        let state = if enabled(l)? { "on" } else { "off" };
+        out += &format!("{} {state}\n", l.krate);
+    }
+    Ok(("crates/languages/src/enabled.txt".into(), out))
+}
+
 pub fn generate(langs: &[Lang]) -> Result<Vec<(PathBuf, String)>> {
     let mut files = Vec::new();
     for l in langs {
@@ -348,7 +371,14 @@ fn provider(name: &str, v: &Value) -> String {
     } else {
         format!("{body}.with_snippet_contexts(&[{}])", contexts.join(", "))
     };
+    let body = format!(
+        "{body}{}{}{}",
+        without_names(v),
+        with_foreign(v),
+        with_lint_defaults(v)
+    );
     let (statics, with) = symbols(v);
+    let with = with_embedded_rules(with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
     format!(
         "// Generated from lang.yaml by `cargo xtask codegen`.\nuse core_syntax::grammars;\nuse core_treesitter::{{{imports}}};\nuse provider_api::ParserProvider;\n\ncore_syntax::include_generated!();\n\n{statics}#[rustfmt::skip]\npub fn provider() -> ParserProvider {{\n    {body}{with}\n}}\n"
@@ -385,24 +415,117 @@ fn limits(v: &Value) -> String {
     )
 }
 
-fn adapter_provider(name: &str, v: &Value) -> String {
-    let hooks = text(v, "hooks", "core_rules::DEFAULT_HOOKS");
-    // `exclude-names`: file names (patterns) that the extensions and names do not claim.
+/// `with` and the `embedded-rules` map of lang.yaml: per embedded language, the rules run in its
+/// `no-lint` regions and their levels (`LanguageProvider::embedded_rules`).
+fn with_embedded_rules(with: &str, v: &Value) -> String {
+    let Some(map) = v.get("embedded-rules").and_then(Value::as_object) else {
+        return with.to_string();
+    };
+    let level = |l: &Value| match l.as_str() {
+        Some("error") => "Error",
+        Some("warn") => "Warn",
+        other => panic!("embedded-rules: level `{other:?}` is not warn or error"),
+    };
+    let languages = map.iter().map(|(language, rules)| {
+        let rules = rules.as_object().into_iter().flatten();
+        let rules = rules.map(|(id, l)| format!("({id:?}, core_config::Level::{})", level(l)));
+        format!(
+            "({language:?}, &[{}])",
+            rules.collect::<Vec<_>>().join(", ")
+        )
+    });
+    let languages = languages.collect::<Vec<_>>().join(", ");
+    format!("{with}.with_embedded_rules(&[{languages}])")
+}
+
+/// `exclude-names`: file names (patterns) that the extensions and names do not claim.
+fn without_names(v: &Value) -> String {
     let excluded = list(v, "exclude-names");
-    let without = if excluded.is_empty() {
+    if excluded.is_empty() {
         String::new()
     } else {
         format!(".without(&{excluded:?})")
+    }
+}
+
+/// `lint-defaults`: `rule: off|warn|error`, the language's own default level of a rule
+/// (`LanguageProvider::lint_defaults`).
+fn with_lint_defaults(v: &Value) -> String {
+    let Some(rows) = v.get("lint-defaults").and_then(Value::as_object) else {
+        return String::new();
     };
+    let rows: Vec<String> = rows
+        .iter()
+        .map(|(k, level)| {
+            // (YAML 1.1 reads a bare `off` as false)
+            let level = if level == &Value::Bool(false) {
+                "off"
+            } else {
+                level.as_str().unwrap_or_default()
+            };
+            let k = k.as_str();
+            assert!(
+                matches!(level, "off" | "warn" | "error"),
+                "lint-defaults: `{k}: {level}` is not off, warn or error"
+            );
+            format!("({k:?}, {level:?})")
+        })
+        .collect();
+    format!(".with_lint_defaults(&[{}])", rows.join(", "))
+}
+
+/// `foreign`: the kinds of foreign file of the language, `{kind, reason, match: [regex]}` rows
+/// (`LanguageProvider::foreign`).
+fn with_foreign(v: &Value) -> String {
+    let Some(rows) = v.get("foreign").and_then(Value::as_array) else {
+        return String::new();
+    };
+    let rows: Vec<String> = rows
+        .iter()
+        .map(|r| {
+            let patterns = list(r, "match");
+            assert!(
+                !patterns.is_empty(),
+                "foreign row {r:?} has no `match` patterns"
+            );
+            format!(
+                "({:?}, {:?}, &{patterns:?})",
+                text(r, "kind", ""),
+                text(r, "reason", "")
+            )
+        })
+        .collect();
+    format!(".with_foreign(&[{}])", rows.join(", "))
+}
+
+fn adapter_provider(name: &str, v: &Value) -> String {
+    let hooks = text(v, "hooks", "core_rules::DEFAULT_HOOKS");
+    let without = without_names(v);
+    let foreign = format!("{}{}", with_foreign(v), with_lint_defaults(v));
     let strings = |key| {
         format!("{:?}", list(v, key))
             .replace('[', "")
             .replace(']', "")
     };
     let (statics, with) = symbols(v);
+    // `format-hosts`: the hosts of a template whose files are formatted (`LanguageProvider::format_hosts`).
+    let hosts = list(v, "format-hosts");
+    let with = if hosts.is_empty() {
+        with.to_string()
+    } else {
+        format!("{with}.with_format_hosts(&{hosts:?})")
+    };
+    // `embed-fill-glued`: node kinds of the host that stay words in embedded code (`embed_rows::fill_glued`).
+    let glued = list(v, "embed-fill-glued");
+    let with = if glued.is_empty() {
+        with
+    } else {
+        format!("{with}.with_embed_fill_glued(&{glued:?})")
+    };
+    let with = with_embedded_rules(&with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
     format!(
-        "// Generated from lang.yaml by `cargo xtask codegen`.\nuse core_syntax::grammars;\nuse provider_api::{{ParserProvider, ParserSpec}};\n\ncore_syntax::include_generated!();\n\n{statics}#[rustfmt::skip]\npub fn provider() -> ParserProvider {{\n    ParserProvider::new(ParserSpec {{ crate_name: env!(\"CARGO_PKG_NAME\"), grammar: grammars::{}, extensions: &[{}], file_names: &[{}], schema: option_schema(), formatter: &{}, hooks: &{hooks}, rules: {}, pattern_files: provider_api::pattern_files!(), families: {} }}, {}){without}{with}\n}}\n",
+        "// Generated from lang.yaml by `cargo xtask codegen`.\nuse core_syntax::grammars;\nuse provider_api::{{ParserProvider, ParserSpec}};\n\ncore_syntax::include_generated!();\n\n{statics}#[rustfmt::skip]\npub fn provider() -> ParserProvider {{\n    ParserProvider::new(ParserSpec {{ crate_name: env!(\"CARGO_PKG_NAME\"), grammar: grammars::{}, extensions: &[{}], file_names: &[{}], schema: option_schema(), formatter: &{}, hooks: &{hooks}, rules: {}, pattern_files: provider_api::pattern_files!(), families: {} }}, {}){without}{foreign}{with}\n}}\n",
         name.to_uppercase(),
         strings("extensions"),
         strings("file-names"),
@@ -422,6 +545,17 @@ mod tests {
             krate: krate.into(),
             yaml: serde_saphyr::from_str(yaml).unwrap(),
         }
+    }
+
+    #[test]
+    fn enabled_by_default_is_required() {
+        let err = enabled_table(&[lang("lang-a", "extensions: [x]")]).unwrap_err();
+        assert!(err.to_string().contains("enabled_by_default"), "{err}");
+        let both = [
+            lang("lang-a", "enabled_by_default: true"),
+            lang("lang-b", "enabled_by_default: false"),
+        ];
+        assert_eq!(enabled_table(&both).unwrap().1, "lang-a on\nlang-b off\n");
     }
 
     #[test]

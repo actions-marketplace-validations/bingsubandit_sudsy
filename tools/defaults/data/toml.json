@@ -1,0 +1,497 @@
+{
+ "analysis": {
+  "align_comments": {
+   "default_loss": 0.0,
+   "margin": 0.26,
+   "signal": "none",
+   "spread": 0.26,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "array_bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 19.97,
+   "signal": "clear",
+   "spread": 19.97,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "bracket_spacing": {
+   "default_loss": 0.0,
+   "margin": 25.37,
+   "signal": "clear",
+   "spread": 25.37,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "collapse": {
+   "default_loss": null,
+   "margin": 44.53,
+   "signal": "clear",
+   "spread": 44.53,
+   "tie": [
+    "always"
+   ],
+   "winner": "always"
+  },
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 79.86,
+   "signal": "clear",
+   "spread": 79.86,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 4.39,
+   "signal": "clear",
+   "spread": 4.39,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 9.21,
+   "margin": 9.21,
+   "signal": "clear",
+   "spread": 32.38,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 25.24,
+   "signal": "clear",
+   "spread": 25.24,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "line_width": {
+   "default_loss": 13.43,
+   "margin": 4.23,
+   "signal": "clear",
+   "spread": 13.43,
+   "tie": [
+    "120"
+   ],
+   "winner": "120"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.37,
+   "margin": 0.37,
+   "signal": "clear",
+   "spread": 31.8,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "trailing_commas": {
+   "default_loss": 0.0,
+   "margin": 2.43,
+   "signal": "weak",
+   "spread": 2.43,
+   "tie": [
+    "multiline"
+   ],
+   "winner": "multiline"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 11,
+     "tools": {
+      "editorconfig[*]": 11
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 10,
+     "tools": {
+      "editorconfig[*]": 10
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 5,
+     "tools": {
+      "editorconfig[*]": 5
+     }
+    },
+    "4": {
+     "projects": 6,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 5
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 11,
+     "tools": {
+      "editorconfig": 1,
+      "editorconfig[*]": 10
+     }
+    }
+   },
+   "line_width": {
+    "100": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "79": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "88": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   }
+  },
+  "projects": 35,
+  "projects_with_config": 11,
+  "tool_projects": {
+   "editorconfig": 11
+  },
+  "unmapped": {
+   "final_newline": {
+    "unset": 1
+   }
+  }
+ },
+ "reference": {
+  "guides": {
+   "cargo": "Cargo Book / rustfmt ecosystem",
+   "toml": "TOML spec examples"
+  },
+  "options": {
+   "align_comments": {
+    "preset:toml/taplo-compat": true,
+    "tool": true
+   },
+   "array_bracket_spacing": {
+    "preset:toml/taplo-compat": false,
+    "tool": true
+   },
+   "bracket_spacing": {
+    "preset:toml/taplo-compat": true,
+    "tool": true
+   },
+   "collapse": {
+    "preset:toml/taplo-compat": "always",
+    "tool": "always (array_auto_collapse true)"
+   },
+   "end_of_line": {
+    "preset:toml/taplo-compat": "lf"
+   },
+   "final_newline": {
+    "preset:toml/taplo-compat": true
+   },
+   "indent_size": {
+    "preset:toml/taplo-compat": 2,
+    "toml": 2,
+    "tool": 2
+   },
+   "indent_style": {
+    "preset:toml/taplo-compat": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "preset:toml/taplo-compat": 80,
+    "tool": 80
+   },
+   "max_blank_lines": {
+    "preset:toml/taplo-compat": 2,
+    "tool": 2
+   },
+   "trailing_commas": {
+    "preset:toml/taplo-compat": "multiline",
+    "tool": "multiline"
+   }
+  },
+  "tool": "taplo 0.10"
+ },
+ "section": "toml",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 107,
+    "failed": 0,
+    "lines": 3768
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 109,
+    "failed": 0,
+    "lines": 3421
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 125,
+    "failed": 0,
+    "lines": 5059
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 125,
+    "failed": 0,
+    "lines": 5040
+   }
+  },
+  "meta": {
+   "baseline_changed": 107,
+   "baseline_lines": 3768,
+   "files_per_project": {
+    "BurntSushi__ripgrep": 8,
+    "Textualize__rich": 1,
+    "alacritty__alacritty": 6,
+    "astral-sh__uv": 7,
+    "bevyengine__bevy": 8,
+    "clap-rs__clap": 8,
+    "denoland__deno": 8,
+    "django__django": 2,
+    "encode__httpx": 1,
+    "gohugoio__hugo": 5,
+    "helix-editor__helix": 8,
+    "huggingface__transformers": 1,
+    "mitmproxy__mitmproxy": 2,
+    "nushell__nushell": 8,
+    "pallets__flask": 4,
+    "pandas-dev__pandas": 3,
+    "psf__requests": 1,
+    "pydantic__pydantic": 8,
+    "pypa__pip": 2,
+    "python-poetry__poetry": 1,
+    "rust-lang__cargo": 8,
+    "rust-lang__mdBook": 8,
+    "rust-lang__rust-analyzer": 8,
+    "scikit-learn__scikit-learn": 2,
+    "serde-rs__serde": 7,
+    "sharkdp__bat": 6,
+    "sharkdp__fd": 3,
+    "starship__starship": 8,
+    "streamlit__streamlit": 8,
+    "tauri-apps__tauri": 8,
+    "tiangolo__fastapi": 1,
+    "tokio-rs__tokio": 8,
+    "wezterm__wezterm": 8,
+    "yt-dlp__yt-dlp": 1,
+    "zellij-org__zellij": 8
+   },
+   "files_rejected": 1,
+   "files_swept": 184,
+   "files_total": 185,
+   "projects": 35,
+   "projects_listed": 35,
+   "rejected_sample": [
+    "./astral-sh__uv/ruff.toml"
+   ],
+   "runs": 22,
+   "runtime_s": 7.3,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "align_comments": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "true": {
+      "changed": 109,
+      "lines": 3778
+     }
+    }
+   },
+   "array_bracket_spacing": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "true": {
+      "changed": 155,
+      "lines": 4708
+     }
+    }
+   },
+   "bracket_spacing": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 149,
+      "lines": 5049
+     },
+     "true": {
+      "changed": 107,
+      "lines": 3768
+     }
+    }
+   },
+   "collapse": {
+    "default": "preserve",
+    "type": "enum",
+    "values": {
+     "always": {
+      "changed": 107,
+      "lines": 3903
+     },
+     "never": {
+      "changed": 155,
+      "lines": 7036
+     },
+     "preserve": {
+      "changed": 107,
+      "lines": 3768
+     }
+    }
+   },
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "crlf": {
+      "changed": 184,
+      "lines": 18707
+     },
+     "lf": {
+      "changed": 107,
+      "lines": 3768
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 184,
+      "lines": 3941
+     },
+     "true": {
+      "changed": 107,
+      "lines": 3768
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "4": {
+      "changed": 109,
+      "lines": 3421
+     },
+     "8": {
+      "changed": 125,
+      "lines": 5059
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "tab": {
+      "changed": 125,
+      "lines": 5040
+     }
+    }
+   },
+   "line_width": {
+    "default": 80,
+    "type": "integer",
+    "values": {
+     "100": {
+      "changed": 102,
+      "lines": 3406
+     },
+     "120": {
+      "changed": 93,
+      "lines": 3262
+     },
+     "80": {
+      "changed": 107,
+      "lines": 3768
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 174,
+      "lines": 5504
+     },
+     "1": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "2": {
+      "changed": 105,
+      "lines": 3754
+     }
+    }
+   },
+   "trailing_commas": {
+    "default": "multiline",
+    "type": "enum",
+    "values": {
+     "multiline": {
+      "changed": 107,
+      "lines": 3768
+     },
+     "never": {
+      "changed": 125,
+      "lines": 3862
+     }
+    }
+   }
+  }
+ }
+}

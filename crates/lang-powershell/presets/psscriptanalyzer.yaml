@@ -9,7 +9,10 @@ powershell:
       no-wmi-cmdlets: warn
       no-plain-text-password: warn
       no-default-true-switch: warn
-      no-empty-catch: warn
+      no-empty-catch:
+        level: warn
+        options:
+          comment_handles: false
       approved-verbs: warn
       no-global-vars: warn
       no-automatic-variable-assignment: warn

@@ -52,6 +52,19 @@ const OPERAND_WORDS: &[&str] = &[
     "NULL",
 ];
 
+/// Operators whose parenthesized operand may be a type.
+const TYPE_OPERATORS: &[&str] = &[
+    "sizeof",
+    "alignof",
+    "_Alignof",
+    "__alignof__",
+    "typeof",
+    "__typeof__",
+    "decltype",
+    "typeid",
+    "offsetof",
+];
+
 /// Words in front of an operand: `sizeof x`, `co_await x`, `delete p`, `throw e`.
 const PREFIX_WORDS: &[&str] = &[
     "sizeof",
@@ -311,7 +324,8 @@ impl Cx<'_> {
         while p < hi {
             match self.c[p].kind {
                 k::STAR | k::AMP | k::AMP_AMP => decorated = true,
-                k::COLON_COLON => {}
+                // (`(std::size_t)-1`: a qualified name is a type)
+                k::COLON_COLON => decorated |= prefix && p > lo,
                 k::IDENT => name = true,
                 k::KEYWORD => {
                     let w = self.text(p);
@@ -392,6 +406,26 @@ impl Cx<'_> {
                 return;
             }
             match self.c[p].kind {
+                // `int (*)(int)`: a builtin type before a `(*` group is a function type, no call.
+                k::LPAR
+                    if p == at + 1
+                        && self.c[at].kind == k::KEYWORD
+                        && is_builtin(self.text(at))
+                        && self.group_kind(p) == Some(k::DECLARATOR_GROUP) =>
+                {
+                    return;
+                }
+                // `T (*)(int)`: a name before a bare mark group and a parameter list.
+                k::LPAR
+                    if p == at + 1
+                        && self.c[at].kind == k::IDENT
+                        && self.group_kind(p) == Some(k::DECLARATOR_GROUP)
+                        && matches!(self.c.get(p + 1).map(|t| t.kind), Some(k::STAR | k::AMP))
+                        && self.c.get(p + 2).map(|t| t.kind) == Some(k::RPAR)
+                        && self.c.get(p + 3).map(|t| t.kind) == Some(k::LPAR) =>
+                {
+                    return;
+                }
                 k::LPAR if self.groups.is_open(p) => {
                     self.args(p, k::ARGUMENTS);
                     self.pos = self.skip(p);
@@ -453,7 +487,11 @@ impl Cx<'_> {
             k::LPAR if self.groups.is_open(at) => {
                 let (lo, hi) = self.inner(at);
                 // `({ statements })` and what a directive splits are no plain parentheses.
-                if self.closed(at) && !self.has_block(lo, hi) && !self.crosses_in(at) {
+                // (the operand of `sizeof` and its kin may be a type: `sizeof(T **)`)
+                let of_type = at > 0
+                    && self.c[at - 1].kind == k::KEYWORD
+                    && TYPE_OPERATORS.contains(&self.text(at - 1));
+                if self.closed(at) && !of_type && !self.has_block(lo, hi) && !self.crosses_in(at) {
                     self.retag(at, k::PARENTHESIZED);
                 }
                 self.list(lo, hi);
@@ -531,12 +569,22 @@ impl Cx<'_> {
                 return p;
             }
             q += 1;
+            // (`check_##impl##_##base`: pasted pieces are one name)
+            while self.is(q, b, k::HASH_HASH) && self.name_like(q + 1, b) {
+                q += 2;
+            }
             if self.is(q, b, k::LESS)
                 && matches!(self.c[q - 1].kind, k::IDENT | k::KEYWORD)
                 && let Some(e) = self.template_end(q, b, false)
                 && self.after_template(e, b, decl)
             {
-                // Template arguments are tokens of the name; they get a node of their own.
+                // Template arguments are tokens of the name; they get a node of their own
+                // (an operand of `decltype` in them is read as an expression).
+                for i in q..e {
+                    if self.type_operator(i, e) && self.open(i + 1, e, k::LPAR) {
+                        self.operand_group(i + 1);
+                    }
+                }
                 self.emit(q, e - 1, k::TEMPLATE_ARGUMENTS);
                 q = e;
             }
@@ -592,8 +640,17 @@ impl Cx<'_> {
             | k::AMP
             | k::STAR
             | k::ELLIPSIS
-            | k::EQUAL => true,
-            k::IDENT | k::KEYWORD => decl || crate::structure::macro_name(self.text(e)),
+            | k::EQUAL
+            | k::PIPE
+            | k::CARET
+            | k::SLASH
+            | k::PERCENT
+            | k::LESS_LESS
+            | k::LESS
+            | k::LESS_EQ
+            | k::GREATER_EQ => true,
+            k::IDENT => true,
+            k::KEYWORD => decl || crate::structure::macro_name(self.text(e)),
             _ => false,
         }
     }

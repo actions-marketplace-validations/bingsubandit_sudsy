@@ -1,0 +1,28 @@
+{
+ "linterOptions": {
+  "reportUnusedDisableDirectives": 1
+ },
+ "rules": {
+  "jsonc/sort-keys": [
+   2
+  ],
+  "jsonc/comma-dangle": [
+   2
+  ],
+  "jsonc/no-comments": [
+   2
+  ],
+  "no-debugger": [
+   2
+  ]
+ },
+ "plugins": [
+  "@",
+  "jsonc:eslint-plugin-jsonc@3.4.2"
+ ],
+ "language": "jsonc/x",
+ "languageOptions": {
+  "ecmaVersion": "latest",
+  "parserOptions": {}
+ }
+}

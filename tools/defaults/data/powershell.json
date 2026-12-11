@@ -1,0 +1,265 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 61.68,
+   "signal": "clear",
+   "spread": 61.68,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 1.66,
+   "signal": "weak",
+   "spread": 1.66,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 62.7,
+   "signal": "clear",
+   "spread": 67.83,
+   "tie": [
+    "4"
+   ],
+   "winner": "4"
+  },
+  "indent_style": {
+   "default_loss": 0.0,
+   "margin": 68.99,
+   "signal": "clear",
+   "spread": 68.99,
+   "tie": [
+    "space"
+   ],
+   "winner": "space"
+  },
+  "max_blank_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "10",
+    "9"
+   ],
+   "winner": "10"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "crlf": {
+     "projects": 3,
+     "tools": {
+      "editorconfig[*]": 3
+     }
+    },
+    "lf": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 9,
+     "tools": {
+      "editorconfig[*]": 9
+     }
+    }
+   },
+   "indent_size": {
+    "4": {
+     "projects": 7,
+     "tools": {
+      "editorconfig": 3,
+      "editorconfig[*]": 4
+     }
+    }
+   },
+   "indent_style": {
+    "space": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 7
+     }
+    }
+   }
+  },
+  "projects": 19,
+  "projects_with_config": 9,
+  "tool_projects": {
+   "editorconfig": 9
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "poshcode": "PoshCode PowerShell Practice and Style"
+  },
+  "options": {
+   "indent_size": {
+    "poshcode": 4,
+    "tool": 4
+   },
+   "indent_style": {
+    "poshcode": "space",
+    "tool": "space"
+   },
+   "line_width": {
+    "poshcode": 115
+   }
+  },
+  "tool": "PSScriptAnalyzer Invoke-Formatter"
+ },
+ "section": "powershell",
+ "sweep": {
+  "joint_indent": {
+   "space2": {
+    "cfg_error": false,
+    "changed": 99,
+    "failed": 0,
+    "lines": 11932
+   },
+   "space4": {
+    "cfg_error": false,
+    "changed": 84,
+    "failed": 0,
+    "lines": 4451
+   },
+   "space8": {
+    "cfg_error": false,
+    "changed": 100,
+    "failed": 0,
+    "lines": 13837
+   },
+   "tab": {
+    "cfg_error": false,
+    "changed": 100,
+    "failed": 0,
+    "lines": 14352
+   }
+  },
+  "meta": {
+   "baseline_changed": 84,
+   "baseline_lines": 4451,
+   "files_per_project": {
+    "Azure__azure-powershell": 6,
+    "JanDeDobbeleer__oh-my-posh": 4,
+    "PowerShell__PSReadLine": 6,
+    "PowerShell__PSScriptAnalyzer": 6,
+    "PowerShell__PowerShell": 6,
+    "ScoopInstaller__Main": 6,
+    "ScoopInstaller__Scoop": 6,
+    "chocolatey__choco": 5,
+    "dahlbyk__posh-git": 6,
+    "dotnet__aspnetcore": 6,
+    "dotnet__install-scripts": 6,
+    "dotnet__runtime": 6,
+    "microsoft__PowerToys": 6,
+    "microsoft__terminal": 6,
+    "microsoft__vcpkg": 6,
+    "microsoft__winget-cli": 6,
+    "microsoftgraph__msgraph-sdk-powershell": 6,
+    "pester__Pester": 6
+   },
+   "files_rejected": 0,
+   "files_swept": 105,
+   "files_total": 105,
+   "projects": 18,
+   "projects_listed": 19,
+   "rejected_sample": [],
+   "runs": 13,
+   "runtime_s": 3.9,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 84,
+      "lines": 4451
+     },
+     "crlf": {
+      "changed": 103,
+      "lines": 17240
+     },
+     "lf": {
+      "changed": 86,
+      "lines": 6606
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 101,
+      "lines": 4526
+     },
+     "true": {
+      "changed": 84,
+      "lines": 4451
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 99,
+      "lines": 11932
+     },
+     "4": {
+      "changed": 84,
+      "lines": 4451
+     },
+     "8": {
+      "changed": 100,
+      "lines": 13837
+     }
+    }
+   },
+   "indent_style": {
+    "default": "space",
+    "type": "enum",
+    "values": {
+     "space": {
+      "changed": 84,
+      "lines": 4451
+     },
+     "tab": {
+      "changed": 100,
+      "lines": 14352
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 10,
+    "type": "integer",
+    "values": {
+     "10": {
+      "changed": 84,
+      "lines": 4451
+     },
+     "9": {
+      "changed": 84,
+      "lines": 4451
+     }
+    }
+   }
+  }
+ }
+}

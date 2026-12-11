@@ -1,0 +1,8 @@
+<input [(ngModel)]="a" />
+<p *ngIf="a === b && c !== d">{{ a !== b ? "x == y" : 1 }}</p>
+<p *ngIf="!(a$ | async)"></p>
+<p [hidden]="(a$ | async) === false || x"></p>
+<p *ngIf="!a$ | async"></p>
+@if (a === 1) { <b></b> }
+@for (x of xs) { <i></i> }
+@for (x of xs; track x.id) { <i></i> }

@@ -6,11 +6,10 @@ import { base } from '../../../config.mjs';
 const c = counts();
 ---
 <section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
+  <div class="page-wrap hero-grid">
     <div class="hero-text">
-      <p class="eyebrow">Formatter and linter, one binary</p>
-      <h1 id="hero-title">A true polyglot formatter and linter for every repo.</h1>
-      <p class="tagline">Fully featured polyglot formatter and linter for 20+ languages. Extremely configurable, plugin-extendable.</p>
+      <h1 id="hero-title">One formatter and linter for every language in your repo.</h1>
+      <p class="tagline">Keeps your current style ({c.presets} presets), {c.rules} rules, editor and CI built in.</p>
       <InstallTabs id="hero" />
       <div class="actions">
         <a class="button primary" href={`${base}/getting-started/`}>Get started</a>

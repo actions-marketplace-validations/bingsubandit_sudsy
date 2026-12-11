@@ -8,14 +8,24 @@
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AnalyzerPackage Condition="'$(AnalyzerPackage)' == ''">StyleCop.Analyzers.Unstable</AnalyzerPackage>
+    <AnalyzerPackage Condition="'$(AnalyzerPackage)' == ''"
+      >StyleCop.Analyzers.Unstable</AnalyzerPackage>
     <AnalyzerVersion Condition="'$(AnalyzerVersion)' == ''">1.2.0-beta.556</AnalyzerVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageReference Include="$(AnalyzerPackage)" Version="$(AnalyzerVersion)" PrivateAssets="all" ExcludeAssets="compile;runtime" />
+    <PackageReference
+      Include="$(AnalyzerPackage)"
+      Version="$(AnalyzerVersion)"
+      PrivateAssets="all"
+      ExcludeAssets="compile;runtime"
+    />
   </ItemGroup>
   <Target Name="CopyAnalyzerPackage" AfterTargets="Build">
-    <Copy SourceFiles="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == '$(AnalyzerPackage)'" DestinationFolder="$(OutDir)analyzer" />
+    <Copy
+      SourceFiles="@(Analyzer)"
+      Condition="'%(Analyzer.NuGetPackageId)' == '$(AnalyzerPackage)'"
+      DestinationFolder="$(OutDir)analyzer"
+    />
   </Target>
 </Project>

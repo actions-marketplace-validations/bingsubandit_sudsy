@@ -1,0 +1,286 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 98.06,
+   "signal": "clear",
+   "spread": 98.06,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 0.0,
+   "margin": 51.72,
+   "signal": "clear",
+   "spread": 51.72,
+   "tie": [
+    "true"
+   ],
+   "winner": "true"
+  },
+  "indent_conversion": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "clear",
+   "spread": 71.43,
+   "tie": [
+    "as_written",
+    "spaces"
+   ],
+   "winner": "as_written"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "2",
+    "4",
+    "8"
+   ],
+   "winner": "2"
+  },
+  "keep_leading_blank_lines": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "max_blank_lines": {
+   "default_loss": 92.86,
+   "margin": 92.86,
+   "signal": "clear",
+   "spread": 99.34,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  },
+  "space_after_hashes": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  },
+  "space_after_percent": {
+   "default_loss": 0.0,
+   "margin": 0.0,
+   "signal": "none",
+   "spread": 0.0,
+   "tie": [
+    "false",
+    "true"
+   ],
+   "winner": "false"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 7
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 7
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 1,
+     "tools": {
+      "editorconfig[*]": 1
+     }
+    },
+    "4": {
+     "projects": 6,
+     "tools": {
+      "editorconfig[*]": 6
+     }
+    }
+   }
+  },
+  "projects": 20,
+  "projects_with_config": 7,
+  "tool_projects": {
+   "editorconfig": 7
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {},
+  "options": {},
+  "tool": ""
+ },
+ "section": "mako",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 7,
+   "baseline_lines": 14,
+   "files_per_project": {
+    "Pylons__pyramid": 7,
+    "sqlalchemy__alembic": 8
+   },
+   "files_rejected": 0,
+   "files_swept": 15,
+   "files_total": 15,
+   "projects": 2,
+   "projects_listed": 20,
+   "rejected_sample": [],
+   "runs": 14,
+   "runtime_s": 0.4,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 7,
+      "lines": 14
+     },
+     "crlf": {
+      "changed": 15,
+      "lines": 723
+     },
+     "lf": {
+      "changed": 7,
+      "lines": 14
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 15,
+      "lines": 29
+     },
+     "true": {
+      "changed": 7,
+      "lines": 14
+     }
+    }
+   },
+   "indent_conversion": {
+    "default": "spaces",
+    "type": "enum",
+    "values": {
+     "as_written": {
+      "changed": 7,
+      "lines": 14
+     },
+     "spaces": {
+      "changed": 7,
+      "lines": 14
+     },
+     "tabs": {
+      "changed": 14,
+      "lines": 49
+     }
+    }
+   },
+   "indent_size": {
+    "default": 4,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 7,
+      "lines": 14
+     },
+     "4": {
+      "changed": 7,
+      "lines": 14
+     },
+     "8": {
+      "changed": 7,
+      "lines": 14
+     }
+    }
+   },
+   "keep_leading_blank_lines": {
+    "default": false,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 7,
+      "lines": 14
+     },
+     "true": {
+      "changed": 7,
+      "lines": 14
+     }
+    }
+   },
+   "max_blank_lines": {
+    "default": 1,
+    "type": "integer",
+    "values": {
+     "0": {
+      "changed": 15,
+      "lines": 152
+     },
+     "1": {
+      "changed": 7,
+      "lines": 14
+     },
+     "2": {
+      "changed": 1,
+      "lines": 1
+     }
+    }
+   },
+   "space_after_hashes": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 7,
+      "lines": 14
+     },
+     "true": {
+      "changed": 7,
+      "lines": 14
+     }
+    }
+   },
+   "space_after_percent": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 7,
+      "lines": 14
+     },
+     "true": {
+      "changed": 7,
+      "lines": 14
+     }
+    }
+   }
+  }
+ }
+}

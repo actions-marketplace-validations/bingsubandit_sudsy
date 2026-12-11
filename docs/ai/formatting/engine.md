@@ -21,7 +21,7 @@ The head of `if`, `while`, `for`, `do`, `with` is the language's; the body and t
 `between(open, inner, close)` is the content indented on lines of its own; `enclosed` puts it in a group; `maybe_parenthesize(inner)` is `enclosed` with parentheses that show only when the group breaks (ruff's `maybe_parenthesize`, Prettier's `return (...)`). Python, JS, Java, CSS and the shared conditional and binary-chain shapes build such layouts from them.
 
 ## Layout document and printer
-- Primitives: `text`, `line`, `softline`, `hardline`, `group`, `indent`, `align` (`ALIGN_TO_COLUMN`: the lines start at the column the contents start at; `ALIGN_FROM_LINE` as a flag on the count: the count is from the indentation of the line the contents start on; `PrintOptions::align_with_tabs`: with tabs, an alignment is tabs for whole indent widths and spaces for the rest), `outdent` / `outdent_columns` (`Doc::Outdent`: the line starts that many levels or columns left of the indentation, `usize::MAX` levels is column 0), `if_break`, `fill`, `conditional_group`, `line_suffix`, `break_parent`, `Verbatim`, `Shared(Arc)` (O(1) clone, so conditional candidates do not copy), `LineStart`, `NewlineIfNeeded`, group ids with `indent_if_break` and `if_break_in(id, ..)` (tests another group; a group not yet printed counts as flat), `label(tag, doc)` (prints as its contents; a parent reads it with `Doc::label_of`, through `shared`), `line_suffix_boundary` (a hard line only when a line suffix is pending; does not break groups). `reflow(text, width)` (a `//` comment re-wrapped at the width with `//` continuation lines), `reserve(n)` (no output; counts `n` columns in the fit test, for a trailing comment), `fits_below(levels, width, fits, otherwise)` (prints `fits` when its probe fits on a line `levels` indents deeper, else `otherwise`), `shapes::tabular` (columns of a table the source lays out in rows, kinds parallel per column).
+- Primitives: `text`, `line`, `softline`, `hardline`, `group`, `indent`, `align` (`ALIGN_TO_COLUMN`: the lines start at the column the contents start at; `ALIGN_FROM_LINE` as a flag on the count: the count is from the indentation of the line the contents start on; `PrintOptions::align_with_tabs`: with tabs, an alignment is tabs for whole indent widths and spaces for the rest), `outdent` / `outdent_columns` (`Doc::Outdent`: the line starts that many levels or columns left of the indentation, `usize::MAX` levels is column 0), `if_break`, `fill`, `conditional_group`, `line_suffix`, `break_parent`, `Verbatim`, `Shared(Arc)` (O(1) clone, so conditional candidates do not copy), `LineStart`, `NewlineIfNeeded`, group ids with `indent_if_break` and `if_break_in(id, ..)` (tests another group; a group not yet printed counts as flat), `label(tag, doc)` (prints as its contents; a parent reads it with `Doc::label_of`, through `shared`), `line_suffix_boundary` (a hard line only when a line suffix is pending; does not break groups). `reflow(text, width)` (a `//` comment re-wrapped at the width with `//` continuation lines), `reserve(n)` (no output; counts `n` columns in the fit test, for a trailing comment), `fits_below(levels, width, fits, otherwise)` (prints `fits` when its probe fits on a line `levels` indents deeper, else `otherwise`; `fits_at_cursor(width, fits, otherwise)`: measured from the column the cursor is at, so the choice follows the output, not the source; the `_line` forms end the probe with a line break), `shapes::tabular` (columns of a table the source lays out in rows, kinds parallel per column).
 - Group fits flat if the rest of the line up to the next possible break fits. `conditional_group` takes the first candidate that fits (flat, forced breaks allowed); a candidate with a forced break is printed in break mode, so its groups are measured one by one; one whose every candidate has a forced break forces its parents. Line suffixes flush at the next newline; trailing whitespace is trimmed except protected verbatim output.
 - Widths are Unicode display width. Text containing a newline breaks enclosing groups; only its first line counts when measuring.
 - `format_tree` prints LF, then applies `final_newline` and the line ending: `end_of_line` `lf` or `crlf`, or (`auto`, also for a provider without the option) the file's first line break.
@@ -36,14 +36,18 @@ Options declared by more than one language, generated from the option schemas; p
 | `access_modifier_outdent` | int 0-16 | cpp `2`, c `2` |
 | `align_after_open_bracket` | `align`, `dont_align`, `always_break` | cpp `align`, c `align` |
 | `align_escaped_newlines` | `right`, `left`, `dont_align` | cpp `right`, c `right` |
+| `align_ternary_operators` | bool | cpp `true`, c `true` |
 | `align_trailing_comments` | bool | cpp `true`, c `true` |
 | `align_with_tabs` | bool | cpp `false`, c `false` |
 | `array_bracket_spacing` | bool | json `false`, toml `false`, yaml `false`, github-actions `false`, jupyter `false` |
 | `assignment_conditional` | `always`, `binary_test` | java `always`, js `binary_test`, kotlin `always`, csharp `always` |
+| `assignment_hug_kinds` | list of words | kotlin `[CollectionLiteralExpression, LabeledExpression, LambdaExpression]`, rust `[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr]` |
 | `assignment_indent` | int 1-4 | java `2`, js `1`, kotlin `1`, csharp `1` |
-| `assignment_layout` | `compact`, `fluid`, `break`, `multiline` | java `break`, js `fluid`, kotlin `multiline`, csharp `compact` |
+| `assignment_layout` | `compact`, `fluid`, `break`, `multiline`, `below` | java `break`, js `fluid`, kotlin `compact`, rust `below`, csharp `compact` |
+| `attach_case_block` | bool | cpp `true`, c `true` |
 | `bin_pack_arguments` | bool | cpp `true`, c `true` |
 | `bin_pack_parameters` | bool | cpp `true`, c `true` |
+| `binary_group_single` | bool | rust `true`, csharp `false` |
 | `binary_hug` | `never`, `assignment`, `statement` | java `never`, js `statement`, csharp `assignment` |
 | `binary_indent` | int 1-4 | java `2`, js `1`, csharp `1` |
 | `binary_operator_line` | `start`, `end` | dockerfile `start`, java `start`, js `end`, shell `end`, csharp `start` |
@@ -56,8 +60,9 @@ Options declared by more than one language, generated from the option schemas; p
 | `break_before_binary_operators` | `none`, `non_assignment`, `all` | cpp `none`, c `none` |
 | `break_constructor_initializers` | `before_colon`, `before_comma` | cpp `before_colon`, c `before_colon` |
 | `break_template_declarations` | `yes`, `multiline`, `no` | cpp `multiline`, c `multiline` |
-| `collapse` | json: `preserve`, `always`, `never`, `opening_break`; toml: `preserve`, `always`, `never`; jupyter: `preserve`, `always`, `never`, `opening_break` | json `preserve`, toml `preserve`, jupyter `preserve` |
+| `collapse` | json: `preserve`, `always`, `never`, `opening_break`; toml: `preserve`, `always`, `never`; jupyter: `preserve`, `always`, `never`, `opening_break` | json `opening_break`, toml `always`, jupyter `opening_break` |
 | `collapse_empty_blocks` | bool | cpp `false`, c `false` |
+| `column_list_min_commas` | int 0-100 | cpp `5`, c `5` |
 | `comment_indent` | `preserve`, `content` | yaml `preserve`, github-actions `preserve` |
 | `comment_keep_unicode_blanks` | bool | cpp `true`, c `true` |
 | `comment_spacing` | int 1-10 | yaml `1`, github-actions `1` |
@@ -74,42 +79,46 @@ Options declared by more than one language, generated from the option schemas; p
 | `embedded_language_formatting` | `auto`, `off` | html `auto`, markdown `auto`, jupyter `auto`, angular `auto`, vue `auto`, svelte `auto` |
 | `empty_body_own_line` | bool | cpp `false`, c `false` |
 | `empty_line_before_access_modifier` | `never`, `leave`, `logical_block`, `always` | cpp `logical_block`, c `logical_block` |
-| `end_of_line` | `auto`, `lf`, `crlf` | json `auto`, css `auto`, scss `auto`, less `auto`, html `auto`, cpp `auto`, c `auto`, batch `auto`, cmake `auto`, dockerfile `auto`, editorconfig `auto`, gitignore `auto`, go `auto`, gradle `auto`, graphql `auto`, hcl `auto`, ini `auto`, java `auto`, js `auto`, kotlin `auto`, makefile `auto`, markdown `auto`, php `auto`, powershell `auto`, protobuf `auto`, python `auto`, ruby `auto`, shell `auto`, sql `auto`, toml `auto`, xml `auto`, yaml `auto`, github-actions `auto`, jupyter `auto`, angular `auto`, vue `auto`, svelte `auto`, csharp `auto` |
-| `final_newline` | bool | json `true`, css `true`, scss `true`, less `true`, html `true`, cpp `true`, c `true`, batch `true`, cmake `true`, dockerfile `true`, editorconfig `true`, gitignore `true`, go `true`, gradle `true`, graphql `true`, hcl `true`, ini `true`, java `true`, js `true`, kotlin `true`, makefile `true`, markdown `true`, php `true`, powershell `true`, protobuf `true`, python `true`, ruby `true`, shell `true`, sql `true`, toml `true`, xml `true`, yaml `true`, github-actions `true`, jupyter `true`, angular `true`, vue `true`, svelte `true`, csharp `true` |
+| `end_of_line` | `auto`, `lf`, `crlf` | json `auto`, css `auto`, scss `auto`, less `auto`, html `auto`, cpp `auto`, c `auto`, batch `auto`, cmake `auto`, dockerfile `auto`, editorconfig `auto`, gitignore `auto`, go `auto`, gradle `auto`, graphql `auto`, hcl `auto`, helm `auto`, ini `auto`, java `auto`, js `auto`, kotlin `auto`, makefile `auto`, mako `auto`, markdown `auto`, php `auto`, powershell `auto`, procfile `lf`, protobuf `auto`, python `auto`, ruby `auto`, rust `auto`, shell `auto`, sql `auto`, toml `auto`, xml `auto`, yaml `auto`, github-actions `auto`, jupyter `auto`, angular `auto`, vue `auto`, svelte `auto`, csharp `auto` |
+| `final_newline` | bool | json `true`, css `true`, scss `true`, less `true`, html `true`, cpp `true`, c `true`, batch `true`, cmake `true`, dockerfile `true`, editorconfig `true`, gitignore `true`, go `true`, gradle `true`, graphql `true`, hcl `true`, helm `true`, ini `true`, java `true`, js `true`, kotlin `true`, makefile `true`, mako `true`, markdown `true`, php `true`, powershell `true`, procfile `true`, protobuf `true`, python `true`, ruby `true`, rust `true`, shell `true`, sql `true`, toml `true`, xml `true`, yaml `true`, github-actions `true`, jupyter `true`, angular `true`, vue `true`, svelte `true`, csharp `true` |
 | `for_each_macros` | list of words | cpp `[foreach, Q_FOREACH, BOOST_FOREACH]`, c `[foreach, Q_FOREACH, BOOST_FOREACH]` |
 | `generated_header_markers` | list of words | go `[code generated *do not edit.]`, csharp `[<autogenerated, <auto-generated]` |
 | `hug_first_argument` | bool | java `false`, js `true` |
 | `hug_last_argument` | `never`, `sole`, `sole_bare`, `last` | java `sole`, js `last`, csharp `last` |
 | `indent_braces` | bool | cpp `false`, c `false` |
-| `indent_case_arms` | bool | dockerfile `true`, shell `false` |
-| `indent_case_labels` | bool | cpp `false`, c `false` |
+| `indent_case_arms` | bool | dockerfile `true`, shell `true` |
+| `indent_case_labels` | bool | cpp `true`, c `true` |
 | `indent_comment_lines` | bool | html `false`, angular `false`, vue `false`, svelte `false` |
+| `indent_conversion` | `as_written`, `spaces`, `tabs` | batch `as_written`, mako `spaces` |
 | `indent_expression_operands` | bool | html `false`, angular `false`, vue `false`, svelte `false` |
 | `indent_goto_labels` | bool | cpp `true`, c `true` |
 | `indent_nested_binary` | bool | java `true`, js `true`, csharp `false` |
 | `indent_pp_directives` | `none`, `keep` | cpp `none`, c `none` |
 | `indent_script_and_style` | bool | vue `false`, svelte `true` |
-| `indent_size` | int 1-16 | json `2`, css `2`, scss `2`, less `2`, html `2`, cpp `2`, c `2`, batch `4`, cmake `4`, dockerfile `4`, gradle `4`, graphql `2`, hcl `2`, java `2`, js `2`, kotlin `4`, makefile `2`, markdown `2`, php `4`, powershell `4`, protobuf `2`, python `4`, ruby `2`, shell `4`, sql `4`, toml `2`, xml `2`, yaml `2`, github-actions `2`, jupyter `2`, angular `2`, vue `2`, svelte `2`, csharp `4` |
-| `indent_style` | `space`, `tab` | json `space`, css `space`, scss `space`, less `space`, html `space`, cpp `space`, c `space`, cmake `space`, dockerfile `space`, go `space`, gradle `space`, graphql `space`, java `space`, js `space`, kotlin `space`, makefile `space`, php `space`, powershell `space`, protobuf `space`, python `space`, ruby `space`, shell `tab`, sql `space`, toml `space`, xml `space`, jupyter `space`, angular `space`, vue `space`, svelte `space`, csharp `space` |
+| `indent_size` | int 1-16 | json `2`, css `2`, scss `2`, less `2`, html `2`, cpp `2`, c `2`, batch `4`, cmake `4`, dockerfile `2`, gradle `4`, graphql `2`, hcl `2`, java `4`, js `2`, kotlin `4`, makefile `2`, mako `4`, markdown `2`, php `4`, powershell `4`, protobuf `2`, python `4`, ruby `2`, rust `4`, shell `2`, sql `4`, toml `4`, xml `2`, yaml `2`, github-actions `2`, jupyter `2`, angular `2`, vue `2`, svelte `2`, csharp `4` |
+| `indent_style` | `space`, `tab` | json `space`, css `space`, scss `space`, less `space`, html `space`, cpp `space`, c `space`, cmake `space`, dockerfile `space`, go `space`, gradle `space`, graphql `space`, java `space`, js `space`, kotlin `space`, makefile `space`, php `space`, powershell `space`, protobuf `space`, python `space`, ruby `space`, rust `space`, shell `space`, sql `space`, toml `space`, xml `space`, jupyter `space`, angular `space`, vue `space`, svelte `space`, csharp `space` |
 | `join_closing_angles` | bool | cpp `false`, c `false` |
+| `keep_blank_before_else` | bool | cpp `true`, c `true` |
 | `keep_blank_lines_at_end_of_blocks` | bool | cpp `false`, c `false` |
-| `keep_leading_blank_lines` | bool | cpp `true`, c `true` |
-| `line_width` | int 20-1000 | json `80`, css `80`, scss `80`, less `80`, html `80`, cpp `80`, c `80`, cmake `80`, graphql `80`, java `100`, js `80`, kotlin `140`, php `120`, python `88`, ruby `120`, sql `80`, toml `80`, xml `100`, yaml `80`, github-actions `80`, jupyter `80`, angular `80`, vue `80`, svelte `80`, csharp `120` |
+| `keep_final_newline` | bool | dockerfile `false`, procfile `true` |
+| `keep_leading_blank_lines` | bool | cpp `true`, c `true`, mako `false` |
+| `keep_split_declarations` | bool | cpp `true`, c `true` |
+| `line_width` | int 20-1000 | json `80`, css `80`, scss `80`, less `80`, html `80`, cpp `80`, c `80`, cmake `80`, graphql `80`, java `100`, js `80`, kotlin `120`, php `120`, python `88`, ruby `120`, rust `100`, sql `80`, toml `80`, xml `100`, yaml `80`, github-actions `80`, jupyter `80`, angular `80`, vue `80`, svelte `80`, csharp `120` |
 | `max_attributes_per_line` | int 0-100 | html `0`, angular `0`, vue `0`, svelte `0` |
-| `max_blank_lines` | int 0-10 | css `1`, scss `1`, less `1`, cpp `1`, c `1`, batch `1`, cmake `1`, dockerfile `1`, editorconfig `1`, gitignore `1`, gradle `1`, ini `1`, makefile `2`, powershell `10`, ruby `1`, shell `1`, toml `1`, xml `1`, yaml `1`, github-actions `1` |
+| `max_blank_lines` | int 0-10 | css `1`, scss `1`, less `1`, cpp `1`, c `1`, batch `1`, cmake `1`, dockerfile `1`, editorconfig `1`, gitignore `1`, gradle `1`, ini `1`, makefile `2`, mako `1`, powershell `10`, procfile `1`, ruby `1`, rust `1`, shell `1`, toml `1`, xml `1`, yaml `1`, github-actions `1` |
 | `member_chain_break_on_block` | `never`, `inner`, `any` | java `any`, csharp `never` |
 | `member_chain_indent` | int 0-4 | java `2`, js `1`, kotlin `1`, python `0`, csharp `1` |
 | `member_chain_keep_accesses` | `never`, `head`, `always` | java `head`, python `always`, csharp `never` |
 | `member_chain_min_calls` | int 1-1000 | java `2`, js `3`, kotlin `2`, csharp `3` |
-| `member_chain_short_head` | int 0-100 | java `4`, js `2`, csharp `4` |
-| `member_chain_style` | `fluent`, `grouped`, `wrapped`, `soft` | js `grouped`, kotlin `wrapped`, python `soft`, csharp `fluent` |
+| `member_chain_short_head` | int 0-100 | java `4`, js `2`, rust `4`, csharp `4` |
+| `member_chain_style` | `fluent`, `grouped`, `wrapped`, `soft`, `fitted` | js `grouped`, kotlin `wrapped`, python `soft`, rust `fitted`, csharp `fluent` |
 | `namespace_indentation` | `none`, `inner`, `all` | cpp `none`, c `none` |
 | `penalty_return_type` | int 0-1000 | cpp `60`, c `60` |
-| `pointer_alignment` | `right`, `left`, `middle` | cpp `right`, c `right` |
+| `pointer_alignment` | `right`, `left`, `middle` | cpp `left`, c `left` |
 | `pointer_qualifier_words` | list of words | cpp `[noexcept, override, final, requires]`, c `[noexcept, override, final, requires]` |
-| `quote_style` | js: `double`, `single`; python: `double`, `single`, `preserve`; yaml: `preserve`, `single`, `double`, `prefer_double`; github-actions: `preserve`, `single`, `double`, `prefer_double` | js `double`, python `double`, yaml `preserve`, github-actions `preserve` |
+| `quote_style` | js: `double`, `single`; python: `double`, `single`, `preserve`; yaml: `preserve`, `single`, `double`, `prefer_double`; github-actions: `preserve`, `single`, `double`, `prefer_double` | js `single`, python `double`, yaml `prefer_double`, github-actions `prefer_double` |
 | `self_closing_space` | bool | html `true`, angular `true`, vue `true`, svelte `true` |
-| `sequence_indent` | `preserve`, `indented`, `flush` | yaml `preserve`, github-actions `preserve` |
+| `sequence_indent` | `preserve`, `indented`, `flush` | yaml `indented`, github-actions `indented` |
 | `short_case_labels` | bool | cpp `false`, c `false` |
 | `short_enums` | bool | cpp `true`, c `true` |
 | `short_functions` | `none`, `empty`, `inline`, `all` | cpp `all`, c `all` |
@@ -123,7 +132,7 @@ Options declared by more than one language, generated from the option schemas; p
 | `space_redirects` | bool | dockerfile `true`, shell `false` |
 | `spaces_before_trailing_comments` | int 0-16 | cpp `1`, c `1` |
 | `split_empty_braces` | list of words | cpp `[]`, c `[]` |
-| `trailing_commas` | json: `never`, `multiline`; js: `all`, `es5`, `none`; kotlin: `never`, `multiline`; php: `never`, `multiline`; toml: `never`, `multiline`; jupyter: `never`, `multiline`; csharp: `preserve`, `never`, `multiline` | json `never`, js `all`, kotlin `multiline`, php `multiline`, toml `multiline`, jupyter `never`, csharp `preserve` |
+| `trailing_commas` | json: `never`, `multiline`; js: `all`, `es5`, `none`; kotlin: `never`, `multiline`; php: `never`, `multiline`; toml: `never`, `multiline`; jupyter: `never`, `multiline`; csharp: `preserve`, `never`, `multiline` | json `never`, js `all`, kotlin `multiline`, php `multiline`, toml `multiline`, jupyter `never`, csharp `multiline` |
 | `void_element_style` | `selfclose`, `omit` | html `selfclose`, angular `selfclose`, vue `selfclose`, svelte `selfclose` |
 | `whitespace_sensitivity` | `css`, `strict`, `ignore` | html `css`, angular `css`, vue `css`, svelte `css` |
 | `wrap_lines` | bool | cpp `true`, c `true` |

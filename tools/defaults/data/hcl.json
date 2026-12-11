@@ -1,0 +1,174 @@
+{
+ "analysis": {
+  "end_of_line": {
+   "default_loss": null,
+   "margin": 97.78,
+   "signal": "clear",
+   "spread": 97.78,
+   "tie": [
+    "lf"
+   ],
+   "winner": "lf"
+  },
+  "final_newline": {
+   "default_loss": 3.41,
+   "margin": 3.41,
+   "signal": "clear",
+   "spread": 3.41,
+   "tie": [
+    "false"
+   ],
+   "winner": "false"
+  },
+  "indent_size": {
+   "default_loss": 0.0,
+   "margin": 96.1,
+   "signal": "clear",
+   "spread": 96.27,
+   "tie": [
+    "2"
+   ],
+   "winner": "2"
+  }
+ },
+ "configs": {
+  "options": {
+   "end_of_line": {
+    "lf": {
+     "projects": 7,
+     "tools": {
+      "editorconfig[*]": 7
+     }
+    }
+   },
+   "final_newline": {
+    "true": {
+     "projects": 8,
+     "tools": {
+      "editorconfig[*]": 8
+     }
+    }
+   },
+   "indent_size": {
+    "2": {
+     "projects": 8,
+     "tools": {
+      "editorconfig": 5,
+      "editorconfig[*]": 8
+     }
+    }
+   }
+  },
+  "projects": 20,
+  "projects_with_config": 8,
+  "tool_projects": {
+   "editorconfig": 8
+  },
+  "unmapped": {}
+ },
+ "reference": {
+  "guides": {
+   "hashicorp": "HashiCorp Terraform style guide"
+  },
+  "options": {
+   "final_newline": {
+    "tool": true
+   },
+   "indent_size": {
+    "hashicorp": 2,
+    "tool": 2
+   }
+  },
+  "tool": "terraform fmt"
+ },
+ "section": "hcl",
+ "sweep": {
+  "joint_indent": {},
+  "meta": {
+   "baseline_changed": 32,
+   "baseline_lines": 205,
+   "files_per_project": {
+    "Azure__terraform-azurerm-aks": 6,
+    "aws-ia__terraform-aws-eks-blueprints": 6,
+    "cloudflare__terraform-provider-cloudflare": 6,
+    "cloudposse__terraform-aws-ecs-cluster": 6,
+    "gruntwork-io__terragrunt": 2,
+    "gruntwork-io__terratest": 6,
+    "hashicorp__consul": 6,
+    "hashicorp__learn-terraform-provision-eks-cluster": 5,
+    "hashicorp__nomad": 6,
+    "hashicorp__packer": 6,
+    "hashicorp__terraform": 4,
+    "hashicorp__terraform-provider-aws": 6,
+    "hashicorp__vault": 6,
+    "kubernetes-sigs__kubespray": 6,
+    "terraform-aws-modules__terraform-aws-ec2-instance": 6,
+    "terraform-aws-modules__terraform-aws-eks": 6,
+    "terraform-aws-modules__terraform-aws-s3-bucket": 6,
+    "terraform-aws-modules__terraform-aws-vpc": 6,
+    "terraform-google-modules__terraform-google-network": 6
+   },
+   "files_rejected": 0,
+   "files_swept": 107,
+   "files_total": 107,
+   "projects": 19,
+   "projects_listed": 20,
+   "rejected_sample": [],
+   "runs": 7,
+   "runtime_s": 1.2,
+   "sudsy": "sudsy 0.0.4"
+  },
+  "options": {
+   "end_of_line": {
+    "default": "auto",
+    "type": "enum",
+    "values": {
+     "auto": {
+      "changed": 32,
+      "lines": 205
+     },
+     "crlf": {
+      "changed": 107,
+      "lines": 9215
+     },
+     "lf": {
+      "changed": 32,
+      "lines": 205
+     }
+    }
+   },
+   "final_newline": {
+    "default": true,
+    "type": "boolean",
+    "values": {
+     "false": {
+      "changed": 26,
+      "lines": 198
+     },
+     "true": {
+      "changed": 32,
+      "lines": 205
+     }
+    }
+   },
+   "indent_size": {
+    "default": 2,
+    "type": "integer",
+    "values": {
+     "2": {
+      "changed": 32,
+      "lines": 205
+     },
+     "4": {
+      "changed": 106,
+      "lines": 5260
+     },
+     "8": {
+      "changed": 106,
+      "lines": 5495
+     }
+    }
+   }
+  }
+ }
+}

@@ -47,8 +47,8 @@ public static class GrammarKinds
         return Fail(rawRoslynKind);
     }
 
-    private static uint Fail(int raw) =>
-        throw new MappingException($"Roslyn kind {raw} ({(CS.SyntaxKind)raw}) has no grammar kind");
+    private static uint Fail(int raw) => throw new MappingException(
+        $"Roslyn kind {raw} ({(CS.SyntaxKind)raw}) has no grammar kind");
 
     public static bool IsToken(uint kind) => (kind & TokenBit) != 0;
 }

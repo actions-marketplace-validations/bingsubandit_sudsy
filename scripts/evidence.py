@@ -20,6 +20,11 @@ The corpus is only read; the tools get copies in <work-dir>. Prints the corpus, 
 agreement on the held-out half, the comparison with the tool (equal files, the 15 largest causes), a sample of 30 changed
 files and the check of the rows against what the formatter changes.
 """
+
+import os
+
+# Languages that are off by default are measured too.
+os.environ.setdefault("SUDSY_ENABLE_ALL_LANGUAGES", "1")
 import importlib
 import random
 import subprocess
@@ -39,7 +44,12 @@ def files(mod):
     out, taken = [], Counter()
     for d, names in mod.DIRS:
         for f in sorted((CORPUS / d).rglob("*")):
-            if f.is_file() and names.match(f.name) and not (hasattr(mod, "SKIP") and mod.SKIP.search(str(f))) and (not hasattr(mod, "KEEP") or mod.KEEP(f.relative_to(CORPUS / d))):
+            if (
+                f.is_file()
+                and names.match(f.name)
+                and not (hasattr(mod, "SKIP") and mod.SKIP.search(str(f)))
+                and (not hasattr(mod, "KEEP") or mod.KEEP(f.relative_to(CORPUS / d)))
+            ):
                 rel = f.relative_to(CORPUS / d)
                 project = mod.PROJECT.get(rel.parts[0], rel.parts[0])
                 taken[project] += 1
@@ -51,7 +61,11 @@ def files(mod):
 def read(f, keep_eol=False):
     """The text of a file; `keep_eol`: carriage returns stay (a module whose rows count line endings sets KEEP_EOL)."""
     try:
-        return f.read_bytes().decode("utf-8") if keep_eol else f.read_text(encoding="utf-8")
+        return (
+            f.read_bytes().decode("utf-8")
+            if keep_eol
+            else f.read_text(encoding="utf-8")
+        )
     except UnicodeDecodeError:
         return None
 
@@ -70,7 +84,10 @@ def split(corpus, seed):
 
 def count(corpus, deciding, mod):
     """per[half][row][project] = Counter of variants."""
-    per = {"deciding": defaultdict(lambda: defaultdict(Counter)), "held": defaultdict(lambda: defaultdict(Counter))}
+    per = {
+        "deciding": defaultdict(lambda: defaultdict(Counter)),
+        "held": defaultdict(lambda: defaultdict(Counter)),
+    }
     for proj, _, f in corpus:
         text = read(f, getattr(mod, "KEEP_EOL", False))
         if text is None:
@@ -83,16 +100,26 @@ def count(corpus, deciding, mod):
 def report_table(mod, deciding, held, per):
     print(f"seed {mod.SEED}; deciding ({len(deciding)}): {', '.join(sorted(deciding))}")
     print(f"held out ({len(held)}): {', '.join(sorted(held))}\n")
-    print("| row | projects | votes (deciding) | rule | Sudsy writes | agrees | held-out occurrences | held-out with Sudsy form |")
+    print(
+        "| row | projects | votes (deciding) | rule | Sudsy writes | agrees | held-out occurrences | held-out with Sudsy form |"
+    )
     print("|---|---|---|---|---|---|---|---|")
     tot = [0, 0]
     macro = []
     for row in mod.SUDSY:
-        votes = Counter(c.most_common(1)[0][0] for c in per["deciding"][row].values() if c)
+        votes = Counter(
+            c.most_common(1)[0][0] for c in per["deciding"][row].values() if c
+        )
         n = sum(votes.values())
         top, topn = votes.most_common(1)[0] if votes else ("-", 0)
         share = topn / n if n else 0
-        rule = "default (>=80%)" if share >= 0.8 else "default + option (60-80%)" if share >= 0.6 else "as written (<60%)"
+        rule = (
+            "default (>=80%)"
+            if share >= 0.8
+            else "default + option (60-80%)"
+            if share >= 0.6
+            else "as written (<60%)"
+        )
         occ = Counter()
         for c in per["held"][row].values():
             occ.update(c)
@@ -102,13 +129,21 @@ def report_table(mod, deciding, held, per):
         if want:
             tot[0] += mine
             tot[1] += total
-            shares = [sum(c[v] for v in want) / sum(c.values()) for c in per["held"][row].values() if c]
+            shares = [
+                sum(c[v] for v in want) / sum(c.values())
+                for c in per["held"][row].values()
+                if c
+            ]
             if shares:
                 macro.append(sum(shares) / len(shares))
         vs = ", ".join(f"{v} {k}" for k, v in votes.most_common(4))
         agrees = "-" if not want else "yes" if top in want and share >= 0.6 else "no"
-        print(f"| {row} | {n} | {vs} | {rule} | {'/'.join(sorted(want)) if want else 'as written'} | {agrees} | {total} | {mine} ({100 * mine / max(total, 1):.1f}%) |")
-    print(f"\nagreement (held out, pooled over the decided rows): {tot[0]}/{tot[1]} = {100 * tot[0] / max(tot[1], 1):.1f}%; mean of the rows' project means {100 * sum(macro) / max(len(macro), 1):.1f}%")
+        print(
+            f"| {row} | {n} | {vs} | {rule} | {'/'.join(sorted(want)) if want else 'as written'} | {agrees} | {total} | {mine} ({100 * mine / max(total, 1):.1f}%) |"
+        )
+    print(
+        f"\nagreement (held out, pooled over the decided rows): {tot[0]}/{tot[1]} = {100 * tot[0] / max(tot[1], 1):.1f}%; mean of the rows' project means {100 * sum(macro) / max(len(macro), 1):.1f}%"
+    )
     print("\nvariant counts per project, deciding half:")
     for row in mod.SUDSY:
         print(f"- {row}:")
@@ -128,8 +163,16 @@ def run_sudsy(sudsy, work, corpus):
         d = work / "sudsy" / str(i)
         d.mkdir(parents=True, exist_ok=True)
         (d / f.name).write_bytes(f.read_bytes())
-        r = subprocess.run([sudsy, "format", f.name], cwd=d, capture_output=True, text=True, encoding="utf-8", check=False)
-        return None if r.returncode else (d / f.name).read_text(encoding="utf-8")
+        r = subprocess.run(
+            [sudsy, "format", f.name],
+            cwd=d,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        return None if r.returncode else read(d / f.name, True)
+
     with ThreadPoolExecutor(8) as ex:
         return list(ex.map(one, enumerate(corpus)))
 
@@ -137,13 +180,27 @@ def run_sudsy(sudsy, work, corpus):
 def run_tool(tool, args, work, corpus):
     """The tool on stdin, from an empty folder with its own home (it must not read a configuration)."""
     (work / "tool").mkdir(parents=True, exist_ok=True)
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(work / "tool"), "XDG_CONFIG_HOME": str(work / "tool")}
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(work / "tool"),
+        "XDG_CONFIG_HOME": str(work / "tool"),
+    }
+
     def one(f):
         try:
-            r = subprocess.run([tool, *args], cwd=work / "tool", env=env, input=f[2].read_bytes(), capture_output=True, check=False, timeout=120)
+            r = subprocess.run(
+                [tool, *args],
+                cwd=work / "tool",
+                env=env,
+                input=f[2].read_bytes(),
+                capture_output=True,
+                check=False,
+                timeout=120,
+            )
         except (OSError, subprocess.TimeoutExpired):
             return None
         return None if r.returncode else r.stdout.decode("utf-8", "replace")
+
     with ThreadPoolExecutor(8) as ex:
         return list(ex.map(one, corpus))
 
@@ -197,19 +254,37 @@ def main():
             print(f"  failed: {n}")
     check_model(mod, corpus, texts, sud)
     check_meaning(mod, corpus, texts, sud)
-    changed = [(c, s, t) for c, s, t in zip(corpus, sud, texts) if s is not None and t is not None and s != t]
+    changed = [
+        (c, s, t)
+        for c, s, t in zip(corpus, sud, texts)
+        if s is not None and t is not None and s != t
+    ]
     sample = random.Random(mod.SEED + 1).sample(changed, min(30, len(changed)))
-    print(f"\nsample of {len(sample)} of {len(changed)} files Sudsy changes (diff, first 10 lines each):")
+    print(
+        f"\nsample of {len(sample)} of {len(changed)} files Sudsy changes (diff, first 10 lines each):"
+    )
     for (_, n, _), s, t in sample:
-        diff = list(unified_diff(t.splitlines(), s.splitlines(), "source", "sudsy", lineterm="", n=0))
+        diff = list(
+            unified_diff(
+                t.splitlines(), s.splitlines(), "source", "sudsy", lineterm="", n=0
+            )
+        )
         print(f"=== {n}: {len(diff)} diff lines")
         print("\n".join(l[:150] for l in diff[2:12]))
     if tool is None:
         return
     out = run_tool(tool, mod.TOOL, work, corpus)
     print(f"\nthe tool failed on {sum(d is None for d in out)} files")
-    ok = [(c, s, d, t) for c, s, d, t in zip(corpus, sud, out, texts) if s is not None and d is not None and t is not None]
-    for label, who in (("held out", lambda p: p in held), ("deciding", lambda p: p in deciding), ("all", lambda p: True)):
+    ok = [
+        (c, s, d, t)
+        for c, s, d, t in zip(corpus, sud, out, texts)
+        if s is not None and d is not None and t is not None
+    ]
+    for label, who in (
+        ("held out", lambda p: p in held),
+        ("deciding", lambda p: p in deciding),
+        ("all", lambda p: True),
+    ):
         sub = [(c[0], c[1], s, d) for c, s, d, t in ok if who(c[0])]
         su = sum(s == t for c, s, d, t in ok if who(c[0]))
         du = sum(d == t for c, s, d, t in ok if who(c[0]))
@@ -221,9 +296,13 @@ def main():
         print(line)
         if label == "all":
             for (c, cl), k in ca.most_common(15):
-                print(f"  {k:6d} {len(fb[(c, cl)]):4d} files  {'[' + cl + '] ' if cl else ''}{c}")
+                print(
+                    f"  {k:6d} {len(fb[(c, cl)]):4d} files  {'[' + cl + '] ' if cl else ''}{c}"
+                )
             if len(sys.argv) > 5 and hasattr(mod, "EXAMPLES"):
-                for e in mod.EXAMPLES.get(sys.argv[5], [])[: int(sys.argv[6]) if len(sys.argv) > 6 else 3]:
+                for e in mod.EXAMPLES.get(sys.argv[5], [])[
+                    : int(sys.argv[6]) if len(sys.argv) > 6 else 3
+                ]:
                     print("--- sudsy\n" + e[0] + "\n--- tool\n" + e[1])
 
 
@@ -238,7 +317,16 @@ def check_meaning(mod, corpus, texts, sud):
         for line, what in mod.meaning(t, s):
             by[what] += 1
             files_by[what].append(f"{name}:{line}")
-    print(f"\nmeaning check of {sum(s is not None and s != t for s, t in zip(sud, texts))} changed files: " + (", ".join(f"{k}: {v} in {len(set(f.split(':')[0] for f in files_by[k]))} files" for k, v in by.items()) or "nothing found"))
+    print(
+        f"\nmeaning check of {sum(s is not None and s != t for s, t in zip(sud, texts))} changed files: "
+        + (
+            ", ".join(
+                f"{k}: {v} in {len(set(f.split(':')[0] for f in files_by[k]))} files"
+                for k, v in by.items()
+            )
+            or "nothing found"
+        )
+    )
     for what, where in files_by.items():
         for w in where[:6]:
             print(f"  {what}: {w}")
@@ -253,12 +341,19 @@ def check_model(mod, corpus, texts, sud):
         if s is None or t is None:
             continue
         vs = mod.variants(t)
-        agree = all(v in forms(mod, row) for row in mod.SUDSY if forms(mod, row) for v in vs.get(row, []))
+        agree = all(
+            v in forms(mod, row)
+            for row in mod.SUDSY
+            if forms(mod, row)
+            for v in vs.get(row, [])
+        )
         if agree and s != t:
             uncovered.append(name)
         if not agree and s == t:
             unapplied.append(name)
-    print(f"\nrows against the formatter: {len(uncovered)} files changed with every occurrence in the written form (a choice no row covers), {len(unapplied)} files left unchanged with an occurrence of another form")
+    print(
+        f"\nrows against the formatter: {len(uncovered)} files changed with every occurrence in the written form (a choice no row covers), {len(unapplied)} files left unchanged with an occurrence of another form"
+    )
     for label, names in (("uncovered", uncovered), ("unapplied", unapplied)):
         for n in random.Random(mod.SEED + 2).sample(names, min(8, len(names))):
             print(f"  {label}: {n}")

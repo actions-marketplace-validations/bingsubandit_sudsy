@@ -19,6 +19,34 @@ fn restyles_headings_emphasis_lists_and_fences() {
     ));
 }
 
+/// `_` after a digit closes emphasis: the formatted `_1_` must parse as emphasis again (the
+/// safety check refused `*1*` and `*a1*` when the parser read the digit run with its `_`).
+#[test]
+fn emphasis_ending_in_a_digit_is_restyled() {
+    assert_eq!(fmt("*1* and *a1* x\n"), "_1_ and _a1_ x\n");
+    assert_eq!(fmt("snake_1_x and 1_a\n"), "snake_1_x and 1_a\n");
+}
+
+#[test]
+fn a_second_list_of_thematic_breaks_does_not_use_star() {
+    assert_eq!(fmt("- * * *\n+ - - -\n"), "- ***\n\n+ ***\n");
+}
+
+#[test]
+fn emphasis_next_to_unicode_punctuation_keeps_its_stars() {
+    assert_eq!(fmt("、*a b*、c\n"), "、*a b*、c\n");
+}
+
+#[test]
+fn a_closing_fence_may_end_in_blanks() {
+    assert_eq!(fmt("```\nx\n``` \n"), "```\nx\n```\n");
+}
+
+#[test]
+fn front_matter_may_end_the_file() {
+    assert_eq!(fmt("---\ntitle: \"B\"\n---"), "---\ntitle: \"B\"\n---\n");
+}
+
 #[test]
 fn containers_keep_their_prefixes() {
     insta::assert_snapshot!(fmt(
@@ -255,4 +283,39 @@ fn blocks_after_a_task_item_paragraph_keep_their_indent() {
     ] {
         assert_eq!(problem(&s, md), None, "{md:?}");
     }
+}
+
+/// Inputs the parser refused or the safety check rejected (first-use sweep).
+#[test]
+fn parses_what_the_first_use_sweep_refused() {
+    for md in [
+        // An HTML block that ends at a blank line, in a list item, followed by more blank lines.
+        "- <b>\n\n\n\n",
+        // A backslash escape starts the text of a link, which a link definition cannot start with.
+        "[\\_a](b.md)\n",
+        // An unclosed `$` and an escaped one.
+        "see [$types](#\\$types).\n",
+        // The item ends before the closing fence line, which is not indented far enough.
+        "   -\n     ```\n     }\n    ```\n",
+    ] {
+        fmt(md);
+    }
+}
+
+#[test]
+fn a_backslash_break_in_a_list_item_is_stable() {
+    assert_eq!(fmt("- a\\\n  b\n"), "- a\\\n  b\n");
+}
+
+#[test]
+fn list_without_a_final_line_break_is_laid_out() {
+    assert_eq!(fmt("- a\n    - b"), "- a\n  - b\n");
+}
+
+#[test]
+fn tab_in_a_fence_of_a_block_quote_keeps_the_block_laid_out() {
+    assert_eq!(
+        fmt("> A\n> ```\n> \tx\n> ```\n>\n> B\n"),
+        "> A\n>\n> ```\n> \tx\n> ```\n>\n> B\n"
+    );
 }

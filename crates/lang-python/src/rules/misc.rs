@@ -100,7 +100,10 @@ pub(super) fn function_call_in_default(c: &Check, n: &SyntaxNode, ctx: &mut Rule
     };
     let Some(cx) = model(ctx.file) else { return };
     for call in default.descendants().filter(|d| d.kind() == k::EXPR_CALL) {
-        let Some(f) = callee(&call) else { continue };
+        let Some(callee_f) = callee(&call) else {
+            continue;
+        };
+        let f = callee_f.clone();
         let in_lambda = default.kind() == k::EXPR_LAMBDA
             || call
                 .ancestors()
@@ -111,7 +114,27 @@ pub(super) fn function_call_in_default(c: &Check, n: &SyntaxNode, ctx: &mut Rule
                 .qualified(&f)
                 .is_some_and(|q| IMMUTABLE_CALLS.contains(&q.as_str()))
         {
-            c.hit(ctx, span(ctx, &call), &code_text(&f));
+            let range = span(ctx, &call);
+            let function = n.parent().and_then(|p| p.parent());
+            let name = n
+                .children()
+                .next()
+                .and_then(|p| p.children().find(|i| i.kind() == k::IDENTIFIER));
+            match (function, name) {
+                (Some(f), Some(i)) => {
+                    c.hit_default(
+                        ctx,
+                        &f,
+                        &code_text(&i),
+                        &default,
+                        range,
+                        &code_text(&callee_f),
+                    );
+                }
+                _ => {
+                    c.hit(ctx, range, &code_text(&callee_f));
+                }
+            }
         }
     }
 }

@@ -36,6 +36,15 @@ fn equals_and_comments_line_up_in_runs() {
 }
 
 #[test]
+fn comments_line_up_after_templates() {
+    // The blanks before a comment after a template are not template text; the blanks inside it count.
+    assert_eq!(
+        fmt("x {\n  a = \"${b}\"     # one\n  c = \"p ${d}\"  # two\n  e = 1  # three\n}\n"),
+        "x {\n  a = \"${b}\"   # one\n  c = \"p ${d}\" # two\n  e = 1        # three\n}\n"
+    );
+}
+
+#[test]
 fn spaces_between_tokens() {
     assert_eq!(
         fmt(

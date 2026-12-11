@@ -5,7 +5,7 @@
 //! what: useless-echo: An `echo` whose only argument is a command substitution
 
 use crate::generated::kind as k;
-use core_rules::{Rule, RuleContext, rule};
+use core_rules::{Edit, Rule, RuleContext, rule};
 use core_syntax::{SyntaxElement, SyntaxNode, SyntaxNodeExt};
 
 pub static RULES: &[&dyn Rule] = &[&CdWithoutExit, &UselessEcho];
@@ -64,6 +64,7 @@ rule! {
         id: "cd-without-exit",
         category: Suspicious,
         default: Warn,
+        fix: Unsafe,
         description: "Reports `cd`, `pushd` or `popd` whose failure is not handled, as in `cd dir || \
                   exit`. It is not reported under `set -e`, for `cd ..` or `cd /`, or for `popd -n`.",
         why: "If the directory is missing the script goes on in the old one, and the commands that \
@@ -88,7 +89,15 @@ rule! {
         if safe || skip_n || checked(node) || has_errexit(ctx.file.text) {
             return;
         }
-        ctx.report(name.text_range(), "use `cd ... || exit` in case `cd` fails");
+        let inside = matches!(
+            node.parent().map(|p| p.kind()),
+            Some(k::LIST | k::PIPELINE | k::NEGATED | k::REDIRECTED)
+        );
+        let fix = (!inside).then(|| {
+            let end = core_rules::tree::significant_range(node, ctx.file.grammar).end();
+            ("Append `|| exit 1`", vec![Edit::insert(end, " || exit 1")])
+        });
+        ctx.report_fix(name.text_range(), "use `cd ... || exit` in case `cd` fails", fix);
     }
 }
 

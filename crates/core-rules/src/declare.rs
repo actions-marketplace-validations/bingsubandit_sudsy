@@ -40,6 +40,7 @@ macro_rules! rule {
             $(kinds: $kinds:expr,)?
             $(tags: $tags:expr,)?
             $(format: $format:literal,)?
+            $(whole_file: $whole:literal,)?
         }
         $($items:item)*
     ) => {
@@ -73,6 +74,10 @@ macro_rules! rule {
 
             $(fn formats(&self) -> bool {
                 $format
+            })?
+
+            $(fn whole_file(&self) -> bool {
+                $whole
             })?
 
             $($items)*

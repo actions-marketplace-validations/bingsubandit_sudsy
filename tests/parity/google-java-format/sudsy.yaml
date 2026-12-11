@@ -1,3 +1,5 @@
-# The Sudsy side of the comparison with google-java-format's defaults (Google style): Sudsy's own
-# defaults (2 columns, 100 wide). AOSP style is `format: {indent_size: 4}`.
-extends: []
+# The Sudsy side of the comparison with google-java-format's defaults (Google style): 2 columns, 100 wide.
+# AOSP style is `indent_size: 4`.
+java:
+  format:
+    indent_size: 2

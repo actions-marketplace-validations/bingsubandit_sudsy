@@ -2,6 +2,7 @@
 
 Usage: evidence_ansible_tests.py <work-dir of evidence_lint.py>
 """
+
 import json
 import re
 import sys
@@ -10,7 +11,9 @@ from collections import Counter
 T = re.compile(r"/(tests/integration|tests/unit|molecule|tests/sanity|\.molecule)/")
 res = json.load(open(sys.argv[1] + "/lint.json"))
 tf = [r for r in res if T.search("/" + r["file"])]
-print(f"files {len(res)}, in test trees {len(tf)} ({100 * len(tf) / len(res):.1f}%), projects with test files {len({r['project'] for r in tf})}")
+print(
+    f"files {len(res)}, in test trees {len(tf)} ({100 * len(tf) / len(res):.1f}%), projects with test files {len({r['project'] for r in tf})}"
+)
 n = sum(len(r["findings"]) for r in res)
 nt = sum(len(r["findings"]) for r in tf)
 print(f"findings {n}, in test trees {nt} ({100 * nt / n:.1f}%)")

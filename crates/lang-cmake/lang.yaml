@@ -1,12 +1,29 @@
+enabled_by_default: true
 vscode-languages: [cmake]
 extensions: [cmake]
 file-names: [CMakeLists.txt]
 # Templates of other languages (`config.h.cmake`, `foo.pc.cmake`); a second extension of a cmake file (`arm.toolchain.cmake`) is no template.
-exclude-names: ["*.h.cmake", "*.hpp.cmake", "*.c.cmake", "*.cpp.cmake", "*.in.cmake", "*.pc.cmake", "*.sh.cmake", "*.fish.cmake", "*.bat.cmake", "*.properties.cmake", "*.gradle.cmake", "*.xml.cmake", "*.json.cmake", "*.py.cmake"]
+exclude-names:
+  [
+    "*.h.cmake",
+    "*.hpp.cmake",
+    "*.c.cmake",
+    "*.cpp.cmake",
+    "*.in.cmake",
+    "*.pc.cmake",
+    "*.sh.cmake",
+    "*.fish.cmake",
+    "*.bat.cmake",
+    "*.properties.cmake",
+    "*.gradle.cmake",
+    "*.xml.cmake",
+    "*.json.cmake",
+    "*.py.cmake"
+  ]
 formatter: format::ROWS
 parse: parser::parse_file
 rules: "&[]"
-hooks: 'core_rules::BlockHooks(&blocks::BLOCKS)'
+hooks: "core_rules::BlockHooks(&blocks::BLOCKS)"
 presets: [cmake-lint]
 options:
   - indent_size: 4
@@ -14,7 +31,8 @@ options:
   - indent_style
   - final_newline: true
   - end_of_line
-  - max_blank_lines: [1, "Largest number of blank lines kept between commands and comments."]
+  - max_blank_lines:
+      [1, "Largest number of blank lines kept between commands and comments."]
   - leading_argument_commands:
       kind: "words"
       default: [set]

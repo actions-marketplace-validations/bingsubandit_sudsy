@@ -12,7 +12,7 @@
 //! reads: grammar:precedence
 
 use crate::trivia;
-use crate::{Assoc, Precedence, SyntaxKind, SyntaxNode, TreeBuilder};
+use crate::{Assoc, Checkpoint, Precedence, SyntaxKind, SyntaxNode, TreeBuilder};
 use std::ops::Range;
 
 /// Deeper nesting is an error: the rest of the input is kept as one `ERROR` node. This bounds
@@ -64,6 +64,43 @@ pub struct Parsed {
 #[inline]
 pub fn is_blank(c: u8) -> bool {
     matches!(c, b' ' | b'\t')
+}
+
+/// A blank byte of a lexer that counts the vertical tab and the form feed as blanks too.
+#[inline]
+pub fn is_blank_form(c: u8) -> bool {
+    matches!(c, b' ' | b'\t' | 0x0b | 0x0c)
+}
+
+/// [`is_blank_form`] for a char (an ASCII one).
+#[inline]
+pub fn is_blank_form_char(c: char) -> bool {
+    c.is_ascii() && is_blank_form(c as u8)
+}
+
+/// Whitespace as a lexer makes trivia of it: a blank or a line break.
+#[inline]
+pub fn is_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r')
+}
+
+/// [`is_space`] with the vertical tab and the form feed.
+#[inline]
+pub fn is_space_form(c: char) -> bool {
+    is_space(c) || matches!(c, '\x0b' | '\x0c')
+}
+
+/// Bytes of the `escape` byte at `at` and the line break after it (`\n`, `\r\n`, `\r`) in `b`; 0
+/// when the escape is not at a line break.
+pub fn escaped_break_at(b: &[u8], at: usize, escape: u8) -> usize {
+    if b.get(at) != Some(&escape) {
+        return 0;
+    }
+    match (b.get(at + 1), b.get(at + 2)) {
+        (Some(b'\r'), Some(b'\n')) => 3,
+        (Some(b'\n' | b'\r'), _) => 2,
+        _ => 0,
+    }
 }
 
 /// A line break byte: `\n` or `\r`.
@@ -174,16 +211,9 @@ impl<'a> Lexer<'a> {
         true
     }
 
-    /// Bytes of the `escape` byte at the position and the line break after it (`\n`, `\r\n`, `\r`); 0 when the escape is not at a line break.
+    /// Bytes of the `escape` byte at the position and the line break after it (see [`escaped_break_at`]).
     pub fn escaped_break(&self, escape: u8) -> usize {
-        if self.at(0) != escape {
-            return 0;
-        }
-        match (self.at(1), self.at(2)) {
-            (b'\r', b'\n') => 3,
-            (b'\n' | b'\r', _) => 2,
-            _ => 0,
-        }
+        escaped_break_at(self.src.as_bytes(), self.pos, escape)
     }
 
     /// Moves the position to the end of the line, over the line breaks that follow `escape` (when
@@ -404,6 +434,28 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// The `i`th real token is followed by the next one with nothing in between.
+    #[inline]
+    pub fn touches_next(&self, i: usize) -> bool {
+        i + 1 < self.real.len() && self.tok(i).end == self.tok(i + 1).start
+    }
+
+    /// Consumes the `count` real tokens from the current one as one token of `kind` (they must
+    /// touch: a language that lexes `>` `>` singly joins them into `>>` where it is an operator),
+    /// with the leading trivia of the first and the trailing trivia of the last.
+    pub fn bump_joined(&mut self, kind: SyntaxKind, count: usize) {
+        let last = self.pos + count - 1;
+        for i in self.leading[self.pos].clone() {
+            self.put(i);
+        }
+        let (start, end) = (self.tok(self.pos).start, self.tok(last).end);
+        self.builder.token(kind, &self.src[start..end]);
+        for i in self.trailing[last].clone() {
+            self.put(i);
+        }
+        self.pos += count;
+    }
+
     /// An error on the `i`th real token; see [`Parser::error_range`].
     #[inline]
     pub fn error_at(&mut self, i: usize, code: &str, message: impl Into<String>) {
@@ -478,11 +530,60 @@ impl<'a> Parser<'a> {
 
     /// The closer of `g` opened at real token `open`, or the unclosed error on the opener.
     pub fn close_group(&mut self, g: &Group, open: usize) {
-        if self.cur() == g.close {
+        self.close_at(open, g.close, g.unclosed.0, g.unclosed.1);
+    }
+
+    /// The `close` token, or the error `code` and `message` on the opener at real token `open`;
+    /// whether the closer was there.
+    pub fn close_at(&mut self, open: usize, close: SyntaxKind, code: &str, message: &str) -> bool {
+        let yes = self.cur() == close;
+        if yes {
             self.bump();
         } else {
-            self.error_at(open, g.unclosed.0, g.unclosed.1);
+            self.error_at(open, code, message);
         }
+        yes
+    }
+
+    /// Takes the current token when it is `kind`.
+    pub fn eat(&mut self, kind: SyntaxKind) -> bool {
+        let yes = self.cur() == kind;
+        if yes {
+            self.bump();
+        }
+        yes
+    }
+
+    /// Takes the token `kind`, or reports "expected `what`" at the current token.
+    pub fn expect(&mut self, kind: SyntaxKind, what: &str) -> bool {
+        let yes = self.eat(kind);
+        if !yes {
+            self.error("syntax-error", format!("expected {what}"));
+        }
+        yes
+    }
+
+    /// A node of `kind` around everything built since `cp`.
+    pub fn wrap(&mut self, cp: Checkpoint, kind: SyntaxKind) {
+        self.builder.start_node_at(cp, kind);
+        self.builder.finish_node();
+    }
+
+    /// Goes one level deeper; at `max` the error ("`what` are nested deeper than `max` levels"),
+    /// the rest of the input as one `ERROR` node, and `false`.
+    pub fn enter_or_rest(&mut self, max: usize, what: &str) -> bool {
+        if self.enter(max) {
+            return true;
+        }
+        self.too_deep(what, max);
+        self.error_rest();
+        false
+    }
+
+    /// A token that cannot go on here: the error `code` "unexpected token" and one `ERROR` node of it.
+    pub fn stray_token(&mut self, code: &str) {
+        self.error(code, "unexpected token");
+        self.bump_error();
     }
 
     /// An `ERROR` node of the current token.
@@ -560,6 +661,85 @@ impl<'a> Parser<'a> {
             errors: self.errors,
         }
     }
+}
+
+/// The message of `close` in a table of closers (a language's data), `None` for another token.
+pub fn closer_message<K: PartialEq>(table: &[(K, &'static str)], close: K) -> Option<&'static str> {
+    table.iter().find(|(k, _)| *k == close).map(|(_, m)| *m)
+}
+
+/// A parser with comma separated lists ([`comma_list`]): the host knows its tokens, how its lists
+/// end and what a stray token is.
+pub trait CommaList {
+    /// The closer of a list.
+    type Close: Copy;
+
+    /// The position of the cursor, to see whether an element took a token.
+    fn list_pos(&self) -> usize;
+
+    /// The list ends here: at its closer or at the end of the input.
+    fn list_end(&self, close: Self::Close) -> bool;
+
+    /// Takes the separator when it is the current token.
+    fn list_comma(&mut self) -> bool;
+
+    /// The current token ends the enclosing group (a closer of an outer group, `;`, `{`): the list
+    /// ends there when an element took no token.
+    fn list_stop(&self) -> bool;
+
+    /// Reports `message` at the current token.
+    fn list_error(&mut self, message: &str);
+
+    /// Takes the current token as one error token.
+    fn list_skip(&mut self);
+}
+
+/// What [`comma_list`] saw: how many elements and whether the last was followed by a comma (a
+/// tuple of one element has one).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ListInfo {
+    pub count: usize,
+    pub comma: bool,
+}
+
+impl ListInfo {
+    /// One element without a comma: a parenthesized element, not a tuple.
+    pub fn is_paren(&self) -> bool {
+        self.count == 1 && !self.comma
+    }
+}
+
+/// Parses the elements `item` takes up to the end of the list, separated by commas (a trailing
+/// comma is fine); the host takes the opener and the closer. `close` ends the list. An element
+/// followed by neither a comma nor the end lacks the comma; an element that took no token ends the
+/// list at a stop token and else is one error token.
+pub fn comma_list<P: CommaList>(
+    p: &mut P,
+    close: P::Close,
+    mut item: impl FnMut(&mut P),
+) -> ListInfo {
+    let mut info = ListInfo {
+        count: 0,
+        comma: false,
+    };
+    while !p.list_end(close) {
+        let before = p.list_pos();
+        item(p);
+        info.count += 1;
+        info.comma = p.list_comma();
+        if info.comma || p.list_end(close) {
+            continue;
+        }
+        if p.list_pos() != before {
+            p.list_error("expected `,`");
+        } else if p.list_stop() {
+            break;
+        } else {
+            p.list_error("unexpected token");
+            p.list_skip();
+        }
+    }
+    info
 }
 
 /// The binary operator at the current token, as a [`Pratt`] host reads it: its `precedence` line
@@ -662,6 +842,20 @@ mod helper_tests {
     use super::*;
 
     #[test]
+    fn an_escape_before_a_line_break_takes_the_break() {
+        assert_eq!(escaped_break_at(b"a\\\r\nb", 1, b'\\'), 3);
+        assert_eq!(escaped_break_at(b"\\\n", 0, b'\\'), 2);
+        assert_eq!(escaped_break_at(b"\\\r", 0, b'\\'), 2);
+        assert_eq!(escaped_break_at(b"\\x", 0, b'\\'), 0);
+        assert_eq!(escaped_break_at(b"\\", 0, b'\\'), 0);
+        assert!(is_blank_form(0x0c) && !is_blank(0x0c));
+        assert!(
+            is_blank_form_char('\u{b}') && !is_blank_form_char('\n') && !is_blank_form_char('é')
+        );
+        assert!(is_space('\r') && is_space('\t') && !is_space('\u{c}') && is_space_form('\u{c}'));
+    }
+
+    #[test]
     fn a_sign_touches_its_number_after_a_blank_or_an_opener() {
         assert!(is_signed_number(5, 5, true, false));
         assert!(is_signed_number(5, 5, false, true));
@@ -716,5 +910,131 @@ mod helper_tests {
         let mut lx = Lexer::new("ab\r\ncd", 0);
         lx.eat_line();
         assert_eq!(lx.pos, 2);
+    }
+
+    #[test]
+    fn touching_tokens_join_into_one_with_the_outer_trivia() {
+        let token = |i| SyntaxKind::new(crate::kind::LanguageId::CORE, true, i);
+        let (ws, gt, eof, joined) = (token(1), token(2), token(3), token(5));
+        let root = SyntaxKind::ERROR;
+        let src = " >>  > ";
+        let tok = |kind, start, end| Token { kind, start, end };
+        let tokens = vec![
+            tok(ws, 0, 1),
+            tok(gt, 1, 2),
+            tok(gt, 2, 3),
+            tok(ws, 3, 5),
+            tok(gt, 5, 6),
+            tok(ws, 6, 7),
+            tok(eof, 7, 7),
+        ];
+        let mut p = Parser::new(src, (tokens, Vec::new()), 1 << 1, eof);
+        assert!(p.touches_next(0) && !p.touches_next(1));
+        p.start(root);
+        p.bump_joined(joined, 2);
+        assert_eq!(p.pos, 2);
+        p.bump();
+        p.finish();
+        let tree = crate::SyntaxNode::new_root(p.builder.finish());
+        assert_eq!(crate::tree::print(&tree), src.trim_end().to_string() + " ");
+        let kinds: Vec<_> = tree
+            .children_with_tokens()
+            .map(|e| (e.kind(), e.to_string()))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                (ws, " ".into()),
+                (joined, ">>".into()),
+                (ws, "  ".into()),
+                (gt, ">".into()),
+                (ws, " ".into())
+            ]
+        );
+    }
+}
+
+#[cfg(test)]
+mod comma_list_tests {
+    use super::*;
+
+    /// Items are `a`, the closer is `)`; `errors` counts the host's recoveries.
+    struct Toy<'a> {
+        src: &'a [u8],
+        pos: usize,
+        items: usize,
+        errors: usize,
+    }
+
+    impl CommaList for Toy<'_> {
+        type Close = u8;
+        fn list_pos(&self) -> usize {
+            self.pos
+        }
+        fn list_end(&self, close: u8) -> bool {
+            self.pos >= self.src.len() || self.src[self.pos] == close
+        }
+        fn list_comma(&mut self) -> bool {
+            let yes = self.src.get(self.pos) == Some(&b',');
+            self.pos += usize::from(yes);
+            yes
+        }
+        fn list_stop(&self) -> bool {
+            self.src.get(self.pos) == Some(&b';')
+        }
+        fn list_error(&mut self, _: &str) {
+            self.errors += 1;
+        }
+        fn list_skip(&mut self) {
+            self.pos += 1;
+        }
+    }
+
+    fn run(src: &str) -> Toy<'_> {
+        let mut t = Toy {
+            src: src.as_bytes(),
+            pos: 0,
+            items: 0,
+            errors: 0,
+        };
+        comma_list(&mut t, b')', |t| {
+            if t.src.get(t.pos) == Some(&b'a') {
+                t.pos += 1;
+                t.items += 1;
+            }
+        });
+        t
+    }
+
+    #[test]
+    fn a_list_takes_items_and_a_trailing_comma() {
+        let t = run("a,a,)");
+        assert_eq!((t.items, t.errors, t.pos), (2, 0, 4));
+    }
+
+    #[test]
+    fn an_item_error_recovers_and_the_list_goes_on() {
+        let t = run("a,x,a)");
+        assert_eq!((t.items, t.errors, t.pos), (2, 1, 5));
+    }
+
+    #[test]
+    fn a_stop_token_ends_the_list_and_the_count_tells_a_tuple() {
+        let t = run("a;a)");
+        assert_eq!((t.items, t.errors, t.pos), (1, 1, 1));
+        let mut t = Toy {
+            src: b"a,)",
+            pos: 0,
+            items: 0,
+            errors: 0,
+        };
+        let info = comma_list(&mut t, b')', |t| t.pos += 1);
+        assert_eq!((info.count, info.comma, info.is_paren()), (1, true, false));
+    }
+
+    #[test]
+    fn a_missing_closer_ends_the_list_at_the_end_of_input() {
+        let t = run("a,a");
+        assert_eq!((t.items, t.errors, t.pos), (2, 0, 3));
     }
 }

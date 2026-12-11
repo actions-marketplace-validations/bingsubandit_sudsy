@@ -35,7 +35,7 @@ function add(a, b) {
 sudsy check src/
 ```
 
-```text
+```text wrap
 src/a.py:1:1: error[format]: the file is not formatted; run `sudsy format`
 src/a.py:4:4: warning[none-comparison]: compare to None with `is` or `is not`, not `==` or `!=`
 src/b.js:1:1: error[format]: the file is not formatted; run `sudsy format`
@@ -79,7 +79,7 @@ The two warnings stay, because removing a `debugger` or rewriting `== None` is n
 
 ## 4. Configure
 
-Without a config file Sudsy formats with its defaults and lint reports likely bugs only, never style. In a terminal `sudsy init` asks which languages to set up, which style each should follow, and whether to migrate the configs of other tools it finds; Enter takes every default, and Esc writes nothing. Without a terminal it writes a starter file:
+Without a config file Sudsy formats with its defaults and lint reports likely bugs only, never style. In a terminal `sudsy init` sets up every language it finds and asks only what it needs: whether to keep the style and rule sets of the other tools' configs it finds (a JavaScript config is read by running the tool installed in the repository, after asking), whether to set up AI agents, and the editor and CI files; Enter takes every default, and Esc writes nothing. Without a terminal it writes a starter file:
 
 ```sh
 sudsy init
@@ -90,7 +90,7 @@ sudsy init
 extends: []   # e.g. preset:python/ruff
 ```
 
-To keep the style of a tool you use today, extend its preset. For Python code formatted and linted with ruff:
+To keep the settings of a tool you use today, migrate its config: `sudsy init --from ruff` reads `pyproject.toml` or `ruff.toml`, `--from black` reads `pyproject.toml`, and the same flag takes prettier, biome, eslint, stylelint, yamllint and more. Each setting that has no Sudsy equivalent is printed as `not migrated`. Or extend a preset by hand. For Python code formatted and linted with ruff:
 
 ```sh
 sudsy init --preset python/ruff

@@ -1,10 +1,46 @@
 use core_config::OptionValue;
 use provider_api::format_testing::{Formatting, assert_file_names, assert_formats, check_corpus};
 
-/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments).
+/// Formats with every check of the shared helper (round trip, meaning, idempotency, comments),
+/// with the tab indent and flush `case` arms the layout expectations were written for.
 #[track_caller]
 fn fmt(input: &str) -> String {
-    assert_formats(lang_shell::provider(), "a.sh", input)
+    let formatting = Formatting {
+        options: tabs(),
+        ..Formatting::new(lang_shell::provider(), "a.sh")
+    };
+    core_format::testing::assert_formats(&formatting, input)
+}
+
+fn tabs() -> Vec<(&'static str, OptionValue)> {
+    vec![
+        ("indent_style", OptionValue::String("tab".into())),
+        ("indent_case_arms", OptionValue::Bool(false)),
+    ]
+}
+
+#[test]
+fn the_default_is_two_spaces_and_indented_case_arms() {
+    assert_eq!(
+        assert_formats(
+            lang_shell::provider(),
+            "a.sh",
+            "if a; then
+b
+case $x in
+a) c ;;
+esac
+fi
+"
+        ),
+        "if a; then
+  b
+  case $x in
+    a) c ;;
+  esac
+fi
+"
+    );
 }
 
 /// Every `.sh` and `.bash` file of the pinned corpus (`tests/conformance/fetch-shell-corpus.sh`)
@@ -114,6 +150,22 @@ fn bash_the_upstream_grammar_rejects() {
     );
 }
 
+/// A redirect before the command word: a here-string followed by arguments, a here-document
+/// operator in front of the command.
+#[test]
+fn redirects_before_the_command() {
+    assert_eq!(fmt("jq <<<\"$j\"  'x'\n"), "jq <<<\"$j\" 'x'\n");
+    assert_eq!(fmt("<< EOF  cat > f\nhi\nEOF\n"), "<<EOF cat >f\nhi\nEOF\n");
+}
+
+/// The parser reads `c` + line break + `d > o` after a three-stage pipeline as one command of
+/// the pipeline with a redirect: the line break stays.
+#[test]
+fn a_redirect_on_the_line_after_a_long_pipeline() {
+    assert_eq!(fmt("a | b | c\nd > o\n"), "a | b | c\nd >o\n");
+    assert_eq!(fmt("a | b | c\nd 2>&1\n"), "a | b | c\nd 2>&1\n");
+}
+
 /// Formats with the options of the `shfmt` preset.
 #[track_caller]
 fn shfmt_style(input: &str) -> String {
@@ -128,7 +180,7 @@ fn shfmt_style(input: &str) -> String {
     });
     core_format::testing::assert_formats(
         &Formatting {
-            options: options.to_vec(),
+            options: [tabs(), options.to_vec()].concat(),
             ..Formatting::new(lang_shell::provider(), "a.sh")
         },
         input,

@@ -236,7 +236,36 @@ pub fn embed_continued(
     let marker = cx.grammar.comments.line.as_deref()?;
     let same = !code.contains(marker) && !laid.contains(marker)
         || comment_lines(&code, marker).eq(comment_lines(&laid, marker));
-    same.then_some(laid)
+    same.then(|| with_written_comment_lines(&code, laid, marker))
+}
+
+/// Is `line` a comment line that ends in a `\`?
+fn ends_continued_comment(line: &str, marker: &str) -> bool {
+    let line = line.trim();
+    line.starts_with(marker) && line.ends_with('\\')
+}
+
+/// `laid` with each comment line that ends in a `\` written as in `code`: a text that goes on behind the
+/// comment's own `\` is not one the embedded formatter may move (the host drops the line, and the
+/// reference tool keeps it where it stands).
+fn with_written_comment_lines(code: &str, laid: String, marker: &str) -> String {
+    let mut written = code
+        .split('\n')
+        .skip(1)
+        .filter(|l| ends_continued_comment(l, marker));
+    let mut out = String::with_capacity(laid.len());
+    for (i, line) in laid.split('\n').enumerate() {
+        if i > 0 {
+            out.push('\n');
+        }
+        let own = if i > 0 && ends_continued_comment(line, marker) {
+            written.next()
+        } else {
+            None
+        };
+        out.push_str(own.unwrap_or(line));
+    }
+    out
 }
 
 /// The comment lines of continued code: the lines after the first that start with `marker`.

@@ -45,60 +45,15 @@ pub(crate) fn rewrite(
     for node in tree.descendants() {
         scan.visit(&node);
         keys.of(&node, text, grammar, &mut key_edits);
-        // `) // c` then `{` on the next line becomes `) { // c`: the comment moves inside the block.
         if matches!(
             node.kind(),
             k::BLOCK_STATEMENT | k::FUNCTION_BODY | k::SWITCH_STATEMENT
-        ) && let Some(open) = (if node.kind() == k::SWITCH_STATEMENT {
-            node.children_with_tokens()
-                .filter_map(|e| e.into_token())
-                .find(|t| t.kind() == k::L_BRACE)
-        } else {
-            first_token(grammar, &node)
-        }) && open.kind() == k::L_BRACE
-            && comments::trailing_comments(grammar, &open).is_empty()
-        {
-            let mut between = Vec::new();
-            let mut prev = open.prev_token();
-            while let Some(t) = prev.clone().filter(|t| grammar.is_trivia(t.kind())) {
-                prev = t.prev_token();
-                between.push(t);
-            }
-            // Block comments in front of the first line comment stay in front of the `{`.
-            between.reverse();
-            let first_line = between.iter().position(|t| t.kind() == k::LINE_COMMENT);
-            let after = between
-                .iter()
-                .take(first_line.unwrap_or(0))
-                .rfind(|t| t.kind() == k::BLOCK_COMMENT)
-                .map(|t| usize::from(t.text_range().end()));
-            if let Some(prev) = prev
-                && first_line.is_some()
-                && between[first_line.unwrap_or(0)..]
-                    .iter()
-                    .all(|t| t.kind() != k::BLOCK_COMMENT)
-            {
-                let brace = if node.kind() == k::TS_INTERFACE_BODY {
-                    " {
-"
-                } else {
-                    " {"
-                };
-                inserts.push((
-                    after.unwrap_or(usize::from(prev.text_range().end())),
-                    Some(brace),
-                ));
-                // The line break after the old `{` goes too, or a blank line would follow.
-                if let Some(next) = open.next_token().filter(|t| t.kind() == k::NEWLINE) {
-                    let at = usize::from(next.text_range().start());
-                    let len = if next.text().starts_with("\r\n") {
-                        2
-                    } else {
-                        1
-                    };
-                    (0..len).for_each(|i| later.push((at + i, None)));
+        ) {
+            for (from, to, with) in comments::header_comment_into_block(grammar, &node) {
+                if !with.is_empty() {
+                    inserts.push((from, Some(with)));
                 }
-                cut(open);
+                (from..to).for_each(|at| later.push((at, None)));
             }
         }
         // `class A // c` then `extends B {`: the line comments of the header go on lines of
@@ -109,7 +64,9 @@ pub(crate) fn rewrite(
             && let Some(decl) = node.parent()
         {
             // The node starts with the trivia in front of its first token: those are not header.
-            let Some(start) = first_token(grammar, &decl).map(|t| t.text_range().start()) else {
+            // (`export // c` in front of a decorator belongs to the header of the class)
+            let held = comments::wrapped_by(grammar, &decl, "export");
+            let Some(start) = first_token(grammar, &held).map(|t| t.text_range().start()) else {
                 continue;
             };
             let mut header = Vec::new();
@@ -262,17 +219,21 @@ pub(crate) fn rewrite(
                     inserts.push((usize::from(last.text_range().end()), Some(")")));
                 }
             }
-            // `x()\n// c\n;` is `x();` with the comment after it (also for `break`, `continue`, `debugger`).
+            // `x()\n// c\n;` is `x();` with the comment after it (also for `break`, `continue`, `debugger`, declarations, `return`, `throw`).
             k::EXPRESSION_STATEMENT
             | k::BREAK_STATEMENT
             | k::CONTINUE_STATEMENT
-            | k::DEBUGGER_STATEMENT => {
+            | k::DEBUGGER_STATEMENT
+            | k::VARIABLE_DECLARATION
+            | k::RETURN_STATEMENT
+            | k::THROW_STATEMENT => {
                 let semi = node
                     .children_with_tokens()
                     .filter_map(|e| e.into_token())
                     .find(|t| t.kind() == k::SEMICOLON);
+                // (block comments after the `;` stay on the line, in front of what follows)
                 if let Some(semi) = semi
-                    && comments::trailing_comments(grammar, &semi).is_empty()
+                    && !comments::has_line_comment_after(grammar, &semi)
                 {
                     let mut prev = semi.prev_token();
                     while let Some(t) = prev.clone().filter(|t| grammar.is_trivia(t.kind())) {

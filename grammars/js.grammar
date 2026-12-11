@@ -33,6 +33,14 @@ suppress ignore "sudsy-ignore"
 suppress ignore-start "sudsy-ignore-start"
 suppress ignore-end "sudsy-ignore-end"
 suppress ignore "prettier-ignore"
+suppress disable-next-line "eslint-disable-next-line" from eslint typescript-eslint "@typescript-eslint/"
+suppress disable-line "eslint-disable-line" from eslint typescript-eslint "@typescript-eslint/"
+suppress disable "eslint-disable" from eslint typescript-eslint "@typescript-eslint/"
+suppress enable "eslint-enable" from eslint typescript-eslint "@typescript-eslint/"
+suppress disable-next-line "biome-ignore" from biome "lint/"
+suppress disable-file "biome-ignore-all" from biome "lint/"
+suppress disable "biome-ignore-start" from biome "lint/"
+suppress enable "biome-ignore-end" from biome "lint/"
 keys static accessors "get" "set"
 
 token Whitespace #trivia #whitespace
@@ -131,7 +139,7 @@ node ParenthesizedExpression #expression #parenthesized #transparent
 node Directive #statement #opaque
 node BlockStatement #statement #block #scope = LBrace items:#statement* RBrace
 node VariableDeclaration #statement #declaration #inert-bare = Identifier* Keyword? Identifier* declarators:VariableDeclarator*
-node VariableDeclarator #declaration = name:#pattern Operator? type:TSTypeAnnotation? Operator? init:#expression?
+node VariableDeclarator #declaration #declarator = name:#pattern Operator? type:TSTypeAnnotation? Operator? init:#expression?
 node EmptyStatement #statement #empty-statement #inert
 node ExpressionStatement #statement #expression-statement = expression:#expression Semicolon?
 node IfStatement #statement #conditional = Keyword LParen condition:#expression RParen then:#statement Keyword? else:#statement?
@@ -185,7 +193,7 @@ node ImportDeclaration #statement #import =
 node ImportSpecifier #opaque
 node ImportDefaultSpecifier #opaque
 node ImportNamespaceSpecifier #opaque
-node WithClause #opaque
+node WithClause #opaque #import-affix
 node ImportAttribute #opaque
 node ExportDeclaration #statement #opaque #export
 node ExportNamedDeclaration #statement #opaque #export #export-list
@@ -252,9 +260,9 @@ node TSQualifiedName #opaque
 node TSTypeParameterInstantiation #opaque
 node TSTypeParameter #opaque
 node TSTypeParameterDeclaration #opaque
-node TSTypeAliasDeclaration #statement #scope
+node TSTypeAliasDeclaration #statement #scope #inert
 node TSClassImplements #opaque
-node TSInterfaceDeclaration #statement #type-declaration #declaration #scope =
+node TSInterfaceDeclaration #statement #type-declaration #declaration #scope #inert =
     Identifier* name:BindingIdentifier type_parameters:TSTypeParameterDeclaration? Keyword? extends:TSInterfaceHeritage* members:TSInterfaceBody
 node TSInterfaceBody #block = LBrace items:#member* RBrace
 node TSPropertySignature #member #opaque

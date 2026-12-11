@@ -11,17 +11,21 @@ lang-go go
 lang-gradle groovy
 lang-graphql graphql
 lang-hcl terraform hcl
+lang-helm helm
 lang-ini ini
 lang-java java
 lang-js javascript typescript javascriptreact typescriptreact
 lang-kotlin kotlin
 lang-makefile makefile
+lang-mako mako
 lang-markdown markdown
 lang-php php
 lang-powershell powershell
+lang-procfile procfile
 lang-protobuf proto3 proto
 lang-python python
 lang-ruby ruby
+lang-rust rust
 lang-shell shellscript
 lang-sql sql
 lang-toml toml

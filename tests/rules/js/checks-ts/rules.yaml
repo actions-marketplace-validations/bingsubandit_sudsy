@@ -3,3 +3,4 @@ no-non-null-asserted-optional-chain: warn
 no-unnecessary-type-constraint: warn
 no-unsafe-function-type: warn
 no-wrapper-object-types: warn
+no-useless-expression: warn

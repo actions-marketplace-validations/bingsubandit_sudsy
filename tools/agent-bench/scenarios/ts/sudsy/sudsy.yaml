@@ -1,0 +1,92 @@
+---
+# scn-ts: matched.py --scenarios, from repos.toml matched_init (do not edit)
+extends:
+  - preset:json/prettier-compat
+  - preset:markdown/prettier-compat
+  - preset:yaml/prettier-compat
+js:
+  format:
+    line_width: 80
+    quote_style: double
+    semi: true
+  lint:
+    rules:
+      ban-ts-comment: error
+      getter-return: error
+      no-assignment-in-condition: error
+      no-async-promise-executor: error
+      no-case-declarations: error
+      no-class-assign: error
+      no-compare-neg-zero: error
+      no-const-assign: error
+      no-constant-comparison: error
+      no-constant-condition: error
+      no-control-regex: error
+      no-debugger: error
+      no-delete-var: error
+      no-dupe-class-members: error
+      no-dupe-else-if: error
+      no-duplicate-case: error
+      no-duplicate-enum-values: error
+      no-duplicate-keys: error
+      no-empty-block: error
+      no-empty-catch: error
+      no-empty-character-class: error
+      no-empty-object-type: error
+      no-empty-pattern: error
+      no-explicit-any: error
+      no-extra-boolean-cast: error
+      no-extra-non-null-assertion: error
+      no-fallthrough: error
+      no-func-assign: error
+      no-import-assign: error
+      no-irregular-whitespace: error
+      no-loss-of-precision: error
+      no-misleading-character-class: error
+      no-misused-new: error
+      no-namespace: error
+      no-non-null-asserted-optional-chain: error
+      no-octal: error
+      no-prototype-builtins: error
+      no-regex-spaces: error
+      no-require-imports: error
+      no-self-assign: error
+      no-shadow-restricted-names: error
+      no-sparse-arrays: error
+      no-this-alias: error
+      no-unexpected-multiline: error
+      no-unnecessary-type-constraint: error
+      no-unsafe-finally: error
+      no-unsafe-function-type: error
+      no-unsafe-negation: error
+      no-useless-catch: error
+      no-useless-escape: error
+      no-useless-expression: 'off'
+      no-with: error
+      no-wrapper-object-types: error
+      prefer-as-const: error
+      redeclared-variable: error
+      require-yield: error
+      triple-slash-reference: error
+      undefined-variable: error
+      unreachable-code: error
+      unused-parameter: 'off'
+      unused-variable: 'off'
+      use-isnan: error
+      valid-typeof: error
+      no-var: error
+      prefer-const: error
+      prefer-rest-params: error
+      prefer-spread: error
+languages:
+  js: 'on'
+plugins:
+  patterns:
+    - rules/*.yaml
+overrides:
+  - files:
+      - src/clock.ts
+    js:
+      lint:
+        rules:
+          no-clock-reads: 'off'

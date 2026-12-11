@@ -12,6 +12,14 @@ suppress disable-file "sudsy-disable-file"
 suppress ignore "sudsy-ignore"
 suppress ignore-start "sudsy-ignore-start"
 suppress ignore-end "sudsy-ignore-end"
+suppress disable-next-line "eslint-disable-next-line" from eslint-plugin-jsonc
+suppress disable-line "eslint-disable-line" from eslint-plugin-jsonc
+suppress disable "eslint-disable" from eslint-plugin-jsonc
+suppress enable "eslint-enable" from eslint-plugin-jsonc
+suppress disable-next-line "biome-ignore" from biome "lint/"
+suppress disable-file "biome-ignore-all" from biome "lint/"
+suppress disable "biome-ignore-start" from biome "lint/"
+suppress enable "biome-ignore-end" from biome "lint/"
 keys decode
 
 // Trivia. Newline tokens end a line for the trivia attachment rule.

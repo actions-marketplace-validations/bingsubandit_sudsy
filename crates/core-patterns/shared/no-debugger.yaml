@@ -1,6 +1,6 @@
 id: no-debugger
 per-language: true
-message: a call that stops in a debugger was left in the code
+message: a debugger was left in the code
 description: >-
   Reports a statement or a call that stops the program in a debugger: a `debugger;` statement, a
   call of one of the `calls` of the language (Python `breakpoint()`, `pdb.set_trace()`), or an
@@ -22,3 +22,6 @@ rule:
       fields: { callee: { in-option: calls } }
     - { role: debugger }
     - { role: import, regex-option: imports }
+fix: ''
+fix-statement: true
+fix-kind: unsafe

@@ -1,6 +1,6 @@
 # Sudsy for VS Code
 
-[Sudsy](https://github.com/bingsubandit/sudsy) is one formatter and linter for your whole repo. This extension formats and lints <!-- generated:languages -->HTML, JavaScript/TypeScript, CSS, JSON, Markdown, Python, YAML, Shell, Dockerfile, SQL, Java, Batchfile, C#, PowerShell, Makefile, TOML, XML, Go, CMake, Kotlin, HCL, EditorConfig, Gitignore, INI, Ruby, GraphQL, Protobuf, C/C++, PHP and Gradle<!-- /generated -->: diagnostics, quick fixes, fix all
+[Sudsy](https://github.com/bingsubandit/sudsy) is one formatter and linter for your whole repo. This extension formats and lints <!-- generated:languages -->HTML, JavaScript/TypeScript, CSS, JSON, Markdown, Python, YAML, Shell, Dockerfile, SQL, Java, Batchfile, C#, PowerShell, Makefile, TOML, XML, Rust, Go, CMake, Kotlin, HCL, EditorConfig, Gitignore, INI, Helm template, Ruby, Procfile, GraphQL, Protobuf, C/C++, PHP, Gradle and Mako<!-- /generated -->: diagnostics, quick fixes, fix all
 and format on save, from the `sudsy.yaml` of your repository. How close each language is to its usual tool: [status table](https://github.com/bingsubandit/sudsy#languages).
 
 ## Install
@@ -13,7 +13,7 @@ code --install-extension sudsy.sudsy
 
 The fallback is the `.vsix` for your platform from the [latest release](https://github.com/bingsubandit/sudsy/releases): `code --install-extension sudsy-<platform>-<version>.vsix`.
 
-It bundles the `sudsy` server. C# needs the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0); every other language works without it.
+It bundles the `sudsy` server.
 
 ## Format on save
 

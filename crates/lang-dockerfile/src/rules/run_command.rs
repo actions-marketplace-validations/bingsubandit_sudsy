@@ -2,16 +2,17 @@
 //! (see the `embed` rows of `grammars/dockerfile.grammar`). The selection and the check are
 //! `core_rules::commands`; params: those, `cache-dir` (a `--mount` of type cache or tmpfs on that
 //! directory exempts the instruction) and `message`. With the exec form (`RUN ["a", "b"]`) the
-//! command is the JSON strings.
+//! command is the JSON strings. `fix-insert` (a flag, put after the subcommand word) gives the fix.
 //!
 //! concept: embedded-code
 
 use crate::generated::kind as k;
 use core_rules::commands::{Cmd, CommandCheck, shell_commands};
+use core_rules::text_fix::InsertFix;
 use core_rules::tree::significant_range;
 use core_rules::{EmbeddedTree, Family, Params, Rule, RuleContext, RuleMeta};
-use core_syntax::SyntaxNode;
 use core_syntax::SyntaxNodeExt;
+use core_syntax::{SyntaxNode, TextSize};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -25,6 +26,7 @@ struct RunCommand {
     message: String,
     check: CommandCheck,
     cache_dir: Option<String>,
+    fix: Option<InsertFix>,
 }
 
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
@@ -33,6 +35,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         check: CommandCheck::read(&mut p)?,
         message: p.text("message")?,
         cache_dir: p.optional("cache-dir"),
+        fix: InsertFix::read_for(&mut p, meta)?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -115,10 +118,13 @@ impl Rule for RunCommand {
             return;
         };
         if self.check.hit(&cmds) && !self.cache_dir.as_deref().is_some_and(|d| mounted(node, d)) {
-            ctx.report(
-                significant_range(node, ctx.file.grammar),
-                self.message.clone(),
-            );
+            let range = significant_range(node, ctx.file.grammar);
+            let at = self.fix.as_ref().and_then(|_| {
+                let text = &ctx.file.text[range];
+                let end = self.check.after_subcommand(text)?;
+                Some(range.start() + TextSize::from(end as u32))
+            });
+            InsertFix::report(self.fix.as_ref(), at, ctx, range, self.message.clone());
         }
     }
 }
